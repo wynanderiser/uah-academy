@@ -1153,7 +1153,7 @@ function renderMoreDetail(details){
 </script>
 <script>
 // Side-shoot access: free (your one free side-shoot), owned (bought, or any Academy tier),
-// or locked (unlock for £5). The server makes the real decision; this just explains it.
+// or locked (included in the Academy plan). The server makes the real decision; this just explains it.
 (function sideshootAccess(){
   const panel = document.getElementById('accessPanel');
   const area = document.getElementById('submitArea');
@@ -1205,25 +1205,6 @@ function renderMoreDetail(details){
     area.style.display = locked ? 'none' : '';
   }
 
-  async function unlock(btn){
-    btn.disabled = true;
-    btn.textContent = 'Opening checkout…';
-    try {
-      const r = await fetch('/api/create-checkout-session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ product: 'sideshoot:' + themeSlug })
-      });
-      const result = await r.json();
-      if (!r.ok) throw new Error(result.error || 'Something went wrong.');
-      window.location.href = result.url;
-    } catch (err) {
-      btn.disabled = false;
-      btn.textContent = 'Unlock for £5';
-      alert(err.message);
-    }
-  }
-
   function render(a){
     if (a.mode === 'seasonal') {
       setupCardOrders(a.cards);
@@ -1234,9 +1215,10 @@ function renderMoreDetail(details){
       return;
     }
     if (a.mode === 'owned') {
-      const thanks = checkout === 'success' ? '<p><b>Thank you, this side-shoot is yours.</b></p>' : '';
-      const credits = a.isAdmin ? '' : `<p class="small">Tutor conversations left: ${a.conversationCredits}. One conversation is one upload plus the follow-up that comes with it.</p>`;
-      if (thanks || credits) show(thanks + credits, false); else panel.style.display = 'none';
+      const left = a.allowance ? a.allowance.left : 0;
+      const extra = a.conversationCredits ? ` plus ${a.conversationCredits} top-up${a.conversationCredits === 1 ? '' : 's'}` : '';
+      const credits = a.isAdmin ? '' : `<p class="small">Tutor conversations left this month: ${left}${extra}. One conversation is one upload plus the follow-up that comes with it.</p>`;
+      if (credits) show(credits, false); else panel.style.display = 'none';
       return;
     }
     if (a.mode === 'free') {
@@ -1245,18 +1227,14 @@ function renderMoreDetail(details){
         : '<p><b>Your first side-shoot is free</b>, with no account or card needed. You get one free side-shoot, so make it the one you like best.</p>', false);
       return;
     }
-    const cancelled = checkout === 'cancelled' ? '<p class="small">Checkout was cancelled and you haven\'t been charged.</p>' : '';
     const action = a.loggedIn
-      ? '<button class="unlock-btn" id="unlockBtn">Unlock for £5</button>'
-      : '<button class="unlock-btn" id="loginBtn">Log in to unlock</button><p class="small" style="margin-top:10px;">Logging in uses a link sent to your email, no password. If you own an Academy tier, every side-shoot is already unlocked for you.</p>';
+      ? '<a class="unlock-btn" href="account.html" style="display:inline-flex;align-items:center;text-decoration:none;">Join the Academy</a>'
+      : '<button class="unlock-btn" id="loginBtn">Log in to join</button><p class="small" style="margin-top:10px;">Logging in uses a link sent to your email, no password. If you\'re already a member, every side-shoot is unlocked for you.</p>';
     show(`
-      <h2>Unlock this side-shoot for £5</h2>
-      <p>Your free side-shoot was "${esc(a.freeThemeTitle || 'another theme')}". This one is £5, a one-off payment, and includes two tutor conversations.</p>
-      ${cancelled}
+      <h2>Every side-shoot is included in the Academy</h2>
+      <p>Your free side-shoot was "${esc(a.freeThemeTitle || 'another theme')}". Join the Academy for £2.50 a month, or £25 a year, to unlock every side-shoot and course, with 10 tutor conversations each month and your own portfolio.</p>
       ${action}
     `, true);
-    const unlockBtn = document.getElementById('unlockBtn');
-    if (unlockBtn) unlockBtn.addEventListener('click', () => unlock(unlockBtn));
     const loginBtn = document.getElementById('loginBtn');
     if (loginBtn) loginBtn.addEventListener('click', () => {
       try { localStorage.setItem('uah_return_to', cleanReturn); } catch (e) {}

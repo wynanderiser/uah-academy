@@ -5,34 +5,28 @@ const { Pool } = require('pg');
 const stripeClient = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
-// ============ WHAT CAN BE BOUGHT ============
-// Every price is a one-off payment, set here rather than in the Stripe dashboard, so a
-// price change is one edit in this file. Amounts are in pence. "credits" is how many tutor
-// conversations the purchase adds to the student's balance.
-const PRODUCTS = {
-  'tier:beginner':     { name: 'UAH Academy: Beginner tier',     amount: 6000, credits: 25, tier: 'beginner' },
-  'tier:intermediate': { name: 'UAH Academy: Intermediate tier', amount: 6000, credits: 25, tier: 'intermediate', requiresPassed: 'lesson6' },
-  'tier:advanced':     { name: 'UAH Academy: Advanced tier',     amount: 6000, credits: 25, tier: 'advanced', requiresPassed: 'intermediate6' },
-  'credits:5':         { name: '5 extra tutor conversations',    amount: 400,  credits: 5 }
+const { createStorage } = require('./lib/storage');
+const { registerPortfolio } = require('./lib/portfolio');
+
+// ============ PLANS ============
+// One plan, two ways to pay. Prices live here (in pence), not in the Stripe dashboard, so a
+// price change is one edit in this file. Existing subscribers keep the price they joined at.
+const PLANS = {
+  monthly: { name: 'UAH Academy (monthly)', amount: 250, interval: 'month' },
+  yearly:  { name: 'UAH Academy (yearly)', amount: 2500, interval: 'year' }
 };
+const MONTHLY_ALLOWANCE = 10;   // tutor conversations each calendar month, on either plan
+const TOPUP = { name: '10 extra tutor conversations', amount: 200, credits: 10 };
+const PLAN_ACTIVE_STATUSES = ['active', 'trialing', 'past_due'];
+
+function hasActivePlan(user) {
+  return !!user && (user.is_admin || PLAN_ACTIVE_STATUSES.includes(user.subscription_status));
+}
+const thisPeriod = () => new Date().toISOString().slice(0, 7); // e.g. 2026-12, in UTC
 
 // One "conversation" = one upload plus the back-and-forth that follows it. The first
-// upload uses one credit; follow-ups (more detail, a revised version) on the same lesson
-// within a day draw on that conversation's turns instead of using another credit.
-const SIDESHOOT_PRICE_PENCE = 500;
-const SIDESHOOT_CREDITS = 2;
-
-// Side-shoots are priced individually, one product per theme, built from the theme list.
-function getProduct(productKey) {
-  if (PRODUCTS[productKey]) return PRODUCTS[productKey];
-  if (typeof productKey === 'string' && productKey.startsWith('sideshoot:')) {
-    const slug = productKey.slice('sideshoot:'.length);
-    const theme = SIDESHOOT_THEMES[slug];
-    if (theme && !theme.free) return { name: `UAH side-shoot: ${theme.title}`, amount: SIDESHOOT_PRICE_PENCE, credits: SIDESHOOT_CREDITS, sideshoot: slug };
-  }
-  return null;
-}
-
+// upload uses one from the monthly allowance (or a top-up once that's gone); follow-ups
+// (more detail, a revised version) on the same piece within a day don't use another.
 const CONVERSATION_FOLLOW_UPS = 9;
 const CONVERSATION_WINDOW_HOURS = 24;
 
@@ -58,14 +52,17 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
         if (session.payment_status === 'paid') await fulfilCardOrder(session);
         return res.json({ received: true });
       }
-      const productKey = session.metadata && session.metadata.productKey;
-      const product = getProduct(productKey);
       const userId = parseInt(session.client_reference_id, 10);
-      if (session.mode === 'payment' && session.payment_status === 'paid' && product && userId) {
-        await recordPurchase(userId, productKey, product, session);
+      if (session.mode === 'subscription' && userId) {
+        await syncSubscription(session.subscription, userId);
+      } else if (session.mode === 'payment' && session.payment_status === 'paid' && userId && session.metadata && session.metadata.kind === 'topup') {
+        await recordTopup(userId, session);
       } else {
-        console.warn('Ignoring checkout session that is not a recognised paid purchase:', session.id);
+        console.warn('Ignoring checkout session that is not a recognised purchase:', session.id);
       }
+    }
+    if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
+      await syncSubscription(event.data.object, null);
     }
     res.json({ received: true });
   } catch (err) {
@@ -74,26 +71,47 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
   }
 });
 
-// Stripe can send the same event more than once, so the purchase row is keyed on the
-// checkout session id: a repeat delivery inserts nothing and grants nothing twice.
-async function recordPurchase(userId, productKey, product, session) {
+// Copies a subscription's state from Stripe onto the user. Stripe is the source of truth,
+// so this always re-reads it rather than trusting the order events arrive in.
+async function syncSubscription(subOrId, userIdHint) {
+  const sub = typeof subOrId === 'string' ? await stripeClient.subscriptions.retrieve(subOrId) : subOrId;
+  if (!sub) return;
+  const fresh = sub.id && typeof subOrId !== 'string' ? await stripeClient.subscriptions.retrieve(sub.id).catch(() => sub) : sub;
+  const item = fresh.items && fresh.items.data && fresh.items.data[0];
+  const interval = item && item.price && item.price.recurring ? item.price.recurring.interval : null;
+  const plan = interval === 'year' ? 'yearly' : interval === 'month' ? 'monthly' : null;
+  const rawEnd = (item && item.current_period_end) || fresh.current_period_end;
+  const periodEnd = rawEnd ? new Date(rawEnd * 1000) : null;
+  const status = fresh.status === 'canceled' || fresh.status === 'incomplete_expired' ? 'inactive' : fresh.status;
+  const cancelling = !!fresh.cancel_at_period_end;
+  const userId = userIdHint || parseInt((fresh.metadata && fresh.metadata.userId) || '', 10) || null;
+  const params = [fresh.customer, fresh.id, status, plan, periodEnd, cancelling];
+  if (userId) {
+    await pool.query(
+      `UPDATE users SET stripe_customer_id = $1, stripe_subscription_id = $2, subscription_status = $3, subscription_plan = $4,
+         current_period_end = $5, plan_cancelling = $6 WHERE id = $7`, params.concat([userId]));
+  } else {
+    await pool.query(
+      `UPDATE users SET stripe_subscription_id = $2, subscription_status = $3, subscription_plan = $4,
+         current_period_end = $5, plan_cancelling = $6 WHERE stripe_customer_id = $1`, params);
+  }
+  console.log(`Subscription ${fresh.id}: ${status}${cancelling ? ' (ending at period end)' : ''}, ${plan || 'unknown plan'}`);
+}
+
+// Stripe can send the same event more than once, so a top-up is keyed on the checkout
+// session id: a repeat delivery inserts nothing and adds nothing twice.
+async function recordTopup(userId, session) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const inserted = await client.query(
       `INSERT INTO purchases (user_id, product_key, stripe_session_id, amount_pence, credits_granted)
-       VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (stripe_session_id) DO NOTHING RETURNING id`,
-      [userId, productKey, session.id, session.amount_total, product.credits]
+       VALUES ($1, 'topup:10', $2, $3, $4) ON CONFLICT (stripe_session_id) DO NOTHING RETURNING id`,
+      [userId, session.id, session.amount_total, TOPUP.credits]
     );
     if (inserted.rows.length) {
-      await client.query(
-        `UPDATE users SET conversation_credits = conversation_credits + $1,
-                          stripe_customer_id = COALESCE(stripe_customer_id, $2)
-         WHERE id = $3`,
-        [product.credits, session.customer || null, userId]
-      );
-      console.log(`Purchase recorded: user ${userId} bought ${productKey}`);
+      await client.query(`UPDATE users SET conversation_credits = conversation_credits + $1 WHERE id = $2`, [TOPUP.credits, userId]);
+      console.log(`Top-up recorded for user ${userId}`);
     }
     await client.query('COMMIT');
   } catch (err) {
@@ -108,6 +126,7 @@ async function recordPurchase(userId, productKey, product, session) {
 // route accepts a larger body. Registered first: the general parser below skips a body
 // that has already been read.
 app.use('/api/cards/checkout', express.json({ limit: '30mb' }));
+app.use('/api/portfolio/pieces', express.json({ limit: '16mb' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -226,7 +245,14 @@ async function initSchema() {
         created_at TIMESTAMPTZ DEFAULT NOW()
       );
     `);
-    console.log('Database schema ready (users, login_tokens, sessions, lesson_progress, gallery_submissions, purchases, conversations).');
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_cancelling BOOLEAN NOT NULL DEFAULT FALSE;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS allowance_period TEXT;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS allowance_used INTEGER NOT NULL DEFAULT 0;`);
+    await pool.query(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS paid_from TEXT;`);
+    await pool.query(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS period TEXT;`);
+    await portfolio.schema();
+    console.log('Database schema ready (users, sessions, lessons, conversations, purchases, card orders, portfolios).');
   } catch (err) {
     console.error('Database schema setup failed:', err.message);
   }
@@ -567,13 +593,9 @@ function tierForLesson(slug) {
   return null;
 }
 
-async function getOwnedTiers(userId) {
-  const result = await pool.query(
-    `SELECT DISTINCT product_key FROM purchases WHERE user_id = $1 AND product_key LIKE 'tier:%'`,
-    [userId]
-  );
-  return result.rows.map(r => r.product_key.slice('tier:'.length));
-}
+// Lesson feedback needs a plan. The pathway still goes in order: Intermediate opens once
+// Beginner's last lesson is passed, and Advanced once Intermediate's is.
+const TIER_PREREQUISITE = { intermediate: 'lesson6', advanced: 'intermediate6' };
 
 async function requireLessonAccess(req, res, next) {
   try {
@@ -582,9 +604,13 @@ async function requireLessonAccess(req, res, next) {
     const tier = tierForLesson(req.body && req.body.lesson);
     if (!tier) return res.status(400).json({ error: 'Unknown lesson.' });
     if (!user.is_admin) {
-      const owned = await getOwnedTiers(user.id);
-      if (!owned.includes(tier)) {
-        return res.status(403).json({ error: `This lesson is part of the ${tier.charAt(0).toUpperCase() + tier.slice(1)} tier. You can get it from your account page.` });
+      if (!hasActivePlan(user)) {
+        return res.status(403).json({ error: 'Lessons are part of the Academy plan (from £2.50 a month). You can join from your account page.' });
+      }
+      const needed = TIER_PREREQUISITE[tier];
+      if (needed) {
+        const done = await pool.query(`SELECT 1 FROM lesson_progress WHERE user_id = $1 AND lesson_slug = $2`, [user.id, needed]);
+        if (!done.rows.length) return res.status(403).json({ error: `The ${tier.charAt(0).toUpperCase() + tier.slice(1)} lessons open once you've finished the level before.` });
       }
     }
     req.user = user;
@@ -595,23 +621,35 @@ async function requireLessonAccess(req, res, next) {
   }
 }
 
-const OUT_OF_CONVERSATIONS = "You've used all your tutor conversations. You can top up 5 more for £4 on your account page.";
+const OUT_OF_CONVERSATIONS = "You've used this month's 10 tutor conversations. They refresh on the 1st, or you can top up 10 more for £2 on your account page.";
 
-// Starts a new conversation by spending one credit. Returns a token describing what was
-// spent, so it can be handed back if the feedback itself then fails.
+// Starts a new conversation. It comes from this month's allowance first, then from top-up
+// credits. Returns what was spent, so it can be handed back if the feedback then fails.
 async function startConversation(user, scope) {
   if (user.is_admin) return { admin: true };
-  const spent = await pool.query(
-    `UPDATE users SET conversation_credits = conversation_credits - 1
-     WHERE id = $1 AND conversation_credits > 0 RETURNING conversation_credits`,
-    [user.id]
-  );
-  if (!spent.rows.length) return null;
+  const period = thisPeriod();
+  let paidFrom = null;
+  if (hasActivePlan(user)) {
+    const a = await pool.query(
+      `UPDATE users SET allowance_used = CASE WHEN allowance_period = $2 THEN allowance_used + 1 ELSE 1 END, allowance_period = $2
+       WHERE id = $1 AND (allowance_period IS DISTINCT FROM $2 OR allowance_used < $3) RETURNING allowance_used`,
+      [user.id, period, MONTHLY_ALLOWANCE]
+    );
+    if (a.rows.length) paidFrom = 'allowance';
+  }
+  if (!paidFrom) {
+    const c = await pool.query(
+      `UPDATE users SET conversation_credits = conversation_credits - 1 WHERE id = $1 AND conversation_credits > 0 RETURNING conversation_credits`,
+      [user.id]
+    );
+    if (c.rows.length) paidFrom = 'credit';
+  }
+  if (!paidFrom) return null;
   const convo = await pool.query(
-    `INSERT INTO conversations (user_id, scope, turns_left) VALUES ($1, $2, $3) RETURNING id`,
-    [user.id, scope, CONVERSATION_FOLLOW_UPS]
+    `INSERT INTO conversations (user_id, scope, turns_left, paid_from, period) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [user.id, scope, CONVERSATION_FOLLOW_UPS, paidFrom, period]
   );
-  return { creditSpent: true, conversationId: convo.rows[0].id };
+  return { paidFrom, period, conversationId: convo.rows[0].id };
 }
 
 // A follow-up uses a turn from the student's latest open conversation on this lesson.
@@ -635,7 +673,10 @@ async function continueConversation(user, scope) {
 async function refundConversation(user, spend) {
   if (!spend || spend.admin) return;
   try {
-    if (spend.creditSpent) {
+    if (spend.paidFrom === 'allowance') {
+      await pool.query(`UPDATE users SET allowance_used = GREATEST(allowance_used - 1, 0) WHERE id = $1 AND allowance_period = $2`, [user.id, spend.period]);
+      await pool.query(`DELETE FROM conversations WHERE id = $1`, [spend.conversationId]);
+    } else if (spend.paidFrom === 'credit') {
       await pool.query(`UPDATE users SET conversation_credits = conversation_credits + 1 WHERE id = $1`, [user.id]);
       await pool.query(`DELETE FROM conversations WHERE id = $1`, [spend.conversationId]);
     } else if (spend.turnUsed) {
@@ -644,6 +685,14 @@ async function refundConversation(user, spend) {
   } catch (err) {
     console.error('Could not refund a failed conversation:', err);
   }
+}
+
+function allowanceFor(user) {
+  const used = user.allowance_period === thisPeriod() ? user.allowance_used : 0;
+  const limit = hasActivePlan(user) && !user.is_admin ? MONTHLY_ALLOWANCE : 0;
+  const now = new Date();
+  const refreshes = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+  return { used: Math.min(used, limit), limit, left: Math.max(limit - used, 0), refreshesOn: refreshes.toISOString().slice(0, 10) };
 }
 
 function escapeHtml(text) {
@@ -984,25 +1033,19 @@ app.post('/api/cards/tutor', async (req, res) => {
 //  - "free": the one free side-shoot per visitor, no account needed. Remembered on the
 //    server by a hash of the connection's address (never the address itself), so clearing
 //    the browser doesn't reset it. Still covered by the daily rate limit.
-//  - "locked": anything else, which can be unlocked for £5.
+//  - "locked": anything else; every side-shoot is included in the Academy plan.
 function visitorHash(req) {
   return crypto.createHash('sha256').update((process.env.IP_HASH_SALT || 'uah-academy') + ':' + req.ip).digest('hex');
 }
 
-async function getSideshootOwnership(user, slug) {
-  if (!user) return false;
-  if (user.is_admin) return true;
-  const result = await pool.query(
-    `SELECT 1 FROM purchases WHERE user_id = $1 AND (product_key = $2 OR product_key LIKE 'tier:%') LIMIT 1`,
-    [user.id, 'sideshoot:' + slug]
-  );
-  return result.rows.length > 0;
+async function getSideshootOwnership(user) {
+  return hasActivePlan(user);
 }
 
 async function getSideshootAccess(req, slug) {
   const user = await getSessionUser(req);
   if (SIDESHOOT_THEMES[slug] && SIDESHOOT_THEMES[slug].free) return { mode: 'seasonal', user, freeTheme: null };
-  if (await getSideshootOwnership(user, slug)) return { mode: 'owned', user };
+  if (await getSideshootOwnership(user)) return { mode: 'owned', user };
   const trial = await pool.query(`SELECT theme FROM free_sideshoots WHERE visitor_hash = $1`, [visitorHash(req)]);
   if (!trial.rows.length) return { mode: 'free', user, freeTheme: null };
   if (trial.rows[0].theme === slug) return { mode: 'free', user, freeTheme: slug };
@@ -1017,7 +1060,7 @@ function sideshootGate(isNewUpload) {
       const access = await getSideshootAccess(req, slug);
       if (access.mode === 'locked') {
         const freeTitle = SIDESHOOT_THEMES[access.freeTheme] ? SIDESHOOT_THEMES[access.freeTheme].title : 'another side-shoot';
-        return res.status(402).json({ error: `Your free side-shoot was "${freeTitle}". You can unlock this one for £5 at the top of this page.`, locked: true });
+        return res.status(402).json({ error: `Your free side-shoot was "${freeTitle}". Every side-shoot is included in the Academy plan, from £2.50 a month.`, locked: true });
       }
       if (access.mode === 'seasonal') {
         // free for everyone, but still covered by the daily limit on free feedback
@@ -1077,10 +1120,11 @@ app.get('/api/sideshoot/access', async (req, res) => {
       mode: access.mode,
       loggedIn: !!access.user,
       conversationCredits: access.user ? (access.user.conversation_credits || 0) : null,
+      allowance: access.user ? allowanceFor(access.user) : null,
       isAdmin: !!(access.user && access.user.is_admin),
       freeTheme: access.freeTheme,
       freeThemeTitle: access.freeTheme && SIDESHOOT_THEMES[access.freeTheme] ? SIDESHOOT_THEMES[access.freeTheme].title : null,
-      price: SIDESHOOT_PRICE_PENCE / 100,
+      planFrom: PLANS.monthly.amount / 100,
       cards: SIDESHOOT_THEMES[slug].free ? { price: CARD_PACK.amount / 100, packSize: CARD_PACK.packSize, orderBy: CARD_ORDER_CUTOFF, open: cardOrdersOpen() } : null
     });
   } catch (err) {
@@ -1302,19 +1346,27 @@ app.get('/api/auth/me', async (req, res) => {
   try {
     const user = await getSessionUser(req);
     if (!user) return res.json({ loggedIn: false });
-    const ownedTiers = user.is_admin ? ['beginner', 'intermediate', 'advanced'] : await getOwnedTiers(user.id);
-    const ssRows = await pool.query(`SELECT DISTINCT product_key FROM purchases WHERE user_id = $1 AND product_key LIKE 'sideshoot:%'`, [user.id]);
-    const ownedSideshoots = ssRows.rows.map(r => r.product_key.slice('sideshoot:'.length));
+    const active = hasActivePlan(user);
+    const pieces = await pool.query(`SELECT COUNT(*)::int AS n FROM pieces WHERE user_id = $1`, [user.id]).catch(() => ({ rows: [{ n: 0 }] }));
     res.json({
       loggedIn: true,
       email: user.email,
       isAdmin: !!user.is_admin,
-      ownedTiers,
-      ownedSideshoots,
+      plan: {
+        active,
+        status: user.is_admin ? 'admin' : (user.subscription_status || 'inactive'),
+        interval: user.subscription_plan || null,
+        renewsOn: user.current_period_end,
+        cancelling: !!user.plan_cancelling,
+        prices: { monthly: PLANS.monthly.amount / 100, yearly: PLANS.yearly.amount / 100 }
+      },
+      allowance: allowanceFor(user),
       conversationCredits: user.conversation_credits || 0,
-      // Kept so older pages (the side-shoot gallery's free-trial lock) keep working:
-      // anyone who owns an Academy tier has every side-shoot unlocked.
-      subscriptionStatus: (user.is_admin || ownedTiers.length) ? 'active' : 'inactive'
+      topup: { price: TOPUP.amount / 100, credits: TOPUP.credits },
+      portfolioPieces: pieces.rows[0].n,
+      // Kept so the existing lesson pages and the side-shoot gallery keep working.
+      ownedTiers: active ? ['beginner', 'intermediate', 'advanced'] : [],
+      subscriptionStatus: active ? 'active' : 'inactive'
     });
   } catch (err) {
     console.error('me error:', err);
@@ -1470,13 +1522,12 @@ app.post('/api/claim-reward', async (req, res) => {
 const ACADEMY_FACTS = `
 - UAH Academy is online art tuition run by Ulverston Art House, a real gallery and framing studio at 2-4 Brogden Street, Ulverston, Cumbria.
 - It's aimed mainly at people who want to improve for their own enjoyment. Exhibiting is available at the top level, but it's always optional, never a requirement.
-- There's no subscription. Everything is a one-off payment and nothing renews automatically.
-- There are three ways in:
-  1. Side-shoots: short themed pieces (in groups called Texture, General and Memory Lane). The first one is free, with real feedback, no account and no card needed. Every other side-shoot costs £5, including two tutor conversations, and is unlocked on the side-shoot's own page after logging in. Anyone who owns an Academy tier has every side-shoot unlocked.
-  2. Courses: a course in one medium (drawing, watercolour, pastel, acrylic or oil) for £10 one-off, with six lessons and eight tutor conversations. Courses are opening soon and can't be bought yet.
-  3. The Academy: three tiers, Beginner, Intermediate and Advanced, £60 each, bought one at a time. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined. Each tier includes 25 tutor conversations. Intermediate can be bought once Beginner is completed, and Advanced once Intermediate is completed. Tiers are bought from the account page after logging in.
+- Pricing is one simple plan, the UAH Academy plan: £2.50 a month (cancel any time) or £25 a year (two months free). It includes every course, every side-shoot, the full Beginner, Intermediate and Advanced pathway, 10 tutor conversations every month, and a personal portfolio. Students join from their account page after logging in.
+- The first side-shoot is free, with real feedback, no account and no card needed. Side-shoots are short themed pieces in groups called Texture, General and Memory Lane.
+- Courses are in drawing, watercolour, pastel, acrylic and oil, six lessons each. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
 - Lessons are self-paced. The Beginner tier needs no experience: Lesson 1 is drawing one everyday object (an egg, apple or mug) using light and shadow.
-- A tutor conversation is one upload of the student's work plus the follow-up that comes with it (asking for more detail, or uploading a revised version). Extra conversations can be bought in packs of 5 for £4 from the account page.
+- A tutor conversation is one upload of the student's work plus the follow-up that comes with it (asking for more detail, or uploading a revised version). The plan includes 10 a month, refreshing on the 1st; unused ones don't carry over. Members can top up 10 more for £2 from the account page.
+- Every student has a portfolio that keeps their finished pieces, including how each piece developed. Their work is always theirs: they can download all of it at any time, and if they stop paying it stays viewable and downloadable. They can also delete their account and everything in it.
 - Feedback is AI-assisted: the AI looks at the student's actual photo each time and gives critique tuned to the stage of the course. The founder is personally involved at real milestones, not every submission.
 - Completing the Beginner tier earns a free greetings card of the student's own work, posted by UAH.
 - Optional extras for finished work, all including UK postage: the work printed on a mug for £16, a pack of 10 greetings cards for £17.95, or a framed print for £47.95, framed at Ulverston Art House.
@@ -1570,51 +1621,58 @@ app.post('/api/create-checkout-session', async (req, res) => {
   try {
     const user = await getSessionUser(req);
     if (!user) return res.status(401).json({ error: 'Please log in first.' });
+    const key = req.body && req.body.product;
+    let sessionParams;
 
-    const { product: productKey } = req.body;
-    const product = getProduct(productKey);
-    if (!product) return res.status(400).json({ error: 'That item is not available.' });
-
-    if (product.tier) {
-      const owned = await getOwnedTiers(user.id);
-      if (owned.includes(product.tier)) return res.status(400).json({ error: 'You already have this tier.' });
-      if (product.requiresPassed && !user.is_admin) {
-        const done = await pool.query(`SELECT 1 FROM lesson_progress WHERE user_id = $1 AND lesson_slug = $2`, [user.id, product.requiresPassed]);
-        if (!done.rows.length) return res.status(403).json({ error: 'This tier opens once you have completed the one before it.' });
-      }
-    }
-
-    if (product.sideshoot) {
-      const access = await getSideshootOwnership(user, product.sideshoot);
-      if (access) return res.status(400).json({ error: 'You already have this side-shoot.' });
-    }
-    const returnPage = product.sideshoot
-      ? `${SITE_URL}/side-shoot-submission.html?theme=${encodeURIComponent(product.sideshoot)}&`
-      : `${SITE_URL}/account.html?`;
-
-    const sessionParams = {
-      mode: 'payment',
-      line_items: [{
-        price_data: { currency: 'gbp', unit_amount: product.amount, product_data: { name: product.name } },
-        quantity: 1
-      }],
-      success_url: `${returnPage}checkout=success`,
-      cancel_url: `${returnPage}checkout=cancelled`,
-      client_reference_id: String(user.id),
-      metadata: { productKey }
-    };
-    if (user.stripe_customer_id) {
-      sessionParams.customer = user.stripe_customer_id;
+    if (key === 'plan:monthly' || key === 'plan:yearly') {
+      if (hasActivePlan(user)) return res.status(400).json({ error: 'You already have the Academy plan. You can change it from your account page.' });
+      const plan = PLANS[key.slice(5)];
+      sessionParams = {
+        mode: 'subscription',
+        line_items: [{
+          price_data: { currency: 'gbp', unit_amount: plan.amount, recurring: { interval: plan.interval }, product_data: { name: plan.name } },
+          quantity: 1
+        }],
+        subscription_data: { metadata: { userId: String(user.id) } },
+        metadata: { kind: 'plan' }
+      };
+    } else if (key === 'topup:10') {
+      if (!hasActivePlan(user)) return res.status(400).json({ error: 'Top-ups are for Academy members. Join the plan first.' });
+      sessionParams = {
+        mode: 'payment',
+        line_items: [{ price_data: { currency: 'gbp', unit_amount: TOPUP.amount, product_data: { name: TOPUP.name } }, quantity: 1 }],
+        metadata: { kind: 'topup' }
+      };
+      if (!user.stripe_customer_id) sessionParams.customer_creation = 'always';
     } else {
-      sessionParams.customer_email = user.email;
-      sessionParams.customer_creation = 'always';
+      return res.status(400).json({ error: 'That item is not available.' });
     }
+
+    sessionParams.success_url = `${SITE_URL}/account.html?checkout=success`;
+    sessionParams.cancel_url = `${SITE_URL}/account.html?checkout=cancelled`;
+    sessionParams.client_reference_id = String(user.id);
+    if (user.stripe_customer_id) sessionParams.customer = user.stripe_customer_id;
+    else sessionParams.customer_email = user.email;
 
     const checkoutSession = await stripeClient.checkout.sessions.create(sessionParams);
     res.json({ url: checkoutSession.url });
   } catch (err) {
     console.error('create-checkout-session error:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Could not open checkout. Please try again.' });
+  }
+});
+
+// Stripe's own page for changing card, switching monthly/yearly, or cancelling.
+app.post('/api/billing-portal', async (req, res) => {
+  try {
+    const user = await getSessionUser(req);
+    if (!user) return res.status(401).json({ error: 'Please log in first.' });
+    if (!user.stripe_customer_id) return res.status(400).json({ error: "There's no plan on this account yet." });
+    const portal = await stripeClient.billingPortal.sessions.create({ customer: user.stripe_customer_id, return_url: `${SITE_URL}/account.html` });
+    res.json({ url: portal.url });
+  } catch (err) {
+    console.error('billing-portal error:', err);
+    res.status(500).json({ error: 'Could not open your billing page. Please try again.' });
   }
 });
 
@@ -1626,6 +1684,10 @@ app.get('/api/db-check', async (req, res) => {
     res.status(500).json({ ok: false, error: err.message });
   }
 });
+
+const storage = createStorage();
+if (!storage) console.warn('No picture storage set (R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY): portfolios will report they are not ready.');
+const portfolio = registerPortfolio(app, { pool, express, getSessionUser, hasActivePlan, storage, stripeClient, clearSessionCookie });
 
 const PORT = process.env.PORT || 3000;
 initSchema().then(() => {

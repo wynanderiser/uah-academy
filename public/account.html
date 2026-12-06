@@ -114,6 +114,18 @@
   .notice{padding:12px 14px;margin-bottom:16px;font-size:14px;line-height:1.5;border-left:3px solid var(--moss);background:#EEF1E8;}
   .notice.warn{border-color:var(--clay);background:#F6E9E4;}
   .credits{font-family:'Fraunces',serif;font-size:28px;line-height:1;}
+  .plans{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+  .plan-opt{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0;padding:12px 14px;border:1px solid var(--line);background:#fff;color:var(--ink);text-align:left;border-radius:6px;cursor:pointer;font-weight:500;}
+  .plan-opt:hover{background:#fff;color:var(--ink);border-color:var(--moss);}
+  .plan-opt[aria-pressed="true"]{border:2px solid var(--moss-dark);padding:11px 13px;}
+  .plan-opt b{font-family:'Fraunces',serif;font-weight:500;font-size:20px;}
+  .plan-opt small{display:block;font-size:12.5px;color:var(--ink-soft);font-weight:400;margin-top:2px;}
+  .row-link{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px;}
+  .row-link:first-child{border-top:none;}
+  .danger-zone{margin-top:8px;padding:12px;background:#F6E9E4;border-radius:4px;}
+  .danger-zone input{width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:2px;font-size:15px;font-family:inherit;}
+  .card a{color:var(--moss-dark);font-weight:600;}
+  .included{margin:10px 0 4px;padding-left:18px;font-size:14px;line-height:1.6;color:var(--ink);}
 </style>
 </head>
 <body>
@@ -125,73 +137,39 @@
 
 <script>
 const card = document.getElementById('card');
+const esc = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const money = (n) => '£' + (Number.isInteger(n) ? n : n.toFixed(2));
 
-const SIDESHOOT_TITLES = {"moon": "A Pastel Moon", "sunset": "An African Sunset", "coastline": "A Stormy Coastline", "garden": "A Quiet Garden Corner", "cityscape": "A Midnight Cityscape", "driftwood": "Sea-Worn Driftwood", "feather": "A Single Feather", "frost": "Frost on Glass", "shell": "A Weathered Shell", "bark": "Old Bark", "loved-object": "Something You Keep", "old-photograph": "An Old Photograph", "familiar-doorway": "The Door You Know", "worn-shoes": "Well-Worn Shoes", "everyday-cup": "The Cup You Always Reach For"};
-
-const TIERS = [
-  { key: 'beginner', name: 'Beginner', requires: null, lessons: [
-    ['lesson1', 'Lesson 1: One Object, One Light'],
-    ['lesson2', 'Lesson 2: Two Objects, One Light'],
-    ['lesson3', 'Lesson 3: Line & Edges'],
-    ['lesson4', 'Lesson 4: Simple Still Life'],
-    ['lesson5', 'Lesson 5: Foreground & Background'],
-    ['lesson6', 'Lesson 6: First Finished Piece']
-  ]},
-  { key: 'intermediate', name: 'Intermediate', requires: ['lesson6', 'Beginner'], lessons: [
-    ['intermediate1', 'Lesson 1: Perspective Basics'],
-    ['intermediate2', 'Lesson 2: Life vs Reference'],
-    ['intermediate3', 'Lesson 3: Composition in Depth'],
-    ['intermediate4', 'Lesson 4: Colour Basics'],
-    ['intermediate5', 'Lesson 5: Negative Space and Framing'],
-    ['intermediate6', 'Lesson 6: Short Themed Series']
-  ]},
-  { key: 'advanced', name: 'Advanced', requires: ['intermediate6', 'Intermediate'], lessons: [
-    ['advanced1', 'Lesson 1: Refining a Personal Voice'],
-    ['advanced2', 'Lesson 2: Larger, Ambitious Pieces'],
-    ['advanced3', 'Lesson 3: Critique-Driven Iteration'],
-    ['advanced4', 'Lesson 4: Presenting & Framing'],
-    ['advanced5', 'Lesson 5: Preparing for Exhibition']
-  ]}
-];
-
-function escapeHtml(text) {
-  return String(text).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  return data;
 }
-
-async function startCheckout(product, button) {
+async function goTo(url, body, button, busyText) {
   const label = button.textContent;
-  button.disabled = true;
-  button.textContent = 'Opening checkout…';
-  try {
-    const response = await fetch('/api/create-checkout-session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ product })
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Something went wrong.');
-    window.location.href = result.url;
-  } catch (err) {
-    alert(err.message);
-    button.disabled = false;
-    button.textContent = label;
-  }
+  button.disabled = true; button.textContent = busyText;
+  try { const d = await post(url, body); window.location.href = d.url; }
+  catch (e) { button.disabled = false; button.textContent = label; showMessage(e.message, true); }
+}
+function showMessage(text, warn) {
+  const el = document.getElementById('message');
+  if (!el) return;
+  el.className = 'notice' + (warn ? ' warn' : '');
+  el.textContent = text;
+  el.hidden = false;
 }
 
 (async function loadAccount(){
-  const meResponse = await fetch('/api/auth/me');
-  const data = await meResponse.json();
-
+  const data = await (await fetch('/api/auth/me')).json();
   if (!data.loggedIn) {
-    card.innerHTML = `
-      <div class="eyebrow">UAH Academy</div>
-      <h1>Not logged in</h1>
-      <p style="font-size:14.5px;color:var(--ink-soft);">Your session may have expired. <a href="login.html">Log in again</a>.</p>
-    `;
+    card.innerHTML = `<div class="eyebrow">UAH Academy</div><h1>Not logged in</h1>
+      <p style="font-size:14.5px;color:var(--ink-soft);">Your session may have expired. <a href="login.html">Log in again</a>.</p>`;
     return;
   }
 
-  // Someone who logged in to unlock a side-shoot goes straight back to it.
+  // Someone who logged in from a side-shoot goes straight back to it.
   try {
     const back = localStorage.getItem('uah_return_to');
     if (back) {
@@ -200,76 +178,112 @@ async function startCheckout(product, button) {
     }
   } catch (e) {}
 
-  let passed = new Set();
-  try {
-    const progress = await (await fetch('/api/lessons/progress')).json();
-    passed = new Set(progress.passed || []);
-  } catch (e) { /* progress only affects which tiers can be bought */ }
-
-  const owned = new Set(data.ownedTiers || []);
   const params = new URLSearchParams(window.location.search);
+  const plan = data.plan, a = data.allowance;
   let notice = '';
   if (params.get('checkout') === 'success') {
-    notice = `<div class="notice">Thank you, your payment went through. It can take a few seconds to appear here; if it hasn't, <a href="account.html">refresh this page</a>.</div>`;
+    notice = plan.active
+      ? '<div class="notice">Thank you, and welcome to the Academy. Everything is unlocked.</div>'
+      : '<div class="notice">Thank you, your payment went through. It can take a few seconds to show here: <a href="account.html">refresh this page</a>.</div>';
   } else if (params.get('checkout') === 'cancelled') {
-    notice = `<div class="notice warn">Checkout was cancelled and you haven't been charged.</div>`;
+    notice = '<div class="notice warn">Checkout was cancelled and you haven\'t been charged.</div>';
   }
+  if (params.get('checkout')) history.replaceState(null, '', 'account.html');
 
-  const tiersHtml = TIERS.map(tier => {
-    if (owned.has(tier.key)) {
-      return `
-        <div class="tier">
-          <div class="tier-head"><h2>${tier.name}</h2><span class="status-badge active">Yours</span></div>
-          ${tier.lessons.map(([slug, title]) => `<a href="${slug}.html" class="lesson-link">${escapeHtml(title)}${passed.has(slug) ? ' ✓' : ''}</a>`).join('')}
-        </div>`;
-    }
-    const unlocked = !tier.requires || passed.has(tier.requires[0]) || data.isAdmin;
-    return `
-      <div class="tier">
-        <div class="tier-head"><h2>${tier.name}</h2><span class="field-value">£60</span></div>
-        <p class="tier-note" style="margin:0 0 12px 0;">${tier.lessons.length} lessons and 25 tutor conversations. One-off payment.</p>
-        <button class="buy" data-product="tier:${tier.key}" ${unlocked ? '' : 'disabled'}>Get the ${tier.name} tier for £60</button>
-        ${unlocked ? '' : `<p class="tier-note">Opens once you've completed the ${tier.requires[1]} tier.</p>`}
+  let planHtml;
+  if (data.isAdmin) {
+    planHtml = `<div class="field"><div class="field-label">Plan</div><span class="status-badge active">Admin: everything unlocked</span></div>`;
+  } else if (plan.active) {
+    const when = plan.renewsOn ? (plan.cancelling ? `Ends on ${fmtDate(plan.renewsOn)}` : `Renews on ${fmtDate(plan.renewsOn)}`) : '';
+    const extra = data.conversationCredits ? ` plus ${data.conversationCredits} top-up${data.conversationCredits === 1 ? '' : 's'}` : '';
+    planHtml = `
+      <div class="field">
+        <div class="field-label">Your plan</div>
+        <div class="field-value"><b>UAH Academy, ${plan.interval === 'yearly' ? 'yearly' : 'monthly'}</b></div>
+        <div style="font-size:13px;color:var(--ink-soft);margin-top:2px;">${esc(when)}${plan.status === 'past_due' ? ' · your last payment didn\'t go through: please update your card' : ''}</div>
+        <button id="manageBtn" style="margin-top:10px;">Manage plan and payment</button>
+      </div>
+      <div class="field">
+        <div class="field-label">Tutor conversations</div>
+        <div class="credits">${a.left} <span style="font-family:'Work Sans',sans-serif;font-size:14px;color:var(--ink-soft);">of ${a.limit} left this month${esc(extra)}</span></div>
+        <p class="tier-note">Your allowance refreshes on ${fmtDate(a.refreshesOn)}. One conversation is one upload plus the follow-up that comes with it.</p>
+        <button id="topupBtn" class="buy" style="margin-top:10px;background:transparent;color:var(--moss-dark);border:1px solid var(--moss);">Top up ${data.topup.credits} more for ${money(data.topup.price)}</button>
       </div>`;
-  }).join('');
-
-  const ownedSideshoots = data.ownedSideshoots || [];
-  const sideshootsHtml = ownedSideshoots.length ? `
-    <div class="tier">
-      <div class="tier-head"><h2>Your side-shoots</h2></div>
-      ${ownedSideshoots.map(slug => `<a href="side-shoot-submission.html?theme=${encodeURIComponent(slug)}" class="lesson-link">${escapeHtml(SIDESHOOT_TITLES[slug] || slug)}</a>`).join('')}
-    </div>` : '';
-  const hasAnyTier = owned.size > 0;
-  const creditsHtml = data.isAdmin ? '' : `
-    <div class="field" style="margin-top:20px;">
-      <div class="field-label">Tutor conversations left</div>
-      <div class="credits">${data.conversationCredits || 0}</div>
-      <p class="tier-note">One conversation is one upload of your work plus the follow-up that comes with it.</p>
-      ${(hasAnyTier || ownedSideshoots.length) ? `<button class="buy" data-product="credits:5" style="margin-top:12px;background:transparent;color:var(--moss-dark);border:1px solid var(--moss);">Top up 5 more for £4</button>` : ''}
-    </div>`;
+  } else {
+    planHtml = `
+      <div class="field" style="margin-top:6px;">
+        <div class="field-label">Join the Academy</div>
+        <ul class="included">
+          <li>Every course: drawing, watercolour, pastel, acrylic and oil</li>
+          <li>Every side-shoot, and the full Beginner to Advanced pathway</li>
+          <li>10 tutor conversations every month</li>
+          <li>Your own portfolio, always yours to keep</li>
+        </ul>
+        <div class="plans" role="group" aria-label="How you'd like to pay">
+          <button class="plan-opt" data-plan="plan:monthly" aria-pressed="false"><span>Monthly<small>Cancel any time</small></span><b>${money(plan.prices.monthly)}<span style="font-family:'Work Sans',sans-serif;font-size:13px;color:var(--ink-soft);"> a month</span></b></button>
+          <button class="plan-opt" data-plan="plan:yearly" aria-pressed="true"><span>Yearly<small>2 months free · renews yearly</small></span><b>${money(plan.prices.yearly)}<span style="font-family:'Work Sans',sans-serif;font-size:13px;color:var(--ink-soft);"> a year</span></b></button>
+        </div>
+        <button id="joinBtn" class="buy" style="margin-top:12px;">Continue to payment</button>
+        <p class="tier-note">Secure payment by Stripe.${plan.status === 'inactive' && plan.interval ? ' Your plan has ended; your portfolio is still here.' : ''}</p>
+      </div>`;
+  }
 
   card.innerHTML = `
     <div class="eyebrow">UAH Academy</div>
     <h1>Your account</h1>
     ${notice}
+    <div id="message" hidden></div>
     <div class="field">
       <div class="field-label">Email</div>
-      <div class="field-value">${escapeHtml(data.email)}</div>
-      ${data.isAdmin ? '<span class="status-badge" style="background:var(--clay);color:#fff;margin-top:8px;">Admin access</span>' : ''}
+      <div class="field-value">${esc(data.email)}</div>
     </div>
-    ${creditsHtml}
-    ${sideshootsHtml}
-    ${tiersHtml}
-    <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;">
-      <a href="uah-side-shoots-gallery.html">Browse side-shoots</a>
+    ${planHtml}
+    <div class="tier">
+      <div class="tier-head"><h2>Your work</h2></div>
+      <div class="row-link"><span>${data.portfolioPieces} piece${data.portfolioPieces === 1 ? '' : 's'} in your portfolio</span></div>
+      <div class="row-link"><span>Download everything you've made, with every version</span><a href="/api/account/export">Download</a></div>
+      <div class="row-link" style="display:block;">
+        <button id="deleteOpen" style="margin:0;border-color:var(--clay);">Delete my account</button>
+        <div class="danger-zone" id="deleteZone" hidden>
+          <p style="font-size:13.5px;margin:0;">This permanently deletes your account, your portfolio and every picture in it, and ends any plan straight away. It can't be undone. You might want to download your work first.</p>
+          <label for="deleteConfirm" style="display:block;font-size:13px;margin-top:8px;">Type DELETE to confirm</label>
+          <input id="deleteConfirm" autocomplete="off">
+          <button id="deleteGo" style="margin:0;background:var(--clay);color:#fff;border:none;">Delete everything</button>
+          <button id="deleteCancel" style="margin:0 0 0 6px;border-color:var(--line);color:var(--ink-soft);">Keep my account</button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;display:flex;gap:16px;flex-wrap:wrap;">
+      <a href="uah-side-shoots-gallery.html">Side-shoots</a><a href="lesson1.html">Lessons</a><a href="card-studio.html">Card Studio</a>
     </div>
     <button id="logoutBtn" style="margin-top:16px;">Log out</button>
   `;
 
-  card.querySelectorAll('button[data-product]').forEach(btn => {
-    btn.addEventListener('click', () => startCheckout(btn.dataset.product, btn));
+  let chosen = 'plan:yearly';
+  card.querySelectorAll('.plan-opt').forEach(b => b.addEventListener('click', () => {
+    chosen = b.dataset.plan;
+    card.querySelectorAll('.plan-opt').forEach(x => x.setAttribute('aria-pressed', x === b));
+  }));
+  const $ = (id) => document.getElementById(id);
+  if ($('joinBtn')) $('joinBtn').addEventListener('click', () => goTo('/api/create-checkout-session', { product: chosen }, $('joinBtn'), 'Opening secure checkout…'));
+  if ($('topupBtn')) $('topupBtn').addEventListener('click', () => goTo('/api/create-checkout-session', { product: 'topup:10' }, $('topupBtn'), 'Opening checkout…'));
+  if ($('manageBtn')) $('manageBtn').addEventListener('click', () => goTo('/api/billing-portal', {}, $('manageBtn'), 'Opening…'));
+  $('deleteOpen').addEventListener('click', () => { $('deleteZone').hidden = false; $('deleteOpen').hidden = true; $('deleteConfirm').focus(); });
+  $('deleteCancel').addEventListener('click', () => { $('deleteZone').hidden = true; $('deleteOpen').hidden = false; $('deleteConfirm').value = ''; });
+  $('deleteGo').addEventListener('click', async () => {
+    if ($('deleteConfirm').value.trim() !== 'DELETE') { showMessage('Type DELETE in the box to confirm.', true); return; }
+    $('deleteGo').disabled = true; $('deleteGo').textContent = 'Deleting…';
+    try {
+      await post('/api/account/delete', { confirm: 'DELETE' });
+      card.innerHTML = `<div class="eyebrow">UAH Academy</div><h1>Your account has been deleted</h1>
+        <p style="font-size:14.5px;color:var(--ink-soft);">Everything has been removed. Thank you for making things with us.</p>
+        <p style="font-size:14.5px;"><a href="uah-side-shoots-gallery.html">Back to UAH Academy</a></p>`;
+    } catch (e) {
+      $('deleteGo').disabled = false; $('deleteGo').textContent = 'Delete everything';
+      showMessage(e.message, true);
+    }
   });
-  document.getElementById('logoutBtn').addEventListener('click', async () => {
+  $('logoutBtn').addEventListener('click', async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     window.location.href = 'login.html';
   });
