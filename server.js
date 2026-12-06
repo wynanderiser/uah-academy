@@ -251,6 +251,10 @@ async function initSchema() {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS allowance_used INTEGER NOT NULL DEFAULT 0;`);
     await pool.query(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS paid_from TEXT;`);
     await pool.query(`ALTER TABLE conversations ADD COLUMN IF NOT EXISTS period TEXT;`);
+    // A 6-digit code sent alongside the login link, for the installed app: on iPhones a
+    // home-screen app keeps its own cookies, so a link opened in Mail can't log it in.
+    await pool.query(`ALTER TABLE login_tokens ADD COLUMN IF NOT EXISTS code TEXT;`);
+    await pool.query(`ALTER TABLE login_tokens ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0;`);
     await portfolio.schema();
     console.log('Database schema ready (users, sessions, lessons, conversations, purchases, card orders, portfolios).');
   } catch (err) {
@@ -762,6 +766,37 @@ app.post('/api/revision', requireLessonAccess, async (req, res) => {
   }
 });
 
+// An open conversation about a lesson piece, the way side-shoots already have one. It
+// stays inside the lesson's tier, and uses a turn of the conversation already started.
+function buildLessonConversationPrompt(lesson) {
+  return `You are the AI tutor for UAH Academy, continuing a conversation with a student about a piece they submitted for "${lesson.title}". They have already received your initial feedback (included in the conversation history).
+
+${tierConstraintText(lesson)}
+
+What this lesson is about:
+${lesson.scope}
+
+This is an open conversation, not a fresh critique. Answer what the student actually asks. If they tell you something that changes how a detail in the image should be read, genuinely reconsider, and say plainly if your earlier note no longer applies. Where it helps, give one concrete suggestion, never a list.
+
+Keep replies short and conversational, a few sentences, warm and plain. Respond in plain text only: no JSON, no markdown, no headings.`;
+}
+
+app.post('/api/lesson-chat', requireLessonAccess, async (req, res) => {
+  let spend = null;
+  try {
+    const { messages, lesson: lessonSlug } = req.body;
+    if (!Array.isArray(messages) || messages.length === 0 || messages.length > 40) return res.status(400).json({ error: 'Missing conversation.' });
+    spend = await continueConversation(req.user, 'lesson:' + lessonSlug);
+    if (!spend) return res.status(402).json({ error: OUT_OF_CONVERSATIONS });
+    const reply = await callClaudeMessages(buildLessonConversationPrompt(getLesson(lessonSlug)), messages, 600, false);
+    res.json({ reply });
+  } catch (err) {
+    console.error('lesson-chat error:', err);
+    await refundConversation(req.user, spend);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ============ SIDE SHOOTS ============
 
 // Must match the THEMES list in side-shoot-submission.html, or feedback is given
@@ -1223,7 +1258,7 @@ function isValidEmail(email) {
   return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-async function sendMagicLinkEmail(email, link) {
+async function sendMagicLinkEmail(email, link, code) {
   if (!RESEND_API_KEY) {
     throw new Error('Server has no RESEND_API_KEY set yet — add it in Render\'s Environment settings.');
   }
@@ -1236,11 +1271,13 @@ async function sendMagicLinkEmail(email, link) {
     body: JSON.stringify({
       from: 'UAH Academy <academy@mail.ulverstonarthouse.co.uk>',
       to: [email],
-      subject: 'Your UAH Academy login link',
+      subject: code ? `${code} is your UAH Academy login code` : 'Your UAH Academy login link',
       html: `
         <p>Hello,</p>
         <p>Click below to log in to UAH Academy. This link works once, and expires in ${LOGIN_TOKEN_TTL_MINUTES} minutes.</p>
         <p><a href="${link}">Log in to UAH Academy</a></p>
+        ${code ? `<p>Using the UAH Academy app? Type this code into it instead:</p>
+        <p style="font-size:28px;font-weight:bold;letter-spacing:6px;margin:8px 0 16px;">${code}</p>` : ''}
         <p>If you didn't request this, you can safely ignore this email.</p>
       `
     })
@@ -1285,19 +1322,71 @@ app.post('/api/auth/request-login', async (req, res) => {
     if (!isValidEmail(email)) return res.status(400).json({ error: 'Please enter a valid email address.' });
 
     const token = generateToken();
+    const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
     const expiresAt = new Date(Date.now() + LOGIN_TOKEN_TTL_MINUTES * 60 * 1000);
     await pool.query(
-      `INSERT INTO login_tokens (email, token, expires_at) VALUES ($1, $2, $3)`,
-      [email.toLowerCase().trim(), token, expiresAt]
+      `INSERT INTO login_tokens (email, token, expires_at, code) VALUES ($1, $2, $3, $4)`,
+      [email.toLowerCase().trim(), token, expiresAt, code]
     );
 
-    const link = `${SITE_URL}/api/auth/verify?token=${token}`;
-    await sendMagicLinkEmail(email, link);
+    const fromApp = req.body.from === 'app';
+    const link = `${SITE_URL}/api/auth/verify?token=${token}${fromApp ? '&next=app' : ''}`;
+    await sendMagicLinkEmail(email, link, code);
 
     res.json({ ok: true });
   } catch (err) {
     console.error('request-login error:', err);
     res.status(500).json({ error: err.message });
+  }
+});
+
+// Marks the login token used, finds or creates the account, and starts a session.
+async function signInWithToken(res, tokenRow) {
+  await pool.query(`UPDATE login_tokens SET used = TRUE WHERE id = $1`, [tokenRow.id]);
+  let userResult = await pool.query(`SELECT * FROM users WHERE email = $1`, [tokenRow.email]);
+  let user = userResult.rows[0];
+  if (!user) {
+    const insertResult = await pool.query(`INSERT INTO users (email) VALUES ($1) RETURNING *`, [tokenRow.email]);
+    user = insertResult.rows[0];
+  }
+  const sessionToken = generateToken();
+  const sessionExpiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
+  await pool.query(
+    `INSERT INTO sessions (session_token, user_id, expires_at) VALUES ($1, $2, $3)`,
+    [sessionToken, user.id, sessionExpiresAt]
+  );
+  setSessionCookie(res, sessionToken);
+  return user;
+}
+
+const LOGIN_CODE_ATTEMPTS = 5;
+
+// The app's way in: the 6-digit code from the login email. Only the newest code for an
+// email counts, and it allows a few wrong guesses before a new email is needed.
+app.post('/api/auth/verify-code', async (req, res) => {
+  try {
+    const email = typeof req.body.email === 'string' ? req.body.email.toLowerCase().trim() : '';
+    const code = typeof req.body.code === 'string' ? req.body.code.replace(/\s/g, '') : '';
+    if (!isValidEmail(email) || !/^\d{6}$/.test(code)) return res.status(400).json({ error: 'Please enter the 6-digit code from the email.' });
+    const latest = await pool.query(
+      `SELECT * FROM login_tokens WHERE email = $1 AND code IS NOT NULL ORDER BY created_at DESC, id DESC LIMIT 1`,
+      [email]
+    );
+    const row = latest.rows[0];
+    if (!row || row.used || new Date(row.expires_at) <= new Date() || row.attempts >= LOGIN_CODE_ATTEMPTS) {
+      return res.status(400).json({ error: 'That code has expired. Please ask for a new email.' });
+    }
+    const a = Buffer.from(String(row.code)), b = Buffer.from(code);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      await pool.query(`UPDATE login_tokens SET attempts = attempts + 1 WHERE id = $1`, [row.id]);
+      const left = LOGIN_CODE_ATTEMPTS - row.attempts - 1;
+      return res.status(400).json({ error: left > 0 ? `That code isn't right. Please check the email and try again.` : 'That code has expired. Please ask for a new email.' });
+    }
+    await signInWithToken(res, row);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('verify-code error:', err);
+    res.status(500).json({ error: 'Something went wrong logging you in. Please try again.' });
   }
 });
 
@@ -1315,27 +1404,8 @@ app.get('/api/auth/verify', async (req, res) => {
       return res.status(400).send('This login link has expired or already been used. Please request a new one.');
     }
 
-    await pool.query(`UPDATE login_tokens SET used = TRUE WHERE id = $1`, [tokenRow.id]);
-
-    let userResult = await pool.query(`SELECT * FROM users WHERE email = $1`, [tokenRow.email]);
-    let user = userResult.rows[0];
-    if (!user) {
-      const insertResult = await pool.query(
-        `INSERT INTO users (email) VALUES ($1) RETURNING *`,
-        [tokenRow.email]
-      );
-      user = insertResult.rows[0];
-    }
-
-    const sessionToken = generateToken();
-    const sessionExpiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
-    await pool.query(
-      `INSERT INTO sessions (session_token, user_id, expires_at) VALUES ($1, $2, $3)`,
-      [sessionToken, user.id, sessionExpiresAt]
-    );
-
-    setSessionCookie(res, sessionToken);
-    res.redirect('/account.html');
+    await signInWithToken(res, tokenRow);
+    res.redirect(req.query.next === 'app' ? '/app/#/learn' : '/account.html');
   } catch (err) {
     console.error('verify error:', err);
     res.status(500).send('Something went wrong logging you in. Please try requesting a new link.');
@@ -1648,8 +1718,9 @@ app.post('/api/create-checkout-session', async (req, res) => {
       return res.status(400).json({ error: 'That item is not available.' });
     }
 
-    sessionParams.success_url = `${SITE_URL}/account.html?checkout=success`;
-    sessionParams.cancel_url = `${SITE_URL}/account.html?checkout=cancelled`;
+    const back = req.body.from === 'app' ? `${SITE_URL}/app/#/account?checkout=` : `${SITE_URL}/account.html?checkout=`;
+    sessionParams.success_url = back + 'success';
+    sessionParams.cancel_url = back + 'cancelled';
     sessionParams.client_reference_id = String(user.id);
     if (user.stripe_customer_id) sessionParams.customer = user.stripe_customer_id;
     else sessionParams.customer_email = user.email;
@@ -1668,7 +1739,7 @@ app.post('/api/billing-portal', async (req, res) => {
     const user = await getSessionUser(req);
     if (!user) return res.status(401).json({ error: 'Please log in first.' });
     if (!user.stripe_customer_id) return res.status(400).json({ error: "There's no plan on this account yet." });
-    const portal = await stripeClient.billingPortal.sessions.create({ customer: user.stripe_customer_id, return_url: `${SITE_URL}/account.html` });
+    const portal = await stripeClient.billingPortal.sessions.create({ customer: user.stripe_customer_id, return_url: req.body && req.body.from === 'app' ? `${SITE_URL}/app/#/account` : `${SITE_URL}/account.html` });
     res.json({ url: portal.url });
   } catch (err) {
     console.error('billing-portal error:', err);

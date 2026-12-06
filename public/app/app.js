@@ -1,0 +1,1355 @@
+/* UAH Academy app.
+   One page, plain JavaScript, no build step. Screens are drawn from the hash route
+   (#/learn, #/lesson/lesson3, #/tutor/sideshoot/moon ...) and talk to the same server
+   routes as the website. */
+(() => {
+'use strict';
+
+const APP_VERSION = '1.0.0';
+const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
+const SEQUENCE = ['lesson1','lesson2','lesson3','lesson4','lesson5','lesson6','intermediate1','intermediate2','intermediate3','intermediate4','intermediate5','intermediate6','advanced1','advanced2','advanced3','advanced4','advanced5'];
+const TIERS = [
+  { key: 'beginner', name: 'Beginner', needs: null },
+  { key: 'intermediate', name: 'Intermediate', needs: 'lesson6', after: 'Beginner' },
+  { key: 'advanced', name: 'Advanced', needs: 'intermediate6', after: 'Intermediate' }
+];
+const GROUPS = [
+  ['seasonal', 'This Christmas'], ['general', 'Light and mood'], ['texture', 'Texture'], ['memory', 'Memory Lane']
+];
+const MEDIUMS = [['drawing','Drawing'],['watercolour','Watercolour'],['pastel','Pastel'],['acrylic','Acrylic'],['oil','Oil'],['mixed','Mixed media'],['other','Something else']];
+const MAX_REVISIONS = 3;
+
+// ---------- small helpers ----------
+const app = document.getElementById('app');
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ICONS = {
+  learn: '<path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M18 8h2v12"/>',
+  star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z"/>',
+  people: '<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M15.5 14.2c2.6-.4 4.8 1.2 5.5 4.3"/>',
+  grid: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
+  studio: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15h10M7 11h4"/>',
+  back: '<path d="M15 18l-6-6 6-6"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  send: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  download: '<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/>',
+  share: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/>',
+  card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.6-1.3-.6-2.1 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  exit: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path d="M15 8l4 4-4 4M19 12H9"/>'
+};
+const icon = (name, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+const fmtDate = (d, opts = { day: 'numeric', month: 'long', year: 'numeric' }) => { try { return new Date(d).toLocaleDateString('en-GB', opts); } catch (e) { return ''; } };
+const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
+const store = {
+  get(k) { try { return localStorage.getItem('uah-' + k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('uah-' + k, v); } catch (e) { /* private mode */ } }
+};
+
+// ---------- state ----------
+const state = {
+  me: null, progress: [], lessons: [], themes: [],
+  portfolio: null, tutor: {}, ssAccess: null,
+  install: null, pathwayTier: null, filter: null, piece: null
+};
+const loggedIn = () => !!(state.me && state.me.loggedIn);
+const member = () => loggedIn() && !!(state.me.isAdmin || (state.me.plan && state.me.plan.active));
+const passed = (slug) => state.progress.includes(slug) || !!(state.me && state.me.isAdmin);
+const tierOpen = (tier) => { const t = TIERS.find(x => x.key === tier); return !t.needs || passed(t.needs); };
+const lessonBySlug = (slug) => state.lessons.find(l => l.slug === slug);
+const themeBySlug = (slug) => state.themes.find(t => t.slug === slug);
+const tierName = (key) => (TIERS.find(t => t.key === key) || {}).name || key;
+const tierCount = (key) => state.lessons.filter(l => l.tier === key).length;
+function conversationsLeft() {
+  const me = state.me; if (!me || !me.loggedIn) return null;
+  if (me.isAdmin) return Infinity;
+  return (me.allowance ? me.allowance.left : 0) + (me.conversationCredits || 0);
+}
+function leftLabel() {
+  const n = conversationsLeft();
+  if (n === Infinity) return 'Admin';
+  return `${n} left`;
+}
+
+// ---------- server ----------
+async function api(path, opts = {}) {
+  const init = { method: opts.method || (opts.body !== undefined ? 'POST' : 'GET'), headers: {}, credentials: 'same-origin' };
+  if (opts.body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
+  let res;
+  try { res = await fetch(path, init); }
+  catch (e) { const err = new Error("You seem to be offline. Please check your connection and try again."); err.offline = true; throw err; }
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* not JSON */ }
+  if (!res.ok) {
+    const err = new Error((data && data.error) || `Something went wrong (${res.status}). Please try again.`);
+    err.status = res.status; err.data = data || {};
+    throw err;
+  }
+  return data;
+}
+async function loadMe() {
+  try { state.me = await api('/api/auth/me'); }
+  catch (e) { if (!state.me) state.me = { loggedIn: false, offline: !!e.offline }; }
+  if (loggedIn()) {
+    try { state.progress = (await api('/api/lessons/progress')).passed || []; } catch (e) { /* keep what we had */ }
+  } else { state.progress = []; state.portfolio = null; }
+}
+async function loadPortfolio(force) {
+  if (!loggedIn()) return null;
+  if (state.portfolio && !force) return state.portfolio;
+  state.portfolio = await api('/api/portfolio');
+  return state.portfolio;
+}
+async function sideshootAccess(slug, force) {
+  if (!force && state.ssAccess && state.ssAccess.slug === slug) return state.ssAccess;
+  const a = await api('/api/sideshoot/access?theme=' + encodeURIComponent(slug));
+  state.ssAccess = Object.assign({ slug }, a);
+  return state.ssAccess;
+}
+function clearPrivateCaches() {
+  try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('clear-private'); } catch (e) { /* ignore */ }
+  try { if (window.caches) caches.delete('uah-private'); } catch (e) { /* ignore */ }
+}
+
+// ---------- photos ----------
+// Every photo is shrunk on the phone before it's sent: a smaller copy for the tutor, a
+// larger one for the portfolio, and a thumbnail, so uploads stay quick on a weak signal.
+function readPhoto(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return reject(new Error('No photo was chosen.'));
+    if (file.type && !/^image\//.test(file.type)) return reject(new Error("That doesn't look like a photo. Please choose a picture."));
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const make = (max, quality) => {
+          const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          const w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+          return c.toDataURL('image/jpeg', quality);
+        };
+        const tutor = make(1100, 0.88);
+        resolve({ tutor, b64: tutor.split(',')[1], full: make(2000, 0.86), thumb: make(480, 0.8) });
+      } catch (e) { reject(new Error("That photo couldn't be prepared. Please try another.")); }
+      finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That photo couldn't be opened. Please try a JPEG or PNG.")); };
+    img.src = url;
+  });
+}
+function pickPhoto() {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*';
+    input.style.display = 'none';
+    input.addEventListener('change', () => { resolve(input.files && input.files[0]); input.remove(); }, { once: true });
+    document.body.appendChild(input);
+    input.click();
+  });
+}
+
+// ---------- toast and sheets ----------
+let toastTimer = null;
+function toast(text) {
+  const t = document.getElementById('toast');
+  t.innerHTML = `<div>${esc(text)}</div>`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.innerHTML = ''; }, 3600);
+}
+let sheetReturnFocus = null;
+function openSheet(html, { label = 'Dialog', onClose } = {}) {
+  closeSheet();
+  sheetReturnFocus = document.activeElement;
+  const back = document.createElement('div');
+  back.className = 'sheet-back'; back.id = 'sheet';
+  back.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div class="grab" aria-hidden="true"></div>${html}</div>`;
+  back.addEventListener('click', (e) => { if (e.target === back) closeSheet(); });
+  back._onClose = onClose;
+  document.body.appendChild(back);
+  document.body.style.overflow = 'hidden';
+  const first = back.querySelector('input:not([type=radio]):not([type=hidden]), select, textarea, button, a[href]');
+  if (first) setTimeout(() => first.focus(), 30);
+  return back.querySelector('.sheet');
+}
+function closeSheet() {
+  const s = document.getElementById('sheet');
+  if (!s) return;
+  const cb = s._onClose;
+  s.remove();
+  document.body.style.overflow = '';
+  if (sheetReturnFocus && document.contains(sheetReturnFocus)) sheetReturnFocus.focus();
+  if (cb) cb();
+}
+document.addEventListener('keydown', (e) => {
+  const s = document.getElementById('sheet');
+  if (!s) return;
+  if (e.key === 'Escape') { closeSheet(); return; }
+  if (e.key === 'Tab') { // keep focus inside the open sheet
+    const f = [...s.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea')].filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+});
+
+// ---------- install ----------
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const canInstall = () => !standalone() && (!!state.install || isIOS());
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.install = e; if (/^\/(learn|account)/.test(route().path)) render(); });
+window.addEventListener('appinstalled', () => { state.install = null; toast('UAH Academy is on your home screen.'); });
+async function doInstall() {
+  if (state.install) {
+    state.install.prompt();
+    try { await state.install.userChoice; } catch (e) { /* ignore */ }
+    state.install = null;
+    render();
+    return;
+  }
+  openSheet(`
+    <div class="head"><h2>Add to your home screen</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <ol class="lesson-text" style="padding-left:20px;margin:0;">
+      <li>Open this page in <b>Safari</b>, if it isn't already.</li>
+      <li>Tap the <b>Share</b> button ${icon('share').replace('<svg', '<svg style="width:18px;height:18px;vertical-align:-3px"')} in the toolbar.</li>
+      <li>Scroll down and choose <b>Add to Home Screen</b>, then tap <b>Add</b>.</li>
+    </ol>
+    <p class="muted small">UAH Academy then opens from its own icon, full screen, like any other app.</p>
+    <button class="btn primary block" data-act="close-sheet">Got it</button>`, { label: 'Add to your home screen' });
+}
+function installBanner() {
+  if (!canInstall() || store.get('install-dismissed')) return '';
+  return `<div class="banner">
+    <img src="icons/icon-192.png" alt="">
+    <div class="grow"><b>Get the app</b><span>Add UAH Academy to your home screen.</span></div>
+    <button class="btn small primary" data-act="install">Install</button>
+    <button class="icon-btn" data-act="dismiss-install" aria-label="Not now">${icon('close')}</button>
+  </div>`;
+}
+
+// ---------- frame ----------
+const NAV = [['learn', 'Learn', 'learn'], ['sideshoots', 'Side-shoots', 'star'], ['community', 'Community', 'people'], ['portfolio', 'Portfolio', 'grid'], ['studio', 'Studio', 'studio']];
+function navHtml(current) {
+  return `<nav class="nav" aria-label="Main">
+    <a class="rail-brand" href="#/learn"><img src="icons/icon-192.png" alt="">UAH Academy</a>
+    ${NAV.map(([key, label, ic]) => `<a href="#/${key}"${key === current ? ' aria-current="page"' : ''}>${icon(ic)}${label}</a>`).join('')}
+  </nav>`;
+}
+function mount(html, { nav = null, cls = '', title = '' } = {}) {
+  app.innerHTML = `<main class="screen${nav ? ' with-nav' : ''}${cls ? ' ' + cls : ''}" id="main">${html}</main>${nav ? navHtml(nav) : ''}`;
+  document.title = title ? `${title} · UAH Academy` : 'UAH Academy';
+}
+function focusHeading() {
+  const h = app.querySelector('h1');
+  if (h) { h.setAttribute('tabindex', '-1'); h.style.outline = 'none'; h.focus({ preventScroll: true }); }
+}
+const backBtn = (href, label) => `<a class="icon-btn" href="${href}" aria-label="${esc(label)}">${icon('back')}</a>`;
+function topChip() {
+  if (!loggedIn()) return `<a class="chip-link" href="#/login">Log in</a>`;
+  if (!member()) return `<a class="chip-link" href="#/plan">Join</a>`;
+  return `<a class="chip-link" href="#/account" aria-label="${esc(leftLabel())} tutor conversations. Your account">${icon('chat')}${esc(leftLabel())}</a>`;
+}
+function loading(nav) {
+  mount(`<div class="topbar titled"><div class="skeleton" style="width:140px;height:30px"></div></div>
+    <div class="body"><div class="skeleton" style="height:120px"></div><div class="skeleton" style="height:220px"></div></div>`, { nav });
+}
+function failed(err, nav) {
+  mount(`<div class="topbar">${backBtn('#/learn', 'Back')}</div>
+    <div class="body"><div class="empty"><h2>That didn't load</h2><p>${esc(err.message)}</p>
+    <button class="btn primary" data-act="reload">Try again</button></div></div>`, { nav });
+}
+
+// ---------- router ----------
+function route() {
+  const h = location.hash.replace(/^#/, '') || '/';
+  const [path, qs] = h.split('?');
+  return { path, query: new URLSearchParams(qs || '') };
+}
+function go(path) { if (location.hash === '#' + path) render(); else location.hash = path; }
+const ROUTES = [
+  [/^\/?$/, () => go(loggedIn() ? '/learn' : '/welcome')],
+  [/^\/welcome$/, screenWelcome],
+  [/^\/login$/, screenLogin],
+  [/^\/learn$/, screenLearn],
+  [/^\/lesson\/([a-z]+\d+)$/, screenLesson],
+  [/^\/sideshoots$/, screenSideshoots],
+  [/^\/sideshoot\/([a-z-]+)$/, screenSideshoot],
+  [/^\/tutor\/(lesson|sideshoot)\/([a-z0-9-]+)$/, screenTutor],
+  [/^\/portfolio$/, screenPortfolio],
+  [/^\/piece\/(\d+)$/, screenPiece],
+  [/^\/plan$/, screenPlan],
+  [/^\/account$/, screenAccount],
+  [/^\/community$/, screenCommunity],
+  [/^\/studio$/, screenStudio]
+];
+let renderSeq = 0;
+async function render() {
+  const seq = ++renderSeq;
+  const { path, query } = route();
+  closeSheet();
+  for (const [re, fn] of ROUTES) {
+    const m = path.match(re);
+    if (m) {
+      try { await fn(...m.slice(1), query, seq); }
+      catch (e) { console.error(e); if (seq === renderSeq) failed(e); }
+      if (seq === renderSeq) {
+        window.scrollTo(0, 0); focusHeading();
+        if (state.scrollToEnd) { state.scrollToEnd = false; window.scrollTo(0, document.body.scrollHeight); }
+      }
+      return;
+    }
+  }
+  go('/learn');
+}
+window.addEventListener('hashchange', render);
+
+// ---------- welcome ----------
+function screenWelcome() {
+  if (loggedIn()) return go('/learn');
+  mount(`<div class="pic">
+      <div class="brand"><img src="img/logo-cream.png" alt="Ulverston Art House"><span>Academy</span></div>
+      <img src="img/welcome.webp" alt="Someone painting a watercolour at a kitchen table, with a cup of tea beside them">
+    </div>
+    <div class="side">
+      <div class="copy">
+        <h1>Learn to paint and draw. Build a portfolio you're proud of.</h1>
+        <ul>
+          <li>Lessons from first marks to exhibition, in the medium you enjoy</li>
+          <li>A tutor who looks at your actual work and talks it through</li>
+          <li>Every piece kept, and the best shown by a real gallery</li>
+        </ul>
+      </div>
+      <div class="acts">
+        <a class="btn brass block" href="#/sideshoots">Try your first side-shoot free</a>
+        <a class="btn ghost-light block" href="#/login">I already have an account</a>
+        <span class="fine">No card needed to start</span>
+      </div>
+    </div>`, { cls: 'welcome', title: 'Welcome' });
+}
+
+// ---------- login (screen and sheet share one form) ----------
+function loginForm(ctx) {
+  if (ctx.step === 'code') {
+    return `<form class="section" data-form="login-code" novalidate>
+      <p>We've emailed a 6-digit code to <b>${esc(ctx.email)}</b>. It works for 15 minutes.</p>
+      <div class="field"><label for="loginCode">Your code</label>
+        <input id="loginCode" name="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" required></div>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Log in</button>
+      <p class="small muted">Can't see it? Check your spam folder. <button type="button" class="link-btn" data-act="login-resend">Send a new code</button> or <button type="button" class="link-btn" data-act="login-restart">use a different email</button>.</p>
+    </form>`;
+  }
+  return `<form class="section" data-form="login-email" novalidate>
+    <div class="field"><label for="loginEmail">Your email</label>
+      <input id="loginEmail" name="email" type="email" autocomplete="email" inputmode="email" required value="${esc(ctx.email || '')}"></div>
+    <p class="small muted" role="alert" data-msg></p>
+    <button class="btn primary block" type="submit">Email me a code</button>
+    <p class="small muted">No passwords. We'll send a code to type in here. New to the Academy? The same steps make your account.</p>
+  </form>`;
+}
+const loginCtx = { step: 'email', email: '', then: null, inSheet: false };
+function drawLogin() {
+  const where = loginCtx.inSheet ? document.querySelector('#sheet [data-login]') : document.querySelector('[data-login]');
+  if (where) { where.innerHTML = loginForm(loginCtx); const f = where.querySelector('input'); if (f) f.focus(); }
+}
+function screenLogin(query) {
+  if (loggedIn()) return go('/learn');
+  loginCtx.inSheet = false;
+  loginCtx.then = () => go('/learn');
+  mount(`<div class="topbar">${backBtn('#/welcome', 'Back')}</div>
+    <div class="body" style="max-width:480px">
+      <h1 style="font-size:28px">Log in or join</h1>
+      <div data-login>${loginForm(loginCtx)}</div>
+    </div>`, { title: 'Log in' });
+}
+function askLogin(reason, then) {
+  loginCtx.inSheet = true; loginCtx.then = then; if (loginCtx.step !== 'code') loginCtx.step = 'email';
+  openSheet(`<div class="head"><h2>Log in to carry on</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    ${reason ? `<p class="muted">${esc(reason)}</p>` : ''}<div data-login>${loginForm(loginCtx)}</div>`, { label: 'Log in' });
+}
+async function submitLoginEmail(form) {
+  const email = form.email.value.trim();
+  const msg = form.querySelector('[data-msg]');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter your email address.'; return; }
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    await api('/api/auth/request-login', { body: { email, from: 'app' } });
+    loginCtx.email = email; loginCtx.step = 'code'; drawLogin();
+  } catch (e) { msg.textContent = e.message; btn.disabled = false; btn.textContent = 'Email me a code'; }
+}
+async function submitLoginCode(form) {
+  const code = form.code.value.replace(/\D/g, '');
+  const msg = form.querySelector('[data-msg]');
+  if (code.length !== 6) { msg.textContent = 'Please enter all 6 digits.'; return; }
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Logging in…';
+  try {
+    await api('/api/auth/verify-code', { body: { email: loginCtx.email, code } });
+    await loadMe();
+    const then = loginCtx.then;
+    Object.assign(loginCtx, { step: 'email', then: null });
+    if (loginCtx.inSheet) { const s = document.getElementById('sheet'); if (s) { s._onClose = null; closeSheet(); } }
+    toast('You are logged in.');
+    if (then) then(); else go('/learn');
+  } catch (e) { msg.textContent = e.message; btn.disabled = false; btn.textContent = 'Log in'; }
+}
+
+// ---------- learn ----------
+function nextLesson() {
+  for (const slug of SEQUENCE) {
+    const l = lessonBySlug(slug);
+    if (l && !state.progress.includes(slug) && tierOpen(l.tier)) return l;
+  }
+  return null;
+}
+function lessonLine(l) { return `${tierName(l.tier)} · lesson ${l.number} of ${tierCount(l.tier)}`; }
+function screenLearn() {
+  const next = nextLesson();
+  const current = next ? next.tier : 'advanced';
+  if (!state.pathwayTier) state.pathwayTier = current;
+  const tier = state.pathwayTier;
+  const tierDone = (key) => state.lessons.filter(l => l.tier === key && state.progress.includes(l.slug)).length;
+  const carry = next ? `<a class="dark-card" href="#/lesson/${next.slug}">
+      <span class="eyebrow">${state.progress.length ? 'Carry on' : 'Start here'}</span>
+      <div style="display:flex;gap:12px;align-items:center">
+        <span class="lesson-mark" aria-hidden="true">${next.number}</span>
+        <div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="t">${esc(next.title)}</span><span class="s">${esc(lessonLine(next))}</span></div>
+      </div>
+      <div class="progress" role="img" aria-label="${tierDone(next.tier)} of ${tierCount(next.tier)} ${esc(tierName(next.tier))} lessons passed"><span style="width:${Math.round(100 * tierDone(next.tier) / tierCount(next.tier))}%"></span></div>
+    </a>` : `<div class="dark-card"><span class="eyebrow">The whole pathway</span><span class="t">You've finished every lesson.</span><span class="s">Keep going with side-shoots, and keep adding to your portfolio.</span></div>`;
+  const rows = state.lessons.filter(l => l.tier === tier).map(l => {
+    const done = state.progress.includes(l.slug);
+    const open = tierOpen(l.tier);
+    const isNext = next && next.slug === l.slug;
+    return `<a class="row${open ? '' : ' locked'}" href="#/lesson/${l.slug}">
+      <span class="num-badge${done ? ' done' : ''}" aria-hidden="true">${done ? icon('check') : l.number}</span>
+      <span class="grow"><span class="title">${esc(l.title)}</span><span class="sub">${esc(l.headline)}</span></span>
+      <span class="end${done ? ' done' : isNext ? ' next' : ''}">${done ? 'Passed' : isNext ? 'Next' : open ? '' : icon('lock')}</span>
+    </a>`;
+  }).join('');
+  const strip = state.themes.slice(0, 8).map(t => ssCard(t)).join('');
+  mount(`<header class="topbar titled"><h1>Learn</h1>${topChip()}</header>
+    <div class="body">
+      ${installBanner()}
+      ${!member() ? joinCard() : ''}
+      ${carry}
+      <section class="section" aria-labelledby="pathTitle">
+        <div class="section-head"><h2 id="pathTitle">The Academy pathway</h2></div>
+        <div class="tiers" role="group" aria-label="Choose a level">
+          ${TIERS.map(t => {
+            const open = tierOpen(t.key);
+            return `<button class="tier${open ? '' : ' locked'}" data-act="tier" data-tier="${t.key}" aria-pressed="${t.key === tier}">
+              <b>${t.name}</b><span>${open ? `${tierDone(t.key)} of ${tierCount(t.key)}` : 'After ' + t.after}</span></button>`;
+          }).join('')}
+        </div>
+        <div class="list">${rows}</div>
+        <p class="small muted">Each lesson works in whatever you like to use, from a pencil to oils.</p>
+      </section>
+      <section class="section" aria-labelledby="ssTitle">
+        <div class="section-head"><h2 id="ssTitle">Side-shoots</h2><a href="#/sideshoots">See all</a></div>
+        <div class="strip">${strip}</div>
+      </section>
+      <div class="note">${icon('info')}<span><b>Courses for each medium are on their way.</b> Drawing, watercolour, pastel, acrylic and oil, six lessons each, will appear here as they're finished.</span></div>
+    </div>`, { nav: 'learn', title: 'Learn' });
+}
+function joinCard() {
+  const prices = (state.me && state.me.plan && state.me.plan.prices) || { monthly: 2.5, yearly: 25 };
+  return `<div class="join-card">
+    <h2>Join the Academy</h2>
+    <p>All ${SEQUENCE.length} lessons, every side-shoot, and 10 tutor conversations a month. £${prices.monthly.toFixed(2)} a month, or £${prices.yearly} a year.</p>
+    <div class="btn-row"><a class="btn brass small" href="#/plan">See the plan</a><a class="btn ghost-light small" href="#/sideshoots">Free side-shoot</a></div>
+  </div>`;
+}
+
+// ---------- lesson ----------
+function screenLesson(slug) {
+  const l = lessonBySlug(slug);
+  if (!l) return go('/learn');
+  const open = tierOpen(l.tier);
+  const canRead = member() || slug === 'lesson1';
+  const done = state.progress.includes(slug);
+  const s = state.tutor['lesson:' + slug];
+  let foot;
+  if (!loggedIn()) foot = `<button class="btn primary block" data-act="login-then" data-to="/lesson/${slug}">Log in to show the tutor</button>`;
+  else if (!member()) foot = `<a class="btn primary block" href="#/plan">Join to get feedback on this lesson</a>`;
+  else if (!open) foot = `<button class="btn primary block" aria-disabled="true" disabled>${icon('lock')}Opens after you finish ${esc(TIERS.find(t => t.key === l.tier).after)}</button>`;
+  else foot = `<a class="btn primary block" href="#/tutor/lesson/${slug}">${icon('camera')}${s && s.items.length ? 'Back to your conversation' : done ? 'Show the tutor again' : "I've finished: show the tutor"}</a>`;
+  const intro = (l.html.match(/<p class="brief-intro">[\s\S]*?<\/p>/) || [''])[0];
+  mount(`<div class="topbar">${backBtn('#/learn', 'Back to Learn')}<span class="crumb">${esc(lessonLine(l))}</span>${done ? '<span class="tag green">Passed</span>' : ''}</div>
+    <div class="body">
+      <div class="lesson-hero"><span class="eyebrow">Lesson ${l.number} · ${esc(l.title)}</span><h1>${esc(l.headline)}</h1></div>
+      <div class="lesson-text">${canRead ? l.html : intro}</div>
+      ${canRead ? `<a class="small" href="${ARTWAY}" target="_blank" rel="noopener">Need materials? Art kits at Artway</a>` : joinCard()}
+    </div>
+    <div class="sticky-foot"><div class="inner">${foot}</div></div>`, { title: l.title });
+}
+
+// ---------- side-shoots ----------
+function ssTag(t) {
+  if (t.free) return '<span class="tag green">Free</span>';
+  if (member() || !state.ssAccess) return '';
+  const ft = state.ssAccess.freeTheme;
+  if (ft === t.slug) return '<span class="tag navy">Your free one</span>';
+  if (ft) return `<span class="tag">${icon('lock').replace('<svg', '<svg style="width:12px;height:12px;vertical-align:-1px"')} Members</span>`;
+  return '';
+}
+function ssCard(t) {
+  return `<a class="ss-card" href="#/sideshoot/${t.slug}">
+    <span class="pic"><img src="${esc(t.image)}" alt="" loading="lazy" width="320" height="320">${ssTag(t)}</span>
+    <span class="t">${esc(t.title)}</span>
+    ${t.tagline ? `<span class="s">${esc(t.tagline)}</span>` : ''}
+  </a>`;
+}
+async function screenSideshoots(query, seq) {
+  if (!member() && !state.ssAccess) { try { await sideshootAccess('moon'); } catch (e) { /* offline: no tags */ } }
+  if (seq !== renderSeq) return;
+  const intro = member() ? 'Short, themed pieces for an afternoon, with the same tutor. Every one is included in your plan.'
+    : state.ssAccess && state.ssAccess.freeTheme ? `You've had your free side-shoot (${esc(state.ssAccess.freeThemeTitle || 'chosen')}). The rest come with the Academy plan.`
+    : 'Short, themed pieces for an afternoon, with the same tutor. Your first one is free, no card needed.';
+  mount(`<header class="topbar titled"><h1>Side-shoots</h1>${topChip()}</header>
+    <div class="body">
+      <p class="muted">${intro}</p>
+      ${GROUPS.map(([g, label]) => {
+        const list = state.themes.filter(t => (t.group || 'general') === g);
+        return list.length ? `<section class="section" aria-label="${esc(label)}"><div class="section-head"><h2>${esc(label)}</h2></div>
+          <div class="ss-grid">${list.map(ssCard).join('')}</div></section>` : '';
+      }).join('')}
+    </div>`, { nav: 'sideshoots', title: 'Side-shoots' });
+}
+async function screenSideshoot(slug, query, seq) {
+  const t = themeBySlug(slug);
+  if (!t) return go('/sideshoots');
+  let access = null;
+  try { access = await sideshootAccess(slug, true); } catch (e) { /* offline */ }
+  if (seq !== renderSeq) return;
+  const locked = access && access.mode === 'locked';
+  const s = state.tutor['sideshoot:' + slug];
+  const group = (GROUPS.find(g => g[0] === (t.group || 'general')) || [0, 'Side-shoot'])[1];
+  const foot = locked
+    ? `<a class="btn primary block" href="#/plan">Join to do this side-shoot</a><span class="small muted" style="text-align:center">Your free side-shoot was ${esc(access.freeThemeTitle || 'another one')}.</span>`
+    : `<a class="btn primary block" href="#/tutor/sideshoot/${slug}">${icon('camera')}${s && s.items.length ? 'Back to your conversation' : "I've finished: show the tutor"}</a>
+       ${access && access.mode === 'free' && !access.freeTheme ? '<span class="small muted" style="text-align:center">This will be your free side-shoot.</span>' : ''}`;
+  mount(`<div class="topbar">${backBtn('#/sideshoots', 'Back to side-shoots')}<span class="crumb">${esc(group)}</span></div>
+    <div class="body">
+      <img src="${esc(t.image)}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--line-soft)">
+      <div class="lesson-hero"><h1>${esc(t.title)}</h1>${t.tagline ? `<p class="muted">${esc(t.tagline)}</p>` : ''}</div>
+      <div class="card pad section"><span class="eyebrow">The brief</span><p>${esc(t.brief)}</p></div>
+      ${t.cues && t.cues.length ? `<div class="section"><span class="eyebrow">Ideas to start from</span><ul class="cues">${t.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+      ${t.swatches && t.swatches.length ? `<div class="section"><span class="eyebrow">Colours to try</span><div class="swatches">${t.swatches.map(p => `<span style="background:linear-gradient(90deg,${esc(p[0])},${esc(p[1] || p[0])})" title="${esc(p.join(' to '))}"></span>`).join('')}</div></div>` : ''}
+      ${t.nudge ? `<p class="quote">${esc(t.nudge)}</p>` : ''}
+      ${slug === 'christmas-card' ? `<div class="note">${icon('card')}<span><b>Turn it into cards.</b> When you're happy with it, the Card Studio prints a pack of 10 with envelopes for £17.95, including UK postage. <a href="/card-studio.html">Open the Card Studio</a></span></div>` : ''}
+      <a class="small" href="${ARTWAY}" target="_blank" rel="noopener">Need materials? Art kits at Artway</a>
+    </div>
+    <div class="sticky-foot"><div class="inner">${foot}</div></div>`, { title: t.title });
+}
+
+// ---------- tutor ----------
+function session(kind, slug) {
+  const key = kind + ':' + slug;
+  if (!state.tutor[key]) state.tutor[key] = { kind, slug, items: [], images: [], pending: null, notice: null, explanation: '', lastFeedback: null, details: null, chat: [], revisions: 0, busy: false, saved: null, passedNow: false, access: null };
+  return state.tutor[key];
+}
+function contextTitle(s) {
+  if (s.kind === 'lesson') { const l = lessonBySlug(s.slug); return l ? l.title : 'Lesson'; }
+  const t = themeBySlug(s.slug); return t ? t.title : 'Side-shoot';
+}
+function endpoints(s) {
+  return s.kind === 'lesson'
+    ? { critique: '/api/critique', detail: '/api/more-detail', revision: '/api/revision', chat: '/api/lesson-chat', key: { lesson: s.slug } }
+    : { critique: '/api/sideshoot/critique', detail: '/api/sideshoot/more-detail', revision: '/api/sideshoot/revision', chat: '/api/sideshoot/chat', key: { theme: s.slug } };
+}
+function tutorSubline(s) {
+  const title = contextTitle(s);
+  if (s.access && s.access.mode === 'seasonal') return `${title} · free for everyone`;
+  if (s.access && s.access.mode === 'free') return `${title} · your free side-shoot`;
+  const n = conversationsLeft();
+  if (n === null) return title;
+  if (n === Infinity) return `${title} · admin`;
+  const a = state.me.allowance || { left: 0, limit: 10 };
+  const credits = state.me.conversationCredits || 0;
+  return `${title} · ${a.left} of ${a.limit} left this month${credits ? ` + ${credits} extra` : ''}`;
+}
+async function screenTutor(kind, slug, query, seq) {
+  const ctx = kind === 'lesson' ? lessonBySlug(slug) : themeBySlug(slug);
+  if (!ctx) return go('/learn');
+  const s = session(kind, slug);
+  // Check access before asking for a photo, so nobody does the work and then hits a wall.
+  let block = null;
+  if (kind === 'lesson') {
+    if (!loggedIn()) block = { title: 'Log in to show the tutor', text: 'Lesson feedback is part of the Academy plan.', btn: `<button class="btn primary block" data-act="login-then" data-to="/tutor/lesson/${slug}">Log in</button>` };
+    else if (!member()) block = { title: 'Lessons come with the plan', text: 'Join the Academy for feedback on every lesson, from £2.50 a month.', btn: '<a class="btn primary block" href="#/plan">See the plan</a>' };
+    else if (!tierOpen(ctx.tier)) block = { title: 'Not quite yet', text: `${tierName(ctx.tier)} lessons open once you've finished ${TIERS.find(t => t.key === ctx.tier).after}.`, btn: '<a class="btn primary block" href="#/learn">Back to Learn</a>' };
+  } else {
+    try { s.access = await sideshootAccess(slug, true); } catch (e) { /* the server checks again anyway */ }
+    if (s.access && s.access.mode === 'locked') block = { title: 'This one comes with the plan', text: `Your free side-shoot was ${s.access.freeThemeTitle || 'another one'}. Every side-shoot is included in the Academy, from £2.50 a month.`, btn: '<a class="btn primary block" href="#/plan">See the plan</a>' };
+  }
+  if (seq !== renderSeq) return;
+  const backHref = kind === 'lesson' ? `#/lesson/${slug}` : `#/sideshoot/${slug}`;
+  mount(`<div class="topbar tutor-head">${backBtn(backHref, 'Back')}
+      <div class="who"><b>Your tutor</b><span data-subline>${esc(tutorSubline(s))}</span></div></div>
+    <h1 class="sr">Your tutor: ${esc(contextTitle(s))}</h1>
+    <div class="thread" data-thread aria-live="polite"></div>
+    <div class="composer" data-composer></div>`, { title: 'Your tutor' });
+  if (block) {
+    document.querySelector('[data-thread]').innerHTML = `<div class="empty"><h2>${esc(block.title)}</h2><p>${esc(block.text)}</p>${block.btn}</div>`;
+    document.querySelector('[data-composer]').remove();
+    return;
+  }
+  drawTutor(s, false);
+  if (s.items.length) state.scrollToEnd = true;
+}
+function fbBlock(fb, revision) {
+  return `<div class="fb"><span class="lab good">${revision ? "What's changed" : "What's working"}</span><span>${esc(fb.praise)}</span></div>
+    <div class="fb"><span class="lab try">${revision ? 'Try this next' : 'Try this'}</span><span>${esc(fb.fix)}</span></div>
+    ${fb.encouragement ? `<div class="fb"><span class="lab go">Keep going</span><span>${esc(fb.encouragement)}</span></div>` : ''}`;
+}
+function drawTutor(s, scroll = true) {
+  const thread = document.querySelector('[data-thread]');
+  const composer = document.querySelector('[data-composer]');
+  if (!thread) return;
+  const sub = document.querySelector('[data-subline]'); if (sub) sub.textContent = tutorSubline(s);
+  let html = '';
+  if (!s.items.length) {
+    html = s.pending
+      ? `<div class="preview"><img src="${s.pending.tutor}" alt="The photo you chose"></div>
+         <button class="link-btn" data-act="t-pick" style="align-self:center">Choose a different photo</button>
+         <div class="field"><label for="tExplain">Anything the tutor should know? <span style="font-weight:400">(optional)</span></label>
+         <textarea id="tExplain" rows="2" placeholder="e.g. I wanted the shadow side really dark">${esc(s.explanation)}</textarea></div>`
+      : `<button class="drop" data-act="t-pick" data-drop>${icon('camera')}<b>Add a photo of your piece</b><span>Take one now, or choose one you've already taken. Daylight and straight-on works best.</span></button>`;
+  } else {
+    html = s.items.map(it => {
+      if (it.t === 'photo') return `<div class="bubble photo"><img src="${it.src}" alt="${esc(it.label)}"><span>${esc(it.label)}</span></div>`;
+      if (it.t === 'fb') return `<div class="bubble tutor">${fbBlock(it.fb, it.revision)}</div>`;
+      if (it.t === 'detail') return `<div class="bubble tutor"><div class="fb"><span class="lab go">More detail</span><ul>${it.details.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div></div>`;
+      if (it.t === 'me') return `<div class="bubble me">${esc(it.text)}</div>`;
+      if (it.t === 'tutor') return `<div class="bubble tutor"><span style="white-space:pre-wrap">${esc(it.text)}</span></div>`;
+      if (it.t === 'sys') return `<p class="sys">${esc(it.text)}</p>`;
+      if (it.t === 'html') return it.html;
+      return '';
+    }).join('');
+  }
+  if (s.notice) html += `<p class="sys${s.notice.err ? ' err' : ''}" role="alert">${esc(s.notice.text)}${s.notice.act ? ' ' + s.notice.act : ''}</p>`;
+  if (s.busy) html += '<div class="thinking" aria-label="The tutor is looking"><i></i><i></i><i></i></div>';
+  thread.innerHTML = html;
+
+  let c = '';
+  if (!s.items.length) {
+    c = `<button class="btn primary block" data-act="t-send-photo"${s.pending && !s.busy ? '' : ' disabled'}>${s.busy ? 'Looking closely…' : 'Get feedback'}</button>`;
+  } else if (s.lastFeedback) {
+    const saveBtn = s.saved
+      ? `<a class="btn outline small" href="#/piece/${s.saved}">${icon('check')}In your portfolio</a>`
+      : `<button class="btn primary small" data-act="t-save"${s.busy ? ' disabled' : ''}>${icon('check')}Done: add to portfolio</button>`;
+    const chips = [];
+    if (!s.details && !s.busy) chips.push('<button class="chip" data-act="t-detail">Go deeper</button>');
+    if (s.kind === 'lesson' && !state.progress.includes(s.slug) && !s.busy) chips.push('<button class="chip" data-act="t-pass">Mark lesson as passed</button>');
+    if (s.kind === 'sideshoot' && s.slug === 'christmas-card') chips.push('<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="/card-studio.html">Make it into cards</a>');
+    c = `<div class="btn-row">
+        <button class="btn outline small" data-act="t-revise"${s.busy || s.revisions >= MAX_REVISIONS ? ' disabled' : ''}>${icon('camera')}${s.revisions >= MAX_REVISIONS ? 'Revisions used' : 'Revised photo'}</button>
+        ${saveBtn}
+      </div>
+      ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
+      <form class="send-row" data-form="t-chat">
+        <label class="sr" for="tReply">Reply to your tutor</label>
+        <textarea id="tReply" rows="1" placeholder="Ask or explain something…" ${s.busy ? 'disabled' : ''}></textarea>
+        <button class="send-btn" type="submit" aria-label="Send"${s.busy ? ' disabled' : ''}>${icon('send')}</button>
+      </form>`;
+  }
+  composer.innerHTML = `<div class="inner">${c}</div>`;
+  if (scroll) window.scrollTo({ top: document.body.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function currentTutorSession() {
+  const m = route().path.match(/^\/tutor\/(lesson|sideshoot)\/([a-z0-9-]+)$/);
+  return m ? session(m[1], m[2]) : null;
+}
+function tutorError(s, e) {
+  let act = '';
+  if (e.status >= 500) { s.notice = { text: "The tutor couldn't answer just now, and nothing was used up. Please try again in a moment.", err: true, act: '' }; return; }
+  if (e.status === 401) act = `<button class="link-btn" data-act="login-then" data-to="${esc(route().path)}">Log in</button>`;
+  else if (e.status === 402 && e.data && e.data.locked) act = '<a href="#/plan">See the plan</a>';
+  else if (e.status === 402 && member()) act = '<a href="#/account">Top up</a>';
+  else if (e.status === 402 || e.status === 403) act = '<a href="#/plan">See the plan</a>';
+  s.notice = { text: e.message, err: true, act };
+}
+async function tutorCall(s, fn) {
+  if (s.busy) return;
+  s.busy = true; s.notice = null; drawTutor(s);
+  try { await fn(); }
+  catch (e) { tutorError(s, e); }
+  finally {
+    s.busy = false;
+    loadMe().then(() => { if (currentTutorSession() === s) { const sub = document.querySelector('[data-subline]'); if (sub) sub.textContent = tutorSubline(s); } });
+    if (currentTutorSession() === s) drawTutor(s);
+  }
+}
+async function tutorPick(s) {
+  const file = await pickPhoto();
+  if (!file) return;
+  try { s.pending = await readPhoto(file); s.notice = null; }
+  catch (e) { toast(e.message); return; }
+  if (currentTutorSession() === s) drawTutor(s, false);
+}
+async function tutorSendPhoto(s) {
+  const ex = document.getElementById('tExplain');
+  if (ex) s.explanation = ex.value.trim().slice(0, 500);
+  if (!s.pending) return;
+  const ep = endpoints(s);
+  const photo = s.pending;
+  await tutorCall(s, async () => {
+    const fb = await api(ep.critique, { body: Object.assign({}, ep.key, { image: photo.b64, mediaType: 'image/jpeg', explanation: s.explanation }) });
+    s.images.push(photo); s.pending = null;
+    s.items.push({ t: 'photo', src: photo.tutor, label: 'Your piece' });
+    if (s.explanation) s.items.push({ t: 'me', text: s.explanation });
+    s.items.push({ t: 'fb', fb });
+    s.lastFeedback = fb; s.details = null; s.chat = [];
+  });
+}
+async function tutorRevise(s) {
+  if (s.revisions >= MAX_REVISIONS) return;
+  const file = await pickPhoto();
+  if (!file) return;
+  let photo;
+  try { photo = await readPhoto(file); } catch (e) { toast(e.message); return; }
+  const prior = s.images[s.images.length - 1];
+  const ep = endpoints(s);
+  await tutorCall(s, async () => {
+    s.items.push({ t: 'photo', src: photo.tutor, label: `Revised version ${s.revisions + 1}` });
+    try {
+      const fb = await api(ep.revision, { body: Object.assign({}, ep.key, { priorImage: prior.b64, priorMediaType: 'image/jpeg', image: photo.b64, mediaType: 'image/jpeg' }) });
+      s.images.push(photo); s.revisions += 1;
+      s.items.push({ t: 'fb', fb, revision: true });
+      s.lastFeedback = fb; s.details = null; s.chat = [];
+    } catch (e) { s.items.pop(); throw e; }
+  });
+}
+async function tutorDetail(s) {
+  const ep = endpoints(s);
+  const img = s.images[s.images.length - 1];
+  await tutorCall(s, async () => {
+    const r = await api(ep.detail, { body: Object.assign({}, ep.key, { image: img.b64, mediaType: 'image/jpeg', explanation: s.explanation, lastFeedback: s.lastFeedback }) });
+    s.details = Array.isArray(r.details) ? r.details : [String(r.details)];
+    s.items.push({ t: 'detail', details: s.details });
+  });
+}
+function chatHistory(s, text) {
+  const img = s.images[s.images.length - 1];
+  const fb = s.lastFeedback;
+  const seed = (s.kind === 'lesson' ? `Please give feedback on this piece for ${contextTitle(s)}.` : `Please give feedback on this piece for the Side Shoot "${contextTitle(s)}".`)
+    + (s.explanation ? ` The student added this note about their submission: "${s.explanation}"` : '');
+  let summary = `What's working: ${fb.praise}\nTry this: ${fb.fix}`;
+  if (fb.encouragement) summary += `\n${fb.encouragement}`;
+  if (s.details) summary += `\nMore detail: ${s.details.join(' ')}`;
+  return [
+    { role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img.b64 } }, { type: 'text', text: seed }] },
+    { role: 'assistant', content: summary },
+    ...s.chat.slice(-16),
+    { role: 'user', content: text }
+  ];
+}
+async function tutorChat(s, form) {
+  const box = form.querySelector('textarea');
+  const text = box.value.trim().slice(0, 1000);
+  if (!text) return;
+  const ep = endpoints(s);
+  const messages = chatHistory(s, text);
+  s.items.push({ t: 'me', text });
+  box.value = '';
+  await tutorCall(s, async () => {
+    try {
+      const r = await api(ep.chat, { body: Object.assign({}, ep.key, { messages }) });
+      s.chat.push({ role: 'user', content: text }, { role: 'assistant', content: r.reply });
+      s.items.push({ t: 'tutor', text: r.reply });
+    } catch (e) { s.items.pop(); setTimeout(() => { const box2 = document.getElementById('tReply'); if (box2) box2.value = text; }, 0); throw e; }
+  });
+}
+async function tutorPass(s) {
+  await tutorCall(s, async () => {
+    await api('/api/lessons/mark-passed', { body: { lesson: s.slug } });
+    if (!state.progress.includes(s.slug)) state.progress.push(s.slug);
+    state.pathwayTier = null;
+    const i = SEQUENCE.indexOf(s.slug);
+    const nextSlug = SEQUENCE[i + 1];
+    const nl = nextSlug && lessonBySlug(nextSlug);
+    if (s.slug === 'lesson6') {
+      s.items.push({ t: 'html', html: rewardHtml() });
+    } else {
+      s.items.push({ t: 'html', html: `<div class="bubble tutor"><div class="fb"><span class="lab good">Lesson passed</span><span>You've engaged honestly with the feedback. That's what passing means here, not perfection.</span></div>
+        ${nl ? `<a class="btn primary small" href="#/lesson/${nl.slug}">Next: ${esc(nl.title)}</a>` : '<span>That was the last lesson of the whole pathway. Well done.</span>'}</div>` });
+    }
+  });
+}
+function rewardHtml() {
+  return `<div class="bubble tutor" style="max-width:100%;width:100%">
+    <div class="fb"><span class="lab good">Beginner complete</span><span>Six lessons done. As a thank-you, we'd love to turn this piece into a real UAH greetings card, free, posted to whoever you choose.</span></div>
+    <form class="section" data-form="reward">
+      <div class="field"><label for="rwName">Who's it for?</label><input id="rwName" name="recipient" autocomplete="name" required></div>
+      <div class="field"><label for="rwAddr">Their address</label><textarea id="rwAddr" name="address" rows="2" autocomplete="street-address" required></textarea></div>
+      <div class="field"><label for="rwPost">Postcode</label><input id="rwPost" name="postcode" autocomplete="postal-code" required></div>
+      <div class="field"><label for="rwMsg">Message inside <span style="font-weight:400">(optional)</span></label><textarea id="rwMsg" name="message" rows="2"></textarea></div>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Send my card</button>
+    </form></div>`;
+}
+async function submitReward(form) {
+  const s = currentTutorSession(); if (!s) return;
+  const msg = form.querySelector('[data-msg]');
+  const body = { recipientName: form.recipient.value.trim(), address: form.address.value.trim(), postcode: form.postcode.value.trim(), message: form.message.value.trim() };
+  if (!body.recipientName || !body.address || !body.postcode) { msg.textContent = "Please fill in who it's for and their full address."; return; }
+  const img = s.images[s.images.length - 1];
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    await api('/api/claim-reward', { body: Object.assign(body, { image: img.b64, mediaType: 'image/jpeg' }) });
+    const i = s.items.findIndex(it => it.t === 'html' && it.html.includes('data-form="reward"'));
+    if (i >= 0) s.items[i] = { t: 'sys', text: "Claimed. We'll get your card in the post." };
+    drawTutor(s, false);
+  } catch (e) { msg.textContent = e.message; btn.disabled = false; btn.textContent = 'Send my card'; }
+}
+
+// ---------- saving to the portfolio ----------
+function saveFromTutor(s) {
+  const run = () => openSaveSheet({
+    images: s.images.slice(),
+    title: s.kind === 'lesson' ? contextTitle(s) : contextTitle(s),
+    sourceType: s.kind, sourceRef: s.slug,
+    tutorNote: s.lastFeedback ? s.lastFeedback.praise : '',
+    onSaved: (pieceId) => { s.saved = pieceId; if (currentTutorSession() === s) drawTutor(s, false); }
+  });
+  if (!loggedIn()) return askLogin('Log in to keep this piece in your portfolio. Your conversation stays here.', () => { go(route().path); setTimeout(run, 60); });
+  run();
+}
+async function openSaveSheet(opts) {
+  let pf = null;
+  try { pf = await loadPortfolio(); } catch (e) { /* new piece still works */ }
+  const pieces = pf ? pf.pieces : [];
+  const n = opts.images.length;
+  const sheet = openSheet(`
+    <div class="head"><h2>Keep it in your portfolio</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <form class="section" data-form="save">
+      <div style="display:flex;gap:12px;align-items:center">
+        <img src="${opts.images[n - 1].thumb}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:8px">
+        <span class="small muted">${n > 1 ? `Keeps all ${n} photos as versions, so you can see how it developed.` : 'Your photo is kept at full quality, with the tutor\'s note.'}</span>
+      </div>
+      <div class="field"><label for="svTitle">Title</label><input id="svTitle" name="title" maxlength="80" value="${esc(opts.title || '')}" required></div>
+      <div class="field"><label for="svMedium">What did you use?</label>
+        <select id="svMedium" name="medium"><option value="">Choose…</option>${MEDIUMS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+      ${pieces.length ? `<fieldset class="field" style="border:none;padding:0;margin:0"><legend class="lab" style="margin-bottom:6px">Where should it go?</legend>
+        <div class="opt-list">
+          <label class="opt"><input type="radio" name="target" value="new" checked><span>A new piece</span></label>
+          ${pieces.slice(0, 6).map(p => `<label class="opt"><input type="radio" name="target" value="${p.id}">${p.image ? `<img src="${esc(p.image.thumb)}" alt="">` : ''}<span>New version of <b>${esc(p.title)}</b></span></label>`).join('')}
+        </div></fieldset>` : ''}
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Keep it</button>
+    </form>`, { label: 'Keep it in your portfolio' });
+  sheet._save = opts;
+}
+async function submitSave(form) {
+  const opts = form.closest('.sheet')._save;
+  const msg = form.querySelector('[data-msg]');
+  const title = form.title.value.trim();
+  if (!title) { msg.textContent = 'Please give it a title.'; return; }
+  const target = form.target ? (form.querySelector('input[name=target]:checked') || {}).value || 'new' : 'new';
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+  const imgs = opts.images;
+  try {
+    let pieceId; let rest;
+    if (target === 'new') {
+      btn.textContent = imgs.length > 1 ? `Saving 1 of ${imgs.length}…` : 'Saving…';
+      const r = await api('/api/portfolio/pieces', { body: { image: imgs[0].full, thumb: imgs[0].thumb, title, medium: form.medium.value || undefined, sourceType: opts.sourceType, sourceRef: opts.sourceRef, tutorNote: imgs.length === 1 ? opts.tutorNote : undefined } });
+      pieceId = r.piece.id; rest = imgs.slice(1);
+    } else { pieceId = Number(target); rest = imgs; }
+    for (let i = 0; i < rest.length; i++) {
+      btn.textContent = `Saving ${imgs.length - rest.length + i + 1} of ${imgs.length}…`;
+      await api(`/api/portfolio/pieces/${pieceId}/versions`, { body: { image: rest[i].full, thumb: rest[i].thumb, tutorNote: i === rest.length - 1 ? opts.tutorNote : undefined } });
+    }
+    if (target !== 'new' && (form.medium.value || title)) {
+      try { await api(`/api/portfolio/pieces/${pieceId}`, { method: 'PATCH', body: Object.assign({ title }, form.medium.value ? { medium: form.medium.value } : {}) }); } catch (e) { /* the photos are safe */ }
+    }
+    state.portfolio = null;
+    loadMe();
+    const s = document.getElementById('sheet'); if (s) { s._onClose = null; closeSheet(); }
+    toast('Kept in your portfolio.');
+    if (opts.onSaved) opts.onSaved(pieceId);
+  } catch (e) {
+    msg.innerHTML = esc(e.message) + (e.status === 402 ? ' <a href="#/plan">See the plan</a>' : '');
+    btn.disabled = false; btn.textContent = 'Keep it';
+  }
+}
+async function uploadPiece() {
+  if (!loggedIn()) return askLogin('Log in to start your portfolio.', () => go('/portfolio'));
+  const file = await pickPhoto(); if (!file) return;
+  let photo; try { photo = await readPhoto(file); } catch (e) { toast(e.message); return; }
+  openSaveSheet({ images: [photo], title: '', sourceType: 'upload', onSaved: (id) => go('/piece/' + id) });
+}
+
+// ---------- portfolio ----------
+async function screenPortfolio(query, seq) {
+  if (!loggedIn()) {
+    mount(`<header class="topbar titled"><h1>My portfolio</h1>${topChip()}</header>
+      <div class="body"><div class="empty">${icon('grid').replace('<svg', '<svg style="width:40px;height:40px;color:var(--navy)"')}
+        <h2>Everything you make, kept in one place</h2>
+        <p>Save your pieces with every version and your tutor's notes. Private unless you choose to share.</p>
+        <a class="btn primary" href="#/login">Log in or join</a><a class="link-btn" href="#/sideshoots">Or try a free side-shoot</a></div></div>`, { nav: 'portfolio', title: 'My portfolio' });
+    return;
+  }
+  if (!state.portfolio) loading('portfolio');
+  const pf = await loadPortfolio();
+  if (seq !== renderSeq) return;
+  const pieces = pf.pieces; // newest first
+  const anyPublic = pieces.some(p => p.visibility === 'public');
+  const filter = state.filter && pf.collections.some(c => c.id === state.filter) ? state.filter : null;
+  const shown = pieces.filter(p => !filter || p.collections.includes(filter)).slice().reverse();
+  const latest = pieces[0];
+  const sourceLine = (p) => {
+    if (p.source.type === 'lesson') { const l = lessonBySlug(p.source.ref); return l ? `Lesson ${l.number}, ${tierName(l.tier)}` : 'Lesson'; }
+    if (p.source.type === 'sideshoot') { const t = themeBySlug(p.source.ref); return t ? t.title : 'Side-shoot'; }
+    return 'Your upload';
+  };
+  const mediumName = (m) => (MEDIUMS.find(x => x[0] === m) || [0, ''])[1];
+  const stages = [['Kept', pieces.length > 0], ['Shared', anyPublic], ['Featured', false], ['For sale', false], ['Shown', false]];
+  const nextIdx = stages.findIndex(st => !st[1]);
+  const nextLabel = nextIdx === 1 ? 'Next: share a piece' : nextIdx === 0 ? 'Next: keep a piece' : 'Featuring opens with the community';
+  const collThumb = (c) => { const p = pieces.find(x => x.collections.includes(c.id) && x.image); return p ? `<img class="im" src="${esc(p.image.thumb)}" alt="">` : `<span class="im">${icon('folder')}</span>`; };
+  const free = !member();
+  let body;
+  if (!pieces.length) {
+    body = `<div class="empty">${icon('image').replace('<svg', '<svg style="width:40px;height:40px;color:var(--navy)"')}
+      <h2>Your portfolio is ready</h2>
+      <p>Finish a lesson or side-shoot and tap "Done: add to portfolio". Or add a photo of something you've already made.</p>
+      <button class="btn primary" data-act="upload">${icon('plus')}Add a piece</button></div>`;
+  } else {
+    body = `
+      <section class="dark-card" aria-label="Your journey" style="gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="eyebrow">Your journey</span><span class="s" style="font-size:12.5px">${esc(nextLabel)}</span></div>
+        <div class="journey">${stages.map(([label, on], i) => `<div><span class="dot${on ? ' on' : i === nextIdx ? ' next' : ''}">${on ? icon('check') : ''}</span><span class="${on ? '' : i === nextIdx ? 'now' : 'off'}">${label}</span></div>`).join('')}</div>
+      </section>
+      <section class="section" aria-labelledby="latestT">
+        <div class="section-head"><h2 id="latestT">Latest</h2><span class="small muted">${fmtDate(latest.updatedAt || latest.createdAt, { day: 'numeric', month: 'long' })}</span></div>
+        <a class="latest" href="#/piece/${latest.id}">
+          ${latest.image ? `<img src="${esc(latest.image.thumb)}" alt="">` : ''}
+          <span class="info"><span class="t">${esc(latest.title)}</span>
+            <span class="s">${esc([mediumName(latest.medium), sourceLine(latest)].filter(Boolean).join(' · '))}</span>
+            <span class="q">${plural(latest.versions.length, 'version')}${latest.tutorNote ? ` · tutor: “${esc(latest.tutorNote)}”` : ''}</span>
+            ${latest.visibility === 'public' ? '<span class="tag green">Shared</span>' : ''}</span>
+        </a>
+      </section>
+      <section class="section" aria-labelledby="collT">
+        <div class="section-head"><h2 id="collT">Collections</h2><button class="link-btn" data-act="new-collection">New collection</button></div>
+        ${pf.collections.length ? `<div class="col-grid">${pf.collections.map(c => `<button class="col" data-act="filter" data-id="${c.id}" aria-pressed="${filter === c.id}">${collThumb(c)}<b>${esc(c.name)}</b><span>${plural(c.count, 'piece')}</span></button>`).join('')}</div>`
+          : '<p class="small muted">Group pieces however you like: by subject, by season, by medium. Open a piece to add it to one.</p>'}
+      </section>
+      <section class="section" aria-labelledby="allT">
+        <div class="section-head"><h2 id="allT">${filter ? esc((pf.collections.find(c => c.id === filter) || {}).name || 'Collection') : 'All work'}</h2>
+          ${filter ? '<button class="link-btn" data-act="filter" data-id="">Show all</button>' : '<span class="small muted">Your first piece → now</span>'}</div>
+        <div class="work-grid">${shown.map(p => `<a href="#/piece/${p.id}" aria-label="${esc(p.title)}">${p.image ? `<img src="${esc(p.image.thumb)}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>
+      </section>`;
+  }
+  const mediums = pf.stats.mediums;
+  mount(`<header class="topbar titled"><h1>My portfolio</h1><button class="icon-btn round" data-act="upload" aria-label="Add a piece">${icon('plus')}</button></header>
+    <div class="body">
+      ${pieces.length ? `<p class="small muted" style="margin-top:-8px">${plural(pieces.length, 'piece')}${mediums ? ` in ${plural(mediums, 'medium')}` : ''}${pf.stats.since ? ` · since ${fmtDate(pf.stats.since, { month: 'long', year: 'numeric' })}` : ''}</p>` : ''}
+      ${pf.storageReady === false ? `<div class="note">${icon('info')}<span><b>Picture storage isn't connected yet.</b> Saving will work once it's set up on the server.</span></div>` : ''}
+      ${free ? `<div class="note">${icon('info')}<span>Without a plan you can keep ${pf.limits.freePieces} pieces (${Math.min(pieces.length, pf.limits.freePieces)} used). <a href="#/plan">Join to keep everything.</a></span></div>` : ''}
+      ${body}
+    </div>`, { nav: 'portfolio', title: 'My portfolio' });
+}
+
+// ---------- piece ----------
+async function screenPiece(id, query, seq) {
+  if (!loggedIn()) return go('/portfolio');
+  if (!state.piece || state.piece.id !== Number(id)) loading('portfolio');
+  const [r, pf] = await Promise.all([api('/api/portfolio/pieces/' + id), loadPortfolio().catch(() => null)]);
+  if (seq !== renderSeq) return;
+  const p = r.piece;
+  const keep = state.piece && state.piece.id === p.id ? state.piece.sel : p.versions.length - 1;
+  state.piece = { id: p.id, data: p, sel: Math.min(keep, p.versions.length - 1) };
+  drawPiece(pf);
+}
+function drawPiece(pf) {
+  const p = state.piece.data; const sel = state.piece.sel;
+  const v = p.versions[sel];
+  const mediumName = (MEDIUMS.find(x => x[0] === p.medium) || [0, ''])[1];
+  let source = 'Your upload';
+  if (p.source.type === 'lesson') { const l = lessonBySlug(p.source.ref); source = l ? `Lesson ${l.number}: ${l.title}` : 'Lesson'; }
+  if (p.source.type === 'sideshoot') { const t = themeBySlug(p.source.ref); source = t ? `Side-shoot: ${t.title}` : 'Side-shoot'; }
+  const cols = (pf && pf.collections) || [];
+  mount(`<div class="topbar">${backBtn('#/portfolio', 'Back to my portfolio')}<span class="crumb">${esc(mediumName || 'Piece')}</span>
+      <button class="icon-btn" data-act="piece-more" aria-label="More options">${icon('more')}</button></div>
+    <div class="body">
+      ${v ? `<img class="piece-img" src="${esc(v.full)}" alt="${esc(p.title)}${p.versions.length > 1 ? `, version ${sel + 1} of ${p.versions.length}` : ''}">` : ''}
+      <div class="lesson-hero"><h1>${esc(p.title)}</h1>
+        <span class="small muted">${esc([mediumName, source, fmtDate(p.createdAt)].filter(Boolean).join(' · '))}</span></div>
+      ${p.versions.length > 1 || p.tutorNote ? `<section class="card pad section" aria-label="How it developed">
+        <span class="eyebrow">${p.versions.length > 1 ? 'How it developed' : 'From your tutor'}</span>
+        ${p.versions.length > 1 ? `<div class="versions">${p.versions.map((x, i) => `<button data-act="version" data-i="${i}" aria-pressed="${i === sel}" aria-label="Version ${i + 1}"><img src="${esc(x.thumb)}" alt=""></button>`).join('')}
+          <span class="small muted" style="flex-shrink:0">${plural(p.versions.length, 'version')}</span></div>` : ''}
+        ${p.tutorNote ? `<p class="quote">“${esc(p.tutorNote)}”</p>` : ''}
+      </section>` : ''}
+      <section class="list" aria-label="Sharing">
+        <div class="toggle-row"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Share this piece</b>
+          <span class="small muted">Shared pieces will appear on your public page and can be picked for the community gallery when it opens.</span></span>
+          <label class="switch"><input type="checkbox" data-change="visibility" ${p.visibility === 'public' ? 'checked' : ''} aria-label="Share this piece"><span></span></label></div>
+      </section>
+      <section class="section" aria-labelledby="pcT">
+        <div class="section-head"><h2 id="pcT" style="font-size:17px">Collections</h2><button class="link-btn" data-act="new-collection" data-piece="${p.id}">New collection</button></div>
+        ${cols.length ? `<div class="coll-chips">${cols.map(c => `<button data-act="toggle-collection" data-id="${c.id}" aria-pressed="${p.collections.includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : '<p class="small muted">No collections yet.</p>'}
+      </section>
+      <section class="section" aria-label="Take it further">
+        <span class="eyebrow">Take it further</span>
+        <div class="btn-row">
+          <button class="btn outline small" data-act="add-version">${icon('camera')}New photo</button>
+          ${v ? `<a class="btn outline small" href="${esc(v.full)}" download="${esc(p.title.replace(/[^\w\- ]+/g, '').trim() || 'piece')}.jpg">${icon('download')}Download</a>` : ''}
+        </div>
+        <a class="row card" href="/card-studio.html" style="border:1px solid var(--line);border-radius:12px">${icon('card').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Make it into cards</span><span class="sub">Design a card in the Card Studio and order a printed pack</span></span>${icon('chev', 'chev')}</a>
+      </section>
+    </div>`, { nav: 'portfolio', title: p.title });
+}
+function pieceMore() {
+  const p = state.piece.data;
+  openSheet(`<div class="head"><h2>${esc(p.title)}</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <div class="list">
+      <button class="row" data-act="edit-piece"><span class="grow"><span class="title">Edit title and medium</span></span>${icon('chev', 'chev')}</button>
+      <button class="row" data-act="add-version"><span class="grow"><span class="title">Add a new photo</span><span class="sub">Keeps the earlier ones as versions</span></span>${icon('chev', 'chev')}</button>
+      <button class="row danger" data-act="delete-piece">Delete this piece</button>
+    </div>`, { label: 'Piece options' });
+}
+function editPiece() {
+  const p = state.piece.data;
+  openSheet(`<div class="head"><h2>Edit details</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <form class="section" data-form="edit-piece">
+      <div class="field"><label for="epTitle">Title</label><input id="epTitle" name="title" maxlength="80" value="${esc(p.title)}" required></div>
+      <div class="field"><label for="epMedium">What did you use?</label><select id="epMedium" name="medium"><option value="">Not set</option>${MEDIUMS.map(([v, l]) => `<option value="${v}"${p.medium === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Save</button>
+    </form>`, { label: 'Edit details' });
+}
+async function submitEditPiece(form) {
+  const msg = form.querySelector('[data-msg]');
+  try {
+    await api('/api/portfolio/pieces/' + state.piece.id, { method: 'PATCH', body: { title: form.title.value.trim() || 'Untitled', medium: form.medium.value || null } });
+    state.portfolio = null; closeSheet(); toast('Saved.'); render();
+  } catch (e) { msg.textContent = e.message; }
+}
+function deletePiece() {
+  openSheet(`<div class="head"><h2>Delete this piece?</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p>Every version of “${esc(state.piece.data.title)}” will be removed from your portfolio. This can't be undone.</p>
+    <div class="btn-row"><button class="btn outline" data-act="close-sheet">Keep it</button><button class="btn primary" style="background:var(--rust)" data-act="confirm-delete-piece">Delete</button></div>`, { label: 'Delete this piece' });
+}
+async function addVersion() {
+  closeSheet();
+  const file = await pickPhoto(); if (!file) return;
+  let photo; try { photo = await readPhoto(file); } catch (e) { toast(e.message); return; }
+  toast('Saving the new photo…');
+  try {
+    const r = await api(`/api/portfolio/pieces/${state.piece.id}/versions`, { body: { image: photo.full, thumb: photo.thumb } });
+    state.portfolio = null; state.piece.sel = r.piece.versions.length - 1; toast('New version saved.'); render();
+  } catch (e) { toast(e.message); }
+}
+function newCollection(pieceId) {
+  openSheet(`<div class="head"><h2>New collection</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <form class="section" data-form="new-collection" data-piece="${pieceId || ''}">
+      <div class="field"><label for="ncName">Name</label><input id="ncName" name="name" maxlength="40" placeholder="e.g. Still life" required></div>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Create</button>
+    </form>`, { label: 'New collection' });
+}
+async function submitNewCollection(form) {
+  const msg = form.querySelector('[data-msg]');
+  const name = form.name.value.trim();
+  if (!name) { msg.textContent = 'Give the collection a name.'; return; }
+  try {
+    const r = await api('/api/portfolio/collections', { body: { name } });
+    const pid = form.dataset.piece;
+    if (pid && r.collection) await api(`/api/portfolio/collections/${r.collection.id}/pieces/${pid}`, { method: 'PUT', body: {} });
+    state.portfolio = null; closeSheet(); toast('Collection created.'); render();
+  } catch (e) { msg.textContent = e.message; }
+}
+
+// ---------- plan ----------
+function screenPlan() {
+  if (member()) return go('/account');
+  const prices = (state.me && state.me.plan && state.me.plan.prices) || { monthly: 2.5, yearly: 25 };
+  const choice = store.get('plan-choice') || 'yearly';
+  mount(`<div class="topbar" style="justify-content:flex-end"><a class="icon-btn" href="#/learn" aria-label="Close">${icon('close')}</a></div>
+    <div class="body" style="max-width:560px">
+      <div class="section" style="gap:8px">${state.portfolio && state.portfolio.pieces.length ? '<span class="eyebrow" style="color:var(--green)">Your work is safe in your portfolio</span>' : ''}
+        <h1 style="font-weight:400;font-size:30px;line-height:1.1;letter-spacing:-0.02em">Keep going with the whole Academy</h1></div>
+      <ul class="ticks">
+        <li>${icon('check')}<span><b>The Academy pathway</b>: all ${SEQUENCE.length} lessons, Beginner to Advanced</span></li>
+        <li>${icon('check')}<span><b>Every side-shoot</b>, with new ones as they're added</span></li>
+        <li>${icon('check')}<span><b>10 tutor conversations</b> every month, and 10 more for £2 whenever you need them</span></li>
+        <li>${icon('check')}<span><b>Your portfolio</b>: keep every piece and every version</span></li>
+        <li>${icon('check')}<span><b>New medium courses</b> as they arrive, at no extra cost</span></li>
+      </ul>
+      <div class="note">${icon('shield')}<span><b>Your portfolio is always yours.</b> If you stop, your work stays here to view and download.</span></div>
+      <form class="section" data-form="plan">
+        <fieldset style="border:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><legend class="sr">Choose how to pay</legend>
+          <label class="plan-opt"><input type="radio" name="plan" value="yearly"${choice === 'yearly' ? ' checked' : ''}><span class="grow"><b>A whole year</b><span>2 months free · cancel any time</span></span><span class="price">£${prices.yearly}</span></label>
+          <label class="plan-opt"><input type="radio" name="plan" value="monthly"${choice === 'monthly' ? ' checked' : ''}><span class="grow"><b>Monthly</b><span>Cancel any time</span></span><span class="price">£${prices.monthly.toFixed(2)}</span></label>
+        </fieldset>
+        <p class="small muted" role="alert" data-msg></p>
+        <button class="btn primary block" type="submit">Continue to payment</button>
+        <p class="small muted" style="text-align:center">Payment is handled securely by Stripe.</p>
+      </form>
+    </div>`, { title: 'Join the Academy' });
+}
+async function submitPlan(form) {
+  const plan = (form.querySelector('input[name=plan]:checked') || {}).value || 'yearly';
+  store.set('plan-choice', plan);
+  if (!loggedIn()) return askLogin('Log in or make your account first. It only takes your email.', () => go('/plan'));
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Opening payment…';
+  try {
+    const r = await api('/api/create-checkout-session', { body: { product: 'plan:' + plan, from: 'app' } });
+    location.href = r.url;
+  } catch (e) { form.querySelector('[data-msg]').textContent = e.message; btn.disabled = false; btn.textContent = 'Continue to payment'; }
+}
+
+// ---------- account ----------
+async function screenAccount(query, seq) {
+  if (!loggedIn()) return go('/login');
+  const checkout = query.get('checkout');
+  if (checkout) {
+    history.replaceState(null, '', '#/account');
+    if (checkout === 'success') {
+      toast('Thank you. Setting up your plan…');
+      for (let i = 0; i < 6 && !member(); i++) { await new Promise(r => setTimeout(r, i ? 2000 : 300)); await loadMe(); }
+      toast(member() ? 'Welcome to the Academy.' : "Payment received. Your plan will appear in a moment.");
+    } else toast('Payment cancelled. Nothing was charged.');
+    if (seq !== renderSeq) return;
+  }
+  const me = state.me;
+  const a = me.allowance || { left: 0, limit: 10, refreshesOn: null };
+  const credits = me.conversationCredits || 0;
+  let planRow;
+  if (me.isAdmin) planRow = `<div class="row"><span class="grow"><span class="title">Admin access</span><span class="sub">Everything is open on this account</span></span></div>`;
+  else if (member()) {
+    const p = me.plan;
+    const when = p.renewsOn ? fmtDate(p.renewsOn) : '';
+    planRow = `<div class="row"><span class="grow"><span class="title">UAH Academy, ${p.interval === 'yearly' ? 'yearly' : 'monthly'}</span>
+      <span class="sub">${p.cancelling ? `Ends on ${when}` : when ? `Renews on ${when}` : 'Active'}${p.status === 'past_due' ? ' · payment needs attention' : ''}</span></span>
+      <button class="link-btn" data-act="billing">Manage</button></div>`;
+  } else planRow = `<div class="row"><span class="grow"><span class="title">Not a member yet</span><span class="sub">From £2.50 a month</span></span><a class="link-btn" href="#/plan">Join</a></div>`;
+  const allowanceRow = member() && !me.isAdmin ? `<div class="row"><span class="grow"><span class="title">${a.left} of ${a.limit} tutor conversations left</span>
+      <span class="sub">${credits ? `Plus ${credits} extra from top-ups. ` : ''}${a.refreshesOn ? `This month's refresh on ${fmtDate(a.refreshesOn, { day: 'numeric', month: 'long' })}` : ''}</span></span>
+      <button class="link-btn" data-act="topup">Top up</button></div>` : '';
+  mount(`<div class="topbar">${backBtn('#/learn', 'Back')}<h1 style="font-size:24px">Account</h1></div>
+    <div class="body">
+      <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
+        <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}</section>
+      ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Add UAH Academy to your home screen</span></span>${icon('chev', 'chev')}</button></section>` : ''}
+      <section class="list" aria-label="Your work and data">
+        <a class="row" href="/api/account/export" download><span class="grow"><span class="title">Download all my work</span><span class="sub">Every picture and version, in one zip file</span></span>${icon('download', 'chev')}</a>
+        <button class="row" data-act="help"><span class="grow"><span class="title">Help and contact</span></span>${icon('chev', 'chev')}</button>
+        <button class="row danger" data-act="delete-account">Delete my account</button>
+      </section>
+      <div style="display:flex;justify-content:center;gap:18px"><button class="link-btn" data-act="logout">Log out</button></div>
+      <p class="small muted" style="text-align:center">UAH Academy app ${APP_VERSION}</p>
+    </div>`, { title: 'Account' });
+}
+async function openBilling() {
+  try { const r = await api('/api/billing-portal', { body: { from: 'app' } }); location.href = r.url; }
+  catch (e) { toast(e.message); }
+}
+async function topUp() {
+  try { const r = await api('/api/create-checkout-session', { body: { product: 'topup:10', from: 'app' } }); location.href = r.url; }
+  catch (e) { toast(e.message); }
+}
+function helpSheet() {
+  openSheet(`<div class="head"><h2>Help and contact</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p>UAH Academy is run by Ulverston Art House, a gallery and framing studio in Cumbria. We're happy to help with anything, from a lesson to your plan.</p>
+    <div class="card pad section"><b>Ulverston Art House</b><span class="muted">2–4 Brogden Street, Ulverston, Cumbria LA12 7AH</span>
+      <a href="https://ulverstonarthouse.co.uk" target="_blank" rel="noopener">ulverstonarthouse.co.uk</a></div>
+    <p class="small muted">Questions about the Academy itself are also answered on the <a href="/uah-side-shoots-gallery.html#prices">Academy page</a>.</p>`, { label: 'Help and contact' });
+}
+function deleteAccountSheet() {
+  openSheet(`<div class="head"><h2>Delete your account?</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p>This cancels your plan, and permanently removes your portfolio pictures and your account. You may want to <a href="/api/account/export" download>download your work</a> first.</p>
+    <form class="section" data-form="delete-account">
+      <div class="field"><label for="daConfirm">Type DELETE to confirm</label><input id="daConfirm" name="confirm" autocomplete="off" autocapitalize="characters"></div>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit" style="background:var(--rust)">Delete my account</button>
+    </form>`, { label: 'Delete your account' });
+}
+async function submitDeleteAccount(form) {
+  const msg = form.querySelector('[data-msg]');
+  if (form.confirm.value.trim() !== 'DELETE') { msg.textContent = 'Type DELETE in capitals to confirm.'; return; }
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Deleting…';
+  try {
+    await api('/api/account/delete', { body: { confirm: 'DELETE' } });
+    resetUser(); closeSheet(); go('/welcome'); toast('Your account has been deleted.');
+  } catch (e) { msg.textContent = e.message; btn.disabled = false; btn.textContent = 'Delete my account'; }
+}
+async function logout() {
+  try { await api('/api/auth/logout', { body: {} }); } catch (e) { /* the cookie will expire anyway */ }
+  resetUser(); go('/welcome'); toast('You are logged out.');
+}
+function resetUser() {
+  clearPrivateCaches();
+  state.me = { loggedIn: false }; state.progress = []; state.portfolio = null; state.tutor = {}; state.piece = null; state.ssAccess = null; state.pathwayTier = null; state.filter = null;
+}
+
+// ---------- community and studio ----------
+function screenCommunity() {
+  mount(`<header class="topbar titled"><h1>Community</h1>${topChip()}</header>
+    <div class="body"><div class="empty" style="padding-top:12px">${icon('people').replace('<svg', '<svg style="width:44px;height:44px;color:var(--navy)"')}
+      <h2>The community is on its way</h2>
+      <p>Soon you'll be able to share pieces from your portfolio, see what other members are making, and leave kind words.</p>
+      <p>Each month we'll pick standout pieces to show on the screens in our gallery in Ulverston.</p>
+      <p class="small">To be ready, open a piece in your portfolio and turn on <b>Share this piece</b>.</p>
+      <a class="btn primary" href="#/portfolio">Go to my portfolio</a></div></div>`, { nav: 'community', title: 'Community' });
+}
+function screenStudio() {
+  const tool = (href, ic, title, sub, ext) => `<a class="row" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon(ic).replace('<svg', '<svg style="width:24px;height:24px;color:var(--navy);flex-shrink:0"')}<span class="grow"><span class="title">${title}</span><span class="sub">${sub}</span></span>${icon('chev', 'chev')}</a>`;
+  mount(`<header class="topbar titled"><h1>Studio</h1>${topChip()}</header>
+    <div class="body">
+      <p class="muted">Tools for making, finishing and sharing your work.</p>
+      <div class="list">
+        ${tool('/card-studio.html', 'card', 'Card Studio', 'Design your own cards and order a printed pack')}
+        ${tool('/colour-companion.html', 'palette', 'Colour Companion', 'Find colours that sit well together')}
+        ${tool(ARTWAY, 'bag', 'Art kits at Artway', 'Materials for every lesson and side-shoot', true)}
+      </div>
+    </div>`, { nav: 'studio', title: 'Studio' });
+}
+
+// ---------- events ----------
+const ACTIONS = {
+  'close-sheet': () => closeSheet(),
+  reload: () => location.reload(),
+  install: () => doInstall(),
+  'dismiss-install': () => { store.set('install-dismissed', '1'); render(); },
+  tier: (el) => { state.pathwayTier = el.dataset.tier; const y = window.scrollY; screenLearn(); window.scrollTo(0, y); },
+  'login-then': (el) => { const to = el.dataset.to; askLogin('', () => { if (route().path === to) render(); else go(to); }); },
+  'login-resend': async () => {
+    try { await api('/api/auth/request-login', { body: { email: loginCtx.email, from: 'app' } }); toast('A new code is on its way.'); }
+    catch (e) { toast(e.message); }
+  },
+  'login-restart': () => { loginCtx.step = 'email'; drawLogin(); },
+  't-pick': () => { const s = currentTutorSession(); if (s) tutorPick(s); },
+  't-send-photo': () => { const s = currentTutorSession(); if (s) tutorSendPhoto(s); },
+  't-revise': () => { const s = currentTutorSession(); if (s) tutorRevise(s); },
+  't-detail': () => { const s = currentTutorSession(); if (s) tutorDetail(s); },
+  't-pass': () => { const s = currentTutorSession(); if (s) tutorPass(s); },
+  't-save': () => { const s = currentTutorSession(); if (s) saveFromTutor(s); },
+  upload: () => uploadPiece(),
+  filter: (el) => { state.filter = el.dataset.id ? Number(el.dataset.id) === state.filter ? null : Number(el.dataset.id) : null; const y = window.scrollY; render().then(() => window.scrollTo(0, y)); },
+  'new-collection': (el) => newCollection(el.dataset.piece),
+  'toggle-collection': async (el) => {
+    const cid = Number(el.dataset.id); const on = el.getAttribute('aria-pressed') !== 'true';
+    el.setAttribute('aria-pressed', String(on));
+    try {
+      await api(`/api/portfolio/collections/${cid}/pieces/${state.piece.id}`, { method: on ? 'PUT' : 'DELETE', body: {} });
+      const p = state.piece.data; p.collections = on ? [...p.collections, cid] : p.collections.filter(x => x !== cid);
+      state.portfolio = null;
+    } catch (e) { el.setAttribute('aria-pressed', String(!on)); toast(e.message); }
+  },
+  version: (el) => { state.piece.sel = Number(el.dataset.i); const y = window.scrollY; drawPiece(state.portfolio); window.scrollTo(0, y); },
+  'piece-more': () => pieceMore(),
+  'edit-piece': () => editPiece(),
+  'add-version': () => addVersion(),
+  'delete-piece': () => deletePiece(),
+  'confirm-delete-piece': async () => {
+    try { await api('/api/portfolio/pieces/' + state.piece.id, { method: 'DELETE' }); state.portfolio = null; state.piece = null; closeSheet(); toast('Piece deleted.'); go('/portfolio'); }
+    catch (e) { toast(e.message); }
+  },
+  billing: () => openBilling(),
+  topup: () => topUp(),
+  help: () => helpSheet(),
+  'delete-account': () => deleteAccountSheet(),
+  logout: () => logout()
+};
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+  const fn = ACTIONS[el.dataset.act];
+  if (!fn) return;
+  if (el.tagName !== 'A' || !el.getAttribute('href')) e.preventDefault();
+  fn(el, e);
+});
+const FORMS = {
+  'login-email': submitLoginEmail, 'login-code': submitLoginCode,
+  't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
+  reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
+  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount
+};
+document.addEventListener('submit', (e) => {
+  const f = e.target.closest('form[data-form]');
+  if (!f || !FORMS[f.dataset.form]) return;
+  e.preventDefault();
+  FORMS[f.dataset.form](f);
+});
+document.addEventListener('keydown', (e) => {
+  // Enter sends a chat message; Shift+Enter makes a new line.
+  if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'tReply') { e.preventDefault(); e.target.form.requestSubmit(); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'tReply') { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 140) + 'px'; }
+  if (e.target.id === 'tExplain') { const s = currentTutorSession(); if (s) s.explanation = e.target.value; }
+  if (e.target.id === 'loginCode' && e.target.value.replace(/\D/g, '').length === 6) e.target.form.requestSubmit();
+});
+document.addEventListener('change', async (e) => {
+  const el = e.target;
+  if (el.name === 'target' && el.form && el.form.dataset.form === 'save') {
+    // Adding to an existing piece keeps that piece's title unless it's changed here.
+    const opts = el.closest('.sheet')._save;
+    const p = el.value === 'new' ? null : (state.portfolio && state.portfolio.pieces.find(x => String(x.id) === el.value));
+    el.form.title.value = p ? p.title : (opts.title || '');
+    if (p && p.medium) el.form.medium.value = p.medium;
+    return;
+  }
+  if (el.dataset.change === 'visibility') {
+    const on = el.checked;
+    try {
+      await api('/api/portfolio/pieces/' + state.piece.id, { method: 'PATCH', body: { visibility: on ? 'public' : 'private' } });
+      state.piece.data.visibility = on ? 'public' : 'private'; state.portfolio = null;
+      toast(on ? 'This piece is shared.' : 'This piece is private again.');
+    } catch (err) { el.checked = !on; toast(err.message); }
+  }
+});
+// Drag a photo onto the tutor on a computer.
+document.addEventListener('dragover', (e) => { const d = e.target.closest && e.target.closest('[data-drop]'); if (d) { e.preventDefault(); d.classList.add('over'); } });
+document.addEventListener('dragleave', (e) => { const d = e.target.closest && e.target.closest('[data-drop]'); if (d) d.classList.remove('over'); });
+document.addEventListener('drop', async (e) => {
+  const d = e.target.closest && e.target.closest('[data-drop]');
+  if (!d) return;
+  e.preventDefault();
+  const s = currentTutorSession(); const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (!s || !f) return;
+  try { s.pending = await readPhoto(f); drawTutor(s, false); } catch (err) { toast(err.message); }
+});
+// Coming back to the app (after paying, or from another app) refreshes the account.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !loggedIn()) return;
+  const before = JSON.stringify([state.me.plan, state.me.allowance, state.me.conversationCredits]);
+  loadMe().then(() => {
+    const after = JSON.stringify([state.me.plan, state.me.allowance, state.me.conversationCredits]);
+    if (before !== after && /^\/(learn|account|plan)$/.test(route().path)) render();
+  });
+});
+
+// ---------- start ----------
+async function start() {
+  app.innerHTML = '<div class="screen"><div class="body" style="justify-content:center;align-items:center"><div class="skeleton" style="width:64px;height:64px;border-radius:16px"></div></div></div>';
+  const [lessons, themes] = await Promise.all([
+    fetch('lessons.json').then(r => r.json()),
+    fetch('sideshoots.json').then(r => r.json()),
+    loadMe()
+  ]);
+  state.lessons = lessons; state.themes = themes;
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* works without it */ });
+}
+start().catch((e) => {
+  console.error(e);
+  app.innerHTML = `<div class="screen"><div class="body"><div class="empty"><h2>UAH Academy couldn't start</h2><p>Please check your connection and try again.</p><button class="btn primary" onclick="location.reload()">Try again</button></div></div></div>`;
+});
+})();

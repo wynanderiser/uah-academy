@@ -1,0 +1,19 @@
+{
+  "id": "/app/",
+  "name": "UAH Academy",
+  "short_name": "UAH Academy",
+  "description": "Learn to paint and draw with Ulverston Art House, with a tutor who looks at your actual work, and a portfolio of everything you make.",
+  "start_url": "/app/#/learn",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141D30",
+  "theme_color": "#141D30",
+  "lang": "en-GB",
+  "categories": ["education", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
