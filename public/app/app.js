@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 const SEQUENCE = ['lesson1','lesson2','lesson3','lesson4','lesson5','lesson6','intermediate1','intermediate2','intermediate3','intermediate4','intermediate5','intermediate6','advanced1','advanced2','advanced3','advanced4','advanced5'];
 const TIERS = [
@@ -1368,7 +1368,11 @@ async function start() {
     loadMe()
   ]);
   state.lessons = lessons; state.themes = themes;
-  render();
+  // Links from the website use /app/?install to open the install steps straight away.
+  const wantsInstall = new URLSearchParams(location.search).has('install');
+  if (wantsInstall) history.replaceState(null, '', location.pathname + location.hash);
+  await render();
+  if (wantsInstall && canInstall()) setTimeout(doInstall, 500);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* works without it */ });
 }
 start().catch((e) => {
