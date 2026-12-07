@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 const SEQUENCE = ['lesson1','lesson2','lesson3','lesson4','lesson5','lesson6','intermediate1','intermediate2','intermediate3','intermediate4','intermediate5','intermediate6','advanced1','advanced2','advanced3','advanced4','advanced5'];
 const TIERS = [
@@ -208,7 +208,20 @@ document.addEventListener('keydown', (e) => {
 // ---------- install ----------
 const standalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const canInstall = () => !standalone() && (!!state.install || isIOS());
+// Always offer it outside the installed app. Chrome only allows its own install prompt
+// after a little use of the site, so until then (and in browsers without one) the
+// button explains where that browser keeps its install option.
+const canInstall = () => !standalone();
+function browserKind() {
+  const ua = navigator.userAgent;
+  if (isIOS()) return 'ios';
+  if (/Android/i.test(ua)) return /SamsungBrowser/i.test(ua) ? 'samsung' : /Firefox/i.test(ua) ? 'android-firefox' : 'android';
+  if (/Firefox\//.test(ua)) return 'firefox';
+  if (/Edg\//.test(ua)) return 'edge';
+  if (/Chrome\//.test(ua)) return 'chrome';
+  if (/Safari\//.test(ua) && /Macintosh/.test(ua)) return 'mac-safari';
+  return 'other';
+}
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.install = e; if (/^\/(learn|account)/.test(route().path)) render(); });
 window.addEventListener('appinstalled', () => { state.install = null; toast('UAH Academy is on your home screen.'); });
 async function doInstall() {
@@ -219,21 +232,30 @@ async function doInstall() {
     render();
     return;
   }
+  const share = icon('share').replace('<svg', '<svg style="width:18px;height:18px;vertical-align:-3px"');
+  const STEPS = {
+    ios: ['Add to your home screen', [`Tap the <b>Share</b> button ${share}. In Safari it's in the toolbar; in Chrome it's at the top right.`, 'Scroll down and choose <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.']],
+    android: ['Install the app', ['Tap the <b>⋮</b> menu at the top right of Chrome.', 'Choose <b>Install app</b> or <b>Add to Home screen</b>.', 'Tap <b>Install</b>.']],
+    samsung: ['Install the app', ['Tap the <b>☰</b> menu at the bottom right.', 'Choose <b>Add page to</b>, then <b>Home screen</b>.']],
+    'android-firefox': ['Install the app', ['Tap the <b>⋮</b> menu.', 'Choose <b>Add to Home screen</b> or <b>Install</b>.']],
+    chrome: ['Install the app', ['Click the <b>install icon</b> at the right-hand end of the address bar.', "If it isn't there, open the <b>⋮</b> menu, then <b>Cast, save and share</b>, then <b>Install page as app</b>."]],
+    edge: ['Install the app', ['Click the <b>app available</b> icon at the right-hand end of the address bar.', "If it isn't there, open the <b>…</b> menu, then <b>Apps</b>, then <b>Install this site as an app</b>."]],
+    'mac-safari': ['Add to your Dock', ['Open the <b>File</b> menu in Safari.', 'Choose <b>Add to Dock</b>, then click <b>Add</b>.']],
+    firefox: ['Use another browser to install', ["Firefox on computers can't install web apps. Open this page in Chrome, Edge or Safari to install it.", 'Everything also works here in Firefox, just inside the browser.']],
+    other: ['Install the app', ["Open your browser's menu and look for <b>Install</b>, <b>Add to Home screen</b> or <b>Add to Dock</b>."]]
+  };
+  const [title, steps] = STEPS[browserKind()];
   openSheet(`
-    <div class="head"><h2>Add to your home screen</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
-    <ol class="lesson-text" style="padding-left:20px;margin:0;">
-      <li>Open this page in <b>Safari</b>, if it isn't already.</li>
-      <li>Tap the <b>Share</b> button ${icon('share').replace('<svg', '<svg style="width:18px;height:18px;vertical-align:-3px"')} in the toolbar.</li>
-      <li>Scroll down and choose <b>Add to Home Screen</b>, then tap <b>Add</b>.</li>
-    </ol>
-    <p class="muted small">UAH Academy then opens from its own icon, full screen, like any other app.</p>
-    <button class="btn primary block" data-act="close-sheet">Got it</button>`, { label: 'Add to your home screen' });
+    <div class="head"><h2>${title}</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <ol class="lesson-text" style="padding-left:20px;margin:0;">${steps.map(x => `<li>${x}</li>`).join('')}</ol>
+    <p class="muted small">UAH Academy then opens from its own icon, in its own window, like any other app.</p>
+    <button class="btn primary block" data-act="close-sheet">Got it</button>`, { label: title });
 }
 function installBanner() {
   if (!canInstall() || store.get('install-dismissed')) return '';
   return `<div class="banner">
     <img src="icons/icon-192.png" alt="">
-    <div class="grow"><b>Get the app</b><span>Add UAH Academy to your home screen.</span></div>
+    <div class="grow"><b>Get the app</b><span>Open UAH Academy from its own icon.</span></div>
     <button class="btn small primary" data-act="install">Install</button>
     <button class="icon-btn" data-act="dismiss-install" aria-label="Not now">${icon('close')}</button>
   </div>`;
@@ -1146,7 +1168,7 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       <section class="list" aria-label="Your plan">${planRow}${allowanceRow}</section>
-      ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Add UAH Academy to your home screen</span></span>${icon('chev', 'chev')}</button></section>` : ''}
+      ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       <section class="list" aria-label="Your work and data">
         <a class="row" href="/api/account/export" download><span class="grow"><span class="title">Download all my work</span><span class="sub">Every picture and version, in one zip file</span></span>${icon('download', 'chev')}</a>
         <button class="row" data-act="help"><span class="grow"><span class="title">Help and contact</span></span>${icon('chev', 'chev')}</button>
