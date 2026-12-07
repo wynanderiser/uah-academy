@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 const SEQUENCE = ['lesson1','lesson2','lesson3','lesson4','lesson5','lesson6','intermediate1','intermediate2','intermediate3','intermediate4','intermediate5','intermediate6','advanced1','advanced2','advanced3','advanced4','advanced5'];
 const TIERS = [
@@ -222,7 +222,7 @@ function browserKind() {
   if (/Safari\//.test(ua) && /Macintosh/.test(ua)) return 'mac-safari';
   return 'other';
 }
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.install = e; if (/^\/(learn|account)/.test(route().path)) render(); });
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.install = e; if (/^\/(learn|account|welcome)?$/.test(route().path)) render(); });
 window.addEventListener('appinstalled', () => { state.install = null; toast('UAH Academy is on your home screen.'); });
 async function doInstall() {
   if (state.install) {
@@ -357,6 +357,7 @@ function screenWelcome() {
         <a class="btn brass block" href="#/sideshoots">Try your first side-shoot free</a>
         <a class="btn ghost-light block" href="#/login">I already have an account</a>
         <span class="fine">No card needed to start</span>
+        ${canInstall() ? `<button class="btn ghost-light block" data-act="install" style="border:none;min-height:44px;font-size:14.5px;text-decoration:underline;text-underline-offset:3px">${icon('phone')}Install the app on this device</button>` : ''}
       </div>
     </div>`, { cls: 'welcome', title: 'Welcome' });
 }
