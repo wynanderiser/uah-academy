@@ -5,8 +5,10 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
+// The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
+const FRAME_STUDIO = '/frame-studio/';
 const SEQUENCE = ['lesson1','lesson2','lesson3','lesson4','lesson5','lesson6','intermediate1','intermediate2','intermediate3','intermediate4','intermediate5','intermediate6','advanced1','advanced2','advanced3','advanced4','advanced5'];
 const TIERS = [
   { key: 'beginner', name: 'Beginner', needs: null },
@@ -829,8 +831,14 @@ async function tutorChat(s, form) {
 }
 async function tutorPass(s) {
   await tutorCall(s, async () => {
+    const before = rewards() ? rewards().level : null;
     await api('/api/lessons/mark-passed', { body: { lesson: s.slug } });
     if (!state.progress.includes(s.slug)) state.progress.push(s.slug);
+    await loadMe();
+    const r = rewards();
+    if (r && r.active && before && r.level !== before) {
+      s.items.push({ t: 'html', html: `<div class="bubble tutor"><div class="fb"><span class="lab good">You're now a ${esc(r.level)}</span><span>Finishing that course takes your framing discount at UAH to ${r.discount}% on your own artwork.</span></div><button class="btn outline small" data-act="framing">See your reward</button></div>` });
+    }
     state.pathwayTier = null;
     const i = SEQUENCE.indexOf(s.slug);
     const nextSlug = SEQUENCE[i + 1];
@@ -1064,6 +1072,7 @@ function drawPiece(pf) {
           <button class="btn outline small" data-act="add-version">${icon('camera')}New photo</button>
           ${v ? `<a class="btn outline small" href="${esc(v.full)}" download="${esc(p.title.replace(/[^\w\- ]+/g, '').trim() || 'piece')}.jpg">${icon('download')}Download</a>` : ''}
         </div>
+        <button class="row card" data-act="framing" style="border:1px solid var(--line);border-radius:12px">${icon('image').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Frame it at UAH</span><span class="sub">${rewards() && rewards().active ? `${rewards().discount}% off framing your own artwork` : 'Members get 10% off framing their own artwork'}</span></span>${icon('chev', 'chev')}</button>
         <a class="row card" href="/card-studio.html" style="border:1px solid var(--line);border-radius:12px">${icon('card').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Make it into cards</span><span class="sub">Design a card in the Card Studio and order a printed pack</span></span>${icon('chev', 'chev')}</a>
       </section>
     </div>`, { nav: 'portfolio', title: p.title });
@@ -1152,6 +1161,7 @@ function screenBeta() {
         <li>${icon('check')}<span><b>Every side-shoot</b>, with new ones as they're added</span></li>
         <li>${icon('check')}<span><b>10 tutor conversations</b> every month</span></li>
         <li>${icon('check')}<span><b>Your portfolio</b>: keep every piece and every version</span></li>
+        <li>${icon('check')}<span><b>10% off framing</b> your own artwork at UAH, rising to 20% as you finish courses</span></li>
         <li>${icon('check')}<span><b>A founder price</b> when we launch: your first year for £${b.founderYearly} instead of £25</span></li>
       </ul>
       <div class="note">${icon('chat')}<span><b>In return, we'll ask what you think</b> now and then. Honest is best: it's how we'll make it better.</span></div>
@@ -1183,6 +1193,7 @@ function screenPlan() {
         <li>${icon('check')}<span><b>10 tutor conversations</b> every month, and 10 more for £2 whenever you need them</span></li>
         <li>${icon('check')}<span><b>Your portfolio</b>: keep every piece and every version</span></li>
         <li>${icon('check')}<span><b>New medium courses</b> as they arrive, at no extra cost</span></li>
+        <li>${icon('check')}<span><b>10% off framing</b> your own artwork at UAH, rising to 20% as you finish courses</span></li>
       </ul>
       <div class="note">${icon('shield')}<span><b>Your portfolio is always yours.</b> If you stop, your work stays here to view and download.</span></div>
       <form class="section" data-form="plan">
@@ -1249,7 +1260,8 @@ async function screenAccount(query, seq) {
     <div class="body">
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}</section>
+      ${me.isAdmin ? '' : rewardsCard()}
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       <section class="list" aria-label="Your work and data">
         <a class="row" href="/api/account/export" download><span class="grow"><span class="title">Download all my work</span><span class="sub">Every picture and version, in one zip file</span></span>${icon('download', 'chev')}</a>
@@ -1278,6 +1290,48 @@ async function betaAdmin() {
       ${r.waiting.length ? `<span class="eyebrow">Waiting list</span><div class="list">${rows(r.waiting)}</div>` : ''}
       ${r.members.length ? `<button class="btn outline block" data-act="copy-beta" data-emails="${esc(r.members.map(x => x.email).join(', '))}">Copy members' emails</button>` : ''}`, { label: 'Free beta' });
   } catch (e) { toast(e.message); }
+}
+function rewards() { return (state.me && state.me.rewards) || null; }
+function rewardsCard() {
+  const r = rewards();
+  if (!r) return '';
+  if (!r.active) return `<a class="dark-card" href="#/plan" style="gap:8px"><span class="eyebrow">Members' reward</span>
+    <span class="t">10% off framing your own artwork at UAH</span>
+    <span class="s">${betaOn() ? 'Join the free beta and it starts straight away' : 'Comes with membership'}. Rising to 20% as you finish courses.</span></a>`;
+  return `<section class="dark-card" aria-label="Your framing reward" style="gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="eyebrow">Your reward · ${esc(r.level)}</span><span class="s">No limit</span></div>
+    <span class="t" style="font-size:24px">${r.discount}% off framing your own artwork at UAH</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--navy-deep);border-radius:10px;padding:10px 14px">
+      <span class="s">Member code</span><b style="font-family:var(--sans);font-size:20px;letter-spacing:0.06em;color:var(--brass-light);white-space:nowrap">${esc(r.code)}</b></div>
+    <span class="s">${r.next ? `Finish ${plural(r.next.coursesNeeded, 'more course')} to become ${esc(r.next.name)}: ${r.next.discount}% off.` : "You've reached the top level. Thank you for being part of it."} Show your code at the counter in Ulverston.</span>
+    <button class="btn ghost-light small" data-act="framing">How it works</button>
+  </section>`;
+}
+function framingSheet() {
+  const r = rewards();
+  openSheet(`<div class="head"><h2>Framing at UAH</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p>${r && r.active ? `As a ${esc(r.level)}, you get <b>${r.discount}% off framing your own artwork</b>, every time, with no limit.` : `Members get <b>10% off framing their own artwork</b>, every time, with no limit.`} Bring your piece into the shop and show your member code at the counter.</p>
+    <div class="list">${(r ? r.levels : [{ name: 'Member', discount: 10, courses: 0 }, { name: 'Maker', discount: 15, courses: 1 }, { name: 'Artist', discount: 20, courses: 2 }]).map(l => `<div class="row"><span class="grow"><span class="title">${esc(l.name)}${r && r.level === l.name && r.active ? ' · you' : ''}</span><span class="sub">${l.courses ? `After finishing ${plural(l.courses, 'course')}` : 'As a member'}</span></span><span class="end done">${l.discount}%</span></div>`).join('')}</div>
+    <div class="card pad section"><b>Ulverston Art House</b><span class="muted">2–4 Brogden Street, Ulverston, Cumbria LA12 7AH</span></div>
+    ${FRAME_STUDIO ? `<a class="btn outline block" href="${FRAME_STUDIO}">Plan a frame in the Frame Studio</a>` : ''}
+    ${r && r.active ? '' : `<a class="btn primary block" href="#/plan">${betaOn() ? 'Join the free beta' : 'Join'}</a>`}`, { label: 'Framing at UAH' });
+}
+function codeCheckSheet() {
+  openSheet(`<div class="head"><h2>Check a member code</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <form class="section" data-form="code-check">
+      <div class="field"><label for="ccCode">Member code</label><input id="ccCode" name="code" autocomplete="off" autocapitalize="characters" placeholder="UAH-XXXXXX"></div>
+      <div data-result></div>
+      <button class="btn primary block" type="submit">Check</button>
+    </form>`, { label: 'Check a member code' });
+}
+async function submitCodeCheck(form) {
+  const out = form.querySelector('[data-result]');
+  try {
+    const r = await api('/api/admin/member-code/' + encodeURIComponent(form.code.value.trim()));
+    out.innerHTML = r.active
+      ? `<div class="note" style="background:#E3EEE6">${icon('check')}<span><b>${r.discount}% off framing their own artwork.</b> ${esc(r.level)} · ${esc(r.email)}${r.coursesFinished.length ? ` · finished ${esc(r.coursesFinished.join(', '))}` : ''}</span></div>`
+      : `<div class="note">${icon('info')}<span><b>Not a current member</b> (${esc(r.email)}), so no discount right now.</span></div>`;
+  } catch (e) { out.innerHTML = `<p class="small" style="color:var(--rust)">${esc(e.message)}</p>`; }
 }
 function helpSheet() {
   openSheet(`<div class="head"><h2>Help and contact</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
@@ -1328,7 +1382,9 @@ function screenStudio() {
   mount(`<header class="topbar titled"><h1>Studio</h1>${topChip()}</header>
     <div class="body">
       <p class="muted">Tools for making, finishing and sharing your work.</p>
+      <button class="banner" data-act="framing" style="text-align:left;width:100%">${icon('image').replace('<svg', '<svg style="width:28px;height:28px;color:var(--navy);flex-shrink:0"')}<span class="grow"><b>Framing at UAH</b><span>${rewards() && rewards().active ? `${rewards().discount}% off framing your own artwork` : 'Members get 10% off framing their own artwork'}, with no limit</span></span>${icon('chev').replace('<svg', '<svg style="width:18px;height:18px;color:var(--ink-mute);flex-shrink:0"')}</button>
       <div class="list">
+        ${FRAME_STUDIO ? tool(FRAME_STUDIO, 'image', 'Frame Studio', 'Plan a frame for your work: mouldings, mounts and a preview on your wall') : ''}
         ${tool('/card-studio.html', 'card', 'Card Studio', 'Design your own cards and order a printed pack')}
         ${tool('/colour-companion.html', 'palette', 'Colour Companion', 'Find colours that sit well together')}
         ${tool(ARTWAY, 'bag', 'Art kits at Artway', 'Materials for every lesson and side-shoot', true)}
@@ -1378,6 +1434,8 @@ const ACTIONS = {
   },
   billing: () => openBilling(),
   'join-beta': (el) => joinBeta(el),
+  framing: () => framingSheet(),
+  'code-check': () => codeCheckSheet(),
   'beta-admin': () => betaAdmin(),
   'copy-beta': async (el) => { try { await navigator.clipboard.writeText(el.dataset.emails); toast('Emails copied.'); } catch (e) { toast("Couldn't copy here. Long-press to select them instead."); } },
   topup: () => topUp(),
@@ -1397,7 +1455,7 @@ const FORMS = {
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
-  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount
+  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck
 };
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('form[data-form]');
