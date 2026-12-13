@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.2.2';
+const APP_VERSION = '1.3.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -15,6 +15,17 @@ const TIERS = [
   { key: 'intermediate', name: 'Intermediate', needs: 'lesson6', after: 'Beginner' },
   { key: 'advanced', name: 'Advanced', needs: 'intermediate6', after: 'Intermediate' }
 ];
+// Medium courses sit beside the pathway: six lessons each, no prerequisite. Each one
+// appears here as it's written; its lessons are in lessons.json with tier = its key.
+const MEDIUM_COURSES = [
+  { key: 'drawing', name: 'Drawing', open: true, blurb: 'Graphite pencil, from your first marks to a finished drawing you would happily frame.',
+    kit: ['Graphite pencils: HB, 2B, 4B and 6B (a boxed set is fine)', 'A putty eraser and a sharpener', 'An A4 cartridge pad, around 120 to 150 gsm', 'One sheet of good A3 drawing paper, for lesson 6', 'A small A5 sketchbook', 'Optional: a blending stump or a stick of willow charcoal'] },
+  { key: 'watercolour', name: 'Watercolour', status: 'Being written' },
+  { key: 'pastel', name: 'Pastel', status: 'Planned' },
+  { key: 'acrylic', name: 'Acrylic', status: 'Planned' },
+  { key: 'oil', name: 'Oil', status: 'Planned' }
+];
+const courseByKey = (key) => MEDIUM_COURSES.find(c => c.key === key);
 const GROUPS = [
   ['seasonal', 'This Christmas'], ['winter', 'This winter'], ['general', 'Light and mood'], ['texture', 'Texture'], ['memory', 'Memory Lane']
 ];
@@ -63,6 +74,7 @@ const ICONS = {
   card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
   palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.6-1.3-.6-2.1 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
   bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  pencil: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
   exit: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path d="M15 8l4 4-4 4M19 12H9"/>'
 };
 const icon = (name, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -88,10 +100,10 @@ const betaOn = () => { const b = betaInfo(); return !!(b && b.open); };
 const joinLabel = () => betaOn() ? 'Join the free beta' : 'See the plan';
 const betaUntil = () => fmtDate((betaInfo() || {}).until || '2027-03-31');
 const passed = (slug) => state.progress.includes(slug) || !!(state.me && state.me.isAdmin);
-const tierOpen = (tier) => { const t = TIERS.find(x => x.key === tier); return !t.needs || passed(t.needs); };
+const tierOpen = (tier) => { const t = TIERS.find(x => x.key === tier); return !t || !t.needs || passed(t.needs); };
 const lessonBySlug = (slug) => state.lessons.find(l => l.slug === slug);
 const themeBySlug = (slug) => state.themes.find(t => t.slug === slug);
-const tierName = (key) => (TIERS.find(t => t.key === key) || {}).name || key;
+const tierName = (key) => { const t = TIERS.find(x => x.key === key); if (t) return t.name; const c = courseByKey(key); return c ? c.name + ' course' : key; };
 const tierCount = (key) => state.lessons.filter(l => l.tier === key).length;
 function conversationsLeft() {
   const me = state.me; if (!me || !me.loggedIn) return null;
@@ -327,6 +339,7 @@ const ROUTES = [
   [/^\/login$/, screenLogin],
   [/^\/learn$/, screenLearn],
   [/^\/lesson\/([a-z]+\d+)$/, screenLesson],
+  [/^\/course\/([a-z]+)$/, screenCourse],
   [/^\/sideshoots$/, screenSideshoots],
   [/^\/sideshoot\/([a-z-]+)$/, screenSideshoot],
   [/^\/tutor\/(lesson|sideshoot)\/([a-z0-9-]+)$/, screenTutor],
@@ -504,8 +517,54 @@ function screenLearn() {
         <div class="section-head"><h2 id="ssTitle">Side-shoots</h2><a href="#/sideshoots">See all</a></div>
         <div class="strip">${strip}</div>
       </section>
-      <div class="note">${icon('info')}<span><b>Courses for each medium are on their way.</b> Drawing, watercolour, pastel, acrylic and oil, six lessons each, will appear here as they're finished.</span></div>
+      <section class="section" aria-labelledby="coursesTitle">
+        <div class="section-head"><h2 id="coursesTitle">Medium courses</h2></div>
+        <div class="list">${MEDIUM_COURSES.map(courseRow).join('')}</div>
+        <p class="small muted">Six lessons each, in one medium. Take them any time, alongside the pathway.</p>
+      </section>
     </div>`, { nav: 'learn', title: 'Learn' });
+}
+function courseLessons(key) { return state.lessons.filter(l => l.tier === key).sort((a, b) => a.number - b.number); }
+function courseDone(key) { return courseLessons(key).filter(l => state.progress.includes(l.slug)).length; }
+function courseNext(key) { return courseLessons(key).find(l => !state.progress.includes(l.slug)) || null; }
+function courseRow(c) {
+  const n = courseLessons(c.key).length;
+  if (!c.open || !n) return `<div class="row locked"><span class="num-badge" aria-hidden="true">${esc(c.name[0])}</span>
+    <span class="grow"><span class="title">${esc(c.name)}</span><span class="sub">Six lessons</span></span><span class="end">${esc(c.status || 'Coming soon')}</span></div>`;
+  const done = courseDone(c.key);
+  return `<a class="row" href="#/course/${c.key}"><span class="num-badge${done === n ? ' done' : ''}" aria-hidden="true">${done === n ? icon('check') : icon('pencil')}</span>
+    <span class="grow"><span class="title">${esc(c.name)}</span><span class="sub">${done === n ? 'Finished' : done ? `${done} of ${n} lessons passed` : `${n} lessons · open now`}</span></span>
+    <span class="end${done && done < n ? ' next' : done === n ? ' done' : ''}">${done === n ? 'Passed' : done ? 'Carry on' : 'Start'}</span>${icon('chev', 'chev')}</a>`;
+}
+function screenCourse(key) {
+  const c = courseByKey(key);
+  if (!c || !c.open) return go('/learn');
+  const lessons = courseLessons(key), n = lessons.length, done = courseDone(key), next = courseNext(key);
+  const carry = next ? `<a class="dark-card" href="#/lesson/${next.slug}">
+      <span class="eyebrow">${done ? 'Carry on' : 'Start here'}</span>
+      <div style="display:flex;gap:12px;align-items:center">
+        <span class="lesson-mark" aria-hidden="true">${next.number}</span>
+        <div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="t">${esc(next.title)}</span><span class="s">${esc(next.headline)}</span></div>
+      </div>
+      <div class="progress" role="img" aria-label="${done} of ${n} lessons passed"><span style="width:${Math.round(100 * done / n)}%"></span></div>
+    </a>` : `<div class="dark-card"><span class="eyebrow">${esc(c.name)} course</span><span class="t">You've finished the course.</span><span class="s">Your finished drawing is worth framing. Members get money off framing their own work at UAH.</span></div>`;
+  const rows = lessons.map(l => {
+    const isDone = state.progress.includes(l.slug), isNext = next && next.slug === l.slug;
+    return `<a class="row" href="#/lesson/${l.slug}">
+      <span class="num-badge${isDone ? ' done' : ''}" aria-hidden="true">${isDone ? icon('check') : l.number}</span>
+      <span class="grow"><span class="title">${esc(l.title)}</span><span class="sub">${esc(l.headline)}</span></span>
+      <span class="end${isDone ? ' done' : isNext ? ' next' : ''}">${isDone ? 'Passed' : isNext ? 'Next' : ''}</span></a>`;
+  }).join('');
+  mount(`<div class="topbar">${backBtn('#/learn', 'Back to Learn')}<span class="crumb">Medium course</span></div>
+    <div class="body">
+      <div class="lesson-hero"><span class="eyebrow">${n} lessons · about 1 to 2 hours each</span><h1>${esc(c.name)}</h1><p class="muted">${esc(c.blurb)}</p></div>
+      ${!member() ? joinCard() : ''}
+      ${carry}
+      <section class="section" aria-labelledby="cLessons"><div class="section-head"><h2 id="cLessons">The lessons</h2></div><div class="list">${rows}</div></section>
+      ${c.kit ? `<section class="section" aria-labelledby="cKit"><div class="section-head"><h2 id="cKit">What you'll need</h2></div>
+        <ul class="cues">${c.kit.map(k => `<li>${esc(k)}</li>`).join('')}</ul>
+        <p class="small muted">Roughly £20 to £30 for the whole course. <a href="${ARTWAY}" target="_blank" rel="noopener">Art kits at Artway</a>, or use what you have.</p></section>` : ''}
+    </div>`, { nav: 'learn', title: c.name + ' course' });
 }
 function joinCard() {
   if (betaOn()) {
@@ -530,7 +589,7 @@ function screenLesson(slug) {
   const l = lessonBySlug(slug);
   if (!l) return go('/learn');
   const open = tierOpen(l.tier);
-  const canRead = member() || slug === 'lesson1';
+  const canRead = member() || slug === 'lesson1' || slug === 'drawing1';
   const done = state.progress.includes(slug);
   const s = state.tutor['lesson:' + slug];
   let foot;
@@ -539,7 +598,8 @@ function screenLesson(slug) {
   else if (!open) foot = `<button class="btn primary block" aria-disabled="true" disabled>${icon('lock')}Opens after you finish ${esc(TIERS.find(t => t.key === l.tier).after)}</button>`;
   else foot = `<a class="btn primary block" href="#/tutor/lesson/${slug}">${icon('camera')}${s && s.items.length ? 'Back to your conversation' : done ? 'Show the tutor again' : "I've finished: show the tutor"}</a>`;
   const intro = (l.html.match(/<p class="brief-intro">[\s\S]*?<\/p>/) || [''])[0];
-  mount(`<div class="topbar">${backBtn('#/learn', 'Back to Learn')}<span class="crumb">${esc(lessonLine(l))}</span>${done ? '<span class="tag green">Passed</span>' : ''}</div>
+  const backTo = courseByKey(l.tier) ? ['#/course/' + l.tier, 'Back to the course'] : ['#/learn', 'Back to Learn'];
+  mount(`<div class="topbar">${backBtn(backTo[0], backTo[1])}<span class="crumb">${esc(lessonLine(l))}</span>${done ? '<span class="tag green">Passed</span>' : ''}</div>
     <div class="body">
       <div class="lesson-hero"><span class="eyebrow">Lesson ${l.number} · ${esc(l.title)}</span><h1>${esc(l.headline)}</h1></div>
       <div class="lesson-text">${canRead ? l.html : intro}</div>
@@ -840,14 +900,17 @@ async function tutorPass(s) {
       s.items.push({ t: 'html', html: `<div class="bubble tutor"><div class="fb"><span class="lab good">You're now a ${esc(r.level)}</span><span>Finishing that course takes your framing discount at UAH to ${r.discount}% on your own artwork.</span></div><button class="btn outline small" data-act="framing">See your reward</button></div>` });
     }
     state.pathwayTier = null;
-    const i = SEQUENCE.indexOf(s.slug);
-    const nextSlug = SEQUENCE[i + 1];
-    const nl = nextSlug && lessonBySlug(nextSlug);
+    const cur = lessonBySlug(s.slug);
+    const course = cur && courseByKey(cur.tier);
+    let nl;
+    if (course) nl = courseLessons(course.key).find(l => l.number === cur.number + 1);
+    else { const i = SEQUENCE.indexOf(s.slug); nl = SEQUENCE[i + 1] && lessonBySlug(SEQUENCE[i + 1]); }
+    const lastWords = course ? `That was the last lesson of the ${esc(course.name)} course. Well done. Keep this one in your portfolio: it's your finished piece.` : 'That was the last lesson of the whole pathway. Well done.';
     if (s.slug === 'lesson6') {
       s.items.push({ t: 'html', html: rewardHtml() });
     } else {
       s.items.push({ t: 'html', html: `<div class="bubble tutor"><div class="fb"><span class="lab good">Lesson passed</span><span>You've engaged honestly with the feedback. That's what passing means here, not perfection.</span></div>
-        ${nl ? `<a class="btn primary small" href="#/lesson/${nl.slug}">Next: ${esc(nl.title)}</a>` : '<span>That was the last lesson of the whole pathway. Well done.</span>'}</div>` });
+        ${nl ? `<a class="btn primary small" href="#/lesson/${nl.slug}">Next: ${esc(nl.title)}</a>` : `<span>${lastWords}</span>`}</div>` });
     }
   });
 }
@@ -880,9 +943,13 @@ async function submitReward(form) {
 
 // ---------- saving to the portfolio ----------
 function saveFromTutor(s) {
+  const cl = s.kind === 'lesson' ? lessonBySlug(s.slug) : null;
+  const course = cl && courseByKey(cl.tier);
+  const last = course && cl.number === courseLessons(course.key).length;
   const run = () => openSaveSheet({
     images: s.images.slice(),
-    title: s.kind === 'lesson' ? contextTitle(s) : contextTitle(s),
+    title: last ? `${course.name} course: finished piece` : course ? `${course.name} ${cl.number}: ${cl.title}` : contextTitle(s),
+    medium: course ? course.key : '',
     sourceType: s.kind, sourceRef: s.slug,
     tutorNote: s.lastFeedback ? s.lastFeedback.praise : '',
     onSaved: (pieceId) => { s.saved = pieceId; if (currentTutorSession() === s) drawTutor(s, false); }
@@ -904,7 +971,7 @@ async function openSaveSheet(opts) {
       </div>
       <div class="field"><label for="svTitle">Title</label><input id="svTitle" name="title" maxlength="80" value="${esc(opts.title || '')}" required></div>
       <div class="field"><label for="svMedium">What did you use?</label>
-        <select id="svMedium" name="medium"><option value="">Choose…</option>${MEDIUMS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+        <select id="svMedium" name="medium"><option value="">Choose…</option>${MEDIUMS.map(([v, l]) => `<option value="${v}"${opts.medium === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
       ${pieces.length ? `<fieldset class="field" style="border:none;padding:0;margin:0"><legend class="lab" style="margin-bottom:6px">Where should it go?</legend>
         <div class="opt-list">
           <label class="opt"><input type="radio" name="target" value="new" checked><span>A new piece</span></label>
@@ -1480,6 +1547,7 @@ document.addEventListener('change', async (e) => {
     const p = el.value === 'new' ? null : (state.portfolio && state.portfolio.pieces.find(x => String(x.id) === el.value));
     el.form.title.value = p ? p.title : (opts.title || '');
     if (p && p.medium) el.form.medium.value = p.medium;
+    else if (!p && opts.medium) el.form.medium.value = opts.medium;
     return;
   }
   if (el.dataset.change === 'visibility') {

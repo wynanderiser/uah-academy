@@ -323,6 +323,58 @@ const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const MODEL = 'claude-sonnet-4-6';
 
 const LESSONS = {
+  // The Drawing course: the first medium course. It teaches graphite itself, alongside the
+  // pathway rather than inside it, and has no prerequisite.
+  drawing1: {
+    tier: 'drawing',
+    title: 'Drawing 1: Marks and Pressure',
+    scope: `1. A real range of line weight (thin and light, thick and dark, broken), not one even outline all the way round
+2. Pressure that is controlled and deliberate: marks committed rather than scratched over and over
+3. Line weight that follows the light: darker, heavier line on the side turned away from the light
+Common pitfall to watch for: using one pressure for everything. Starting light or starting bold both work. What does harm is grinding hard with a harder pencil, which dents and polishes the paper; for a deep dark, the student should reach for the 6B rather than press harder.`
+  },
+  drawing2: {
+    tier: 'drawing',
+    title: 'Drawing 2: Measuring and Proportion',
+    scope: `1. Proportions that match the object: height to width, and the size of parts such as a handle or seat
+2. Angles checked against true vertical and horizontal
+3. Light, visible construction lines that the final line sits on confidently
+Common pitfall to watch for: ellipses drawn as flat eye shapes with points at the sides. The tops and bases of mugs and jugs are rounded at the ends.`
+  },
+  drawing3: {
+    tier: 'drawing',
+    title: 'Drawing 3: Light into Tone',
+    scope: `1. A full tonal range, from untouched paper for the highlight to a true dark
+2. A consistent light direction across the form and its cast shadow
+3. Smooth transitions where the form turns gradually, and a crisper change where it turns sharply
+The five values the lesson names are highlight, light, half-tone, core shadow and cast shadow.
+Common pitfall to watch for: being too timid with the darks. Most first tonal drawings stop at a mid-grey.`
+  },
+  drawing4: {
+    tier: 'drawing',
+    title: 'Drawing 4: Texture',
+    scope: `1. Different marks for different surfaces, not one shading technique everywhere
+2. Texture that follows the form: grain wrapping round a spoon, folds turning in cloth, reflections sitting on a curved glass
+3. Restraint: enough texture to read, with quiet areas left for the eye to rest
+Common pitfall to watch for: drawing every thread and grain. Suggesting the texture and letting the viewer finish it is the aim.`
+  },
+  drawing5: {
+    tier: 'drawing',
+    title: 'Drawing 5: Quick and Alive',
+    scope: `1. The big shape and gesture put down first, before any detail
+2. Economy: a few lines doing a lot of work
+3. Progress across the timings, with the 15-minute drawing building on what the quick ones found
+This lesson is a page of timed sketches (four at 2 minutes, two at 5, one at 15). Judge it as a page of sketches: roughness and unfinished edges are expected and are not faults.
+Common pitfall to watch for: spending the 2 minutes on one perfect detail, such as an eye, instead of getting the whole thing down.`
+  },
+  drawing6: {
+    tier: 'drawing',
+    title: 'Drawing 6: The Finished Drawing',
+    scope: `1. A clear plan: the composition and the light decided before starting (a thumbnail may be included)
+2. Skills from the earlier Drawing lessons working together: varied line, measured proportion, a full tonal range, and at least two textures
+3. A finished quality: edges resolved, darks committed, nothing left by accident, signed
+This is the final piece of the Drawing course, meant to be good enough to frame.`
+  },
   lesson1: {
     tier: 'beginner',
     title: 'Lesson 1: One Object, One Light',
@@ -457,6 +509,16 @@ function getLesson(slug) {
 }
 
 function tierConstraintText(lesson) {
+  if (lesson.tier === 'drawing') {
+    return `This is a student on the DRAWING COURSE, a six-lesson course about graphite pencil itself: marks, measuring, tone, texture and speed. Anyone can take it, so treat them as a beginner with a pencil unless the work clearly shows otherwise.
+
+Stay on the craft of drawing that this lesson teaches:
+- Do not discuss personal style, artistic voice or "what were you going for". That belongs much later.
+- Do not discuss colour. Composition only where the lesson asks for it (the final lesson asks for a planned composition).
+- Do not jump ahead to skills from later Drawing lessons. Each lesson builds one skill; judge that skill.
+- Give ONE concrete fix, never more. Make it practical and about the pencil: which grade, how much pressure, where to measure, which mark to use.
+- Passing is about honest engagement with the lesson, not perfection.`;
+  }
   if (lesson.tier === 'advanced') {
     return `This is an ADVANCED-tier student, the top of the ladder. Every earlier tier deliberately withheld discussion of personal style and voice specifically so this moment would mean something — that door is now genuinely open, but it needs real care, not just permission:
 
@@ -490,7 +552,7 @@ What you must NOT do at this tier:
 }
 
 function buildLessonSystemPrompt(lesson) {
-  const tierLabel = lesson.tier === 'advanced' ? 'an ADVANCED' : (lesson.tier === 'intermediate' ? 'an INTERMEDIATE' : 'a BEGINNER');
+  const tierLabel = lesson.tier === 'drawing' ? 'a DRAWING COURSE' : lesson.tier === 'advanced' ? 'an ADVANCED' : (lesson.tier === 'intermediate' ? 'an INTERMEDIATE' : 'a BEGINNER');
   return `You are the AI feedback step for an online art course run by Ulverston Art House, a small gallery and framing studio. This specific request is for ${tierLabel}-tier student working on "${lesson.title}."
 
 ${tierConstraintText(lesson)}
@@ -509,7 +571,9 @@ Your entire response must be a single raw JSON object and nothing else — no ma
 }
 
 function buildLessonDetailPrompt(lesson) {
-  const scopeNote = lesson.tier === 'advanced'
+  const scopeNote = lesson.tier === 'drawing'
+    ? `Stay strictly within this Drawing lesson's skill, just more thoroughly: practical points about the pencil, pressure, measuring, tone or marks as the lesson asks. No personal style, no colour, nothing from later lessons.`
+    : lesson.tier === 'advanced'
     ? `Full Advanced-tier scope applies — personal voice, style, full composition and colour, presentation and exhibition-readiness are all fair game. Same discipline as always: observe recurring patterns genuinely present in the piece, never prescribe or push a style. Going deeper means more nuance on what's already open to you, not a loosening of that discipline.`
     : lesson.tier === 'intermediate'
     ? `Stay within Intermediate-tier scope — composition, colour, and perspective are fair game where relevant, but this still isn't the moment for a deep "personal voice" critique (that's Advanced-tier territory). Going deeper means more nuance on what's already open to you, not a jump to Advanced-level commentary.`
@@ -531,7 +595,9 @@ Your entire response must be a single raw JSON object and nothing else. The very
 }
 
 function buildLessonRevisionPrompt(lesson){
-  const scopeNote = lesson.tier === 'advanced'
+  const scopeNote = lesson.tier === 'drawing'
+    ? `Stay on this Drawing lesson's skill. No personal style, no colour, nothing from later lessons.`
+    : lesson.tier === 'advanced'
     ? `Full Advanced-tier scope applies — personal voice, style, and presentation are all fair game here, always observed and described rather than prescribed.`
     : lesson.tier === 'intermediate'
     ? `Composition, colour, and perspective are fair game where relevant — but this still isn't the moment for a deep "personal voice" critique (that's Advanced-tier territory).`
@@ -611,6 +677,7 @@ function tierForLesson(slug) {
   if (/^lesson\d+$/.test(slug)) return 'beginner';
   if (/^intermediate\d+$/.test(slug)) return 'intermediate';
   if (/^advanced\d+$/.test(slug)) return 'advanced';
+  if (/^drawing[1-6]$/.test(slug)) return 'drawing';
   return null;
 }
 
@@ -1437,7 +1504,8 @@ app.get('/api/auth/verify', async (req, res) => {
 const COURSES = [
   { key: 'learning-to-see', name: 'Learning to See', lessons: ['lesson1', 'lesson2', 'lesson3', 'lesson4', 'lesson5', 'lesson6'] },
   { key: 'making-pictures', name: 'Making Pictures', lessons: ['intermediate1', 'intermediate2', 'intermediate3', 'intermediate4', 'intermediate5', 'intermediate6'] },
-  { key: 'your-own-voice', name: 'Your Own Voice', lessons: ['advanced1', 'advanced2', 'advanced3', 'advanced4', 'advanced5'] }
+  { key: 'your-own-voice', name: 'Your Own Voice', lessons: ['advanced1', 'advanced2', 'advanced3', 'advanced4', 'advanced5'] },
+  { key: 'drawing', name: 'Drawing', lessons: ['drawing1', 'drawing2', 'drawing3', 'drawing4', 'drawing5', 'drawing6'] }
 ];
 const REWARD_LEVELS = [
   { name: 'Member', discount: 10, courses: 0 },
@@ -1613,7 +1681,8 @@ app.get('/api/auth/me', async (req, res) => {
 const LESSON_SEQUENCE = [
   'lesson1', 'lesson2', 'lesson3', 'lesson4', 'lesson5', 'lesson6',
   'intermediate1', 'intermediate2', 'intermediate3', 'intermediate4', 'intermediate5', 'intermediate6',
-  'advanced1', 'advanced2', 'advanced3', 'advanced4', 'advanced5'
+  'advanced1', 'advanced2', 'advanced3', 'advanced4', 'advanced5',
+  'drawing1', 'drawing2', 'drawing3', 'drawing4', 'drawing5', 'drawing6'
 ];
 
 app.get('/api/lessons/progress', async (req, res) => {
@@ -1758,7 +1827,7 @@ const ACADEMY_FACTS = `
 - It's aimed mainly at people who want to improve for their own enjoyment. Exhibiting is available at the top level, but it's always optional, never a requirement.
 - ${betaOpen() ? `The Academy is currently in a free beta: the first ${BETA.places} people to join get everything free until ${BETA.until} (31 March 2027), and there is nothing to pay for during the beta. People join the beta in the UAH Academy app (academy.ulverstonarthouse.co.uk/app) by tapping "Join the free beta"; once the places are taken there is a waiting list. After the beta, membership will be £2.50 a month or £25 a year, and beta members will be offered their first year for £${BETA.founderYearly} as a thank-you.` : `Pricing is one simple membership: £2.50 a month (cancel any time) or £25 a year (two months free). Members join in the UAH Academy app (academy.ulverstonarthouse.co.uk/app).`} Membership includes every lesson, every side-shoot, 10 tutor conversations every month, and a personal portfolio.
 - The first side-shoot is free, with real feedback, no account and no card needed. Side-shoots are short themed pieces in groups called Texture, General and Memory Lane.
-- Courses for individual mediums (drawing first, then watercolour, pastel, acrylic and oil, six lessons each) are being written and aren't available yet. The pathway lessons work in any medium the student enjoys. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
+- Medium courses, six lessons each: the Drawing course (graphite pencil: marks and pressure, measuring and proportion, light into tone, texture, quick sketching, and a finished A3 drawing) is open now, with no prerequisite, included in the plan. Watercolour is being written next; pastel, acrylic and oil are planned, with no dates yet. Finishing the Drawing course counts as a finished course for the framing discount. Drawing kit: HB, 2B, 4B and 6B pencils, a putty eraser, a sharpener, an A4 cartridge pad, one A3 sheet of good drawing paper and a small sketchbook, roughly £20 to £30. The pathway lessons work in any medium the student enjoys. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
 - Lessons are self-paced. The Beginner tier needs no experience: Lesson 1 is drawing one everyday object (an egg, apple or mug) using light and shadow.
 - A tutor conversation is one upload of the student's work plus the follow-up that comes with it (asking for more detail, or uploading a revised version). The plan includes 10 a month, refreshing on the 1st; unused ones don't carry over. ${betaOpen() ? 'During the beta, top-ups are not available.' : 'Members can top up 10 more for £2 in the app.'}
 - Every student has a portfolio that keeps their finished pieces, including how each piece developed. Their work is always theirs: they can download all of it at any time, and if they stop paying it stays viewable and downloadable. They can also delete their account and everything in it.
