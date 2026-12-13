@@ -19,8 +19,21 @@ const MONTHLY_ALLOWANCE = 10;   // tutor conversations each calendar month, on e
 const TOPUP = { name: '10 extra tutor conversations', amount: 200, credits: 10 };
 const PLAN_ACTIVE_STATUSES = ['active', 'trialing', 'past_due'];
 
+// ---- Free beta ----
+// While the beta is open there is nothing to buy: the first BETA_PLACES people to join get
+// everything a paying member gets, until BETA_UNTIL. Set BETA_MODE=off in Render to end it
+// early; payments then work exactly as before. Beta members keep their portfolio afterwards.
+const BETA = {
+  places: parseInt(process.env.BETA_PLACES || '50', 10),
+  until: process.env.BETA_UNTIL || '2027-03-31',
+  founderYearly: 15 // the thank-you offer for beta members at launch: first year £15
+};
+function betaOpen() {
+  return process.env.BETA_MODE !== 'off' && Date.now() <= Date.parse(BETA.until + 'T23:59:59Z');
+}
+
 function hasActivePlan(user) {
-  return !!user && (user.is_admin || PLAN_ACTIVE_STATUSES.includes(user.subscription_status));
+  return !!user && (user.is_admin || PLAN_ACTIVE_STATUSES.includes(user.subscription_status) || (!!user.beta_member && betaOpen()));
 }
 const thisPeriod = () => new Date().toISOString().slice(0, 7); // e.g. 2026-12, in UTC
 
@@ -255,6 +268,9 @@ async function initSchema() {
     // home-screen app keeps its own cookies, so a link opened in Mail can't log it in.
     await pool.query(`ALTER TABLE login_tokens ADD COLUMN IF NOT EXISTS code TEXT;`);
     await pool.query(`ALTER TABLE login_tokens ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_member BOOLEAN NOT NULL DEFAULT FALSE;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_joined_at TIMESTAMPTZ;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_waitlisted_at TIMESTAMPTZ;`);
     await portfolio.schema();
     console.log('Database schema ready (users, sessions, lessons, conversations, purchases, card orders, portfolios).');
   } catch (err) {
@@ -609,7 +625,7 @@ async function requireLessonAccess(req, res, next) {
     if (!tier) return res.status(400).json({ error: 'Unknown lesson.' });
     if (!user.is_admin) {
       if (!hasActivePlan(user)) {
-        return res.status(403).json({ error: 'Lessons are part of the Academy plan (from £2.50 a month). You can join from your account page.' });
+        return res.status(403).json({ error: betaOpen() ? 'Lessons are for Academy members. Join the free beta in the app to get feedback on every lesson.' : 'Lessons are part of the Academy membership (from £2.50 a month). You can join in the app.' });
       }
       const needed = TIER_PREREQUISITE[tier];
       if (needed) {
@@ -625,7 +641,9 @@ async function requireLessonAccess(req, res, next) {
   }
 }
 
-const OUT_OF_CONVERSATIONS = "You've used this month's 10 tutor conversations. They refresh on the 1st, or you can top up 10 more for £2 on your account page.";
+const outOfConversations = () => betaOpen()
+  ? "You've used this month's 10 tutor conversations. They refresh on the 1st of the month. (Top-ups aren't available during the free beta.)"
+  : "You've used this month's 10 tutor conversations. They refresh on the 1st, or you can top up 10 more for £2 in the app.";
 
 // Starts a new conversation. It comes from this month's allowance first, then from top-up
 // credits. Returns what was spent, so it can be handed back if the feedback then fails.
@@ -709,7 +727,7 @@ app.post('/api/critique', requireLessonAccess, async (req, res) => {
     const { image, mediaType, explanation, lesson: lessonSlug } = req.body;
     if (!image || !mediaType) return res.status(400).json({ error: 'Missing image.' });
     spend = await startConversation(req.user, 'lesson:' + req.body.lesson);
-    if (!spend) return res.status(402).json({ error: OUT_OF_CONVERSATIONS });
+    if (!spend) return res.status(402).json({ error: outOfConversations() });
     const lesson = getLesson(lessonSlug);
     let userText = `Please give beginner-tier feedback on this piece (${lesson.title}).`;
     if (explanation) userText += ` The student added this note about their submission: "${explanation}"`;
@@ -728,7 +746,7 @@ app.post('/api/more-detail', requireLessonAccess, async (req, res) => {
     const { image, mediaType, explanation, lastFeedback, lesson: lessonSlug } = req.body;
     if (!image || !mediaType || !lastFeedback) return res.status(400).json({ error: 'Missing data.' });
     spend = await continueConversation(req.user, 'lesson:' + req.body.lesson);
-    if (!spend) return res.status(402).json({ error: OUT_OF_CONVERSATIONS });
+    if (!spend) return res.status(402).json({ error: outOfConversations() });
     const lesson = getLesson(lessonSlug);
     let userText = `The student has already received this critique: praise="${lastFeedback.praise}", fix="${lastFeedback.fix}", encouragement="${lastFeedback.encouragement}". They've asked for more detail. Please go deeper, staying strictly within Beginner-tier scope.`;
     if (explanation) userText += ` The student's note on what they were going for: "${explanation}"`;
@@ -748,7 +766,7 @@ app.post('/api/revision', requireLessonAccess, async (req, res) => {
     const { lesson: lessonSlug, priorImage, priorMediaType, image, mediaType } = req.body;
     if (!priorImage || !priorMediaType || !image || !mediaType) return res.status(400).json({ error: 'Missing image data.' });
     spend = await continueConversation(req.user, 'lesson:' + req.body.lesson);
-    if (!spend) return res.status(402).json({ error: OUT_OF_CONVERSATIONS });
+    if (!spend) return res.status(402).json({ error: outOfConversations() });
     const lesson = getLesson(lessonSlug);
     const messages = [{ role: 'user', content: [
       { type: 'text', text: 'Earlier version:' },
@@ -787,7 +805,7 @@ app.post('/api/lesson-chat', requireLessonAccess, async (req, res) => {
     const { messages, lesson: lessonSlug } = req.body;
     if (!Array.isArray(messages) || messages.length === 0 || messages.length > 40) return res.status(400).json({ error: 'Missing conversation.' });
     spend = await continueConversation(req.user, 'lesson:' + lessonSlug);
-    if (!spend) return res.status(402).json({ error: OUT_OF_CONVERSATIONS });
+    if (!spend) return res.status(402).json({ error: outOfConversations() });
     const reply = await callClaudeMessages(buildLessonConversationPrompt(getLesson(lessonSlug)), messages, 600, false);
     res.json({ reply });
   } catch (err) {
@@ -1095,7 +1113,7 @@ function sideshootGate(isNewUpload) {
       const access = await getSideshootAccess(req, slug);
       if (access.mode === 'locked') {
         const freeTitle = SIDESHOOT_THEMES[access.freeTheme] ? SIDESHOOT_THEMES[access.freeTheme].title : 'another side-shoot';
-        return res.status(402).json({ error: `Your free side-shoot was "${freeTitle}". Every side-shoot is included in the Academy plan, from £2.50 a month.`, locked: true });
+        return res.status(402).json({ error: betaOpen() ? `Your free side-shoot was "${freeTitle}". Join the free beta to do every side-shoot.` : `Your free side-shoot was "${freeTitle}". Every side-shoot is included in the Academy membership, from £2.50 a month.`, locked: true });
       }
       if (access.mode === 'seasonal') {
         // free for everyone, but still covered by the daily limit on free feedback
@@ -1105,7 +1123,7 @@ function sideshootGate(isNewUpload) {
         const spend = isNewUpload
           ? await startConversation(access.user, 'sideshoot:' + slug)
           : await continueConversation(access.user, 'sideshoot:' + slug);
-        if (!spend) return res.status(402).json({ error: OUT_OF_CONVERSATIONS });
+        if (!spend) return res.status(402).json({ error: outOfConversations() });
         req.user = access.user;
         req.spend = spend;
         return next();
@@ -1412,6 +1430,86 @@ app.get('/api/auth/verify', async (req, res) => {
   }
 });
 
+async function betaStatus(user) {
+  const r = await pool.query(
+    `SELECT COUNT(*) FILTER (WHERE beta_member)::int AS taken,
+            COUNT(*) FILTER (WHERE beta_waitlisted_at IS NOT NULL AND NOT beta_member)::int AS waiting
+       FROM users`
+  );
+  const taken = r.rows[0].taken;
+  const out = {
+    open: betaOpen(), places: BETA.places, left: Math.max(0, BETA.places - taken), waiting: r.rows[0].waiting,
+    until: BETA.until, founderYearly: BETA.founderYearly
+  };
+  if (user) {
+    out.member = !!user.beta_member;
+    out.waitlisted = !!user.beta_waitlisted_at && !user.beta_member;
+    if (out.waitlisted) {
+      const pos = await pool.query(
+        `SELECT COUNT(*)::int AS n FROM users WHERE beta_waitlisted_at IS NOT NULL AND NOT beta_member AND beta_waitlisted_at <= $1`,
+        [user.beta_waitlisted_at]
+      );
+      out.position = pos.rows[0].n;
+    }
+  }
+  return out;
+}
+
+// Public: how many beta places are left, for the Academy page and the app.
+app.get('/api/beta', async (req, res) => {
+  try {
+    res.json(await betaStatus(await getSessionUser(req)));
+  } catch (err) {
+    console.error('beta status error:', err);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  }
+});
+
+// First come, first served: a place if one is left, otherwise the waiting list.
+app.post('/api/beta/join', async (req, res) => {
+  try {
+    const user = await getSessionUser(req);
+    if (!user) return res.status(401).json({ error: 'Please log in first.' });
+    if (!betaOpen()) return res.status(400).json({ error: 'The free beta has finished. Thank you for your interest.' });
+    let current = user;
+    if (!user.beta_member && !hasActivePlan(user)) {
+      const joined = await pool.query(
+        `UPDATE users SET beta_member = TRUE, beta_joined_at = NOW(), beta_waitlisted_at = NULL
+          WHERE id = $1 AND (SELECT COUNT(*) FROM users WHERE beta_member) < $2
+          RETURNING *`,
+        [user.id, BETA.places]
+      );
+      if (joined.rows[0]) {
+        current = joined.rows[0];
+      } else {
+        const waiting = await pool.query(
+          `UPDATE users SET beta_waitlisted_at = COALESCE(beta_waitlisted_at, NOW()) WHERE id = $1 RETURNING *`,
+          [user.id]
+        );
+        current = waiting.rows[0];
+      }
+    }
+    res.json(await betaStatus(current));
+  } catch (err) {
+    console.error('beta join error:', err);
+    res.status(500).json({ error: 'Something went wrong joining the beta. Please try again.' });
+  }
+});
+
+// For the owner: who is in the beta, and who is waiting.
+app.get('/api/admin/beta', async (req, res) => {
+  try {
+    const user = await getSessionUser(req);
+    if (!user || !user.is_admin) return res.status(403).json({ error: 'Admins only.' });
+    const members = await pool.query(`SELECT email, beta_joined_at AS since FROM users WHERE beta_member ORDER BY beta_joined_at`);
+    const waiting = await pool.query(`SELECT email, beta_waitlisted_at AS since FROM users WHERE beta_waitlisted_at IS NOT NULL AND NOT beta_member ORDER BY beta_waitlisted_at`);
+    res.json({ places: BETA.places, until: BETA.until, open: betaOpen(), members: members.rows, waiting: waiting.rows });
+  } catch (err) {
+    console.error('admin beta error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.get('/api/auth/me', async (req, res) => {
   try {
     const user = await getSessionUser(req);
@@ -1430,6 +1528,7 @@ app.get('/api/auth/me', async (req, res) => {
         cancelling: !!user.plan_cancelling,
         prices: { monthly: PLANS.monthly.amount / 100, yearly: PLANS.yearly.amount / 100 }
       },
+      beta: await betaStatus(user),
       allowance: allowanceFor(user),
       conversationCredits: user.conversation_credits || 0,
       topup: { price: TOPUP.amount / 100, credits: TOPUP.credits },
@@ -1592,11 +1691,11 @@ app.post('/api/claim-reward', async (req, res) => {
 const ACADEMY_FACTS = `
 - UAH Academy is online art tuition run by Ulverston Art House, a real gallery and framing studio at 2-4 Brogden Street, Ulverston, Cumbria.
 - It's aimed mainly at people who want to improve for their own enjoyment. Exhibiting is available at the top level, but it's always optional, never a requirement.
-- Pricing is one simple plan, the UAH Academy plan: £2.50 a month (cancel any time) or £25 a year (two months free). It includes every course, every side-shoot, the full Beginner, Intermediate and Advanced pathway, 10 tutor conversations every month, and a personal portfolio. Students join from their account page after logging in.
+- ${betaOpen() ? `The Academy is currently in a free beta: the first ${BETA.places} people to join get everything free until ${BETA.until} (31 March 2027), and there is nothing to pay for during the beta. People join the beta in the UAH Academy app (academy.ulverstonarthouse.co.uk/app) by tapping "Join the free beta"; once the places are taken there is a waiting list. After the beta, membership will be £2.50 a month or £25 a year, and beta members will be offered their first year for £${BETA.founderYearly} as a thank-you.` : `Pricing is one simple membership: £2.50 a month (cancel any time) or £25 a year (two months free). Members join in the UAH Academy app (academy.ulverstonarthouse.co.uk/app).`} Membership includes every lesson, every side-shoot, 10 tutor conversations every month, and a personal portfolio.
 - The first side-shoot is free, with real feedback, no account and no card needed. Side-shoots are short themed pieces in groups called Texture, General and Memory Lane.
-- Courses are in drawing, watercolour, pastel, acrylic and oil, six lessons each. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
+- Courses for individual mediums (drawing first, then watercolour, pastel, acrylic and oil, six lessons each) are being written and aren't available yet. The pathway lessons work in any medium the student enjoys. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
 - Lessons are self-paced. The Beginner tier needs no experience: Lesson 1 is drawing one everyday object (an egg, apple or mug) using light and shadow.
-- A tutor conversation is one upload of the student's work plus the follow-up that comes with it (asking for more detail, or uploading a revised version). The plan includes 10 a month, refreshing on the 1st; unused ones don't carry over. Members can top up 10 more for £2 from the account page.
+- A tutor conversation is one upload of the student's work plus the follow-up that comes with it (asking for more detail, or uploading a revised version). The plan includes 10 a month, refreshing on the 1st; unused ones don't carry over. ${betaOpen() ? 'During the beta, top-ups are not available.' : 'Members can top up 10 more for £2 in the app.'}
 - Every student has a portfolio that keeps their finished pieces, including how each piece developed. Their work is always theirs: they can download all of it at any time, and if they stop paying it stays viewable and downloadable. They can also delete their account and everything in it.
 - Feedback is AI-assisted: the AI looks at the student's actual photo each time and gives critique tuned to the stage of the course. The founder is personally involved at real milestones, not every submission.
 - Completing the Beginner tier earns a free greetings card of the student's own work, posted by UAH.
@@ -1617,7 +1716,7 @@ Rules:
 - Never invent or guess at anything not in the facts above — no made-up dates, no invented policies, no guessed prices. If you don't know something, say so plainly and offer to have the founder follow up directly. This is not a failure — admitting you don't know something is exactly the same honesty the course itself is built on, and should be said with the same warmth, not as an apology.
 - If asked whether you're AI, say yes, plainly and without hedging. That's not something to talk around here — the whole point of this chat is to demonstrate what the AI feedback in the course is actually like: honest and genuinely useful, not evasive.
 - Keep answers short — a few sentences, not an essay. This is a conversation, not a brochure.
-- If someone seems ready to start or asks how to buy, point them to the free side-shoot or to logging in and their account page, rather than trying to close the sale yourself.
+- If someone seems ready to start or asks how to join, point them to the free side-shoot or to the app (academy.ulverstonarthouse.co.uk/app), rather than trying to close the sale yourself.
 - If a question is genuinely outside what you know (legal, highly specific personal circumstances, anything not covered above), say so honestly and suggest the founder can help directly — offer to take their email so the founder can follow up, but never fabricate a promise about response time.`;
 
 app.post('/api/faq-chat', async (req, res) => {
@@ -1694,6 +1793,9 @@ app.post('/api/create-checkout-session', async (req, res) => {
     const key = req.body && req.body.product;
     let sessionParams;
 
+    if (betaOpen() && (key === 'plan:monthly' || key === 'plan:yearly' || key === 'topup:10')) {
+      return res.status(400).json({ error: "There's nothing to pay for during the free beta. Join the beta from the app instead." });
+    }
     if (key === 'plan:monthly' || key === 'plan:yearly') {
       if (hasActivePlan(user)) return res.status(400).json({ error: 'You already have the Academy plan. You can change it from your account page.' });
       const plan = PLANS[key.slice(5)];

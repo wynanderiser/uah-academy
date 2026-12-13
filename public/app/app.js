@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.1.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 const SEQUENCE = ['lesson1','lesson2','lesson3','lesson4','lesson5','lesson6','intermediate1','intermediate2','intermediate3','intermediate4','intermediate5','intermediate6','advanced1','advanced2','advanced3','advanced4','advanced5'];
 const TIERS = [
@@ -14,8 +14,21 @@ const TIERS = [
   { key: 'advanced', name: 'Advanced', needs: 'intermediate6', after: 'Intermediate' }
 ];
 const GROUPS = [
-  ['seasonal', 'This Christmas'], ['general', 'Light and mood'], ['texture', 'Texture'], ['memory', 'Memory Lane']
+  ['seasonal', 'This Christmas'], ['winter', 'This winter'], ['general', 'Light and mood'], ['texture', 'Texture'], ['memory', 'Memory Lane']
 ];
+// When Christmas card orders close (the server's CARD_ORDER_CUTOFF), the Christmas
+// side-shoot steps aside and Frost on Glass is featured for the winter instead.
+const WINTER_FEATURE = 'frost';
+const CHRISTMAS = 'christmas-card';
+function themeGroup(t) {
+  if (!state.christmas && t.slug === WINTER_FEATURE) return 'winter';
+  return t.group || 'general';
+}
+function visibleThemes() {
+  const list = state.themes.filter(t => state.christmas || t.slug !== CHRISTMAS);
+  const order = GROUPS.map(g => g[0]);
+  return list.slice().sort((a, b) => order.indexOf(themeGroup(a)) - order.indexOf(themeGroup(b)));
+}
 const MEDIUMS = [['drawing','Drawing'],['watercolour','Watercolour'],['pastel','Pastel'],['acrylic','Acrylic'],['oil','Oil'],['mixed','Mixed media'],['other','Something else']];
 const MAX_REVISIONS = 3;
 
@@ -62,10 +75,16 @@ const store = {
 const state = {
   me: null, progress: [], lessons: [], themes: [],
   portfolio: null, tutor: {}, ssAccess: null,
-  install: null, pathwayTier: null, filter: null, piece: null
+  install: null, pathwayTier: null, filter: null, piece: null, beta: null,
+  christmas: Date.now() <= Date.parse('2026-12-12T23:59:59Z')
 };
 const loggedIn = () => !!(state.me && state.me.loggedIn);
 const member = () => loggedIn() && !!(state.me.isAdmin || (state.me.plan && state.me.plan.active));
+// The free beta: while it's open there's nothing to buy, and "Join" means joining the beta.
+const betaInfo = () => (state.me && state.me.beta) || state.beta || null;
+const betaOn = () => { const b = betaInfo(); return !!(b && b.open); };
+const joinLabel = () => betaOn() ? 'Join the free beta' : 'See the plan';
+const betaUntil = () => fmtDate((betaInfo() || {}).until || '2027-03-31');
 const passed = (slug) => state.progress.includes(slug) || !!(state.me && state.me.isAdmin);
 const tierOpen = (tier) => { const t = TIERS.find(x => x.key === tier); return !t.needs || passed(t.needs); };
 const lessonBySlug = (slug) => state.lessons.find(l => l.slug === slug);
@@ -280,7 +299,7 @@ function focusHeading() {
 const backBtn = (href, label) => `<a class="icon-btn" href="${href}" aria-label="${esc(label)}">${icon('back')}</a>`;
 function topChip() {
   if (!loggedIn()) return `<a class="chip-link" href="#/login">Log in</a>`;
-  if (!member()) return `<a class="chip-link" href="#/plan">Join</a>`;
+  if (!member()) return `<a class="chip-link" href="#/plan">${betaOn() ? (betaInfo().waitlisted ? 'Waiting list' : 'Join the beta') : 'Join'}</a>`;
   return `<a class="chip-link" href="#/account" aria-label="${esc(leftLabel())} tutor conversations. Your account">${icon('chat')}${esc(leftLabel())}</a>`;
 }
 function loading(nav) {
@@ -356,7 +375,7 @@ function screenWelcome() {
       <div class="acts">
         <a class="btn brass block" href="#/sideshoots">Try your first side-shoot free</a>
         <a class="btn ghost-light block" href="#/login">I already have an account</a>
-        <span class="fine">No card needed to start</span>
+        ${betaOn() ? `<a class="fine" href="#/plan" style="color:#F0D58A">Free beta: ${betaInfo().left > 0 ? plural(betaInfo().left, 'place') + ' left. Join now' : 'join the waiting list'}</a>` : '<span class="fine">No card needed to start</span>'}
         ${canInstall() ? `<button class="btn ghost-light block" data-act="install" style="border:none;min-height:44px;font-size:14.5px;text-decoration:underline;text-underline-offset:3px">${icon('phone')}Install the app on this device</button>` : ''}
       </div>
     </div>`, { cls: 'welcome', title: 'Welcome' });
@@ -461,7 +480,7 @@ function screenLearn() {
       <span class="end${done ? ' done' : isNext ? ' next' : ''}">${done ? 'Passed' : isNext ? 'Next' : open ? '' : icon('lock')}</span>
     </a>`;
   }).join('');
-  const strip = state.themes.slice(0, 8).map(t => ssCard(t)).join('');
+  const strip = visibleThemes().slice(0, 8).map(t => ssCard(t)).join('');
   mount(`<header class="topbar titled"><h1>Learn</h1>${topChip()}</header>
     <div class="body">
       ${installBanner()}
@@ -487,6 +506,15 @@ function screenLearn() {
     </div>`, { nav: 'learn', title: 'Learn' });
 }
 function joinCard() {
+  if (betaOn()) {
+    const b = betaInfo();
+    if (b.waitlisted) return `<div class="join-card"><h2>You're on the beta waiting list</h2><p>You're number ${b.position} in the queue. We'll be in touch if a place opens. In the meantime, your free side-shoot is waiting.</p></div>`;
+    return `<div class="join-card">
+      <h2>${b.left > 0 ? 'Join the free beta' : 'The free beta is full'}</h2>
+      <p>${b.left > 0 ? `Every lesson, every side-shoot and 10 tutor conversations a month, free until ${esc(betaUntil())}. ${plural(b.left, 'place')} left.` : 'Every place has been taken. Join the waiting list and we\'ll be in touch if one opens.'}</p>
+      <div class="btn-row"><a class="btn brass small" href="#/plan">${b.left > 0 ? 'Join the beta' : 'Waiting list'}</a><a class="btn ghost-light small" href="#/sideshoots">Free side-shoot</a></div>
+    </div>`;
+  }
   const prices = (state.me && state.me.plan && state.me.plan.prices) || { monthly: 2.5, yearly: 25 };
   return `<div class="join-card">
     <h2>Join the Academy</h2>
@@ -505,7 +533,7 @@ function screenLesson(slug) {
   const s = state.tutor['lesson:' + slug];
   let foot;
   if (!loggedIn()) foot = `<button class="btn primary block" data-act="login-then" data-to="/lesson/${slug}">Log in to show the tutor</button>`;
-  else if (!member()) foot = `<a class="btn primary block" href="#/plan">Join to get feedback on this lesson</a>`;
+  else if (!member()) foot = `<a class="btn primary block" href="#/plan">${betaOn() ? 'Join the free beta to get feedback' : 'Join to get feedback on this lesson'}</a>`;
   else if (!open) foot = `<button class="btn primary block" aria-disabled="true" disabled>${icon('lock')}Opens after you finish ${esc(TIERS.find(t => t.key === l.tier).after)}</button>`;
   else foot = `<a class="btn primary block" href="#/tutor/lesson/${slug}">${icon('camera')}${s && s.items.length ? 'Back to your conversation' : done ? 'Show the tutor again' : "I've finished: show the tutor"}</a>`;
   const intro = (l.html.match(/<p class="brief-intro">[\s\S]*?<\/p>/) || [''])[0];
@@ -537,14 +565,14 @@ function ssCard(t) {
 async function screenSideshoots(query, seq) {
   if (!member() && !state.ssAccess) { try { await sideshootAccess('moon'); } catch (e) { /* offline: no tags */ } }
   if (seq !== renderSeq) return;
-  const intro = member() ? 'Short, themed pieces for an afternoon, with the same tutor. Every one is included in your plan.'
-    : state.ssAccess && state.ssAccess.freeTheme ? `You've had your free side-shoot (${esc(state.ssAccess.freeThemeTitle || 'chosen')}). The rest come with the Academy plan.`
+  const intro = member() ? 'Short, themed pieces for an afternoon, with the same tutor. Every one is included.'
+    : state.ssAccess && state.ssAccess.freeTheme ? `You've had your free side-shoot (${esc(state.ssAccess.freeThemeTitle || 'chosen')}). ${betaOn() ? 'Join the free beta to do them all.' : 'The rest come with the Academy membership.'}`
     : 'Short, themed pieces for an afternoon, with the same tutor. Your first one is free, no card needed.';
   mount(`<header class="topbar titled"><h1>Side-shoots</h1>${topChip()}</header>
     <div class="body">
       <p class="muted">${intro}</p>
       ${GROUPS.map(([g, label]) => {
-        const list = state.themes.filter(t => (t.group || 'general') === g);
+        const list = visibleThemes().filter(t => themeGroup(t) === g);
         return list.length ? `<section class="section" aria-label="${esc(label)}"><div class="section-head"><h2>${esc(label)}</h2></div>
           <div class="ss-grid">${list.map(ssCard).join('')}</div></section>` : '';
       }).join('')}
@@ -558,9 +586,9 @@ async function screenSideshoot(slug, query, seq) {
   if (seq !== renderSeq) return;
   const locked = access && access.mode === 'locked';
   const s = state.tutor['sideshoot:' + slug];
-  const group = (GROUPS.find(g => g[0] === (t.group || 'general')) || [0, 'Side-shoot'])[1];
+  const group = (GROUPS.find(g => g[0] === themeGroup(t)) || [0, 'Side-shoot'])[1];
   const foot = locked
-    ? `<a class="btn primary block" href="#/plan">Join to do this side-shoot</a><span class="small muted" style="text-align:center">Your free side-shoot was ${esc(access.freeThemeTitle || 'another one')}.</span>`
+    ? `<a class="btn primary block" href="#/plan">${betaOn() ? 'Join the free beta for this one' : 'Join to do this side-shoot'}</a><span class="small muted" style="text-align:center">Your free side-shoot was ${esc(access.freeThemeTitle || 'another one')}.</span>`
     : `<a class="btn primary block" href="#/tutor/sideshoot/${slug}">${icon('camera')}${s && s.items.length ? 'Back to your conversation' : "I've finished: show the tutor"}</a>
        ${access && access.mode === 'free' && !access.freeTheme ? '<span class="small muted" style="text-align:center">This will be your free side-shoot.</span>' : ''}`;
   mount(`<div class="topbar">${backBtn('#/sideshoots', 'Back to side-shoots')}<span class="crumb">${esc(group)}</span></div>
@@ -571,7 +599,9 @@ async function screenSideshoot(slug, query, seq) {
       ${t.cues && t.cues.length ? `<div class="section"><span class="eyebrow">Ideas to start from</span><ul class="cues">${t.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
       ${t.swatches && t.swatches.length ? `<div class="section"><span class="eyebrow">Colours to try</span><div class="swatches">${t.swatches.map(p => `<span style="background:linear-gradient(90deg,${esc(p[0])},${esc(p[1] || p[0])})" title="${esc(p.join(' to '))}"></span>`).join('')}</div></div>` : ''}
       ${t.nudge ? `<p class="quote">${esc(t.nudge)}</p>` : ''}
-      ${slug === 'christmas-card' ? `<div class="note">${icon('card')}<span><b>Turn it into cards.</b> When you're happy with it, the Card Studio prints a pack of 10 with envelopes for £17.95, including UK postage. <a href="/card-studio.html">Open the Card Studio</a></span></div>` : ''}
+      ${slug === CHRISTMAS ? (state.christmas
+        ? `<div class="note">${icon('card')}<span><b>Turn it into cards.</b> When you're happy with it, the Card Studio prints a pack of 10 with envelopes for £17.95, including UK postage. <a href="/card-studio.html">Open the Card Studio</a></span></div>`
+        : `<div class="note">${icon('info')}<span><b>Card orders for this Christmas have closed.</b> You can still paint a design and get feedback on it.</span></div>`) : ''}
       <a class="small" href="${ARTWAY}" target="_blank" rel="noopener">Need materials? Art kits at Artway</a>
     </div>
     <div class="sticky-foot"><div class="inner">${foot}</div></div>`, { title: t.title });
@@ -610,12 +640,14 @@ async function screenTutor(kind, slug, query, seq) {
   // Check access before asking for a photo, so nobody does the work and then hits a wall.
   let block = null;
   if (kind === 'lesson') {
-    if (!loggedIn()) block = { title: 'Log in to show the tutor', text: 'Lesson feedback is part of the Academy plan.', btn: `<button class="btn primary block" data-act="login-then" data-to="/tutor/lesson/${slug}">Log in</button>` };
-    else if (!member()) block = { title: 'Lessons come with the plan', text: 'Join the Academy for feedback on every lesson, from £2.50 a month.', btn: '<a class="btn primary block" href="#/plan">See the plan</a>' };
+    if (!loggedIn()) block = { title: 'Log in to show the tutor', text: betaOn() ? 'Lesson feedback is for Academy members, and it\'s free during the beta.' : 'Lesson feedback is part of the Academy membership.', btn: `<button class="btn primary block" data-act="login-then" data-to="/tutor/lesson/${slug}">Log in</button>` };
+    else if (!member()) block = betaOn()
+      ? { title: 'Lessons are for members', text: `Join the free beta for feedback on every lesson, free until ${betaUntil()}.`, btn: '<a class="btn primary block" href="#/plan">Join the free beta</a>' }
+      : { title: 'Lessons come with membership', text: 'Join the Academy for feedback on every lesson, from £2.50 a month.', btn: '<a class="btn primary block" href="#/plan">See the plan</a>' };
     else if (!tierOpen(ctx.tier)) block = { title: 'Not quite yet', text: `${tierName(ctx.tier)} lessons open once you've finished ${TIERS.find(t => t.key === ctx.tier).after}.`, btn: '<a class="btn primary block" href="#/learn">Back to Learn</a>' };
   } else {
     try { s.access = await sideshootAccess(slug, true); } catch (e) { /* the server checks again anyway */ }
-    if (s.access && s.access.mode === 'locked') block = { title: 'This one comes with the plan', text: `Your free side-shoot was ${s.access.freeThemeTitle || 'another one'}. Every side-shoot is included in the Academy, from £2.50 a month.`, btn: '<a class="btn primary block" href="#/plan">See the plan</a>' };
+    if (s.access && s.access.mode === 'locked') block = { title: 'This one comes with the plan', text: `Your free side-shoot was ${s.access.freeThemeTitle || 'another one'}. ${betaOn() ? 'Join the free beta to do every side-shoot.' : 'Every side-shoot is included in the Academy, from £2.50 a month.'}`, btn: `<a class="btn primary block" href="#/plan">${joinLabel()}</a>` };
   }
   if (seq !== renderSeq) return;
   const backHref = kind === 'lesson' ? `#/lesson/${slug}` : `#/sideshoot/${slug}`;
@@ -676,7 +708,7 @@ function drawTutor(s, scroll = true) {
     const chips = [];
     if (!s.details && !s.busy) chips.push('<button class="chip" data-act="t-detail">Go deeper</button>');
     if (s.kind === 'lesson' && !state.progress.includes(s.slug) && !s.busy) chips.push('<button class="chip" data-act="t-pass">Mark lesson as passed</button>');
-    if (s.kind === 'sideshoot' && s.slug === 'christmas-card') chips.push('<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="/card-studio.html">Make it into cards</a>');
+    if (s.kind === 'sideshoot' && s.slug === CHRISTMAS && state.christmas) chips.push('<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" href="/card-studio.html">Make it into cards</a>');
     c = `<div class="btn-row">
         <button class="btn outline small" data-act="t-revise"${s.busy || s.revisions >= MAX_REVISIONS ? ' disabled' : ''}>${icon('camera')}${s.revisions >= MAX_REVISIONS ? 'Revisions used' : 'Revised photo'}</button>
         ${saveBtn}
@@ -699,9 +731,9 @@ function tutorError(s, e) {
   let act = '';
   if (e.status >= 500) { s.notice = { text: "The tutor couldn't answer just now, and nothing was used up. Please try again in a moment.", err: true, act: '' }; return; }
   if (e.status === 401) act = `<button class="link-btn" data-act="login-then" data-to="${esc(route().path)}">Log in</button>`;
-  else if (e.status === 402 && e.data && e.data.locked) act = '<a href="#/plan">See the plan</a>';
-  else if (e.status === 402 && member()) act = '<a href="#/account">Top up</a>';
-  else if (e.status === 402 || e.status === 403) act = '<a href="#/plan">See the plan</a>';
+  else if (e.status === 402 && e.data && e.data.locked) act = `<a href="#/plan">${joinLabel()}</a>`;
+  else if (e.status === 402 && member()) act = betaOn() ? '' : '<a href="#/account">Top up</a>';
+  else if (e.status === 402 || e.status === 403) act = `<a href="#/plan">${joinLabel()}</a>`;
   s.notice = { text: e.message, err: true, act };
 }
 async function tutorCall(s, fn) {
@@ -903,7 +935,7 @@ async function submitSave(form) {
     toast('Kept in your portfolio.');
     if (opts.onSaved) opts.onSaved(pieceId);
   } catch (e) {
-    msg.innerHTML = esc(e.message) + (e.status === 402 ? ' <a href="#/plan">See the plan</a>' : '');
+    msg.innerHTML = esc(e.message) + (e.status === 402 ? ` <a href="#/plan">${joinLabel()}</a>` : '');
     btn.disabled = false; btn.textContent = 'Keep it';
   }
 }
@@ -981,7 +1013,7 @@ async function screenPortfolio(query, seq) {
     <div class="body">
       ${pieces.length ? `<p class="small muted" style="margin-top:-8px">${plural(pieces.length, 'piece')}${mediums ? ` in ${plural(mediums, 'medium')}` : ''}${pf.stats.since ? ` · since ${fmtDate(pf.stats.since, { month: 'long', year: 'numeric' })}` : ''}</p>` : ''}
       ${pf.storageReady === false ? `<div class="note">${icon('info')}<span><b>Picture storage isn't connected yet.</b> Saving will work once it's set up on the server.</span></div>` : ''}
-      ${free ? `<div class="note">${icon('info')}<span>Without a plan you can keep ${pf.limits.freePieces} pieces (${Math.min(pieces.length, pf.limits.freePieces)} used). <a href="#/plan">Join to keep everything.</a></span></div>` : ''}
+      ${free ? `<div class="note">${icon('info')}<span>Without ${betaOn() ? 'joining the beta' : 'a membership'} you can keep ${pf.limits.freePieces} pieces (${Math.min(pieces.length, pf.limits.freePieces)} used). <a href="#/plan">${betaOn() ? 'Join the free beta' : 'Join'} to keep everything.</a></span></div>` : ''}
       ${body}
     </div>`, { nav: 'portfolio', title: 'My portfolio' });
 }
@@ -1098,7 +1130,46 @@ async function submitNewCollection(form) {
 }
 
 // ---------- plan ----------
+function screenBeta() {
+  const b = betaInfo();
+  const full = b.left <= 0;
+  let action;
+  if (loggedIn() && b.member) action = `<a class="btn primary block" href="#/learn">You're in. Start learning</a>`;
+  else if (loggedIn() && b.waitlisted) action = `<div class="note">${icon('info')}<span><b>You're number ${b.position} on the waiting list.</b> We'll be in touch if a place opens.</span></div>`;
+  else action = `<button class="btn primary block" data-act="join-beta">${full ? 'Join the waiting list' : 'Join the free beta'}</button>
+    <p class="small muted" style="text-align:center">${loggedIn() ? 'No card, nothing to pay.' : "No card, nothing to pay. You'll make an account with just your email."}</p>`;
+  mount(`<div class="topbar" style="justify-content:flex-end"><a class="icon-btn" href="#/learn" aria-label="Close">${icon('close')}</a></div>
+    <div class="body" style="max-width:560px">
+      <div class="section" style="gap:8px"><span class="eyebrow" style="color:var(--oxblood)">Free beta · ${b.places} places</span>
+        <h1 style="font-weight:400;font-size:30px;line-height:1.1;letter-spacing:-0.02em">${full ? 'The free beta is full' : `Be one of the first ${b.places}`}</h1>
+        <p class="muted">Help us shape UAH Academy. Beta members get everything, free, until ${esc(betaUntil())}.</p></div>
+      <div class="card pad section" aria-label="Places left">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:var(--serif);font-size:26px">${b.left}</b><span class="small muted">of ${b.places} places left</span></div>
+        <div class="progress" style="background:var(--line-soft)" role="img" aria-label="${b.places - b.left} of ${b.places} places taken"><span style="width:${Math.round(100 * (b.places - b.left) / b.places)}%"></span></div>
+      </div>
+      <ul class="ticks">
+        <li>${icon('check')}<span><b>Every lesson</b>, Beginner to Advanced</span></li>
+        <li>${icon('check')}<span><b>Every side-shoot</b>, with new ones as they're added</span></li>
+        <li>${icon('check')}<span><b>10 tutor conversations</b> every month</span></li>
+        <li>${icon('check')}<span><b>Your portfolio</b>: keep every piece and every version</span></li>
+        <li>${icon('check')}<span><b>A founder price</b> when we launch: your first year for £${b.founderYearly} instead of £25</span></li>
+      </ul>
+      <div class="note">${icon('chat')}<span><b>In return, we'll ask what you think</b> now and then. Honest is best: it's how we'll make it better.</span></div>
+      <div class="section">${action}</div>
+    </div>`, { title: 'Join the free beta' });
+}
+async function joinBeta(btn) {
+  if (!loggedIn()) return askLogin('Make your account or log in with your email. Then you\'re straight in.', () => { go('/plan'); setTimeout(() => joinBeta(), 300); });
+  if (btn) { btn.disabled = true; btn.textContent = 'Joining…'; }
+  try {
+    const r = await api('/api/beta/join', { body: {} });
+    await loadMe();
+    if (r.member) { toast('Welcome to the beta.'); go('/learn'); }
+    else { toast(`You're on the waiting list, number ${r.position}.`); render(); }
+  } catch (e) { toast(e.message); if (btn) { btn.disabled = false; btn.textContent = 'Join the free beta'; } }
+}
 function screenPlan() {
+  if (betaOn() && !(loggedIn() && state.me.isAdmin)) return screenBeta();
   if (member()) return go('/account');
   const prices = (state.me && state.me.plan && state.me.plan.prices) || { monthly: 2.5, yearly: 25 };
   const choice = store.get('plan-choice') || 'yearly';
@@ -1153,7 +1224,17 @@ async function screenAccount(query, seq) {
   const a = me.allowance || { left: 0, limit: 10, refreshesOn: null };
   const credits = me.conversationCredits || 0;
   let planRow;
-  if (me.isAdmin) planRow = `<div class="row"><span class="grow"><span class="title">Admin access</span><span class="sub">Everything is open on this account</span></span></div>`;
+  const b = betaInfo();
+  if (me.isAdmin) planRow = `<div class="row"><span class="grow"><span class="title">Admin access</span><span class="sub">Everything is open on this account</span></span></div>`
+    + (b && b.open ? `<button class="row" data-act="beta-admin"><span class="grow"><span class="title">Free beta: ${b.places - b.left} of ${b.places} places taken</span><span class="sub">${b.waiting ? plural(b.waiting, 'person', 'people') + ' waiting · ' : ''}See who's joined</span></span>${icon('chev', 'chev')}</button>` : '');
+  else if (b && b.open && b.member && !(me.plan && ['active', 'trialing', 'past_due'].includes(me.plan.status))) {
+    planRow = `<div class="row"><span class="grow"><span class="title">Free beta member</span><span class="sub">Everything included until ${esc(betaUntil())}</span></span></div>`;
+  }
+  else if (b && b.open && !member()) {
+    planRow = b.waitlisted
+      ? `<div class="row"><span class="grow"><span class="title">On the beta waiting list</span><span class="sub">Number ${b.position} in the queue</span></span></div>`
+      : `<div class="row"><span class="grow"><span class="title">Not in the beta yet</span><span class="sub">${b.left > 0 ? plural(b.left, 'free place') + ' left' : 'The beta is full: join the waiting list'}</span></span><a class="link-btn" href="#/plan">Join</a></div>`;
+  }
   else if (member()) {
     const p = me.plan;
     const when = p.renewsOn ? fmtDate(p.renewsOn) : '';
@@ -1163,7 +1244,7 @@ async function screenAccount(query, seq) {
   } else planRow = `<div class="row"><span class="grow"><span class="title">Not a member yet</span><span class="sub">From £2.50 a month</span></span><a class="link-btn" href="#/plan">Join</a></div>`;
   const allowanceRow = member() && !me.isAdmin ? `<div class="row"><span class="grow"><span class="title">${a.left} of ${a.limit} tutor conversations left</span>
       <span class="sub">${credits ? `Plus ${credits} extra from top-ups. ` : ''}${a.refreshesOn ? `This month's refresh on ${fmtDate(a.refreshesOn, { day: 'numeric', month: 'long' })}` : ''}</span></span>
-      <button class="link-btn" data-act="topup">Top up</button></div>` : '';
+      ${betaOn() ? '' : '<button class="link-btn" data-act="topup">Top up</button>'}</div>` : '';
   mount(`<div class="topbar">${backBtn('#/learn', 'Back')}<h1 style="font-size:24px">Account</h1></div>
     <div class="body">
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
@@ -1186,6 +1267,17 @@ async function openBilling() {
 async function topUp() {
   try { const r = await api('/api/create-checkout-session', { body: { product: 'topup:10', from: 'app' } }); location.href = r.url; }
   catch (e) { toast(e.message); }
+}
+async function betaAdmin() {
+  try {
+    const r = await api('/api/admin/beta');
+    const rows = (list) => list.length ? list.map(x => `<div class="row"><span class="grow"><span class="title" style="font-weight:500">${esc(x.email)}</span><span class="sub">${fmtDate(x.since, { day: 'numeric', month: 'short' })}</span></span></div>`).join('') : '<div class="row"><span class="sub">No one yet</span></div>';
+    openSheet(`<div class="head"><h2>Free beta</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+      <p class="small muted">${r.members.length} of ${r.places} places taken · open until ${fmtDate(r.until)}</p>
+      <span class="eyebrow">Members</span><div class="list">${rows(r.members)}</div>
+      ${r.waiting.length ? `<span class="eyebrow">Waiting list</span><div class="list">${rows(r.waiting)}</div>` : ''}
+      ${r.members.length ? `<button class="btn outline block" data-act="copy-beta" data-emails="${esc(r.members.map(x => x.email).join(', '))}">Copy members' emails</button>` : ''}`, { label: 'Free beta' });
+  } catch (e) { toast(e.message); }
 }
 function helpSheet() {
   openSheet(`<div class="head"><h2>Help and contact</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
@@ -1285,6 +1377,9 @@ const ACTIONS = {
     catch (e) { toast(e.message); }
   },
   billing: () => openBilling(),
+  'join-beta': (el) => joinBeta(el),
+  'beta-admin': () => betaAdmin(),
+  'copy-beta': async (el) => { try { await navigator.clipboard.writeText(el.dataset.emails); toast('Emails copied.'); } catch (e) { toast("Couldn't copy here. Long-press to select them instead."); } },
   topup: () => topUp(),
   help: () => helpSheet(),
   'delete-account': () => deleteAccountSheet(),
@@ -1365,7 +1460,9 @@ async function start() {
   const [lessons, themes] = await Promise.all([
     fetch('lessons.json').then(r => r.json()),
     fetch('sideshoots.json').then(r => r.json()),
-    loadMe()
+    loadMe(),
+    api('/api/cards/info').then(r => { state.christmas = !!r.open; }).catch(() => { /* keep the date guess */ }),
+    api('/api/beta').then(r => { state.beta = r; }).catch(() => { /* no beta info: normal wording */ })
   ]);
   state.lessons = lessons; state.themes = themes;
   // Links from the website use /app/?install to open the install steps straight away.
