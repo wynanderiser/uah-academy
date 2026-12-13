@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -1150,7 +1150,7 @@ function drawPiece(pf) {
           <button class="btn outline small" data-act="add-version">${icon('camera')}New photo</button>
           ${v ? `<a class="btn outline small" href="${esc(v.full)}" download="${esc(p.title.replace(/[^\w\- ]+/g, '').trim() || 'piece')}.jpg">${icon('download')}Download</a>` : ''}
         </div>
-        <button class="row card" data-act="framing" style="border:1px solid var(--line);border-radius:12px">${icon('image').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Frame it at UAH</span><span class="sub">${rewards() && rewards().active ? `${rewards().discount}% off framing your own artwork` : 'Members get 10% off framing their own artwork'}</span></span>${icon('chev', 'chev')}</button>
+        <button class="row card" data-act="framing" data-piece="${p.id}" style="border:1px solid var(--line);border-radius:12px">${icon('image').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Frame it at UAH</span><span class="sub">${rewards() && rewards().active ? `${rewards().discount}% off framing your own artwork` : 'Members get 10% off framing their own artwork'}</span></span>${icon('chev', 'chev')}</button>
         <a class="row card" href="/card-studio.html" style="border:1px solid var(--line);border-radius:12px">${icon('card').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Make it into cards</span><span class="sub">Design a card in the Card Studio and order a printed pack</span></span>${icon('chev', 'chev')}</a>
       </section>
     </div>`, { nav: 'portfolio', title: p.title });
@@ -1386,13 +1386,13 @@ function rewardsCard() {
     <button class="btn ghost-light small" data-act="framing">How it works</button>
   </section>`;
 }
-function framingSheet() {
+function framingSheet(pieceId) {
   const r = rewards();
   openSheet(`<div class="head"><h2>Framing at UAH</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
     <p>${r && r.active ? `As a ${esc(r.level)}, you get <b>${r.discount}% off framing your own artwork</b>, every time, with no limit.` : `Members get <b>10% off framing their own artwork</b>, every time, with no limit.`} Bring your piece into the shop and show your member code at the counter.</p>
     <div class="list">${(r ? r.levels : [{ name: 'Member', discount: 10, courses: 0 }, { name: 'Maker', discount: 15, courses: 1 }, { name: 'Artist', discount: 20, courses: 2 }]).map(l => `<div class="row"><span class="grow"><span class="title">${esc(l.name)}${r && r.level === l.name && r.active ? ' · you' : ''}</span><span class="sub">${l.courses ? `After finishing ${plural(l.courses, 'course')}${l.courses === 2 ? ', or as a featured artist' : ''}` : 'As a member'}</span></span><span class="end done">${l.discount}%</span></div>`).join('')}</div>
     <div class="card pad section"><b>Ulverston Art House</b><span class="muted">2–4 Brogden Street, Ulverston, Cumbria LA12 7AH</span></div>
-    ${FRAME_STUDIO ? `<a class="btn outline block" href="${FRAME_STUDIO}">Plan a frame in the Frame Studio</a>` : ''}
+    ${FRAME_STUDIO ? `<a class="btn outline block" href="${FRAME_STUDIO}${pieceId ? '?piece=' + encodeURIComponent(pieceId) : ''}">${pieceId ? 'Plan a frame for this piece' : 'Plan a frame in the Frame Studio'}</a>` : ''}
     ${r && r.active ? '' : `<a class="btn primary block" href="#/plan">${betaOn() ? 'Join the free beta' : 'Join'}</a>`}`, { label: 'Framing at UAH' });
 }
 function codeCheckSheet() {
@@ -1650,7 +1650,7 @@ function screenStudio() {
       <p class="muted">Tools for making, finishing and sharing your work.</p>
       <button class="banner" data-act="framing" style="text-align:left;width:100%">${icon('image').replace('<svg', '<svg style="width:28px;height:28px;color:var(--navy);flex-shrink:0"')}<span class="grow"><b>Framing at UAH</b><span>${rewards() && rewards().active ? `${rewards().discount}% off framing your own artwork` : 'Members get 10% off framing their own artwork'}, with no limit</span></span>${icon('chev').replace('<svg', '<svg style="width:18px;height:18px;color:var(--ink-mute);flex-shrink:0"')}</button>
       <div class="list">
-        ${FRAME_STUDIO ? tool(FRAME_STUDIO, 'image', 'Frame Studio', 'Plan a frame for your work: mouldings, mounts and a preview on your wall') : ''}
+        ${FRAME_STUDIO ? tool(FRAME_STUDIO, 'image', 'Frame Studio', 'Plan a frame for a piece from your portfolio: mouldings, mounts and a preview on your wall') : ''}
         ${tool('/card-studio.html', 'card', 'Card Studio', 'Design your own cards and order a printed pack')}
         ${tool('/colour-companion.html', 'palette', 'Colour Companion', 'Find colours that sit well together')}
         ${tool(ARTWAY, 'bag', 'Art kits at Artway', 'Materials for every lesson and side-shoot', true)}
@@ -1700,7 +1700,7 @@ const ACTIONS = {
   },
   billing: () => openBilling(),
   'join-beta': (el) => joinBeta(el),
-  framing: () => framingSheet(),
+  framing: (el) => framingSheet(el && el.dataset.piece),
   'code-check': () => codeCheckSheet(),
   react: (el) => react(el),
   'more-community': (el) => moreCommunity(el),

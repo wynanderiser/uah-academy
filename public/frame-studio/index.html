@@ -35,6 +35,15 @@
 	}
 	header a.back:hover { opacity: 1; text-decoration: underline; }
 	body:not(.staff) .staff-only { display: none !important; }
+	.pf-strip { margin: 0 0 12px; }
+	.pf-strip .pf-label { font-family: Arial, sans-serif; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #a08b63; margin: 0 0 6px; }
+	.pf-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+	.pf-thumbs button { flex: 0 0 auto; width: 56px; height: 56px; padding: 0; border: 2px solid transparent; border-radius: 6px; background: #ece4d6; cursor: pointer; scroll-snap-align: start; overflow: hidden; }
+	.pf-thumbs button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+	.pf-thumbs button[aria-pressed="true"] { border-color: #8a6b4a; box-shadow: 0 0 0 2px #fdf8ee inset; }
+	.pf-thumbs button:focus-visible { outline: 2px solid #1B2740; outline-offset: 2px; }
+	.pf-hint { font-family: Arial, sans-serif; font-size: 13px; color: #6b5f4f; margin: 0 0 12px; }
+	.pf-hint a { color: #8a6b4a; }
 	body.staff .public-only { display: none !important; }
 	.member-note { font-family: Arial, sans-serif; font-size: 13px; color: #6b5f4f; margin: 12px 0 0; line-height: 1.45; }
 	.member-note a { color: #8a6b4a; }
@@ -343,6 +352,11 @@
 		<div class="section" id="section-artwork">
 			<p class="section-title">Artwork <span style="font-weight:400;font-style:italic;color:#a08b63;font-size:14px;">(optional — add now or later)</span></p>
 			<p class="section-sub">Frame selection works fine without it</p>
+			<div class="pf-strip public-only" id="pfStrip" hidden>
+				<p class="pf-label">From your portfolio</p>
+				<div class="pf-thumbs" id="pfThumbs" role="group" aria-label="Pieces from your portfolio"></div>
+			</div>
+			<p class="pf-hint public-only" id="pfHint" hidden>Academy member? <a href="/app/#/login">Log in</a> to pick a piece from your portfolio.</p>
 			<div class="dim-row" style="margin-bottom:10px;">
 				<button class="link-btn" style="margin:0;border:1px solid #cfc4b3;border-radius:6px;padding:10px;text-decoration:none;flex:1;text-align:center;" onclick="document.getElementById('artworkInput').click()">Upload photo</button>
 				<button class="link-btn" style="margin:0;border:1px solid #cfc4b3;border-radius:6px;padding:10px;text-decoration:none;flex:1;text-align:center;" onclick="document.getElementById('artworkCapture').click()">Take photo</button>
@@ -765,8 +779,11 @@ function confirmMount() {
 function loadArtworkFile(file) {
 	if (!file) return;
 	var reader = new FileReader();
-	reader.onload = function(evt) {
-		var src = evt.target.result;
+	reader.onload = function(evt) { markPortfolioChoice(null); loadArtworkSrc(evt.target.result); };
+	reader.readAsDataURL(file);
+}
+
+function loadArtworkSrc(src) {
 		var probe = new Image();
 		probe.onload = function() {
 			// If the size fields haven't been deliberately edited yet, adjust
@@ -787,9 +804,47 @@ function loadArtworkFile(file) {
 			updatePreview();
 		};
 		probe.src = src;
-	};
-	reader.readAsDataURL(file);
 }
+
+// Academy members see their own portfolio as small thumbnails to pick from. The pictures come
+// from the same site with the member's login, so nothing private is ever shown to anyone else.
+function markPortfolioChoice(id) {
+	var buttons = document.querySelectorAll("#pfThumbs button");
+	for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute("aria-pressed", String(buttons[i].getAttribute("data-id") === String(id)));
+}
+function pickPortfolioPiece(piece) {
+	markPortfolioChoice(piece.id);
+	loadArtworkSrc(piece.image.full);
+}
+(function loadPortfolioStrip() {
+	if (document.body.classList.contains("staff")) return;
+	var wanted = (location.search.match(/[?&]piece=(\d+)/) || [])[1];
+	fetch("/api/portfolio", { credentials: "same-origin" }).then(function(r) {
+		if (r.status === 401) { document.getElementById("pfHint").hidden = false; return null; }
+		return r.ok ? r.json() : null;
+	}).then(function(data) {
+		if (!data || !data.pieces) return;
+		var pieces = data.pieces.filter(function(p) { return p.image; });
+		if (!pieces.length) return;
+		var box = document.getElementById("pfThumbs");
+		pieces.forEach(function(p) {
+			var b = document.createElement("button");
+			b.type = "button";
+			b.setAttribute("data-id", p.id);
+			b.setAttribute("aria-pressed", "false");
+			b.setAttribute("aria-label", "Use " + (p.title || "Untitled"));
+			b.title = p.title || "Untitled";
+			var img = document.createElement("img");
+			img.src = p.image.thumb; img.alt = ""; img.loading = "lazy";
+			b.appendChild(img);
+			b.addEventListener("click", function() { pickPortfolioPiece(p); });
+			box.appendChild(b);
+		});
+		document.getElementById("pfStrip").hidden = false;
+		var start = wanted && pieces.filter(function(p) { return String(p.id) === wanted; })[0];
+		if (start) pickPortfolioPiece(start);
+	}).catch(function() { /* offline or not part of the Academy: the upload buttons still work */ });
+})();
 
 document.getElementById("artworkInput").addEventListener("change", function(e) {
 	loadArtworkFile(e.target.files[0]);
