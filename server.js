@@ -271,6 +271,7 @@ async function initSchema() {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_member BOOLEAN NOT NULL DEFAULT FALSE;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_joined_at TIMESTAMPTZ;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_waitlisted_at TIMESTAMPTZ;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS member_code TEXT UNIQUE;`);
     await portfolio.schema();
     console.log('Database schema ready (users, sessions, lessons, conversations, purchases, card orders, portfolios).');
   } catch (err) {
@@ -1430,6 +1431,52 @@ app.get('/api/auth/verify', async (req, res) => {
   }
 });
 
+// ---- Rewards ----
+// Members get money off framing their own artwork at UAH, with no limit. It rises as they
+// finish courses: a course counts once every one of its lessons is passed.
+const COURSES = [
+  { key: 'learning-to-see', name: 'Learning to See', lessons: ['lesson1', 'lesson2', 'lesson3', 'lesson4', 'lesson5', 'lesson6'] },
+  { key: 'making-pictures', name: 'Making Pictures', lessons: ['intermediate1', 'intermediate2', 'intermediate3', 'intermediate4', 'intermediate5', 'intermediate6'] },
+  { key: 'your-own-voice', name: 'Your Own Voice', lessons: ['advanced1', 'advanced2', 'advanced3', 'advanced4', 'advanced5'] }
+];
+const REWARD_LEVELS = [
+  { name: 'Member', discount: 10, courses: 0 },
+  { name: 'Maker', discount: 15, courses: 1 },
+  { name: 'Artist', discount: 20, courses: 2 }
+];
+const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I, so it's easy to read out
+
+async function memberCode(user) {
+  if (user.member_code) return user.member_code;
+  for (let i = 0; i < 5; i++) {
+    let code = 'UAH-';
+    for (let j = 0; j < 6; j++) code += CODE_LETTERS[crypto.randomInt(0, CODE_LETTERS.length)];
+    try {
+      const r = await pool.query(`UPDATE users SET member_code = $2 WHERE id = $1 AND member_code IS NULL RETURNING member_code`, [user.id, code]);
+      if (r.rows[0]) return r.rows[0].member_code;
+      const again = await pool.query(`SELECT member_code FROM users WHERE id = $1`, [user.id]);
+      if (again.rows[0] && again.rows[0].member_code) return again.rows[0].member_code;
+    } catch (e) { if (e.code !== '23505') throw e; } // the same code twice: try another
+  }
+  throw new Error('Could not make a member code.');
+}
+
+async function rewardsFor(user) {
+  const passed = (await pool.query(`SELECT lesson_slug FROM lesson_progress WHERE user_id = $1`, [user.id])).rows.map(r => r.lesson_slug);
+  const finished = COURSES.filter(c => c.lessons.every(l => passed.includes(l))).map(c => c.name);
+  const active = hasActivePlan(user);
+  const level = [...REWARD_LEVELS].reverse().find(l => finished.length >= l.courses);
+  const next = REWARD_LEVELS.find(l => l.courses > finished.length) || null;
+  return {
+    active,
+    level: level.name, discount: level.discount,
+    code: active ? await memberCode(user) : null,
+    coursesFinished: finished,
+    next: next ? { name: next.name, discount: next.discount, coursesNeeded: next.courses - finished.length } : null,
+    levels: REWARD_LEVELS
+  };
+}
+
 async function betaStatus(user) {
   const r = await pool.query(
     `SELECT COUNT(*) FILTER (WHERE beta_member)::int AS taken,
@@ -1496,6 +1543,23 @@ app.post('/api/beta/join', async (req, res) => {
   }
 });
 
+// For the counter: check a member code before giving the framing discount.
+app.get('/api/admin/member-code/:code', async (req, res) => {
+  try {
+    const admin = await getSessionUser(req);
+    if (!admin || !admin.is_admin) return res.status(403).json({ error: 'Admins only.' });
+    const code = String(req.params.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^UAH/, '');
+    const r = await pool.query(`SELECT * FROM users WHERE member_code = $1`, ['UAH-' + code]);
+    const member = r.rows[0];
+    if (!member) return res.status(404).json({ error: "No member has that code. Check it with them and try again." });
+    const rewards = await rewardsFor(member);
+    res.json({ email: member.email, active: rewards.active, level: rewards.level, discount: rewards.active ? rewards.discount : 0, coursesFinished: rewards.coursesFinished });
+  } catch (err) {
+    console.error('member code error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // For the owner: who is in the beta, and who is waiting.
 app.get('/api/admin/beta', async (req, res) => {
   try {
@@ -1529,6 +1593,7 @@ app.get('/api/auth/me', async (req, res) => {
         prices: { monthly: PLANS.monthly.amount / 100, yearly: PLANS.yearly.amount / 100 }
       },
       beta: await betaStatus(user),
+      rewards: await rewardsFor(user),
       allowance: allowanceFor(user),
       conversationCredits: user.conversation_credits || 0,
       topup: { price: TOPUP.amount / 100, credits: TOPUP.credits },
@@ -1698,12 +1763,13 @@ const ACADEMY_FACTS = `
 - A tutor conversation is one upload of the student's work plus the follow-up that comes with it (asking for more detail, or uploading a revised version). The plan includes 10 a month, refreshing on the 1st; unused ones don't carry over. ${betaOpen() ? 'During the beta, top-ups are not available.' : 'Members can top up 10 more for £2 in the app.'}
 - Every student has a portfolio that keeps their finished pieces, including how each piece developed. Their work is always theirs: they can download all of it at any time, and if they stop paying it stays viewable and downloadable. They can also delete their account and everything in it.
 - Feedback is AI-assisted: the AI looks at the student's actual photo each time and gives critique tuned to the stage of the course. The founder is personally involved at real milestones, not every submission.
+- Members get a discount on framing their own artwork at Ulverston Art House, with no limit: 10% as a member (including free beta members), 15% after finishing one course, 20% after finishing two. They show the member code from the app's Account screen at the shop.
 - Completing the Beginner tier earns a free greetings card of the student's own work, posted by UAH.
 - Optional extras for finished work, all including UK postage: the work printed on a mug for £16, a pack of 10 greetings cards for £17.95, or a framed print for £47.95, framed at Ulverston Art House.
 - The UAH Card Studio (card-studio.html) lets anyone design their own Christmas card in the browser, with no account: choose a layout, add their own painting or a photo, greetings, decorations and an inside message, see a live preview, and ask the tutor for advice as they go. The finished card can be ordered as a pack of 10 A5 folded cards with envelopes for £17.95 including UK postage (UK delivery only). Orders for Christmas close on ${CARD_ORDER_CUTOFF}. There is also a free "Design a Christmas card" side-shoot for getting feedback on a painting before taking it into the studio; it doesn't use up the one free side-shoot.
 - Art materials: students can use whatever they have. Each course links to matching kits from UAH's partner Artway, and UAH may earn a small commission on kits bought through those links.
 - Students keep full copyright of everything they make. Showing work in the community gallery is optional.
-- The Academy leads toward a planned exhibition series called "The Shape of Things to Come", where Advanced students can choose to show and sell work in a real venue. The venue isn't finalised yet; UAH is in conversation with venues in Lancaster, Carlisle and at Rheged.
+- The Academy leads toward a planned exhibition series called "The Shape of Things to Come", where Advanced students whose work stands out can be selected to show and sell work in a real venue (always their choice; it is not guaranteed to everyone who finishes). The venue isn't finalised yet; UAH is in conversation with venues in Lancaster, Carlisle and at Rheged.
 - Separately, UAH runs a multi-vendor marketplace where people can sell their art, described as "curate your own gallery."
 `.trim();
 

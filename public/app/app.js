@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.2.2';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -369,9 +369,9 @@ function screenWelcome() {
       <div class="copy">
         <h1>Learn to paint and draw. Build a portfolio you're proud of.</h1>
         <ul>
-          <li>Lessons from first marks to exhibition, in the medium you enjoy</li>
-          <li>A tutor who looks at your actual work and talks it through</li>
-          <li>Every piece kept, and the best shown by a real gallery</li>
+          <li>A step-by-step course from first marks to your own style</li>
+          <li>An AI tutor that looks at your actual work and talks it through</li>
+          <li>Every piece kept, and standout work shown by a real gallery</li>
         </ul>
       </div>
       <div class="acts">
