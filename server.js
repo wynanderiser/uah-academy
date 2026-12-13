@@ -323,6 +323,59 @@ const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const MODEL = 'claude-sonnet-4-6';
 
 const LESSONS = {
+  // The Watercolour course: the second medium course, about the paint itself.
+  watercolour1: {
+    tier: 'watercolour',
+    title: 'Watercolour 1: Water and Pigment',
+    scope: `1. A real range of value made by the amount of water, from pale to strong
+2. Confident strokes laid down and left, not scrubbed or fiddled with
+3. White paper kept where the light hits, rather than painted over
+The piece is three leaves or a few pebbles in one colour only.
+Common pitfall to watch for: going back into a patch as it starts to dry, which leaves blooms ("cauliflowers").`
+  },
+  watercolour2: {
+    tier: 'watercolour',
+    title: 'Watercolour 2: Washes',
+    scope: `1. Washes without streaks or stripes, kept moving with a bead of paint along the lower edge
+2. A smooth gradation in the sky, darker at the top
+3. Clean colour, and a second layer added only once the first was dry
+The piece is a simple landscape in washes only: a graded sky, land in a variegated wash, and one later layer for a distant hill or trees.
+Common pitfall to watch for: mixing too little paint and running out halfway through a wash.`
+  },
+  watercolour3: {
+    tier: 'watercolour',
+    title: 'Watercolour 3: Hard and Soft Edges',
+    scope: `1. Soft edges and hard edges chosen deliberately, not by accident
+2. Timing: no unplanned blooms where wet paint met damp paper
+3. A clear difference between the soft, wet-in-wet distance and the crisp, wet-on-dry foreground
+Common pitfall to watch for: dropping wet paint into paper that is only damp, which blooms.`
+  },
+  watercolour4: {
+    tier: 'watercolour',
+    title: 'Watercolour 4: Light to Dark',
+    scope: `1. Light to dark in order, each layer clean and dry before the next
+2. Whites planned and kept as untouched paper (not white paint)
+3. Shadows glazed in transparent colour, so they stay luminous rather than heavy
+The piece is a lemon or apple beside a white cup under one lamp, in about three layers.
+Common pitfall to watch for: too many layers, or too many colours in one mix, which goes muddy.`
+  },
+  watercolour5: {
+    tier: 'watercolour',
+    title: 'Watercolour 5: Mixing Colour',
+    scope: `1. Varied, observed greens rather than one green everywhere
+2. Warm and cool used to separate light from shadow
+3. Clean mixes of two or three pigments, with no muddy patches, and no black
+The student uses a limited palette: lemon yellow, yellow ochre, a warm red, a rose, ultramarine, a cool blue and burnt sienna.
+Common pitfall to watch for: one green straight from the pan used everywhere.`
+  },
+  watercolour6: {
+    tier: 'watercolour',
+    title: 'Watercolour 6: The Finished Painting',
+    scope: `1. A clear plan: the whites and the darkest darks decided before painting
+2. Skills from the earlier Watercolour lessons working together: a wash, both kinds of edge, layers, saved whites and mixed colour
+3. Freshness: finished, but not overworked, and signed
+This is the final piece of the Watercolour course, meant to be good enough to frame.`
+  },
   // The Drawing course: the first medium course. It teaches graphite itself, alongside the
   // pathway rather than inside it, and has no prerequisite.
   drawing1: {
@@ -508,16 +561,32 @@ function getLesson(slug) {
   return LESSONS[slug] || LESSONS.lesson1;
 }
 
-function tierConstraintText(lesson) {
-  if (lesson.tier === 'drawing') {
-    return `This is a student on the DRAWING COURSE, a six-lesson course about graphite pencil itself: marks, measuring, tone, texture and speed. Anyone can take it, so treat them as a beginner with a pencil unless the work clearly shows otherwise.
+// The medium courses share one tutor brief, filled in per medium.
+const MEDIUM_COURSE_BRIEFS = {
+  drawing: {
+    name: 'Drawing', about: 'graphite pencil itself: marks, measuring, tone, texture and speed',
+    colour: 'Do not discuss colour. Composition only where the lesson asks for it (the final lesson asks for a planned composition).',
+    practical: 'which grade of pencil, how much pressure, where to measure, which mark to use'
+  },
+  watercolour: {
+    name: 'Watercolour', about: 'watercolour paint itself: water control, washes, edges, layering and keeping whites, and colour mixing',
+    colour: 'Discuss colour only as this lesson needs it (mixing is lesson 5; before that, keep to clean versus muddy colour). Composition only where the lesson asks for it (the final lesson asks for a plan).',
+    practical: 'how wet the brush or paper should be, when to wait for it to dry, which brush, how much paint to mix, which colours to mix',
+    photo: '\n\nThe photo may make the painting look paler, or shift its colours, compared with the real thing. Allow for that, and do not treat a slight colour cast or glare as a fault in the painting.'
+  }
+};
 
-Stay on the craft of drawing that this lesson teaches:
+function tierConstraintText(lesson) {
+  const medium = MEDIUM_COURSE_BRIEFS[lesson.tier];
+  if (medium) {
+    return `This is a student on the ${medium.name.toUpperCase()} COURSE, a six-lesson course about ${medium.about}. Anyone can take it, so treat them as a beginner in this medium unless the work clearly shows otherwise.
+
+Stay on the craft that this lesson teaches:
 - Do not discuss personal style, artistic voice or "what were you going for". That belongs much later.
-- Do not discuss colour. Composition only where the lesson asks for it (the final lesson asks for a planned composition).
-- Do not jump ahead to skills from later Drawing lessons. Each lesson builds one skill; judge that skill.
-- Give ONE concrete fix, never more. Make it practical and about the pencil: which grade, how much pressure, where to measure, which mark to use.
-- Passing is about honest engagement with the lesson, not perfection.`;
+- ${medium.colour}
+- Do not jump ahead to skills from later lessons in this course. Each lesson builds one skill; judge that skill.
+- Give ONE concrete fix, never more. Make it practical and about the medium: ${medium.practical}.
+- Passing is about honest engagement with the lesson, not perfection.${medium.photo || ''}`;
   }
   if (lesson.tier === 'advanced') {
     return `This is an ADVANCED-tier student, the top of the ladder. Every earlier tier deliberately withheld discussion of personal style and voice specifically so this moment would mean something — that door is now genuinely open, but it needs real care, not just permission:
@@ -552,7 +621,7 @@ What you must NOT do at this tier:
 }
 
 function buildLessonSystemPrompt(lesson) {
-  const tierLabel = lesson.tier === 'drawing' ? 'a DRAWING COURSE' : lesson.tier === 'advanced' ? 'an ADVANCED' : (lesson.tier === 'intermediate' ? 'an INTERMEDIATE' : 'a BEGINNER');
+  const tierLabel = MEDIUM_COURSE_BRIEFS[lesson.tier] ? `a ${MEDIUM_COURSE_BRIEFS[lesson.tier].name.toUpperCase()} COURSE` : lesson.tier === 'advanced' ? 'an ADVANCED' : (lesson.tier === 'intermediate' ? 'an INTERMEDIATE' : 'a BEGINNER');
   return `You are the AI feedback step for an online art course run by Ulverston Art House, a small gallery and framing studio. This specific request is for ${tierLabel}-tier student working on "${lesson.title}."
 
 ${tierConstraintText(lesson)}
@@ -571,8 +640,8 @@ Your entire response must be a single raw JSON object and nothing else — no ma
 }
 
 function buildLessonDetailPrompt(lesson) {
-  const scopeNote = lesson.tier === 'drawing'
-    ? `Stay strictly within this Drawing lesson's skill, just more thoroughly: practical points about the pencil, pressure, measuring, tone or marks as the lesson asks. No personal style, no colour, nothing from later lessons.`
+  const scopeNote = MEDIUM_COURSE_BRIEFS[lesson.tier]
+    ? `Stay strictly within this ${MEDIUM_COURSE_BRIEFS[lesson.tier].name} lesson's skill, just more thoroughly: practical points about ${MEDIUM_COURSE_BRIEFS[lesson.tier].practical}. No personal style, and nothing from later lessons.`
     : lesson.tier === 'advanced'
     ? `Full Advanced-tier scope applies — personal voice, style, full composition and colour, presentation and exhibition-readiness are all fair game. Same discipline as always: observe recurring patterns genuinely present in the piece, never prescribe or push a style. Going deeper means more nuance on what's already open to you, not a loosening of that discipline.`
     : lesson.tier === 'intermediate'
@@ -595,8 +664,8 @@ Your entire response must be a single raw JSON object and nothing else. The very
 }
 
 function buildLessonRevisionPrompt(lesson){
-  const scopeNote = lesson.tier === 'drawing'
-    ? `Stay on this Drawing lesson's skill. No personal style, no colour, nothing from later lessons.`
+  const scopeNote = MEDIUM_COURSE_BRIEFS[lesson.tier]
+    ? `Stay on this ${MEDIUM_COURSE_BRIEFS[lesson.tier].name} lesson's skill. No personal style, and nothing from later lessons.`
     : lesson.tier === 'advanced'
     ? `Full Advanced-tier scope applies — personal voice, style, and presentation are all fair game here, always observed and described rather than prescribed.`
     : lesson.tier === 'intermediate'
@@ -678,6 +747,7 @@ function tierForLesson(slug) {
   if (/^intermediate\d+$/.test(slug)) return 'intermediate';
   if (/^advanced\d+$/.test(slug)) return 'advanced';
   if (/^drawing[1-6]$/.test(slug)) return 'drawing';
+  if (/^watercolour[1-6]$/.test(slug)) return 'watercolour';
   return null;
 }
 
@@ -1505,7 +1575,8 @@ const COURSES = [
   { key: 'learning-to-see', name: 'Learning to See', lessons: ['lesson1', 'lesson2', 'lesson3', 'lesson4', 'lesson5', 'lesson6'] },
   { key: 'making-pictures', name: 'Making Pictures', lessons: ['intermediate1', 'intermediate2', 'intermediate3', 'intermediate4', 'intermediate5', 'intermediate6'] },
   { key: 'your-own-voice', name: 'Your Own Voice', lessons: ['advanced1', 'advanced2', 'advanced3', 'advanced4', 'advanced5'] },
-  { key: 'drawing', name: 'Drawing', lessons: ['drawing1', 'drawing2', 'drawing3', 'drawing4', 'drawing5', 'drawing6'] }
+  { key: 'drawing', name: 'Drawing', lessons: ['drawing1', 'drawing2', 'drawing3', 'drawing4', 'drawing5', 'drawing6'] },
+  { key: 'watercolour', name: 'Watercolour', lessons: ['watercolour1', 'watercolour2', 'watercolour3', 'watercolour4', 'watercolour5', 'watercolour6'] }
 ];
 const REWARD_LEVELS = [
   { name: 'Member', discount: 10, courses: 0 },
@@ -1682,7 +1753,8 @@ const LESSON_SEQUENCE = [
   'lesson1', 'lesson2', 'lesson3', 'lesson4', 'lesson5', 'lesson6',
   'intermediate1', 'intermediate2', 'intermediate3', 'intermediate4', 'intermediate5', 'intermediate6',
   'advanced1', 'advanced2', 'advanced3', 'advanced4', 'advanced5',
-  'drawing1', 'drawing2', 'drawing3', 'drawing4', 'drawing5', 'drawing6'
+  'drawing1', 'drawing2', 'drawing3', 'drawing4', 'drawing5', 'drawing6',
+  'watercolour1', 'watercolour2', 'watercolour3', 'watercolour4', 'watercolour5', 'watercolour6'
 ];
 
 app.get('/api/lessons/progress', async (req, res) => {
@@ -1827,7 +1899,7 @@ const ACADEMY_FACTS = `
 - It's aimed mainly at people who want to improve for their own enjoyment. Exhibiting is available at the top level, but it's always optional, never a requirement.
 - ${betaOpen() ? `The Academy is currently in a free beta: the first ${BETA.places} people to join get everything free until ${BETA.until} (31 March 2027), and there is nothing to pay for during the beta. People join the beta in the UAH Academy app (academy.ulverstonarthouse.co.uk/app) by tapping "Join the free beta"; once the places are taken there is a waiting list. After the beta, membership will be £2.50 a month or £25 a year, and beta members will be offered their first year for £${BETA.founderYearly} as a thank-you.` : `Pricing is one simple membership: £2.50 a month (cancel any time) or £25 a year (two months free). Members join in the UAH Academy app (academy.ulverstonarthouse.co.uk/app).`} Membership includes every lesson, every side-shoot, 10 tutor conversations every month, and a personal portfolio.
 - The first side-shoot is free, with real feedback, no account and no card needed. Side-shoots are short themed pieces in groups called Texture, General and Memory Lane.
-- Medium courses, six lessons each: the Drawing course (graphite pencil: marks and pressure, measuring and proportion, light into tone, texture, quick sketching, and a finished A3 drawing) is open now, with no prerequisite, included in the plan. Watercolour is being written next; pastel, acrylic and oil are planned, with no dates yet. Finishing the Drawing course counts as a finished course for the framing discount. Drawing kit: HB, 2B, 4B and 6B pencils, a putty eraser, a sharpener, an A4 cartridge pad, one A3 sheet of good drawing paper and a small sketchbook, roughly £20 to £30. The pathway lessons work in any medium the student enjoys. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
+- Medium courses, six lessons each: the Drawing course (graphite pencil: marks and pressure, measuring and proportion, light into tone, texture, quick sketching, and a finished A3 drawing) is open now, with no prerequisite, included in the plan. The Watercolour course (water and pigment, washes, hard and soft edges, light to dark, mixing colour, and a finished painting) is also open, with no prerequisite. Pastel, acrylic and oil are planned, with no dates yet. Finishing either course counts as a finished course for the framing discount. Watercolour kit: a student pan set of about 12 colours (or 7 tubes: lemon yellow, yellow ochre, a warm red, a rose, ultramarine, a cool blue and burnt sienna), a size 8 or 10 round brush, a size 4 round, a 2.5 cm flat or mop, an A4 300 gsm watercolour pad, one sheet of 100% cotton paper for the final painting, a board and masking tape, a white palette, two water jars; roughly £35 to £60. Drawing kit: HB, 2B, 4B and 6B pencils, a putty eraser, a sharpener, an A4 cartridge pad, one A3 sheet of good drawing paper and a small sketchbook, roughly £20 to £30. The pathway lessons work in any medium the student enjoys. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
 - Lessons are self-paced. The Beginner tier needs no experience: Lesson 1 is drawing one everyday object (an egg, apple or mug) using light and shadow.
 - A tutor conversation is one upload of the student's work plus the follow-up that comes with it (asking for more detail, or uploading a revised version). The plan includes 10 a month, refreshing on the 1st; unused ones don't carry over. ${betaOpen() ? 'During the beta, top-ups are not available.' : 'Members can top up 10 more for £2 in the app.'}
 - Every student has a portfolio that keeps their finished pieces, including how each piece developed. Their work is always theirs: they can download all of it at any time, and if they stop paying it stays viewable and downloadable. They can also delete their account and everything in it.

@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -20,7 +20,8 @@ const TIERS = [
 const MEDIUM_COURSES = [
   { key: 'drawing', name: 'Drawing', open: true, blurb: 'Graphite pencil, from your first marks to a finished drawing you would happily frame.',
     kit: ['Graphite pencils: HB, 2B, 4B and 6B (a boxed set is fine)', 'A putty eraser and a sharpener', 'An A4 cartridge pad, around 120 to 150 gsm', 'One sheet of good A3 drawing paper, for lesson 6', 'A small A5 sketchbook', 'Optional: a blending stump or a stick of willow charcoal'] },
-  { key: 'watercolour', name: 'Watercolour', status: 'Being written' },
+  { key: 'watercolour', name: 'Watercolour', open: true, blurb: 'Washes, edges, layers and mixing, ending in a fresh, finished painting you would happily frame.',
+    kit: ['Watercolour paints: a student pan set of about 12, or 7 tubes (lemon yellow, yellow ochre, a warm red, a rose, ultramarine, a cool blue and burnt sienna)', 'A round brush, size 8 or 10, and a small round, size 4', 'A flat or mop brush, about 2.5 cm', 'An A4 pad of 300 gsm watercolour paper', 'One sheet of 100% cotton watercolour paper, for lesson 6', 'A board, masking tape, a white palette, two water jars and kitchen roll', 'Optional: masking fluid and a spray bottle'], cost: 'Roughly £35 to £60 for the whole course; the paper matters most.' },
   { key: 'pastel', name: 'Pastel', status: 'Planned' },
   { key: 'acrylic', name: 'Acrylic', status: 'Planned' },
   { key: 'oil', name: 'Oil', status: 'Planned' }
@@ -547,7 +548,7 @@ function screenCourse(key) {
         <div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="t">${esc(next.title)}</span><span class="s">${esc(next.headline)}</span></div>
       </div>
       <div class="progress" role="img" aria-label="${done} of ${n} lessons passed"><span style="width:${Math.round(100 * done / n)}%"></span></div>
-    </a>` : `<div class="dark-card"><span class="eyebrow">${esc(c.name)} course</span><span class="t">You've finished the course.</span><span class="s">Your finished drawing is worth framing. Members get money off framing their own work at UAH.</span></div>`;
+    </a>` : `<div class="dark-card"><span class="eyebrow">${esc(c.name)} course</span><span class="t">You've finished the course.</span><span class="s">Your finished piece is worth framing. Members get money off framing their own work at UAH.</span></div>`;
   const rows = lessons.map(l => {
     const isDone = state.progress.includes(l.slug), isNext = next && next.slug === l.slug;
     return `<a class="row" href="#/lesson/${l.slug}">
@@ -563,7 +564,7 @@ function screenCourse(key) {
       <section class="section" aria-labelledby="cLessons"><div class="section-head"><h2 id="cLessons">The lessons</h2></div><div class="list">${rows}</div></section>
       ${c.kit ? `<section class="section" aria-labelledby="cKit"><div class="section-head"><h2 id="cKit">What you'll need</h2></div>
         <ul class="cues">${c.kit.map(k => `<li>${esc(k)}</li>`).join('')}</ul>
-        <p class="small muted">Roughly £20 to £30 for the whole course. <a href="${ARTWAY}" target="_blank" rel="noopener">Art kits at Artway</a>, or use what you have.</p></section>` : ''}
+        <p class="small muted">${esc(c.cost || 'Roughly £20 to £30 for the whole course.')} <a href="${ARTWAY}" target="_blank" rel="noopener">Art kits at Artway</a>, or use what you have.</p></section>` : ''}
     </div>`, { nav: 'learn', title: c.name + ' course' });
 }
 function joinCard() {
@@ -589,7 +590,7 @@ function screenLesson(slug) {
   const l = lessonBySlug(slug);
   if (!l) return go('/learn');
   const open = tierOpen(l.tier);
-  const canRead = member() || slug === 'lesson1' || slug === 'drawing1';
+  const canRead = member() || slug === 'lesson1' || slug === 'drawing1' || slug === 'watercolour1';
   const done = state.progress.includes(slug);
   const s = state.tutor['lesson:' + slug];
   let foot;
