@@ -308,3 +308,21 @@ p{margin:0;}
   .welcome .side{flex:0 0 480px;display:flex;flex-direction:column;justify-content:center;padding-top:40px;}
 }
 @media (max-width:899px){ .welcome .side{display:contents;} }
+
+/* Community */
+.feed{display:flex;flex-direction:column;gap:18px;}
+.feed-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;}
+.feed-card .pic img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#EDE6D8;}
+.feed-card .meta{display:flex;flex-direction:column;gap:2px;padding:12px 14px 4px;}
+.feed-card .t{font-family:var(--serif);font-size:19px;}
+.feed-card .s{font-size:13px;color:var(--ink-soft);}
+.feed-card .s a{color:inherit;font-weight:600;}
+.reacts{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 14px;}
+.reacts.labelled{padding:0;}
+.react{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--paper, #fff);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;}
+.react .emo{font-size:18px;line-height:1;}
+.react .n{font-weight:600;min-width:0;}
+.react[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--cream, #F5EFE3);}
+.react:disabled{cursor:default;opacity:0.75;}
+.dark-card.pick img{width:100%;max-height:60vh;object-fit:contain;border-radius:10px;background:#0E1626;}
+.c-full{width:100%;max-height:75vh;object-fit:contain;border-radius:12px;background:#EDE6D8;}

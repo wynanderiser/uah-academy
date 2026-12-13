@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.6.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -197,6 +197,13 @@ function pickPhoto() {
 
 // ---------- toast and sheets ----------
 let toastTimer = null;
+// A destructive button asks for a second tap instead of a browser dialog.
+function confirmTwice(el, label) {
+  if (el.dataset.armed) return true;
+  el.dataset.armed = '1'; const was = el.textContent; el.textContent = label;
+  setTimeout(() => { if (document.body.contains(el)) { delete el.dataset.armed; el.textContent = was; } }, 4000);
+  return false;
+}
 function toast(text) {
   const t = document.getElementById('toast');
   t.innerHTML = `<div>${esc(text)}</div>`;
@@ -349,6 +356,8 @@ const ROUTES = [
   [/^\/plan$/, screenPlan],
   [/^\/account$/, screenAccount],
   [/^\/community$/, screenCommunity],
+  [/^\/c\/(\d+)$/, screenCommunityPiece],
+  [/^\/artist\/(\d+)$/, screenArtist],
   [/^\/studio$/, screenStudio]
 ];
 let renderSeq = 0;
@@ -1104,6 +1113,7 @@ async function screenPiece(id, query, seq) {
   const keep = state.piece && state.piece.id === p.id ? state.piece.sel : p.versions.length - 1;
   state.piece = { id: p.id, data: p, sel: Math.min(keep, p.versions.length - 1) };
   drawPiece(pf);
+  drawMyCommunity(p);
 }
 function drawPiece(pf) {
   const p = state.piece.data; const sel = state.piece.sel;
@@ -1126,9 +1136,9 @@ function drawPiece(pf) {
         ${p.tutorNote ? `<p class="quote">“${esc(p.tutorNote)}”</p>` : ''}
       </section>` : ''}
       <section class="list" aria-label="Sharing">
-        <div class="toggle-row"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Share this piece</b>
-          <span class="small muted">Shared pieces will appear on your public page and can be picked for the community gallery when it opens.</span></span>
-          <label class="switch"><input type="checkbox" data-change="visibility" ${p.visibility === 'public' ? 'checked' : ''} aria-label="Share this piece"><span></span></label></div>
+        <div class="toggle-row"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Share in the community</b>
+          <span class="small muted" data-community>${p.visibility === 'public' ? 'Shared.' : 'Other members can see it and react, and anyone with its link can view it.'}</span></span>
+          <label class="switch"><input type="checkbox" data-change="visibility" ${p.visibility === 'public' ? 'checked' : ''} aria-label="Share in the community"><span></span></label></div>
       </section>
       <section class="section" aria-labelledby="pcT">
         <div class="section-head"><h2 id="pcT" style="font-size:17px">Collections</h2><button class="link-btn" data-act="new-collection" data-piece="${p.id}">New collection</button></div>
@@ -1371,7 +1381,8 @@ function rewardsCard() {
     <span class="t" style="font-size:24px">${r.discount}% off framing your own artwork at UAH</span>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--navy-deep);border-radius:10px;padding:10px 14px">
       <span class="s">Member code</span><b style="font-family:var(--sans);font-size:20px;letter-spacing:0.06em;color:var(--brass-light);white-space:nowrap">${esc(r.code)}</b></div>
-    <span class="s">${r.next ? `Finish ${plural(r.next.coursesNeeded, 'more course')} to become ${esc(r.next.name)}: ${r.next.discount}% off.` : "You've reached the top level. Thank you for being part of it."} Show your code at the counter in Ulverston.</span>
+    <span class="s">${r.next ? `Finish ${plural(r.next.coursesNeeded, 'more course')}, or be chosen as a featured artist, to become ${esc(r.next.name)}: ${r.next.discount}% off.` : r.featuredArtist ? "You're a featured artist, at the top level. Thank you for being part of it." : "You've reached the top level. Thank you for being part of it."} Show your code at the counter in Ulverston.</span>
+    <span class="s">Selling through UAH? Members pay ${r.commission || 5}% commission on the marketplace, and get 20% off giclée printing of their own work. Give your code when you register as a seller.</span>
     <button class="btn ghost-light small" data-act="framing">How it works</button>
   </section>`;
 }
@@ -1379,7 +1390,7 @@ function framingSheet() {
   const r = rewards();
   openSheet(`<div class="head"><h2>Framing at UAH</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
     <p>${r && r.active ? `As a ${esc(r.level)}, you get <b>${r.discount}% off framing your own artwork</b>, every time, with no limit.` : `Members get <b>10% off framing their own artwork</b>, every time, with no limit.`} Bring your piece into the shop and show your member code at the counter.</p>
-    <div class="list">${(r ? r.levels : [{ name: 'Member', discount: 10, courses: 0 }, { name: 'Maker', discount: 15, courses: 1 }, { name: 'Artist', discount: 20, courses: 2 }]).map(l => `<div class="row"><span class="grow"><span class="title">${esc(l.name)}${r && r.level === l.name && r.active ? ' · you' : ''}</span><span class="sub">${l.courses ? `After finishing ${plural(l.courses, 'course')}` : 'As a member'}</span></span><span class="end done">${l.discount}%</span></div>`).join('')}</div>
+    <div class="list">${(r ? r.levels : [{ name: 'Member', discount: 10, courses: 0 }, { name: 'Maker', discount: 15, courses: 1 }, { name: 'Artist', discount: 20, courses: 2 }]).map(l => `<div class="row"><span class="grow"><span class="title">${esc(l.name)}${r && r.level === l.name && r.active ? ' · you' : ''}</span><span class="sub">${l.courses ? `After finishing ${plural(l.courses, 'course')}${l.courses === 2 ? ', or as a featured artist' : ''}` : 'As a member'}</span></span><span class="end done">${l.discount}%</span></div>`).join('')}</div>
     <div class="card pad section"><b>Ulverston Art House</b><span class="muted">2–4 Brogden Street, Ulverston, Cumbria LA12 7AH</span></div>
     ${FRAME_STUDIO ? `<a class="btn outline block" href="${FRAME_STUDIO}">Plan a frame in the Frame Studio</a>` : ''}
     ${r && r.active ? '' : `<a class="btn primary block" href="#/plan">${betaOn() ? 'Join the free beta' : 'Join'}</a>`}`, { label: 'Framing at UAH' });
@@ -1396,9 +1407,21 @@ async function submitCodeCheck(form) {
   const out = form.querySelector('[data-result]');
   try {
     const r = await api('/api/admin/member-code/' + encodeURIComponent(form.code.value.trim()));
-    out.innerHTML = r.active
-      ? `<div class="note" style="background:#E3EEE6">${icon('check')}<span><b>${r.discount}% off framing their own artwork.</b> ${esc(r.level)} · ${esc(r.email)}${r.coursesFinished.length ? ` · finished ${esc(r.coursesFinished.join(', '))}` : ''}</span></div>`
-      : `<div class="note">${icon('info')}<span><b>Not a current member</b> (${esc(r.email)}), so no discount right now.</span></div>`;
+    out.innerHTML = codeResultHtml(r);
+  } catch (e) { out.innerHTML = `<p class="small" style="color:var(--rust)">${esc(e.message)}</p>`; }
+}
+function codeResultHtml(r) {
+  const body = r.active
+    ? `<div class="note" style="background:#E3EEE6">${icon('check')}<span><b>${r.discount}% off framing their own artwork.</b> ${esc(r.level)}${r.featuredArtist ? ' (featured artist)' : ''} · ${esc(r.email)}${r.coursesFinished.length ? ` · finished ${esc(r.coursesFinished.join(', '))}` : ''}<br>Marketplace commission: ${r.commission}% · 20% off giclée printing.</span></div>`
+    : `<div class="note">${icon('info')}<span><b>Not a current member</b> (${esc(r.email)}), so no discount right now. Marketplace commission: ${r.commission}%, no printing discount.</span></div>`;
+  return body + `<button type="button" class="btn outline small" data-act="toggle-featured" data-code="${esc(r.code)}" data-on="${r.featuredArtist ? '' : '1'}">${r.featuredArtist ? 'Remove featured artist' : 'Make a featured artist'}</button>`;
+}
+async function toggleFeatured(el) {
+  const out = el.closest('[data-result]');
+  try {
+    const r = await api('/api/admin/member-code/' + encodeURIComponent(el.dataset.code) + '/featured', { body: { on: !!el.dataset.on } });
+    out.innerHTML = codeResultHtml(r);
+    toast(r.featuredArtist ? 'Now a featured artist.' : 'No longer a featured artist.');
   } catch (e) { out.innerHTML = `<p class="small" style="color:var(--rust)">${esc(e.message)}</p>`; }
 }
 function helpSheet() {
@@ -1436,14 +1459,189 @@ function resetUser() {
 }
 
 // ---------- community and studio ----------
-function screenCommunity() {
+// ---------- community ----------
+function reactRow(p, reactions, withLabels) {
+  return `<div class="reacts${withLabels ? ' labelled' : ''}" role="group" aria-label="Reactions">${reactions.map(r => {
+    const on = p.mine.includes(r.key), n = p.reactions[r.key] || 0;
+    return `<button class="react" data-act="react" data-id="${p.id}" data-kind="${r.key}" aria-pressed="${on}" ${p.own ? 'disabled' : ''} title="${esc(r.label)}" aria-label="${esc(r.label)}${n ? `, ${n}` : ''}">
+      <span class="emo" aria-hidden="true">${r.emoji}</span>${withLabels ? `<span class="lab">${esc(r.label)}</span>` : ''}<span class="n">${n || ''}</span></button>`;
+  }).join('')}</div>`;
+}
+function feedCard(p, reactions) {
+  return `<article class="feed-card">
+    <a href="#/c/${p.id}" class="pic"><img src="${esc(p.image.full)}" alt="${esc(p.title)}" loading="lazy"></a>
+    <div class="meta"><span class="t">${esc(p.title)}</span>
+      <span class="s"><a href="#/artist/${p.artist.id}">${esc(p.artist.name)}</a>${p.medium ? ` · ${esc((MEDIUMS.find(m => m[0] === p.medium) || [0, ''])[1])}` : ''} · ${esc(fmtDate(p.sharedAt, { day: 'numeric', month: 'short' }))}</span></div>
+    ${reactRow(p, reactions, false)}
+  </article>`;
+}
+function communityIntro(c) {
+  if (!c.canPost) return `<div class="note">${icon('info')}<span>${c.open
+    ? `<b>Share your own work here.</b> ${betaOn() ? 'Join the free beta' : 'Join the Academy'}, then turn on <b>Share in the community</b> on any piece in your portfolio. <a href="#/plan">${esc(joinLabel())}</a>`
+    : `<b>Founding artists are posting first.</b> The community opens to every member soon. Pieces you share from your portfolio will appear here then.`}</span></div>`;
+  if (!c.artistName) return `<div class="note">${icon('people')}<span><b>Choose the name shown with your work.</b> Then turn on <b>Share in the community</b> on any piece in your portfolio. <button class="link-btn" data-act="artist-name">Choose a name</button></span></div>`;
+  return `<p class="small muted">Share a piece from your <a href="#/portfolio">portfolio</a> to add it here. Showing as <b>${esc(c.artistName)}</b> · <button class="link-btn" data-act="artist-name">Change</button></p>`;
+}
+async function screenCommunity(query, seq) {
+  if (!loggedIn()) {
+    return mount(`<header class="topbar titled"><h1>Community</h1>${topChip()}</header>
+      <div class="body"><div class="empty" style="padding-top:12px">${icon('people').replace('<svg', '<svg style="width:44px;height:44px;color:var(--navy)"')}
+        <h2>Work by Academy members</h2>
+        <p>See what members are making, leave a reaction, and share your own pieces. Standout work goes up on the screens in our gallery in Ulverston.</p>
+        <button class="btn primary" data-act="login-then" data-to="/community">Log in to see it</button></div></div>`, { nav: 'community', title: 'Community' });
+  }
+  loading('community');
+  const c = await api('/api/community');
+  if (seq !== renderSeq) return;
+  state.community = c;
+  drawCommunity();
+}
+function drawCommunity() {
+  const c = state.community;
+  const pick = c.pick ? `<a class="dark-card pick" href="#/c/${c.pick.id}">
+      <span class="eyebrow">${icon('star').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} Gallery pick · ${esc(fmtDate(c.pick.pick.at, { day: 'numeric', month: 'long' }))}</span>
+      <img src="${esc(c.pick.image.full)}" alt="${esc(c.pick.title)}">
+      <span class="t">${esc(c.pick.title)} · ${esc(c.pick.artist.name)}</span>
+      ${c.pick.pick.note ? `<span class="s">“${esc(c.pick.pick.note)}” Ulverston Art House</span>` : ''}
+    </a>` : '';
+  const list = c.pieces.filter(p => !c.pick || p.id !== c.pick.id);
   mount(`<header class="topbar titled"><h1>Community</h1>${topChip()}</header>
-    <div class="body"><div class="empty" style="padding-top:12px">${icon('people').replace('<svg', '<svg style="width:44px;height:44px;color:var(--navy)"')}
-      <h2>The community is on its way</h2>
-      <p>Soon you'll be able to share pieces from your portfolio, see what other members are making, and leave kind words.</p>
-      <p>Each month we'll pick standout pieces to show on the screens in our gallery in Ulverston.</p>
-      <p class="small">To be ready, open a piece in your portfolio and turn on <b>Share this piece</b>.</p>
-      <a class="btn primary" href="#/portfolio">Go to my portfolio</a></div></div>`, { nav: 'community', title: 'Community' });
+    <div class="body">
+      ${communityIntro(c)}
+      ${pick}
+      ${list.length ? `<div class="feed">${list.map(p => feedCard(p, c.reactions)).join('')}</div>`
+        : !c.pick ? `<div class="empty">${icon('people').replace('<svg', '<svg style="width:40px;height:40px;color:var(--navy)"')}<h2>Nothing shared yet</h2><p>The first pieces will appear here as artists share them.</p></div>` : ''}
+      ${c.more ? `<button class="btn outline block" data-act="more-community">Show more</button>` : ''}
+    </div>`, { nav: 'community', title: 'Community' });
+}
+async function moreCommunity(el) {
+  const c = state.community; const last = c.pieces[c.pieces.length - 1];
+  el.disabled = true;
+  try {
+    const r = await api('/api/community?before=' + last.id);
+    c.pieces = c.pieces.concat(r.pieces); c.more = r.more;
+    const y = window.scrollY; drawCommunity(); window.scrollTo(0, y);
+  } catch (e) { el.disabled = false; toast(e.message); }
+}
+async function screenCommunityPiece(id, query, seq) {
+  if (!loggedIn()) return go('/community');
+  loading('community');
+  const r = await api('/api/community/piece/' + id);
+  if (seq !== renderSeq) return;
+  const p = r.piece;
+  state.cpiece = r;
+  mount(`<div class="topbar">${backBtn('#/community', 'Back to the community')}<span class="crumb">Community</span>${p.pick ? '<span class="tag navy">Gallery pick</span>' : ''}</div>
+    <div class="body">
+      <img src="${esc(p.image.full)}" alt="${esc(p.title)}" class="c-full">
+      <div class="lesson-hero"><h1>${esc(p.title)}</h1>
+        <p class="muted"><a href="#/artist/${p.artist.id}">${esc(p.artist.name)}</a>${p.medium ? ` · ${esc((MEDIUMS.find(m => m[0] === p.medium) || [0, ''])[1])}` : ''} · shared ${esc(fmtDate(p.sharedAt, { day: 'numeric', month: 'long' }))}</p></div>
+      ${p.pick && p.pick.note ? `<p class="quote">“${esc(p.pick.note)}” Ulverston Art House</p>` : ''}
+      ${p.own ? '<p class="small muted">This is your piece. Reactions from other members show here.</p>' : ''}
+      ${reactRow(p, r.reactions, true)}
+      <a class="row card" href="#/artist/${p.artist.id}" style="border:1px solid var(--line);border-radius:12px"><span class="grow"><span class="title">More by ${esc(p.artist.name)}</span></span>${icon('chev', 'chev')}</a>
+      ${p.own ? '' : `<button class="link-btn small" data-act="report" data-id="${p.id}" style="align-self:flex-start">Report this piece</button>`}
+      ${r.isAdmin ? `<section class="card pad section" aria-label="Admin"><span class="eyebrow">Admin</span>
+        <div class="btn-row">
+          <button class="btn outline small" data-act="pick-sheet" data-id="${p.id}">${p.pick ? 'Change the pick note' : 'Make Gallery pick'}</button>
+          ${p.pick ? `<button class="btn outline small" data-act="unpick" data-id="${p.id}">Remove pick</button>` : ''}
+          <button class="btn outline small" data-act="take-down" data-id="${p.id}" style="color:var(--rust)">Take down</button>
+        </div></section>` : ''}
+    </div>`, { nav: 'community', title: p.title });
+}
+async function screenArtist(id, query, seq) {
+  if (!loggedIn()) return go('/community');
+  loading('community');
+  const r = await api('/api/community/artist/' + id);
+  if (seq !== renderSeq) return;
+  mount(`<div class="topbar">${backBtn('#/community', 'Back to the community')}<span class="crumb">Artist</span></div>
+    <div class="body">
+      <div class="lesson-hero"><h1>${esc(r.artist.name)}</h1>
+        <p class="muted">${plural(r.pieces.length, 'piece')} shared${r.artist.featured ? ' · <span class="tag navy">Featured artist</span>' : ''}</p></div>
+      <div class="ss-grid">${r.pieces.map(p => `<a class="ss-card" href="#/c/${p.id}"><span class="pic"><img src="${esc(p.image.thumb)}" alt="" loading="lazy">${p.pick ? '<span class="tag navy">Gallery pick</span>' : ''}</span><span class="t">${esc(p.title)}</span></a>`).join('')}</div>
+    </div>`, { nav: 'community', title: r.artist.name });
+}
+async function react(el) {
+  const on = el.getAttribute('aria-pressed') !== 'true';
+  const id = el.dataset.id, kind = el.dataset.kind;
+  el.disabled = true;
+  try {
+    const r = await api(`/api/community/piece/${id}/react`, { body: { kind, on } });
+    document.querySelectorAll(`.react[data-id="${id}"]`).forEach(b => {
+      const k = b.dataset.kind; const n = r.reactions[k] || 0;
+      b.setAttribute('aria-pressed', String(r.mine.includes(k)));
+      b.querySelector('.n').textContent = n || '';
+    });
+    const all = [state.community && state.community.pieces, state.community && state.community.pick && [state.community.pick], state.cpiece && [state.cpiece.piece]].filter(Boolean).flat();
+    all.filter(p => String(p.id) === String(id)).forEach(p => { p.reactions = r.reactions; p.mine = r.mine; });
+  } catch (e) { toast(e.message); }
+  el.disabled = false;
+}
+function artistNameSheet(then) {
+  const current = (state.community && state.community.artistName) || (state.mine && state.mine.artistName) || '';
+  const sheet = openSheet(`<div class="head"><h2>Your name in the community</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p class="muted">Shown with every piece you share. Your own name, or the name you sign your work with. Never your email address.</p>
+    <form class="section" data-form="artist-name">
+      <div class="field"><label for="anName">Name</label><input id="anName" name="name" maxlength="40" autocomplete="name" value="${esc(current)}" required></div>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Save</button>
+    </form>`, { label: 'Your name in the community' });
+  sheet._then = then || null;
+}
+async function submitArtistName(form) {
+  const msg = form.querySelector('[data-msg]');
+  try {
+    const r = await api('/api/community/name', { body: { name: form.name.value } });
+    if (state.community) state.community.artistName = r.artistName;
+    if (state.mine) state.mine.artistName = r.artistName;
+    const then = form.closest('.sheet')._then;
+    closeSheet();
+    toast('Saved.');
+    if (then) then(); else if (route().path === '/community') drawCommunity();
+  } catch (e) { msg.textContent = e.message; }
+}
+function reportSheet(id) {
+  openSheet(`<div class="head"><h2>Report this piece</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p class="muted">Tell us what's wrong. We'll look at it and take it down if needed. The artist won't see who reported it.</p>
+    <form class="section" data-form="report" data-id="${id}">
+      <div class="field"><label for="rpWhy">What's the problem? <span style="font-weight:400">(optional)</span></label><textarea id="rpWhy" name="reason" rows="3" maxlength="400"></textarea></div>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Send report</button>
+    </form>`, { label: 'Report this piece' });
+}
+async function submitReport(form) {
+  try { await api(`/api/community/piece/${form.dataset.id}/report`, { body: { reason: form.reason.value } }); closeSheet(); toast("Thank you. We'll take a look."); }
+  catch (e) { form.querySelector('[data-msg]').textContent = e.message; }
+}
+function pickSheet(id) {
+  const note = (state.cpiece && state.cpiece.piece.pick && state.cpiece.piece.pick.note) || '';
+  openSheet(`<div class="head"><h2>Gallery pick</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p class="muted">This becomes the pick at the top of the community, replacing the current one. Say what makes it stand out, in a sentence.</p>
+    <form class="section" data-form="pick" data-id="${id}">
+      <div class="field"><label for="pkNote">Why it's the pick</label><textarea id="pkNote" name="note" rows="3" maxlength="240">${esc(note)}</textarea></div>
+      <button class="btn primary block" type="submit">Make it the pick</button>
+    </form>`, { label: 'Gallery pick' });
+}
+async function adminPiece(id, body, done) {
+  try { await api('/api/admin/community/piece/' + id, { body }); closeSheet(); state.community = null; toast(done); render(); }
+  catch (e) { toast(e.message); }
+}
+// Community status on my own piece page.
+async function drawMyCommunity(p) {
+  const box = document.querySelector('[data-community]'); if (!box) return;
+  let m;
+  try { m = await api('/api/community/mine/' + p.id); } catch (e) { return; }
+  state.mine = m;
+  if (!document.body.contains(box)) return;
+  const total = Object.values(m.reactions).reduce((a, b) => a + b, 0);
+  let sub;
+  if (m.hidden) sub = 'Ulverston Art House has taken this piece down from the community. Get in touch if you think that\'s a mistake.';
+  else if (p.visibility === 'public' && m.inCommunity) sub = total
+    ? `In the community: ${m.reactionTypes.filter(t => m.reactions[t.key]).map(t => `${t.emoji} ${m.reactions[t.key]}`).join('  ')}${m.pick ? ' · Gallery pick' : ''}. <a href="#/c/${p.id}">See it</a>`
+    : `In the community, as ${esc(m.artistName)}. <a href="#/c/${p.id}">See it</a>`;
+  else if (p.visibility === 'public' && !m.canPost) sub = m.open ? 'Shared. Join to show it in the community.' : 'Shared. It will appear in the community when it opens to every member.';
+  else if (p.visibility === 'public' && !m.artistName) sub = 'Shared. Choose your community name to show it there. <button class="link-btn" data-act="artist-name">Choose a name</button>';
+  else sub = m.canPost ? 'Other members can see it and react, and anyone with its link can view it.' : m.open ? 'Members can share pieces in the community.' : 'The community opens to every member soon. Shared pieces will appear there then.';
+  box.innerHTML = sub;
 }
 function screenStudio() {
   const tool = (href, ic, title, sub, ext) => `<a class="row" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon(ic).replace('<svg', '<svg style="width:24px;height:24px;color:var(--navy);flex-shrink:0"')}<span class="grow"><span class="title">${title}</span><span class="sub">${sub}</span></span>${icon('chev', 'chev')}</a>`;
@@ -1504,6 +1702,14 @@ const ACTIONS = {
   'join-beta': (el) => joinBeta(el),
   framing: () => framingSheet(),
   'code-check': () => codeCheckSheet(),
+  react: (el) => react(el),
+  'more-community': (el) => moreCommunity(el),
+  'artist-name': () => artistNameSheet(),
+  report: (el) => reportSheet(el.dataset.id),
+  'pick-sheet': (el) => pickSheet(el.dataset.id),
+  unpick: (el) => adminPiece(el.dataset.id, { pick: false }, 'Pick removed.'),
+  'take-down': (el) => { if (confirmTwice(el, 'Tap again to take it down')) adminPiece(el.dataset.id, { hidden: true }, 'Taken down from the community.').then(() => go('/community')); },
+  'toggle-featured': (el) => toggleFeatured(el),
   'beta-admin': () => betaAdmin(),
   'copy-beta': async (el) => { try { await navigator.clipboard.writeText(el.dataset.emails); toast('Emails copied.'); } catch (e) { toast("Couldn't copy here. Long-press to select them instead."); } },
   topup: () => topUp(),
@@ -1523,7 +1729,7 @@ const FORMS = {
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
-  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck
+  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.')
 };
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('form[data-form]');
@@ -1553,11 +1759,16 @@ document.addEventListener('change', async (e) => {
   }
   if (el.dataset.change === 'visibility') {
     const on = el.checked;
-    try {
-      await api('/api/portfolio/pieces/' + state.piece.id, { method: 'PATCH', body: { visibility: on ? 'public' : 'private' } });
-      state.piece.data.visibility = on ? 'public' : 'private'; state.portfolio = null;
-      toast(on ? 'This piece is shared.' : 'This piece is private again.');
-    } catch (err) { el.checked = !on; toast(err.message); }
+    const apply = async () => {
+      try {
+        await api('/api/portfolio/pieces/' + state.piece.id, { method: 'PATCH', body: { visibility: on ? 'public' : 'private' } });
+        state.piece.data.visibility = on ? 'public' : 'private'; state.portfolio = null; state.community = null;
+        toast(on ? 'This piece is shared.' : 'This piece is private again.');
+        drawMyCommunity(state.piece.data);
+      } catch (err) { el.checked = !on; toast(err.message); }
+    };
+    if (on && state.mine && state.mine.canPost && !state.mine.artistName) { el.checked = false; return artistNameSheet(() => { el.checked = true; apply(); }); }
+    apply();
   }
 });
 // Drag a photo onto the tutor on a computer.

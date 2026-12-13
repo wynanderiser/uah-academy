@@ -7,6 +7,7 @@ const stripeClient = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
 const { createStorage } = require('./lib/storage');
 const { registerPortfolio } = require('./lib/portfolio');
+const { registerCommunity } = require('./lib/community');
 
 // ============ PLANS ============
 // One plan, two ways to pay. Prices live here (in pence), not in the Stripe dashboard, so a
@@ -272,7 +273,9 @@ async function initSchema() {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_joined_at TIMESTAMPTZ;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_waitlisted_at TIMESTAMPTZ;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS member_code TEXT UNIQUE;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS featured_artist BOOLEAN NOT NULL DEFAULT false;`);
     await portfolio.schema();
+    await community.schema();
     console.log('Database schema ready (users, sessions, lessons, conversations, purchases, card orders, portfolios).');
   } catch (err) {
     console.error('Database schema setup failed:', err.message);
@@ -1578,6 +1581,9 @@ const COURSES = [
   { key: 'drawing', name: 'Drawing', lessons: ['drawing1', 'drawing2', 'drawing3', 'drawing4', 'drawing5', 'drawing6'] },
   { key: 'watercolour', name: 'Watercolour', lessons: ['watercolour1', 'watercolour2', 'watercolour3', 'watercolour4', 'watercolour5', 'watercolour6'] }
 ];
+// Marketplace commission on the main UAH site: members pay less.
+const STANDARD_COMMISSION = 7;
+const MEMBER_COMMISSION = 5;
 const REWARD_LEVELS = [
   { name: 'Member', discount: 10, courses: 0 },
   { name: 'Maker', discount: 15, courses: 1 },
@@ -1604,10 +1610,14 @@ async function rewardsFor(user) {
   const passed = (await pool.query(`SELECT lesson_slug FROM lesson_progress WHERE user_id = $1`, [user.id])).rows.map(r => r.lesson_slug);
   const finished = COURSES.filter(c => c.lessons.every(l => passed.includes(l))).map(c => c.name);
   const active = hasActivePlan(user);
-  const level = [...REWARD_LEVELS].reverse().find(l => finished.length >= l.courses);
-  const next = REWARD_LEVELS.find(l => l.courses > finished.length) || null;
+  // Working artists can reach the top level without the courses: UAH chooses featured artists.
+  const featured = !!user.featured_artist;
+  const level = featured ? REWARD_LEVELS[REWARD_LEVELS.length - 1] : [...REWARD_LEVELS].reverse().find(l => finished.length >= l.courses);
+  const next = featured ? null : (REWARD_LEVELS.find(l => l.courses > finished.length) || null);
   return {
     active,
+    featuredArtist: featured,
+    commission: active ? MEMBER_COMMISSION : STANDARD_COMMISSION,
     level: level.name, discount: level.discount,
     code: active ? await memberCode(user) : null,
     coursesFinished: finished,
@@ -1683,18 +1693,35 @@ app.post('/api/beta/join', async (req, res) => {
 });
 
 // For the counter: check a member code before giving the framing discount.
+const memberCodeParam = (raw) => 'UAH-' + String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^UAH/, '');
+async function memberCodeJson(member) {
+  const rewards = await rewardsFor(member);
+  return { code: member.member_code, email: member.email, active: rewards.active, level: rewards.level, discount: rewards.active ? rewards.discount : 0, coursesFinished: rewards.coursesFinished, featuredArtist: rewards.featuredArtist, commission: rewards.commission };
+}
 app.get('/api/admin/member-code/:code', async (req, res) => {
   try {
     const admin = await getSessionUser(req);
     if (!admin || !admin.is_admin) return res.status(403).json({ error: 'Admins only.' });
-    const code = String(req.params.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^UAH/, '');
-    const r = await pool.query(`SELECT * FROM users WHERE member_code = $1`, ['UAH-' + code]);
-    const member = r.rows[0];
-    if (!member) return res.status(404).json({ error: "No member has that code. Check it with them and try again." });
-    const rewards = await rewardsFor(member);
-    res.json({ email: member.email, active: rewards.active, level: rewards.level, discount: rewards.active ? rewards.discount : 0, coursesFinished: rewards.coursesFinished });
+    const r = await pool.query(`SELECT * FROM users WHERE member_code = $1`, [memberCodeParam(req.params.code)]);
+    if (!r.rows[0]) return res.status(404).json({ error: "No member has that code. Check it with them and try again." });
+    res.json(await memberCodeJson(r.rows[0]));
   } catch (err) {
     console.error('member code error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Admin: make a member a featured artist (top framing level, whatever courses they've done), or undo it.
+app.post('/api/admin/member-code/:code/featured', async (req, res) => {
+  try {
+    const admin = await getSessionUser(req);
+    if (!admin || !admin.is_admin) return res.status(403).json({ error: 'Admins only.' });
+    const on = !!(req.body && req.body.on);
+    const r = await pool.query(`UPDATE users SET featured_artist = $2 WHERE member_code = $1 RETURNING *`, [memberCodeParam(req.params.code), on]);
+    if (!r.rows[0]) return res.status(404).json({ error: 'No member has that code.' });
+    res.json(await memberCodeJson(r.rows[0]));
+  } catch (err) {
+    console.error('featured artist error:', err);
     res.status(500).json({ error: err.message });
   }
 });
@@ -1911,7 +1938,8 @@ const ACADEMY_FACTS = `
 - Art materials: students can use whatever they have. Each course links to matching kits from UAH's partner Artway, and UAH may earn a small commission on kits bought through those links.
 - Students keep full copyright of everything they make. Showing work in the community gallery is optional.
 - The Academy leads toward a planned exhibition series called "The Shape of Things to Come", where Advanced students whose work stands out can be selected to show and sell work in a real venue (always their choice; it is not guaranteed to everyone who finishes). The venue isn't finalised yet; UAH is in conversation with venues in Lancaster, Carlisle and at Rheged.
-- Separately, UAH runs a multi-vendor marketplace where people can sell their art, described as "curate your own gallery."
+- Separately, UAH runs a multi-vendor marketplace on the main UAH website where artists can sell their work. Commission is 7%, or 5% for Academy members. From time to time UAH may run a short promotion, such as a week of 0% commission; only mention one if asked, and say to watch the app for them. Members give their member code when they register as a seller.
+- For working artists who don't need lessons: membership also gives the framing discount (featured artists, chosen by UAH, get the top 20% level without doing the courses), 20% off giclée fine art printing of their own work (A4 to A0), the chance of being shown on the screens in the Ulverston gallery and in the weekly Gallery pick, and consideration for the planned exhibition series. UAH is inviting a small group of founding artists to be the first in the community. The community (in the app) shows work members have shared, with reactions (I'd hang this, Love the colour, This really moved me, I'd buy this) and a Gallery pick chosen by UAH; founding artists post first, then it opens to every member.
 `.trim();
 
 const FAQ_SYSTEM_PROMPT = `You are answering questions on the UAH Academy website from people considering whether to enrol. Your tone matters as much as your accuracy — you should sound exactly like the same warm, plain-spoken, honest voice the course itself uses when giving feedback on someone's art: no corporate chatbot phrasing, no forced enthusiasm, no filler.
@@ -2068,6 +2096,17 @@ app.get('/api/db-check', async (req, res) => {
 const storage = createStorage();
 if (!storage) console.warn('No picture storage set (R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY): portfolios will report they are not ready.');
 const portfolio = registerPortfolio(app, { pool, express, getSessionUser, hasActivePlan, storage, stripeClient, clearSessionCookie });
+// A short email to UAH, for things that need a person to look (community reports).
+async function notifyAdmin(subject, html) {
+  if (!RESEND_API_KEY) { console.error('notifyAdmin: no RESEND_API_KEY set. ' + subject); return; }
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: 'UAH Academy <academy@mail.ulverstonarthouse.co.uk>', to: [REWARD_NOTIFY_EMAIL], subject, html })
+  });
+  if (!r.ok) throw new Error('Resend ' + r.status);
+}
+const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin });
 
 const PORT = process.env.PORT || 3000;
 initSchema().then(() => {
