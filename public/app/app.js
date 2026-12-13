@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.7.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -1139,6 +1139,9 @@ function drawPiece(pf) {
         <div class="toggle-row"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Share in the community</b>
           <span class="small muted" data-community>${p.visibility === 'public' ? 'Shared.' : 'Other members can see it and react, and anyone with its link can view it.'}</span></span>
           <label class="switch"><input type="checkbox" data-change="visibility" ${p.visibility === 'public' ? 'checked' : ''} aria-label="Share in the community"><span></span></label></div>
+        <div class="toggle-row" data-comments-row hidden><span style="display:flex;flex-direction:column"><b style="font-size:15px">Invite comments and critique</b>
+          <span class="small muted" data-comments-sub>For the brave: other members can write what they think. You can delete any comment.</span></span>
+          <label class="switch"><input type="checkbox" data-change="comments" aria-label="Invite comments and critique"><span></span></label></div>
       </section>
       <section class="section" aria-labelledby="pcT">
         <div class="section-head"><h2 id="pcT" style="font-size:17px">Collections</h2><button class="link-btn" data-act="new-collection" data-piece="${p.id}">New collection</button></div>
@@ -1472,6 +1475,7 @@ function feedCard(p, reactions) {
     <a href="#/c/${p.id}" class="pic"><img src="${esc(p.image.full)}" alt="${esc(p.title)}" loading="lazy"></a>
     <div class="meta"><span class="t">${esc(p.title)}</span>
       <span class="s"><a href="#/artist/${p.artist.id}">${esc(p.artist.name)}</a>${p.medium ? ` · ${esc((MEDIUMS.find(m => m[0] === p.medium) || [0, ''])[1])}` : ''} · ${esc(fmtDate(p.sharedAt, { day: 'numeric', month: 'short' }))}</span></div>
+    ${p.commentsOpen ? `<a class="crit-tag" href="#/c/${p.id}?comments=1">${icon('chat')}<span>Open to critique${p.commentCount ? ` · ${plural(p.commentCount, 'comment')}` : ''}</span></a>` : ''}
     ${reactRow(p, reactions, false)}
   </article>`;
 }
@@ -1503,6 +1507,7 @@ function drawCommunity() {
       <img src="${esc(c.pick.image.full)}" alt="${esc(c.pick.title)}">
       <span class="t">${esc(c.pick.title)} · ${esc(c.pick.artist.name)}</span>
       ${c.pick.pick.note ? `<span class="s">“${esc(c.pick.pick.note)}” Ulverston Art House</span>` : ''}
+      ${c.pick.commentsOpen ? `<span class="s crit-tag light">${icon('chat')}<span>Open to critique${c.pick.commentCount ? ` · ${plural(c.pick.commentCount, 'comment')}` : ''}</span></span>` : ''}
     </a>` : '';
   const list = c.pieces.filter(p => !c.pick || p.id !== c.pick.id);
   mount(`<header class="topbar titled"><h1>Community</h1>${topChip()}</header>
@@ -1536,8 +1541,10 @@ async function screenCommunityPiece(id, query, seq) {
       <div class="lesson-hero"><h1>${esc(p.title)}</h1>
         <p class="muted"><a href="#/artist/${p.artist.id}">${esc(p.artist.name)}</a>${p.medium ? ` · ${esc((MEDIUMS.find(m => m[0] === p.medium) || [0, ''])[1])}` : ''} · shared ${esc(fmtDate(p.sharedAt, { day: 'numeric', month: 'long' }))}</p></div>
       ${p.pick && p.pick.note ? `<p class="quote">“${esc(p.pick.note)}” Ulverston Art House</p>` : ''}
+      ${p.commentsOpen && !p.own ? `<div class="note crit">${icon('chat')}<span><b>${esc(p.artist.name)} would like to hear what you think.</b> Be honest and kind: say what works, and one thing you'd try.</span></div>` : ''}
       ${p.own ? '<p class="small muted">This is your piece. Reactions from other members show here.</p>' : ''}
       ${reactRow(p, r.reactions, true)}
+      ${p.commentsOpen ? `<section class="section comments" id="comments" aria-labelledby="cmT" data-comments>${commentsHtml(r)}</section>` : ''}
       <a class="row card" href="#/artist/${p.artist.id}" style="border:1px solid var(--line);border-radius:12px"><span class="grow"><span class="title">More by ${esc(p.artist.name)}</span></span>${icon('chev', 'chev')}</a>
       ${p.own ? '' : `<button class="link-btn small" data-act="report" data-id="${p.id}" style="align-self:flex-start">Report this piece</button>`}
       ${r.isAdmin ? `<section class="card pad section" aria-label="Admin"><span class="eyebrow">Admin</span>
@@ -1546,7 +1553,66 @@ async function screenCommunityPiece(id, query, seq) {
           ${p.pick ? `<button class="btn outline small" data-act="unpick" data-id="${p.id}">Remove pick</button>` : ''}
           <button class="btn outline small" data-act="take-down" data-id="${p.id}" style="color:var(--rust)">Take down</button>
         </div></section>` : ''}
-    </div>`, { nav: 'community', title: p.title });
+    </div>`, { nav: 'community', title: p.title });  if (query && query.get('comments')) { const c = document.getElementById('comments'); if (c) c.scrollIntoView({ block: 'start' }); }
+}
+function commentsHtml(r) {
+  const p = r.piece, list = r.comments || [];
+  const items = list.map(c => `<li class="comment" data-cid="${c.id}">
+      <div class="c-head"><a href="#/artist/${c.author.id}">${esc(c.author.name)}</a><span>${esc(fmtDate(c.createdAt, { day: 'numeric', month: 'short' }))}</span></div>
+      <p>${esc(c.body).replace(/\n/g, '<br>')}</p>
+      <div class="c-acts">${c.canDelete ? `<button class="link-btn small" data-act="del-comment" data-cid="${c.id}">Delete</button>` : ''}${!c.mine ? `<button class="link-btn small" data-act="report-comment" data-cid="${c.id}">Report</button>` : ''}</div>
+    </li>`).join('');
+  let form = '';
+  if (p.own) form = '<p class="small muted">You invited comments on this piece. You can delete any comment, or turn comments off from the piece in your portfolio.</p>';
+  else if (!r.canComment) form = `<p class="small muted">Comments are for Academy members. <a href="#/plan">${esc(joinLabel())}</a></p>`;
+  else form = `<form class="section" data-form="comment" data-id="${p.id}">
+      <div class="field"><label for="cmBody">Your thoughts${r.myName ? ` <span style="font-weight:400">(as ${esc(r.myName)})</span>` : ''}</label>
+        <textarea id="cmBody" name="body" rows="3" maxlength="600" placeholder="What works for you, and one thing you'd try" required></textarea></div>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Post comment</button>
+    </form>`;
+  return `<div class="section-head"><h2 id="cmT" style="font-size:19px">What people think</h2><span class="small muted">${plural(list.length, 'comment')}</span></div>
+    ${list.length ? `<ul class="comment-list">${items}</ul>` : '<p class="small muted">No comments yet. Be the first.</p>'}
+    ${form}`;
+}
+async function submitComment(form) {
+  const msg = form.querySelector('[data-msg]');
+  const post = async () => {
+    const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+    try {
+      const r = await api(`/api/community/piece/${form.dataset.id}/comments`, { body: { body: form.body.value } });
+      state.cpiece.comments = r.comments; state.cpiece.piece.commentCount = r.comments.length; state.community = null;
+      const box = document.querySelector('[data-comments]'); if (box) box.innerHTML = commentsHtml(state.cpiece);
+      toast('Posted. Thank you.');
+    } catch (e) {
+      btn.disabled = false;
+      if (e.data && e.data.needName) return artistNameSheet(() => { state.cpiece.myName = (state.community && state.community.artistName) || state.cpiece.myName; post(); });
+      msg.textContent = e.message;
+    }
+  };
+  post();
+}
+async function deleteComment(el) {
+  if (!confirmTwice(el, 'Tap again to delete')) return;
+  try {
+    await api(`/api/community/comment/${el.dataset.cid}/delete`, { body: {} });
+    state.cpiece.comments = state.cpiece.comments.filter(c => String(c.id) !== el.dataset.cid); state.community = null;
+    const box = document.querySelector('[data-comments]'); if (box) box.innerHTML = commentsHtml(state.cpiece);
+    toast('Comment deleted.');
+  } catch (e) { toast(e.message); }
+}
+function reportCommentSheet(cid) {
+  openSheet(`<div class="head"><h2>Report this comment</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p class="muted">Tell us what's wrong. We'll look at it and remove it if needed. Nobody else will see who reported it.</p>
+    <form class="section" data-form="report-comment" data-cid="${cid}">
+      <div class="field"><label for="rcWhy">What's the problem? <span style="font-weight:400">(optional)</span></label><textarea id="rcWhy" name="reason" rows="3" maxlength="400"></textarea></div>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Send report</button>
+    </form>`, { label: 'Report this comment' });
+}
+async function submitReportComment(form) {
+  try { await api(`/api/community/comment/${form.dataset.cid}/report`, { body: { reason: form.reason.value } }); closeSheet(); toast("Thank you. We'll take a look."); }
+  catch (e) { form.querySelector('[data-msg]').textContent = e.message; }
 }
 async function screenArtist(id, query, seq) {
   if (!loggedIn()) return go('/community');
@@ -1642,6 +1708,14 @@ async function drawMyCommunity(p) {
   else if (p.visibility === 'public' && !m.artistName) sub = 'Shared. Choose your community name to show it there. <button class="link-btn" data-act="artist-name">Choose a name</button>';
   else sub = m.canPost ? 'Other members can see it and react, and anyone with its link can view it.' : m.open ? 'Members can share pieces in the community.' : 'The community opens to every member soon. Shared pieces will appear there then.';
   box.innerHTML = sub;
+  const row = document.querySelector('[data-comments-row]');
+  if (row) {
+    row.hidden = !(p.visibility === 'public' && (m.inCommunity || m.canPost));
+    row.querySelector('input').checked = !!m.commentsOpen;
+    row.querySelector('[data-comments-sub]').innerHTML = m.commentsOpen
+      ? (m.commentCount ? `${plural(m.commentCount, 'comment')} so far. <a href="#/c/${p.id}?comments=1">Read them</a>` : 'Open to comments. None yet.')
+      : 'For the brave: other members can write what they think. You can delete any comment.';
+  }
 }
 function screenStudio() {
   const tool = (href, ic, title, sub, ext) => `<a class="row" href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon(ic).replace('<svg', '<svg style="width:24px;height:24px;color:var(--navy);flex-shrink:0"')}<span class="grow"><span class="title">${title}</span><span class="sub">${sub}</span></span>${icon('chev', 'chev')}</a>`;
@@ -1706,6 +1780,8 @@ const ACTIONS = {
   'more-community': (el) => moreCommunity(el),
   'artist-name': () => artistNameSheet(),
   report: (el) => reportSheet(el.dataset.id),
+  'del-comment': (el) => deleteComment(el),
+  'report-comment': (el) => reportCommentSheet(el.dataset.cid),
   'pick-sheet': (el) => pickSheet(el.dataset.id),
   unpick: (el) => adminPiece(el.dataset.id, { pick: false }, 'Pick removed.'),
   'take-down': (el) => { if (confirmTwice(el, 'Tap again to take it down')) adminPiece(el.dataset.id, { hidden: true }, 'Taken down from the community.').then(() => go('/community')); },
@@ -1729,7 +1805,7 @@ const FORMS = {
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
-  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.')
+  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.')
 };
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('form[data-form]');
@@ -1755,6 +1831,16 @@ document.addEventListener('change', async (e) => {
     el.form.title.value = p ? p.title : (opts.title || '');
     if (p && p.medium) el.form.medium.value = p.medium;
     else if (!p && opts.medium) el.form.medium.value = opts.medium;
+    return;
+  }
+  if (el.dataset.change === 'comments') {
+    const on = el.checked;
+    try {
+      await api(`/api/community/mine/${state.piece.id}/comments`, { body: { open: on } });
+      state.community = null;
+      toast(on ? 'Comments are open on this piece.' : 'Comments are off. Earlier ones are kept but hidden.');
+      drawMyCommunity(state.piece.data);
+    } catch (err) { el.checked = !on; toast(err.message); }
     return;
   }
   if (el.dataset.change === 'visibility') {
