@@ -377,3 +377,15 @@ p{margin:0;}
 .price-table tbody th{font-weight:600;}
 .price-out{display:flex;flex-direction:column;gap:6px;background:var(--cream-2, #F3ECDD);border-radius:12px;padding:14px 16px;}
 .price-out .big{font-family:var(--serif);font-size:30px;line-height:1.1;color:var(--navy);}
+form[data-form=pricing] [hidden]{display:none !important;}
+
+.sale-tag{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 0;font-size:13px;font-weight:600;color:var(--navy);}
+.sale-tag svg{width:15px;height:15px;color:var(--oxblood);}
+.sale-box{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+.sale-box .eyebrow{color:var(--oxblood);}
+.sale-box .t{font-family:var(--serif);font-size:20px;color:var(--navy);}
+.set-price{border-color:#E7D3D8;}
+.set-price .link-btn{align-self:flex-start;margin-top:4px;}
+.set-price .link-btn[hidden]{display:none;}
+.sale-tag.light{color:#fff;margin:0;}
+.sale-tag.light svg{color:#E8C9A0;}

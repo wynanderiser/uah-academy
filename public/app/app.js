@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.14.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -58,7 +58,17 @@ const PRICE_GUIDE = {
     { key: 'established', name: 'Established', rate: [0.25, 0.45], who: 'You sell regularly, take commissions, show with a gallery, or have people waiting for new work.' }
   ],
   media: { drawing: 0.8, watercolour: 1, pastel: 1, acrylic: 1.15, oil: 1.3, mixed: 1, other: 1 },
-  reference: { w: 30, h: 42, name: 'roughly A3 (30 × 42 cm)' }
+  reference: { w: 30, h: 42, name: 'roughly A3 (30 × 42 cm)' },
+  // Giclée prints on Premium Smooth Matte, as charged by UAH. A4 and A0 are the website prices;
+  // A3, A2 and A1 are estimates between them: replace them with the real prices.
+  prints: {
+    sizes: [['A4', 8], ['A3', 13], ['A2', 22], ['A1', 35], ['A0', 58]],
+    memberDiscount: 0.2,
+    // Open edition selling price = print cost × this, by stage.
+    openMarkup: { starting: [3, 4], emerging: [4, 6], established: [6, 8] },
+    // Limited edition = open edition price × this, by edition size: smaller runs are worth more.
+    editions: [[10, 3], [25, 2], [50, 1.5], [100, 1.25]]
+  }
 };
 const MARKETPLACE_URL = 'https://ulverstonarthouse.co.uk/my-account/';
 
@@ -1066,6 +1076,27 @@ function priceRange(w, h, medium, stageKey) {
   return [round5(area * st.rate[0] * f), round5(area * st.rate[1] * f)];
 }
 const money = (n) => '£' + Math.round(n).toLocaleString('en-GB');
+function saleLine(sale) {
+  if (!sale) return '';
+  return [sale.original ? `Original ${money(sale.original)}` : '', sale.prints ? `Prints from ${money(sale.prints)}` : ''].filter(Boolean).join(' · ');
+}
+function printCost(size) {
+  const c = (PRICE_GUIDE.prints.sizes.find(x => x[0] === size) || PRICE_GUIDE.prints.sizes[0])[1];
+  return member() ? c * (1 - PRICE_GUIDE.prints.memberDiscount) : c;
+}
+function printRange(size, stageKey, extras, edition) {
+  const m = PRICE_GUIDE.prints.openMarkup[stageKey] || PRICE_GUIDE.prints.openMarkup.starting;
+  // The selling price comes from the normal print price, so a member's discount adds to what
+  // they keep rather than lowering what buyers pay.
+  const list = (PRICE_GUIDE.prints.sizes.find(x => x[0] === size) || PRICE_GUIDE.prints.sizes[0])[1];
+  const cost = printCost(size);
+  let lo = list * m[0], hi = list * m[1];
+  if (edition) { const e = (PRICE_GUIDE.prints.editions.find(x => x[0] === Number(edition)) || PRICE_GUIDE.prints.editions[0])[1]; lo *= e; hi *= e; }
+  return [round5(lo + (extras || 0)), round5(hi + (extras || 0)), cost];
+}
+function printRows() {
+  return PRICE_GUIDE.prints.sizes.map(([k]) => `<tr><th scope="row">${k}</th><td>${money(printCost(k))}</td>${PRICE_GUIDE.stages.map(st => { const [a, b] = printRange(k, st.key, 0, null); return `<td>${money(a)}–${Math.round(b)}</td>`; }).join('')}</tr>`).join('');
+}
 async function screenPricing(query, seq) {
   let piece = null;
   const pid = query && query.get('piece');
@@ -1074,6 +1105,7 @@ async function screenPricing(query, seq) {
   const ref = PRICE_GUIDE.reference;
   const medium = (piece && PRICE_GUIDE.media[piece.medium] !== undefined) ? piece.medium : 'watercolour';
   state.pricing = { w: '', h: '', medium, stage: state.pricing ? state.pricing.stage : 'starting', materials: '', frame: '' };
+  const startKind = query && ['open', 'limited'].includes(query.get('kind')) ? query.get('kind') : 'original';
   const rows = MEDIUMS.filter(([k]) => k !== 'other').map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${PRICE_GUIDE.stages.map(st => { const [a, b] = priceRange(ref.w, ref.h, k, st.key); return `<td>${money(a)}–${Math.round(b).toLocaleString('en-GB')}</td>`; }).join('')}</tr>`).join('');
   mount(`<div class="topbar">${backBtn(piece ? '#/piece/' + piece.id : '#/studio', piece ? 'Back to the piece' : 'Back to Studio')}<span class="crumb">Selling</span></div>
     <div class="body">
@@ -1086,17 +1118,44 @@ async function screenPricing(query, seq) {
         <p class="small muted" style="margin:0">An original, unframed, ${esc(ref.name)}. Smaller work less, larger work more.</p>
         <div class="price-table"><table><thead><tr><th scope="col">Medium</th>${PRICE_GUIDE.stages.map(st => `<th scope="col">${esc(st.name)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       </section>
+      <section class="section" aria-labelledby="gpT"><div class="section-head"><h2 id="gpT">Prints of your work</h2></div>
+        <p class="small muted" style="margin:0">Giclée prints on smooth matte paper, printed at UAH. An <b>open edition</b> can be reprinted whenever you like. A <b>limited edition</b> is a fixed run, signed and numbered (12/50), so each print is worth more. The guide prices below are for open editions.</p>
+        <div class="price-table"><table><thead><tr><th scope="col">Size</th><th scope="col">Print cost${member() ? ' (you)' : ''}</th>${PRICE_GUIDE.stages.map(st => `<th scope="col">${esc(st.name)}</th>`).join('')}</tr></thead><tbody>${printRows()}</tbody></table></div>
+        <p class="small muted" style="margin:0">Limited editions: about ${PRICE_GUIDE.prints.editions.map(([n, m], i) => i === 0 ? `${m}× the open edition price for a run of ${n}` : `${m}× for ${n}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
+      </section>
       <section class="card pad section" aria-labelledby="cT"><h2 id="cT" style="font-size:19px;margin:0">3. Work out a price for your piece</h2>
         ${piece ? `<p class="small muted" style="margin:0">For <b>${esc(piece.title)}</b>. Measure the picture itself, not the frame.</p>` : '<p class="small muted" style="margin:0">Measure the picture itself, not the frame.</p>'}
         <form class="section" data-form="pricing" style="gap:12px">
+          <div class="field"><label for="prK">What are you selling?</label><select id="prK" name="kind">
+            ${[['original', 'The original'], ['open', 'Open edition print'], ['limited', 'Limited edition print']].map(([v, l]) => `<option value="${v}"${v === startKind ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+          <div class="field"><label for="prS">Your stage</label><select id="prS" name="stage">${PRICE_GUIDE.stages.map(st => `<option value="${st.key}"${st.key === state.pricing.stage ? ' selected' : ''}>${esc(st.name)}</option>`).join('')}</select></div>
+          <div class="section" data-kind="print" hidden style="gap:12px">
+            <div class="btn-row"><div class="field"><label for="prSize">Print size</label><select id="prSize" name="size">${PRICE_GUIDE.prints.sizes.map(([k, c]) => `<option value="${k}"${k === 'A3' ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+              <div class="field" data-kind="limited" hidden><label for="prEd">Edition size</label><select id="prEd" name="edition">${PRICE_GUIDE.prints.editions.map(([n]) => `<option value="${n}"${n === 50 ? ' selected' : ''}>${n} prints</option>`).join('')}</select></div></div>
+            <div class="field"><label for="prX">Other costs per print (£, optional)</label><input id="prX" name="extras" inputmode="decimal" placeholder="Mount, sleeve, postage"></div>
+          </div>
+          <div class="section" data-kind="original" style="gap:12px">
           <div class="btn-row"><div class="field"><label for="prW">Width (cm)</label><input id="prW" name="w" inputmode="decimal" placeholder="30"></div>
             <div class="field"><label for="prH">Height (cm)</label><input id="prH" name="h" inputmode="decimal" placeholder="42"></div></div>
           <div class="field"><label for="prM">Medium</label><select id="prM" name="medium">${MEDIUMS.map(([k, l]) => `<option value="${k}"${k === medium ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
-          <div class="field"><label for="prS">Your stage</label><select id="prS" name="stage">${PRICE_GUIDE.stages.map(st => `<option value="${st.key}"${st.key === state.pricing.stage ? ' selected' : ''}>${esc(st.name)}</option>`).join('')}</select></div>
           <div class="btn-row"><div class="field"><label for="prMat">Materials (£, optional)</label><input id="prMat" name="materials" inputmode="decimal" placeholder="0"></div>
             <div class="field"><label for="prF">Framing (£, if framed)</label><input id="prF" name="frame" inputmode="decimal" placeholder="0"></div></div>
+          </div>
         </form>
         <div class="price-out" aria-live="polite" data-price-out><p class="small muted" style="margin:0">Enter the width and height to see a suggested range.</p></div>
+      </section>
+      <section class="card pad section set-price" aria-labelledby="spT"><h2 id="spT" style="font-size:19px;margin:0">4. Set your price${piece ? '' : ' and sell'}</h2>
+        ${piece && piece.mine !== false ? `<p class="small muted" style="margin:0">Your decision, shown with <b>${esc(piece.title)}</b> in the community${piece.visibility === 'public' ? '' : ' once you share it'}. Leave a box empty if it isn't for sale that way.</p>
+        <form class="section" data-form="sale" data-id="${piece.id}" style="gap:12px">
+          <div class="btn-row"><div class="field"><label for="spO">Original (£)</label><input id="spO" name="original" inputmode="numeric" placeholder="e.g. 250" value="${piece.sale && piece.sale.original ? piece.sale.original : ''}"><button type="button" class="link-btn small" data-act="use-price" data-field="spO" data-from="original" hidden></button></div>
+            <div class="field"><label for="spP">Prints from (£)</label><input id="spP" name="prints" inputmode="numeric" placeholder="e.g. 40" value="${piece.sale && piece.sale.prints ? piece.sale.prints : ''}"><button type="button" class="link-btn small" data-act="use-price" data-field="spP" data-from="prints" hidden></button></div></div>
+          <div class="field"><label for="spU">Link to it on the UAH shop <span style="font-weight:400">(optional)</span></label>
+            <input id="spU" name="shopUrl" type="url" inputmode="url" placeholder="https://ulverstonarthouse.co.uk/…" value="${esc((piece.sale && piece.sale.shopUrl) || '')}">
+            <span class="small muted">Once it's listed, paste the page address here so buyers in the community can go straight to it.</span></div>
+          <p class="small muted" role="alert" data-msg></p>
+          <div class="btn-row"><button class="btn primary" type="submit">Save my price</button><a class="btn outline" href="${MARKETPLACE_URL}" target="_blank" rel="noopener">Sell now</a></div>
+        </form>` : `<p class="small muted" style="margin:0">Ready to sell? List it on the UAH web shop. To show a price with a piece in the community, open the piece from <a href="#/portfolio">My work</a> and tap <b>Price it</b>.</p>
+        <a class="btn primary block" href="${MARKETPLACE_URL}" target="_blank" rel="noopener">Sell now</a>`}
       </section>
       <section class="section" aria-labelledby="tT"><div class="section-head"><h2 id="tT">Good habits</h2></div>
         <ul class="habits">
@@ -1104,27 +1163,65 @@ async function screenPricing(query, seq) {
           <li><b>Price for a gallery, too.</b> Galleries often take 40% to 50%. Set a price you'd be happy with after that, and never sell for less yourself than a gallery would.</li>
           <li><b>Framing is a separate cost.</b> Add what the frame cost you, rather than guessing.</li>
           <li><b>Raise prices gently.</b> When work sells steadily, put prices up by a modest step. Avoid lowering them: earlier buyers trust that the work holds its value.</li>
-          <li><b>Prints sit well below originals.</b> They let more people own your work without undercutting it.</li>
+          <li><b>Prints sit well below originals.</b> They let more people own your work without undercutting it. A limited edition should stay limited: never reprint it once the run has sold.</li>
         </ul>
         <p class="small muted">These figures are a starting point, not a valuation. Local demand, your subject, the quality of the work and how you present it all matter more than any formula. Ask us in the shop if you'd like a second opinion.</p>
       </section>
     </div>`, { nav: 'studio', title: 'Pricing your work' });
+  updatePrice(document.querySelector('form[data-form=pricing]'));
+}
+async function submitSale(form) {
+  const msg = form.querySelector('[data-msg]');
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+  try {
+    const r = await api(`/api/community/mine/${form.dataset.id}/sale`, { body: { original: form.original.value, prints: form.prints.value, shopUrl: form.shopUrl.value } });
+    msg.textContent = '';
+    state.portfolio = null; state.community = null;
+    if (state.piece && String(state.piece.id) === form.dataset.id) state.piece.data.sale = r.sale;
+    toast(r.sale ? `Saved: ${saleLine(r.sale)}` : 'Prices cleared.');
+  } catch (e) { msg.textContent = e.message; }
+  btn.disabled = false;
+}
+// The "Use £X" buttons sit beside the price boxes and take the calculator's latest middle figure.
+function refreshUseButtons() {
+  const out = document.querySelector('[data-price-out]');
+  document.querySelectorAll('[data-act=use-price]').forEach(b => {
+    const v = out && out.dataset[b.dataset.from];
+    b.hidden = !v; if (v) { b.dataset.value = v; b.textContent = `Use ${money(Number(v))} from the guide`; }
+  });
 }
 function updatePrice(form) {
   const num = (v) => { const n = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; };
-  const w = num(form.w.value), h = num(form.h.value);
   const out = document.querySelector('[data-price-out]'); if (!out) return;
   state.pricing = { ...state.pricing, stage: form.stage.value };
+  const kind = form.kind.value;
+  form.querySelectorAll('[data-kind]').forEach(el => { const k = el.dataset.kind; el.hidden = !(k === kind || (k === 'print' && kind !== 'original')); });
+  const fee = member() ? 0.05 : 0.07;
+  const stageName = (PRICE_GUIDE.stages.find(x => x.key === form.stage.value) || {}).name || '';
+  if (kind !== 'original') {
+    const extras = num(form.extras.value);
+    const ed = kind === 'limited' ? form.edition.value : null;
+    const [lo, hi, cost] = printRange(form.size.value, form.stage.value, extras, ed);
+    const mid = round5((lo + hi) / 2);
+    const keep = mid * (1 - fee) - cost - extras;
+    out.innerHTML = `<span class="eyebrow">Suggested price per print</span>
+      <span class="big">${money(lo)} – ${money(hi)}</span>
+      <span class="small muted">${esc(form.size.value)} ${kind === 'limited' ? `limited edition of ${esc(ed)}` : 'open edition'}, ${esc(stageName)}. Printing costs about ${money(cost)} a print at UAH${member() ? ' with your 20% members\' discount' : ''}${extras ? `, plus ${money(extras)} of other costs` : ''}.</span>
+      <span class="small muted">Sold at ${money(mid)} on the UAH marketplace, you'd keep about ${money(keep)} a print after ${Math.round(fee * 100)}% commission and printing${kind === 'limited' ? `, or about ${money(keep * Number(ed))} if the whole run sells` : ''}.</span>`;
+    out.dataset.prints = mid; refreshUseButtons();
+    return;
+  }
+  const w = num(form.w.value), h = num(form.h.value);
   if (!w || !h) { out.innerHTML = '<p class="small muted" style="margin:0">Enter the width and height to see a suggested range.</p>'; return; }
   if (w > 500 || h > 500) { out.innerHTML = '<p class="small" style="margin:0;color:var(--rust)">That looks very large. Check the size is in centimetres.</p>'; return; }
   const extra = num(form.materials.value) + num(form.frame.value);
   const [a, b] = priceRange(w, h, form.medium.value, form.stage.value);
   const lo = round5(a + extra), hi = round5(b + extra), mid = round5((lo + hi) / 2);
-  const fee = member() ? 0.05 : 0.07;
   out.innerHTML = `<span class="eyebrow">Suggested range</span>
     <span class="big">${money(lo)} – ${money(hi)}</span>
     <span class="small muted">${Math.round(w)} × ${Math.round(h)} cm, ${esc((MEDIUMS.find(m => m[0] === form.medium.value) || [0, ''])[1].toLowerCase())}, ${esc((PRICE_GUIDE.stages.find(x => x.key === form.stage.value) || {}).name || '')}${extra ? `, including ${money(extra)} of materials and framing` : ''}.</span>
     <span class="small muted">Sold at ${money(mid)} on the UAH marketplace, you'd receive about ${money(mid * (1 - fee))} after ${Math.round(fee * 100)}% commission${member() ? ' (the members\' rate)' : ''}.</span>`;
+  out.dataset.original = mid; refreshUseButtons();
 }
 // ---------- portfolio: the home screen ----------
 function featuredTheme() {
@@ -1173,9 +1270,10 @@ async function screenPortfolio(query, seq) {
     return 'Your upload';
   };
   const mediumName = (m) => (MEDIUMS.find(x => x[0] === m) || [0, ''])[1];
-  const stages = [['Kept', pieces.length > 0], ['Shared', anyPublic], ['Featured', false], ['For sale', false], ['Shown', false]];
+  const anySale = pieces.some(p => p.sale);
+  const stages = [['Kept', pieces.length > 0], ['Shared', anyPublic], ['For sale', anySale], ['Featured', false], ['Shown', false]];
   const nextIdx = stages.findIndex(st => !st[1]);
-  const nextLabel = nextIdx === 1 ? 'Next: share a piece' : nextIdx === 0 ? 'Next: keep a piece' : 'Featuring opens with the community';
+  const nextLabel = nextIdx === 0 ? 'Next: keep a piece' : nextIdx === 1 ? 'Next: share a piece' : nextIdx === 2 ? 'Next: price a piece' : 'Next: a Gallery pick';
   const collThumb = (c) => { const p = pieces.find(x => x.collections.includes(c.id) && x.image); return p ? `<img class="im" src="${esc(p.image.thumb)}" alt="">` : `<span class="im">${icon('folder')}</span>`; };
   const free = !member();
   let body;
@@ -1257,12 +1355,13 @@ function drawPiece(pf) {
       </section>
       <section class="card pad section sell" aria-labelledby="sellT">
         <h2 id="sellT" style="font-size:19px;margin:0">${icon('tag').replace('<svg', '<svg style="width:20px;height:20px;color:var(--oxblood);vertical-align:-3px;margin-right:6px"')}Sell this piece</h2>
-        <p class="small muted" style="margin:0">Not sure what to ask? Start with the pricing guide, then list it on the UAH marketplace${member() ? ': members pay 5% commission' : ''}.</p>
+        ${p.sale ? `<p style="margin:0;font-weight:600">${esc(saleLine(p.sale))}${p.sale.shopUrl ? ` · <a href="${esc(p.sale.shopUrl)}" target="_blank" rel="noopener">On the UAH shop</a>` : ''}</p>` : ''}
+        <p class="small muted" style="margin:0">${p.sale ? 'Shown with this piece in the community when it\'s shared.' : 'Not sure what to ask? Start with the pricing guide, then list it on the UAH web shop'}${!p.sale && member() ? ': members pay 5% commission' : ''}${p.sale ? '' : '.'}</p>
         <div class="btn-row">
-          <a class="btn primary small" href="#/pricing?piece=${p.id}">${icon('tag')}Price it</a>
-          <a class="btn outline small" href="${MARKETPLACE_URL}" target="_blank" rel="noopener">List it for sale</a>
+          <a class="btn primary small" href="#/pricing?piece=${p.id}">${icon('tag')}${p.sale ? 'Change price' : 'Price it'}</a>
+          <a class="btn outline small" href="${MARKETPLACE_URL}" target="_blank" rel="noopener">Sell now</a>
         </div>
-        <p class="small muted" style="margin:0">Selling prints too? ${member() ? 'Members get 20% off giclée printing of their own work, from A4 to A0.' : 'UAH prints fine art giclées from A4 to A0.'} Ask in the shop.</p>
+        <p class="small muted" style="margin:0">Selling prints too? ${member() ? 'Members get 20% off giclée printing of their own work, from A4 to A0.' : 'UAH prints fine art giclées from A4 to A0.'} <a href="#/pricing?piece=${p.id}&kind=open">Price prints of it</a>.</p>
       </section>
       <section class="section" aria-labelledby="pcT">
         <div class="section-head"><h2 id="pcT" style="font-size:17px">Collections</h2><button class="link-btn" data-act="new-collection" data-piece="${p.id}">New collection</button></div>
@@ -1596,6 +1695,7 @@ function feedCard(p, reactions) {
     <a href="#/c/${p.id}" class="pic"><img src="${esc(p.image.full)}" alt="${esc(p.title)}" loading="lazy"></a>
     <div class="meta"><span class="t">${esc(p.title)}</span>
       <span class="s"><a href="#/artist/${p.artist.id}">${esc(p.artist.name)}</a>${p.medium ? ` · ${esc((MEDIUMS.find(m => m[0] === p.medium) || [0, ''])[1])}` : ''} · ${esc(fmtDate(p.sharedAt, { day: 'numeric', month: 'short' }))}</span></div>
+    ${p.sale ? `<span class="sale-tag">${icon('tag')}<span>${esc(saleLine(p.sale))}</span></span>` : ''}
     ${p.commentsOpen ? `<a class="crit-tag" href="#/c/${p.id}?comments=1">${icon('chat')}<span>Open to critique${p.commentCount ? ` · ${plural(p.commentCount, 'comment')}` : ''}</span></a>` : ''}
     ${reactRow(p, reactions, false)}
   </article>`;
@@ -1628,6 +1728,7 @@ function drawCommunity() {
       <img src="${esc(c.pick.image.full)}" alt="${esc(c.pick.title)}">
       <span class="t">${esc(c.pick.title)} · ${esc(c.pick.artist.name)}</span>
       ${c.pick.pick.note ? `<span class="s">“${esc(c.pick.pick.note)}” Ulverston Art House</span>` : ''}
+      ${c.pick.sale ? `<span class="s sale-tag light">${icon('tag')}<span>${esc(saleLine(c.pick.sale))}</span></span>` : ''}
       ${c.pick.commentsOpen ? `<span class="s crit-tag light">${icon('chat')}<span>Open to critique${c.pick.commentCount ? ` · ${plural(c.pick.commentCount, 'comment')}` : ''}</span></span>` : ''}
     </a>` : '';
   const list = c.pieces.filter(p => !c.pick || p.id !== c.pick.id);
@@ -1663,6 +1764,8 @@ async function screenCommunityPiece(id, query, seq) {
         <p class="muted"><a href="#/artist/${p.artist.id}">${esc(p.artist.name)}</a>${p.medium ? ` · ${esc((MEDIUMS.find(m => m[0] === p.medium) || [0, ''])[1])}` : ''} · shared ${esc(fmtDate(p.sharedAt, { day: 'numeric', month: 'long' }))}</p></div>
       ${p.pick && p.pick.note ? `<p class="quote">“${esc(p.pick.note)}” Ulverston Art House</p>` : ''}
       ${p.commentsOpen && !p.own ? `<div class="note crit">${icon('chat')}<span><b>${esc(p.artist.name)} would like to hear what you think.</b> Be honest and kind: say what works, and one thing you'd try.</span></div>` : ''}
+      ${p.sale ? `<div class="sale-box"><span class="eyebrow">For sale</span><span class="t">${esc(saleLine(p.sale))}</span>
+        ${p.sale.shopUrl ? `<a class="btn primary small" href="${esc(p.sale.shopUrl)}" target="_blank" rel="noopener">Buy on the UAH shop</a>` : '<span class="small muted">Ask about it at Ulverston Art House, 2–4 Brogden Street.</span>'}</div>` : ''}
       ${p.own ? '<p class="small muted">This is your piece. Reactions from other members show here.</p>' : ''}
       ${reactRow(p, r.reactions, true)}
       ${p.commentsOpen ? `<section class="section comments" id="comments" aria-labelledby="cmT" data-comments>${commentsHtml(r)}</section>` : ''}
@@ -1907,6 +2010,7 @@ const ACTIONS = {
   'more-community': (el) => moreCommunity(el),
   'artist-name': () => artistNameSheet(),
   report: (el) => reportSheet(el.dataset.id),
+  'use-price': (el) => { const f = document.getElementById(el.dataset.field); if (f) { f.value = el.dataset.value; f.focus(); f.scrollIntoView({ block: 'center' }); } },
   'del-comment': (el) => deleteComment(el),
   'report-comment': (el) => reportCommentSheet(el.dataset.cid),
   'pick-sheet': (el) => pickSheet(el.dataset.id),
@@ -1932,7 +2036,7 @@ const FORMS = {
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
-  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f)
+  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale
 };
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('form[data-form]');
