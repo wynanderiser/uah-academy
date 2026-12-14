@@ -8,6 +8,7 @@ const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
 const { createStorage } = require('./lib/storage');
 const { registerPortfolio } = require('./lib/portfolio');
 const { registerCommunity } = require('./lib/community');
+const { registerShop } = require('./lib/shop');
 
 // ============ PLANS ============
 // One plan, two ways to pay. Prices live here (in pence), not in the Stripe dashboard, so a
@@ -276,6 +277,7 @@ async function initSchema() {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS featured_artist BOOLEAN NOT NULL DEFAULT false;`);
     await portfolio.schema();
     await community.schema();
+    await shop.schema();
     console.log('Database schema ready (users, sessions, lessons, conversations, purchases, card orders, portfolios).');
   } catch (err) {
     console.error('Database schema setup failed:', err.message);
@@ -2127,7 +2129,7 @@ const ACADEMY_FACTS = `
 - Art materials: students can use whatever they have. Each course links to matching kits from UAH's partner Artway, and UAH may earn a small commission on kits bought through those links.
 - Students keep full copyright of everything they make. Showing work in the community gallery is optional.
 - The Academy leads toward a planned exhibition series called "The Shape of Things to Come", where Advanced students whose work stands out can be selected to show and sell work in a real venue (always their choice; it is not guaranteed to everyone who finishes). The venue isn't finalised yet; UAH is in conversation with venues in Lancaster, Carlisle and at Rheged.
-- Separately, UAH runs a multi-vendor marketplace on the main UAH website where artists can sell their work. Commission is 7%, or 5% for Academy members. From time to time UAH may run a short promotion, such as a week of 0% commission; only mention one if asked, and say to watch the app for them. Members give their member code when they register as a seller. The app has a "Pricing your work" guide (in Studio, and "Price it" on any piece): three career stages (Starting out, Emerging, Established), guide prices by medium for an unframed piece of roughly A3, and a calculator using width x height in cm x a rate per square cm for the stage x a medium factor, plus materials and framing. After working out a price, an artist can save their own asking price for the original and a "prints from" price on a piece, plus an optional link to its listing on the UAH web shop; these show with the piece in the community, with a "Buy on the UAH shop" button when a link is set. A "Sell now" button goes to the UAH web shop seller sign-in. It also prices giclée prints: open editions (print cost x about 3-4 when starting out, 4-6 emerging, 6-8 established) and limited editions (the open edition price x about 4 for a run of 10, 2.5 for 25, 2 for 50, 1.5 for 100). UAH giclée printing on smooth matte paper starts at £8 for A4, up to £58 for A0, with 20% off for members. It is a guide only, a starting point rather than a valuation.
+- Separately, UAH runs a multi-vendor marketplace on the main UAH website where artists can sell their work. Commission is 7%, or 5% for Academy members. From time to time UAH may run a short promotion, such as a week of 0% commission; only mention one if asked, and say to watch the app for them. Members give their member code when they register as a seller. The app has a "Pricing your work" guide (in Studio, and "Price it" on any piece): three career stages (Starting out, Emerging, Established), guide prices by medium for an unframed piece of roughly A3, and a calculator using width x height in cm x a rate per square cm for the stage x a medium factor, plus materials and framing. After working out a price, an artist can save their own asking price for the original and a "prints from" price on a piece, plus an optional link to its listing on the UAH web shop; these show with the piece in the community, with a "Buy on the UAH shop" button when a link is set. A "Sell now" button goes to the UAH web shop seller sign-in. Once an original has a price, the artist can tap "Send to the UAH shop" on the piece, give its size in cm, whether it's framed and a few words for buyers; UAH approves it in the app and it goes live in the artist's own store on the UAH shop (their shop account must use the same email as the app). Changing the price in the app changes it on the shop; when it sells it shows as sold in the community. It also prices giclée prints: open editions (print cost x about 3-4 when starting out, 4-6 emerging, 6-8 established) and limited editions (the open edition price x about 4 for a run of 10, 2.5 for 25, 2 for 50, 1.5 for 100). UAH giclée printing on smooth matte paper starts at £8 for A4, up to £58 for A0, with 20% off for members. It is a guide only, a starting point rather than a valuation.
 - For working artists who don't need lessons: membership also gives the framing discount (featured artists, chosen by UAH, get the top 20% level without doing the courses), 20% off giclée fine art printing of their own work (A4 to A0), the chance of being shown on the screens in the Ulverston gallery and in the weekly Gallery pick, and consideration for the planned exhibition series. UAH is inviting a small group of founding artists to be the first in the community. The community (in the app) shows work members have shared, with reactions (I'd hang this, Love the colour, This really moved me, I'd buy this) and a Gallery pick chosen by UAH; founding artists post first, then it opens to every member. An artist can also switch on "Invite comments and critique" for a piece they've shared; then other members can write what they think. Comments only appear where the artist has invited them, the artist can delete any comment on their own work, and anyone can report a comment to UAH.
 `.trim();
 
@@ -2295,7 +2297,18 @@ async function notifyAdmin(subject, html) {
   });
   if (!r.ok) throw new Error('Resend ' + r.status);
 }
-const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin });
+// A short email to one member (shop approvals).
+async function sendEmail(to, subject, html) {
+  if (!RESEND_API_KEY) { console.error('sendEmail: no RESEND_API_KEY set. ' + subject); return; }
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: 'UAH Academy <academy@mail.ulverstonarthouse.co.uk>', to: [to], subject, html })
+  });
+  if (!r.ok) throw new Error('Resend ' + r.status);
+}
+const shop = registerShop(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL, storage });
+const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop });
 
 const PORT = process.env.PORT || 3000;
 initSchema().then(() => {

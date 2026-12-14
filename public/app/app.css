@@ -389,3 +389,16 @@ form[data-form=pricing] [hidden]{display:none !important;}
 .set-price .link-btn[hidden]{display:none;}
 .sale-tag.light{color:#fff;margin:0;}
 .sale-tag.light svg{color:#E8C9A0;}
+
+.shop-state{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--paper, #F7F2EA);border:1px solid var(--line);}
+.shop-state svg{width:20px;height:20px;flex-shrink:0;color:var(--navy);margin-top:1px;}
+.shop-state.live svg{color:#2E6B3F;}
+.shop-state .grow{display:flex;flex-direction:column;gap:2px;}
+.shop-state .link-btn{flex-shrink:0;}
+.shop-req{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;}
+.shop-req-top{display:flex;gap:12px;align-items:flex-start;}
+.shop-req-top > a{flex-shrink:0;}
+.shop-req-top img{width:72px;height:72px;flex-shrink:0;object-fit:cover;border-radius:8px;display:block;}
+.shop-req-top .grow{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.shop-req form[hidden]{display:none;}
+label.check{display:flex;gap:8px;align-items:center;font-size:15px;}

@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.15.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -82,6 +82,7 @@ const ICONS = {
   grid: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
   studio: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15h10M7 11h4"/>',
   back: '<path d="M15 18l-6-6 6-6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
@@ -387,7 +388,8 @@ const ROUTES = [
   [/^\/pricing$/, screenPricing],
   [/^\/c\/(\d+)$/, screenCommunityPiece],
   [/^\/artist\/(\d+)$/, screenArtist],
-  [/^\/studio$/, screenStudio]
+  [/^\/studio$/, screenStudio],
+  [/^\/shop-requests$/, screenShopRequests]
 ];
 let renderSeq = 0;
 async function render() {
@@ -1078,6 +1080,7 @@ function priceRange(w, h, medium, stageKey) {
 const money = (n) => '£' + Math.round(n).toLocaleString('en-GB');
 function saleLine(sale) {
   if (!sale) return '';
+  if (sale.sold) return 'Sold';
   return [sale.original ? `Original ${money(sale.original)}` : '', sale.prints ? `Prints from ${money(sale.prints)}` : ''].filter(Boolean).join(' · ');
 }
 function printCost(size) {
@@ -1177,8 +1180,8 @@ async function submitSale(form) {
     const r = await api(`/api/community/mine/${form.dataset.id}/sale`, { body: { original: form.original.value, prints: form.prints.value, shopUrl: form.shopUrl.value } });
     msg.textContent = '';
     state.portfolio = null; state.community = null;
-    if (state.piece && String(state.piece.id) === form.dataset.id) state.piece.data.sale = r.sale;
-    toast(r.sale ? `Saved: ${saleLine(r.sale)}` : 'Prices cleared.');
+    if (state.piece && String(state.piece.id) === form.dataset.id) state.piece = null;
+    toast(r.shopError ? r.shopError : r.shopResult === 'updated' ? `Saved, and the shop price is now ${money(r.sale.original)}.` : r.shopResult === 'withdrawn' ? 'Saved. With no price for the original, it was taken off the shop.' : r.sale ? `Saved: ${saleLine(r.sale)}` : 'Prices cleared.');
   } catch (e) { msg.textContent = e.message; }
   btn.disabled = false;
 }
@@ -1213,6 +1216,8 @@ function updatePrice(form) {
   }
   const w = num(form.w.value), h = num(form.h.value);
   if (!w || !h) { out.innerHTML = '<p class="small muted" style="margin:0">Enter the width and height to see a suggested range.</p>'; return; }
+  const saleForm = document.querySelector('form[data-form=sale]');
+  if (saleForm) state.lastSize = { piece: Number(saleForm.dataset.id), w, h };
   if (w > 500 || h > 500) { out.innerHTML = '<p class="small" style="margin:0;color:var(--rust)">That looks very large. Check the size is in centimetres.</p>'; return; }
   const extra = num(form.materials.value) + num(form.frame.value);
   const [a, b] = priceRange(w, h, form.medium.value, form.stage.value);
@@ -1355,7 +1360,8 @@ function drawPiece(pf) {
       </section>
       <section class="card pad section sell" aria-labelledby="sellT">
         <h2 id="sellT" style="font-size:19px;margin:0">${icon('tag').replace('<svg', '<svg style="width:20px;height:20px;color:var(--oxblood);vertical-align:-3px;margin-right:6px"')}Sell this piece</h2>
-        ${p.sale ? `<p style="margin:0;font-weight:600">${esc(saleLine(p.sale))}${p.sale.shopUrl ? ` · <a href="${esc(p.sale.shopUrl)}" target="_blank" rel="noopener">On the UAH shop</a>` : ''}</p>` : ''}
+        ${p.sale && (p.sale.original || p.sale.prints) ? `<p style="margin:0;font-weight:600">${esc(saleLine({ original: p.sale.original, prints: p.sale.prints }))}${p.sale.shopUrl && !(p.sale.shop && p.sale.shop.status === 'listed') ? ` · <a href="${esc(p.sale.shopUrl)}" target="_blank" rel="noopener">On the UAH shop</a>` : ''}</p>` : ''}
+        <div data-shop-row></div>
         <p class="small muted" style="margin:0">${p.sale ? 'Shown with this piece in the community when it\'s shared.' : 'Not sure what to ask? Start with the pricing guide, then list it on the UAH web shop'}${!p.sale && member() ? ': members pay 5% commission' : ''}${p.sale ? '' : '.'}</p>
         <div class="btn-row">
           <a class="btn primary small" href="#/pricing?piece=${p.id}">${icon('tag')}${p.sale ? 'Change price' : 'Price it'}</a>
@@ -1562,7 +1568,7 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       <section class="list" aria-label="Your work and data">
         <a class="row" href="/api/account/export" download><span class="grow"><span class="title">Download all my work</span><span class="sub">Every picture and version, in one zip file</span></span>${icon('download', 'chev')}</a>
@@ -1764,8 +1770,8 @@ async function screenCommunityPiece(id, query, seq) {
         <p class="muted"><a href="#/artist/${p.artist.id}">${esc(p.artist.name)}</a>${p.medium ? ` · ${esc((MEDIUMS.find(m => m[0] === p.medium) || [0, ''])[1])}` : ''} · shared ${esc(fmtDate(p.sharedAt, { day: 'numeric', month: 'long' }))}</p></div>
       ${p.pick && p.pick.note ? `<p class="quote">“${esc(p.pick.note)}” Ulverston Art House</p>` : ''}
       ${p.commentsOpen && !p.own ? `<div class="note crit">${icon('chat')}<span><b>${esc(p.artist.name)} would like to hear what you think.</b> Be honest and kind: say what works, and one thing you'd try.</span></div>` : ''}
-      ${p.sale ? `<div class="sale-box"><span class="eyebrow">For sale</span><span class="t">${esc(saleLine(p.sale))}</span>
-        ${p.sale.shopUrl ? `<a class="btn primary small" href="${esc(p.sale.shopUrl)}" target="_blank" rel="noopener">Buy on the UAH shop</a>` : '<span class="small muted">Ask about it at Ulverston Art House, 2–4 Brogden Street.</span>'}</div>` : ''}
+      ${p.sale ? `<div class="sale-box"><span class="eyebrow">${p.sale.sold ? 'Sold' : 'For sale'}</span>${p.sale.sold ? '' : `<span class="t">${esc(saleLine(p.sale))}</span>`}
+        ${p.sale.sold ? '<span class="small muted">This piece has found a home.</span>' : p.sale.shopUrl ? `<a class="btn primary small" href="${esc(p.sale.shopUrl)}" target="_blank" rel="noopener">Buy on the UAH shop</a>` : '<span class="small muted">Ask about it at Ulverston Art House, 2–4 Brogden Street.</span>'}</div>` : ''}
       ${p.own ? '<p class="small muted">This is your piece. Reactions from other members show here.</p>' : ''}
       ${reactRow(p, r.reactions, true)}
       ${p.commentsOpen ? `<section class="section comments" id="comments" aria-labelledby="cmT" data-comments>${commentsHtml(r)}</section>` : ''}
@@ -1920,6 +1926,98 @@ async function adminPiece(id, body, done) {
   try { await api('/api/admin/community/piece/' + id, { body }); closeSheet(); state.community = null; toast(done); render(); }
   catch (e) { toast(e.message); }
 }
+// ---------- The UAH shop ----------
+function drawShopRow(p, on) {
+  const row = document.querySelector('[data-shop-row]'); if (!row) return;
+  const sale = p.sale || {}, shop = sale.shop, status = shop && shop.status;
+  if (!on) { row.innerHTML = ''; return; }
+  let html;
+  if (status === 'requested') html = `<div class="shop-state wait">${icon('clock')}<span class="grow"><b>Waiting for UAH to approve</b><span class="small muted">It goes live on the shop at ${money(sale.original)} once approved. We'll email you.</span></span><button class="link-btn small" data-act="shop-withdraw" data-id="${p.id}">Cancel</button></div>`;
+  else if (status === 'listed') html = `<div class="shop-state live">${icon('check')}<span class="grow"><b>Live on the UAH shop</b><span class="small muted">${sale.shopUrl ? `<a href="${esc(sale.shopUrl)}" target="_blank" rel="noopener">See it on the shop</a> · ` : ''}Change the price here and the shop follows.</span></span><button class="link-btn small" data-act="shop-withdraw" data-id="${p.id}">Take it off</button></div>`;
+  else if (status === 'sold') html = `<div class="shop-state live">${icon('check')}<span class="grow"><b>Sold on the UAH shop</b><span class="small muted">Congratulations. It shows as sold in the community.</span></span></div>`;
+  else if (!sale.original) html = `<p class="small muted" style="margin:0">Set a price for the original and you can send it to the UAH shop from here.</p>`;
+  else html = `${status === 'declined' ? `<div class="shop-state">${icon('info')}<span class="grow"><b>Not put live last time</b>${shop.note ? `<span class="small muted">${esc(shop.note)}</span>` : ''}</span></div>` : ''}
+    <button class="btn primary small" data-act="shop-send" data-id="${p.id}">${icon('tag')}Send to the UAH shop</button>`;
+  row.innerHTML = html;
+}
+function shopSendSheet(id) {
+  const p = state.piece && state.piece.data; if (!p || String(p.id) !== String(id)) return;
+  const shop = (p.sale && p.sale.shop) || {};
+  const size = state.lastSize && state.lastSize.piece === p.id ? state.lastSize : {};
+  const w = shop.widthCm || size.w || '', h = shop.heightCm || size.h || '';
+  openSheet(`<div class="head"><h2>Send to the UAH shop</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p class="muted"><b>${esc(p.title)}</b> goes into your store on the UAH shop at <b>${money(p.sale.original)}</b>, with this photo. UAH checks each piece before it goes live.</p>
+    <form class="section" data-form="shop-request" data-id="${p.id}">
+      <div class="btn-row"><div class="field"><label for="shW">Width (cm)</label><input id="shW" name="w" inputmode="decimal" required value="${esc(String(w))}"></div>
+        <div class="field"><label for="shH">Height (cm)</label><input id="shH" name="h" inputmode="decimal" required value="${esc(String(h))}"></div></div>
+      <label class="check"><input type="checkbox" name="framed"${shop.framed ? ' checked' : ''}> It's framed</label>
+      <div class="field"><label for="shD">A few words for buyers <span style="font-weight:400">(optional)</span></label>
+        <textarea id="shD" name="description" rows="4" maxlength="1500" placeholder="Where it was painted, what drew you to it, the paper or board…">${esc(shop.description || '')}</textarea></div>
+      <p class="small muted">Your shop account must use the same email as the app. Commission is taken by the shop when it sells${member() ? ': 5% for members' : ''}.</p>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Send for approval</button>
+    </form>`, { label: 'Send to the UAH shop' });
+}
+async function submitShopRequest(form) {
+  const msg = form.querySelector('[data-msg]'); const btn = form.querySelector('button[type=submit]');
+  btn.disabled = true; msg.textContent = '';
+  try {
+    const r = await api('/api/shop/request/' + form.dataset.id, { body: { widthCm: form.w.value.replace(',', '.'), heightCm: form.h.value.replace(',', '.'), framed: form.framed.checked, description: form.description.value } });
+    const p = state.piece.data; p.sale = { ...(p.sale || {}), shop: r.shop };
+    closeSheet(); toast('Sent. UAH will check it and put it live.');
+    drawShopRow(p, true);
+  } catch (e) {
+    msg.innerHTML = esc(e.message) + (e.data && e.data.needsSeller ? ` <a href="${MARKETPLACE_URL}" target="_blank" rel="noopener">Set up my shop account</a>` : '');
+    btn.disabled = false;
+  }
+}
+async function shopWithdraw(el) {
+  const listed = state.piece && state.piece.data.sale && state.piece.data.sale.shop && state.piece.data.sale.shop.status === 'listed';
+  if (!confirmTwice(el, listed ? 'Tap again to take it off' : 'Tap again to cancel')) return;
+  try {
+    const r = await api('/api/shop/withdraw/' + el.dataset.id, { body: {} });
+    const p = state.piece.data; p.sale = { ...(p.sale || {}), shop: r.shop };
+    if (listed) p.sale.shopUrl = null;
+    state.community = null; toast(listed ? 'Taken off the shop.' : 'Request cancelled.');
+    drawShopRow(p, true);
+  } catch (e) { toast(e.message); }
+}
+async function screenShopRequests(query, seq) {
+  if (!loggedIn() || !state.me.isAdmin) return go('/account');
+  loading('studio');
+  const r = await api('/api/admin/shop');
+  if (seq !== renderSeq) return;
+  const waiting = r.requests.filter(x => x.shop.status === 'requested'), done = r.requests.filter(x => x.shop.status !== 'requested');
+  const size = (s) => s.widthCm && s.heightCm ? `${s.widthCm} × ${s.heightCm} cm` : '';
+  const card = (x) => `<article class="card pad shop-req" data-req="${x.id}">
+      <div class="shop-req-top">${x.thumb ? `<a href="${esc(x.full)}" target="_blank" rel="noopener"><img src="${esc(x.thumb)}" alt="${esc(x.title)}"></a>` : ''}
+        <div class="grow"><b>${esc(x.title)}</b><span class="small muted">${esc(x.artist)} · ${esc(x.email)}</span>
+          <span class="small">${[money(x.price), esc(x.medium || ''), size(x.shop), x.shop.framed ? 'framed' : 'unframed'].filter(Boolean).join(' · ')}</span></div></div>
+      ${x.shop.description ? `<p class="small" style="margin:0;white-space:pre-line">${esc(x.shop.description)}</p>` : ''}
+      ${x.shop.status === 'requested' ? `<div class="btn-row"><button class="btn primary small" data-act="shop-approve" data-id="${x.id}">${icon('check')}Approve and list</button>
+        <button class="btn outline small" data-act="shop-decline" data-id="${x.id}">Decline</button></div>
+        <form class="section" data-form="shop-decline" data-id="${x.id}" hidden><div class="field"><label for="dn${x.id}">A short note for the artist <span style="font-weight:400">(optional)</span></label><textarea id="dn${x.id}" name="note" rows="2" maxlength="300"></textarea></div>
+        <button class="btn outline small" type="submit">Send decline</button></form>`
+      : `<span class="tag ${x.shop.status === 'declined' ? '' : 'navy'}">${{ listed: 'Listed', sold: 'Sold', declined: 'Declined' }[x.shop.status] || x.shop.status}</span>${x.shopUrl && x.shop.status === 'listed' ? ` <a class="small" href="${esc(x.shopUrl)}" target="_blank" rel="noopener">On the shop</a>` : ''}`}
+    </article>`;
+  mount(`<div class="topbar">${backBtn('#/account', 'Back to your account')}<span class="crumb">Shop requests</span></div>
+    <div class="body">
+      <div class="lesson-hero"><h1>Shop requests</h1><p class="muted">Approving puts the piece live in the artist's store on the UAH shop, with its photo, price and size.</p></div>
+      ${r.on ? '' : '<div class="note">The shop link is not switched on yet: set SHOP_URL and SHOP_SECRET in Render, and the same secret in the UAH Academy Shop plugin.</div>'}
+      <section class="section"><div class="section-head"><h2 style="font-size:17px">Waiting (${waiting.length})</h2></div>
+        ${waiting.length ? waiting.map(card).join('') : '<p class="small muted">Nothing waiting.</p>'}</section>
+      ${done.length ? `<section class="section"><div class="section-head"><h2 style="font-size:17px">Recent</h2></div>${done.map(card).join('')}</section>` : ''}
+    </div>`, { nav: 'studio', title: 'Shop requests' });
+}
+async function shopApprove(el) {
+  el.disabled = true; const was = el.innerHTML; el.textContent = 'Listing…';
+  try { await api('/api/admin/shop/' + el.dataset.id, { body: { approve: true } }); toast('Listed on the UAH shop.'); render(); }
+  catch (e) { toast(e.message); el.disabled = false; el.innerHTML = was; }
+}
+async function submitShopDecline(form) {
+  try { await api('/api/admin/shop/' + form.dataset.id, { body: { approve: false, note: form.note.value } }); toast('Declined. The artist has been emailed.'); render(); }
+  catch (e) { toast(e.message); }
+}
 // Community status on my own piece page.
 async function drawMyCommunity(p) {
   const box = document.querySelector('[data-community]'); if (!box) return;
@@ -1927,6 +2025,7 @@ async function drawMyCommunity(p) {
   try { m = await api('/api/community/mine/' + p.id); } catch (e) { return; }
   state.mine = m;
   if (!document.body.contains(box)) return;
+  drawShopRow(p, m.shopOn);
   const total = Object.values(m.reactions).reduce((a, b) => a + b, 0);
   let sub;
   if (m.hidden) sub = 'Ulverston Art House has taken this piece down from the community. Get in touch if you think that\'s a mistake.';
@@ -2010,6 +2109,10 @@ const ACTIONS = {
   'more-community': (el) => moreCommunity(el),
   'artist-name': () => artistNameSheet(),
   report: (el) => reportSheet(el.dataset.id),
+  'shop-send': (el) => shopSendSheet(el.dataset.id),
+  'shop-withdraw': (el) => shopWithdraw(el),
+  'shop-approve': (el) => shopApprove(el),
+  'shop-decline': (el) => { const f = document.querySelector(`form[data-form=shop-decline][data-id="${el.dataset.id}"]`); if (f) { f.hidden = false; f.note.focus(); } },
   'use-price': (el) => { const f = document.getElementById(el.dataset.field); if (f) { f.value = el.dataset.value; f.focus(); f.scrollIntoView({ block: 'center' }); } },
   'del-comment': (el) => deleteComment(el),
   'report-comment': (el) => reportCommentSheet(el.dataset.cid),
@@ -2036,7 +2139,7 @@ const FORMS = {
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
-  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale
+  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale, 'shop-request': submitShopRequest, 'shop-decline': submitShopDecline
 };
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('form[data-form]');
