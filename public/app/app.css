@@ -338,3 +338,23 @@ p{margin:0;}
 .comment .c-acts{display:flex;gap:14px;margin-top:6px;}
 .comment .c-acts:empty{display:none;}
 .crit-tag.light{margin:0;color:var(--brass-light);}
+
+/* Home: the portfolio as centre stage */
+.stage{position:relative;display:block;border-radius:var(--radius);overflow:hidden;background:#EDE6D8;text-decoration:none;color:#fff;}
+.stage img{display:block;width:100%;max-height:62vh;object-fit:contain;background:#EDE6D8;}
+.stage .cap{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px;background:var(--navy);}
+.stage .eyebrow{color:var(--brass-light);}
+.stage .t{font-family:var(--serif);font-size:24px;line-height:1.15;}
+.stage .s{font-size:13px;color:var(--cream-soft);}
+.home-acts .btn{flex:1 1 0;justify-content:center;}
+.home-acts .btn svg{width:18px;height:18px;}
+.make-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;}
+.make-card{scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 10px 14px;text-decoration:none;color:var(--ink);min-width:0;}
+.make-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:6px;background:var(--line-soft);}
+.make-card .eyebrow{color:var(--oxblood);}
+.make-card .t{font-family:var(--serif);font-size:17px;line-height:1.2;}
+.make-card .s{font-size:12.5px;color:var(--ink-soft);line-height:1.35;}
+.make-card.plain{justify-content:flex-end;}
+.make-ico{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;border-radius:10px;margin-bottom:6px;background:var(--navy);color:var(--brass-light);}
+.make-ico svg{width:44px;height:44px;}
+@media (min-width:900px){.make-row{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;}.stage img{max-height:44vh;}}

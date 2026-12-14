@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -303,10 +303,11 @@ function installBanner() {
 }
 
 // ---------- frame ----------
-const NAV = [['learn', 'Learn', 'learn'], ['sideshoots', 'Side-shoots', 'star'], ['community', 'Community', 'people'], ['portfolio', 'Portfolio', 'grid'], ['studio', 'Studio', 'studio']];
+const NAV = [['portfolio', 'My work', 'grid'], ['learn', 'Learn', 'learn'], ['sideshoots', 'Side-shoots', 'star'], ['community', 'Community', 'people'], ['studio', 'Studio', 'studio']];
+const HOME = '/portfolio';
 function navHtml(current) {
   return `<nav class="nav" aria-label="Main">
-    <a class="rail-brand" href="#/learn"><img src="icons/icon-192.png" alt="">UAH Academy</a>
+    <a class="rail-brand" href="#/portfolio"><img src="icons/icon-192.png" alt="">UAH Academy</a>
     ${NAV.map(([key, label, ic]) => `<a href="#/${key}"${key === current ? ' aria-current="page"' : ''}>${icon(ic)}${label}</a>`).join('')}
   </nav>`;
 }
@@ -342,7 +343,7 @@ function route() {
 }
 function go(path) { if (location.hash === '#' + path) render(); else location.hash = path; }
 const ROUTES = [
-  [/^\/?$/, () => go(loggedIn() ? '/learn' : '/welcome')],
+  [/^\/?$/, () => go(loggedIn() ? HOME : '/welcome')],
   [/^\/welcome$/, screenWelcome],
   [/^\/login$/, screenLogin],
   [/^\/learn$/, screenLearn],
@@ -373,17 +374,18 @@ async function render() {
       if (seq === renderSeq) {
         window.scrollTo(0, 0); focusHeading();
         if (state.scrollToEnd) { state.scrollToEnd = false; window.scrollTo(0, document.body.scrollHeight); }
+        if (state.scrollToId) { const el = document.getElementById(state.scrollToId); state.scrollToId = null; if (el) el.scrollIntoView({ block: 'start' }); }
       }
       return;
     }
   }
-  go('/learn');
+  go(loggedIn() ? HOME : '/welcome');
 }
 window.addEventListener('hashchange', render);
 
 // ---------- welcome ----------
 function screenWelcome() {
-  if (loggedIn()) return go('/learn');
+  if (loggedIn()) return go(HOME);
   mount(`<div class="pic">
       <div class="brand"><img src="img/logo-cream.png" alt="Ulverston Art House"><span>Academy</span></div>
       <img src="img/welcome.webp" alt="Someone painting a watercolour at a kitchen table, with a cup of tea beside them">
@@ -432,9 +434,9 @@ function drawLogin() {
   if (where) { where.innerHTML = loginForm(loginCtx); const f = where.querySelector('input'); if (f) f.focus(); }
 }
 function screenLogin(query) {
-  if (loggedIn()) return go('/learn');
+  if (loggedIn()) return go(HOME);
   loginCtx.inSheet = false;
-  loginCtx.then = () => go('/learn');
+  loginCtx.then = () => go(HOME);
   mount(`<div class="topbar">${backBtn('#/welcome', 'Back')}</div>
     <div class="body" style="max-width:480px">
       <h1 style="font-size:28px">Log in or join</h1>
@@ -468,7 +470,7 @@ async function submitLoginCode(form) {
     Object.assign(loginCtx, { step: 'email', then: null });
     if (loginCtx.inSheet) { const s = document.getElementById('sheet'); if (s) { s._onClose = null; closeSheet(); } }
     toast('You are logged in.');
-    if (then) then(); else go('/learn');
+    if (then) then(); else go(HOME);
   } catch (e) { msg.textContent = e.message; btn.disabled = false; btn.textContent = 'Log in'; }
 }
 
@@ -481,7 +483,8 @@ function nextLesson() {
   return null;
 }
 function lessonLine(l) { return `${tierName(l.tier)} · lesson ${l.number} of ${tierCount(l.tier)}`; }
-function screenLearn() {
+function screenLearn(query) {
+  if (query && query.get('courses')) state.scrollToId = 'coursesTitle';
   const next = nextLesson();
   const current = next ? next.tier : 'advanced';
   if (!state.pathwayTier) state.pathwayTier = current;
@@ -1031,6 +1034,29 @@ async function uploadPiece() {
   openSaveSheet({ images: [photo], title: '', sourceType: 'upload', onSaved: (id) => go('/piece/' + id) });
 }
 
+// ---------- portfolio: the home screen ----------
+function featuredTheme() {
+  const slug = state.christmas ? CHRISTMAS : WINTER_FEATURE;
+  return themeBySlug(slug) || state.themes[0];
+}
+function makeRow() {
+  const next = nextLesson();
+  const t = featuredTheme();
+  const open = MEDIUM_COURSES.filter(c => c.open);
+  const card = (href, img, eyebrow, title, sub) => `<a class="make-card" href="${href}">
+      ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}
+      <span class="eyebrow">${eyebrow}</span><span class="t">${esc(title)}</span><span class="s">${esc(sub)}</span></a>`;
+  return `<section class="section" aria-labelledby="makeT">
+    <div class="section-head"><h2 id="makeT">Make something new</h2></div>
+    <div class="make-row">
+      ${card(next ? '#/lesson/' + next.slug : '#/learn', 'img/welcome.webp', 'The Academy course', next ? (state.progress.length ? 'Carry on: ' : 'Start: ') + next.title : 'Every lesson passed', next ? lessonLine(next) : 'Revisit any lesson, any time')}
+      ${t ? card('#/sideshoot/' + t.slug, t.image, 'Side-shoots', t.title, t.free ? 'Free to try, then a new one whenever you like' : 'One-off projects, whenever you like') : ''}
+      <a class="make-card plain" href="#/learn?courses=1">
+        <span class="make-ico" aria-hidden="true">${icon('pencil')}</span>
+        <span class="eyebrow">Medium courses</span><span class="t">${esc(open.map(c => c.name).join(' and '))}</span><span class="s">Six lessons each, in one medium</span></a>
+    </div>
+  </section>`;
+}
 // ---------- portfolio ----------
 async function screenPortfolio(query, seq) {
   if (!loggedIn()) {
@@ -1038,7 +1064,7 @@ async function screenPortfolio(query, seq) {
       <div class="body"><div class="empty">${icon('grid').replace('<svg', '<svg style="width:40px;height:40px;color:var(--navy)"')}
         <h2>Everything you make, kept in one place</h2>
         <p>Save your pieces with every version and your tutor's notes. Private unless you choose to share.</p>
-        <a class="btn primary" href="#/login">Log in or join</a><a class="link-btn" href="#/sideshoots">Or try a free side-shoot</a></div></div>`, { nav: 'portfolio', title: 'My portfolio' });
+        <a class="btn primary" href="#/login">Log in or join</a><a class="link-btn" href="#/sideshoots">Or try a free side-shoot</a></div></div>`, { nav: 'portfolio', title: 'My work' });
     return;
   }
   if (!state.portfolio) loading('portfolio');
@@ -1063,24 +1089,23 @@ async function screenPortfolio(query, seq) {
   let body;
   if (!pieces.length) {
     body = `<div class="empty">${icon('image').replace('<svg', '<svg style="width:40px;height:40px;color:var(--navy)"')}
-      <h2>Your portfolio is ready</h2>
-      <p>Finish a lesson or side-shoot and tap "Done: add to portfolio". Or add a photo of something you've already made.</p>
-      <button class="btn primary" data-act="upload">${icon('plus')}Add a piece</button></div>`;
+      <h2>Your portfolio starts here</h2>
+      <p>Add a photo of something you've already made, or make something new with the Academy below. Everything you keep lands here, with every version.</p>
+      <button class="btn primary" data-act="upload">${icon('plus')}Add work</button></div>
+      ${makeRow()}`;
   } else {
     body = `
+      <a class="stage" href="#/piece/${latest.id}" aria-label="Your latest piece: ${esc(latest.title)}">
+        ${latest.image ? `<img src="${esc(latest.image.full || latest.image.thumb)}" alt="">` : ''}
+        <span class="cap"><span class="eyebrow">Latest · ${esc(fmtDate(latest.updatedAt || latest.createdAt, { day: 'numeric', month: 'long' }))}</span>
+          <span class="t">${esc(latest.title)}</span>
+          <span class="s">${esc([mediumName(latest.medium), sourceLine(latest)].filter(Boolean).join(' · '))}${latest.versions.length > 1 ? ` · ${plural(latest.versions.length, 'version')}` : ''}</span></span>
+      </a>
+      <div class="btn-row home-acts"><button class="btn primary" data-act="upload">${icon('plus')}Add work</button><a class="btn outline" href="#/learn" aria-label="Create something new with the Academy">${icon('learn')}Create new</a></div>
+      ${makeRow()}
       <section class="dark-card" aria-label="Your journey" style="gap:12px">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="eyebrow">Your journey</span><span class="s" style="font-size:12.5px">${esc(nextLabel)}</span></div>
         <div class="journey">${stages.map(([label, on], i) => `<div><span class="dot${on ? ' on' : i === nextIdx ? ' next' : ''}">${on ? icon('check') : ''}</span><span class="${on ? '' : i === nextIdx ? 'now' : 'off'}">${label}</span></div>`).join('')}</div>
-      </section>
-      <section class="section" aria-labelledby="latestT">
-        <div class="section-head"><h2 id="latestT">Latest</h2><span class="small muted">${fmtDate(latest.updatedAt || latest.createdAt, { day: 'numeric', month: 'long' })}</span></div>
-        <a class="latest" href="#/piece/${latest.id}">
-          ${latest.image ? `<img src="${esc(latest.image.thumb)}" alt="">` : ''}
-          <span class="info"><span class="t">${esc(latest.title)}</span>
-            <span class="s">${esc([mediumName(latest.medium), sourceLine(latest)].filter(Boolean).join(' · '))}</span>
-            <span class="q">${plural(latest.versions.length, 'version')}${latest.tutorNote ? ` · tutor: “${esc(latest.tutorNote)}”` : ''}</span>
-            ${latest.visibility === 'public' ? '<span class="tag green">Shared</span>' : ''}</span>
-        </a>
       </section>
       <section class="section" aria-labelledby="collT">
         <div class="section-head"><h2 id="collT">Collections</h2><button class="link-btn" data-act="new-collection">New collection</button></div>
@@ -1094,13 +1119,13 @@ async function screenPortfolio(query, seq) {
       </section>`;
   }
   const mediums = pf.stats.mediums;
-  mount(`<header class="topbar titled"><h1>My portfolio</h1><button class="icon-btn round" data-act="upload" aria-label="Add a piece">${icon('plus')}</button></header>
+  mount(`<header class="topbar titled"><h1>My work</h1>${topChip()}</header>
     <div class="body">
       ${pieces.length ? `<p class="small muted" style="margin-top:-8px">${plural(pieces.length, 'piece')}${mediums ? ` in ${plural(mediums, 'medium')}` : ''}${pf.stats.since ? ` · since ${fmtDate(pf.stats.since, { month: 'long', year: 'numeric' })}` : ''}</p>` : ''}
       ${pf.storageReady === false ? `<div class="note">${icon('info')}<span><b>Picture storage isn't connected yet.</b> Saving will work once it's set up on the server.</span></div>` : ''}
       ${free ? `<div class="note">${icon('info')}<span>Without ${betaOn() ? 'joining the beta' : 'a membership'} you can keep ${pf.limits.freePieces} pieces (${Math.min(pieces.length, pf.limits.freePieces)} used). <a href="#/plan">${betaOn() ? 'Join the free beta' : 'Join'} to keep everything.</a></span></div>` : ''}
       ${body}
-    </div>`, { nav: 'portfolio', title: 'My portfolio' });
+    </div>`, { nav: 'portfolio', title: 'My work' });
 }
 
 // ---------- piece ----------
@@ -1255,7 +1280,7 @@ async function joinBeta(btn) {
   try {
     const r = await api('/api/beta/join', { body: {} });
     await loadMe();
-    if (r.member) { toast('Welcome to the beta.'); go('/learn'); }
+    if (r.member) { toast('Welcome to the beta.'); go(HOME); }
     else { toast(`You're on the waiting list, number ${r.position}.`); render(); }
   } catch (e) { toast(e.message); if (btn) { btn.disabled = false; btn.textContent = 'Join the free beta'; } }
 }
@@ -1553,7 +1578,12 @@ async function screenCommunityPiece(id, query, seq) {
           ${p.pick ? `<button class="btn outline small" data-act="unpick" data-id="${p.id}">Remove pick</button>` : ''}
           <button class="btn outline small" data-act="take-down" data-id="${p.id}" style="color:var(--rust)">Take down</button>
         </div></section>` : ''}
-    </div>`, { nav: 'community', title: p.title });  if (query && query.get('comments')) { const c = document.getElementById('comments'); if (c) c.scrollIntoView({ block: 'start' }); }
+    </div>`, { nav: 'community', title: p.title });  if (query && query.get('comments')) {
+    state.scrollToId = 'comments';
+    // The picture above pushes the comments down once it loads, so scroll again then.
+    const img = document.querySelector('.c-full');
+    if (img && !img.complete) img.addEventListener('load', () => { const c = document.getElementById('comments'); if (c) c.scrollIntoView({ block: 'start' }); }, { once: true });
+  }
 }
 function commentsHtml(r) {
   const p = r.piece, list = r.comments || [];
