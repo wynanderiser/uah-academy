@@ -358,3 +358,22 @@ p{margin:0;}
 .make-ico{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;border-radius:10px;margin-bottom:6px;background:var(--navy);color:var(--brass-light);}
 .make-ico svg{width:44px;height:44px;}
 @media (min-width:900px){.make-row{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;}.stage img{max-height:44vh;}}
+
+/* My work: thumbnails */
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.thumbs a{position:relative;display:block;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:var(--line-soft);}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block;}
+.thumbs a:focus-visible{outline:3px solid var(--navy);outline-offset:2px;}
+.thumbs .dot-shared{position:absolute;right:5px;bottom:5px;width:9px;height:9px;border-radius:5px;background:var(--brass);box-shadow:0 0 0 2px #fff;}
+@media (min-width:600px){.thumbs{grid-template-columns:repeat(6,minmax(0,1fr));}}
+@media (min-width:1100px){.thumbs{grid-template-columns:repeat(8,minmax(0,1fr));}}
+/* Selling */
+.sell{border-color:#E7D3D8;}
+.price-table{overflow-x:auto;}
+.price-table table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.price-table th,.price-table td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line);white-space:nowrap;}
+.price-table thead th{font-size:11.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-soft);white-space:normal;vertical-align:bottom;}
+.habits{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.5;color:var(--ink);}
+.price-table tbody th{font-weight:600;}
+.price-out{display:flex;flex-direction:column;gap:6px;background:var(--cream-2, #F3ECDD);border-radius:12px;padding:14px 16px;}
+.price-out .big{font-family:var(--serif);font-size:30px;line-height:1.1;color:var(--navy);}

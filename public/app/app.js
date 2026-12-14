@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.9.0';
+const APP_VERSION = '1.10.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -46,6 +46,19 @@ function visibleThemes() {
 }
 const MEDIUMS = [['drawing','Drawing'],['watercolour','Watercolour'],['pastel','Pastel'],['acrylic','Acrylic'],['oil','Oil'],['mixed','Mixed media'],['other','Something else']];
 const MAX_REVISIONS = 3;
+// The pricing guide. Rates are £ per square centimetre of the picture (unframed), by career
+// stage; medium factors scale them (oil sells for roughly 25-30% more than watercolour of
+// the same size). A guide only: change these figures here to match what sells at UAH.
+const PRICE_GUIDE = {
+  stages: [
+    { key: 'starting', name: 'Starting out', rate: [0.06, 0.10], who: "You're new to selling. Your first buyers are friends, family or people at a local fair, and you don't yet have a track record." },
+    { key: 'emerging', name: 'Emerging', rate: [0.12, 0.20], who: "You've sold several pieces to people you don't know, shown in a group exhibition, or built a small following." },
+    { key: 'established', name: 'Established', rate: [0.25, 0.45], who: 'You sell regularly, take commissions, show with a gallery, or have people waiting for new work.' }
+  ],
+  media: { drawing: 0.8, watercolour: 1, pastel: 1, acrylic: 1.15, oil: 1.3, mixed: 1, other: 1 },
+  reference: { w: 30, h: 42, name: 'roughly A3 (30 × 42 cm)' }
+};
+const MARKETPLACE_URL = 'https://ulverstonarthouse.co.uk/my-account/';
 
 // ---------- small helpers ----------
 const app = document.getElementById('app');
@@ -75,6 +88,7 @@ const ICONS = {
   share: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/>',
   card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
   palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.6-1.3-.6-2.1 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
   bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   pencil: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
   exit: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5"/><path d="M15 8l4 4-4 4M19 12H9"/>'
@@ -358,6 +372,7 @@ const ROUTES = [
   [/^\/plan$/, screenPlan],
   [/^\/account$/, screenAccount],
   [/^\/community$/, screenCommunity],
+  [/^\/pricing$/, screenPricing],
   [/^\/c\/(\d+)$/, screenCommunityPiece],
   [/^\/artist\/(\d+)$/, screenArtist],
   [/^\/studio$/, screenStudio]
@@ -1035,6 +1050,75 @@ async function uploadPiece() {
   openSaveSheet({ images: [photo], title: '', sourceType: 'upload', onSaved: (id) => go('/piece/' + id) });
 }
 
+// ---------- pricing guide ----------
+const round5 = (n) => Math.max(5, Math.round(n / 5) * 5);
+function priceRange(w, h, medium, stageKey) {
+  const st = PRICE_GUIDE.stages.find(x => x.key === stageKey) || PRICE_GUIDE.stages[0];
+  const f = PRICE_GUIDE.media[medium] || 1;
+  const area = Math.max(0, w) * Math.max(0, h);
+  return [round5(area * st.rate[0] * f), round5(area * st.rate[1] * f)];
+}
+const money = (n) => '£' + Math.round(n).toLocaleString('en-GB');
+async function screenPricing(query, seq) {
+  let piece = null;
+  const pid = query && query.get('piece');
+  if (pid && loggedIn()) { try { piece = (await api('/api/portfolio/pieces/' + pid)).piece; } catch (e) { piece = null; } }
+  if (seq !== renderSeq) return;
+  const ref = PRICE_GUIDE.reference;
+  const medium = (piece && PRICE_GUIDE.media[piece.medium] !== undefined) ? piece.medium : 'watercolour';
+  state.pricing = { w: '', h: '', medium, stage: state.pricing ? state.pricing.stage : 'starting', materials: '', frame: '' };
+  const rows = MEDIUMS.filter(([k]) => k !== 'other').map(([k, label]) => `<tr><th scope="row">${esc(label)}</th>${PRICE_GUIDE.stages.map(st => { const [a, b] = priceRange(ref.w, ref.h, k, st.key); return `<td>${money(a)}–${Math.round(b).toLocaleString('en-GB')}</td>`; }).join('')}</tr>`).join('');
+  mount(`<div class="topbar">${backBtn(piece ? '#/piece/' + piece.id : '#/studio', piece ? 'Back to the piece' : 'Back to Studio')}<span class="crumb">Selling</span></div>
+    <div class="body">
+      <div class="lesson-hero"><span class="eyebrow">A guide only</span><h1>Pricing your work</h1>
+        <p class="muted">Most people's hardest question. This gives you a sensible place to start. Your own judgement, and what similar work sells for, always come first.</p></div>
+      <section class="section" aria-labelledby="stT"><div class="section-head"><h2 id="stT">1. Find your stage</h2></div>
+        <div class="list">${PRICE_GUIDE.stages.map(st => `<div class="row"><span class="grow"><span class="title">${esc(st.name)}</span><span class="sub">${esc(st.who)}</span></span></div>`).join('')}</div>
+        <p class="small muted">Most Academy members start at <b>Starting out</b>. Move up when work sells steadily to people you don't know.</p></section>
+      <section class="section" aria-labelledby="gT"><div class="section-head"><h2 id="gT">2. Guide prices</h2></div>
+        <p class="small muted" style="margin:0">An original, unframed, ${esc(ref.name)}. Smaller work less, larger work more.</p>
+        <div class="price-table"><table><thead><tr><th scope="col">Medium</th>${PRICE_GUIDE.stages.map(st => `<th scope="col">${esc(st.name)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+      </section>
+      <section class="card pad section" aria-labelledby="cT"><h2 id="cT" style="font-size:19px;margin:0">3. Work out a price for your piece</h2>
+        ${piece ? `<p class="small muted" style="margin:0">For <b>${esc(piece.title)}</b>. Measure the picture itself, not the frame.</p>` : '<p class="small muted" style="margin:0">Measure the picture itself, not the frame.</p>'}
+        <form class="section" data-form="pricing" style="gap:12px">
+          <div class="btn-row"><div class="field"><label for="prW">Width (cm)</label><input id="prW" name="w" inputmode="decimal" placeholder="30"></div>
+            <div class="field"><label for="prH">Height (cm)</label><input id="prH" name="h" inputmode="decimal" placeholder="42"></div></div>
+          <div class="field"><label for="prM">Medium</label><select id="prM" name="medium">${MEDIUMS.map(([k, l]) => `<option value="${k}"${k === medium ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+          <div class="field"><label for="prS">Your stage</label><select id="prS" name="stage">${PRICE_GUIDE.stages.map(st => `<option value="${st.key}"${st.key === state.pricing.stage ? ' selected' : ''}>${esc(st.name)}</option>`).join('')}</select></div>
+          <div class="btn-row"><div class="field"><label for="prMat">Materials (£, optional)</label><input id="prMat" name="materials" inputmode="decimal" placeholder="0"></div>
+            <div class="field"><label for="prF">Framing (£, if framed)</label><input id="prF" name="frame" inputmode="decimal" placeholder="0"></div></div>
+        </form>
+        <div class="price-out" aria-live="polite" data-price-out><p class="small muted" style="margin:0">Enter the width and height to see a suggested range.</p></div>
+      </section>
+      <section class="section" aria-labelledby="tT"><div class="section-head"><h2 id="tT">Good habits</h2></div>
+        <ul class="habits">
+          <li><b>Be consistent.</b> Work of the same size and medium should carry the same price. Buyers notice.</li>
+          <li><b>Price for a gallery, too.</b> Galleries often take 40% to 50%. Set a price you'd be happy with after that, and never sell for less yourself than a gallery would.</li>
+          <li><b>Framing is a separate cost.</b> Add what the frame cost you, rather than guessing.</li>
+          <li><b>Raise prices gently.</b> When work sells steadily, put prices up by a modest step. Avoid lowering them: earlier buyers trust that the work holds its value.</li>
+          <li><b>Prints sit well below originals.</b> They let more people own your work without undercutting it.</li>
+        </ul>
+        <p class="small muted">These figures are a starting point, not a valuation. Local demand, your subject, the quality of the work and how you present it all matter more than any formula. Ask us in the shop if you'd like a second opinion.</p>
+      </section>
+    </div>`, { nav: 'studio', title: 'Pricing your work' });
+}
+function updatePrice(form) {
+  const num = (v) => { const n = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; };
+  const w = num(form.w.value), h = num(form.h.value);
+  const out = document.querySelector('[data-price-out]'); if (!out) return;
+  state.pricing = { ...state.pricing, stage: form.stage.value };
+  if (!w || !h) { out.innerHTML = '<p class="small muted" style="margin:0">Enter the width and height to see a suggested range.</p>'; return; }
+  if (w > 500 || h > 500) { out.innerHTML = '<p class="small" style="margin:0;color:var(--rust)">That looks very large. Check the size is in centimetres.</p>'; return; }
+  const extra = num(form.materials.value) + num(form.frame.value);
+  const [a, b] = priceRange(w, h, form.medium.value, form.stage.value);
+  const lo = round5(a + extra), hi = round5(b + extra), mid = round5((lo + hi) / 2);
+  const fee = member() ? 0.05 : 0.07;
+  out.innerHTML = `<span class="eyebrow">Suggested range</span>
+    <span class="big">${money(lo)} – ${money(hi)}</span>
+    <span class="small muted">${Math.round(w)} × ${Math.round(h)} cm, ${esc((MEDIUMS.find(m => m[0] === form.medium.value) || [0, ''])[1].toLowerCase())}, ${esc((PRICE_GUIDE.stages.find(x => x.key === form.stage.value) || {}).name || '')}${extra ? `, including ${money(extra)} of materials and framing` : ''}.</span>
+    <span class="small muted">Sold at ${money(mid)} on the UAH marketplace, you'd receive about ${money(mid * (1 - fee))} after ${Math.round(fee * 100)}% commission${member() ? ' (the members\' rate)' : ''}.</span>`;
+}
 // ---------- portfolio: the home screen ----------
 function featuredTheme() {
   const slug = state.christmas ? CHRISTMAS : WINTER_FEATURE;
@@ -1074,7 +1158,7 @@ async function screenPortfolio(query, seq) {
   const pieces = pf.pieces; // newest first
   const anyPublic = pieces.some(p => p.visibility === 'public');
   const filter = state.filter && pf.collections.some(c => c.id === state.filter) ? state.filter : null;
-  const shown = pieces.filter(p => !filter || p.collections.includes(filter)).slice().reverse();
+  const shown = pieces.filter(p => !filter || p.collections.includes(filter)); // newest first
   const latest = pieces[0];
   const sourceLine = (p) => {
     if (p.source.type === 'lesson') { const l = lessonBySlug(p.source.ref); return l ? `Lesson ${l.number}, ${tierName(l.tier)}` : 'Lesson'; }
@@ -1096,13 +1180,12 @@ async function screenPortfolio(query, seq) {
       ${makeRow()}`;
   } else {
     body = `
-      <a class="stage" href="#/piece/${latest.id}" aria-label="Your latest piece: ${esc(latest.title)}">
-        ${latest.image ? `<img src="${esc(latest.image.full || latest.image.thumb)}" alt="">` : ''}
-        <span class="cap"><span class="eyebrow">Latest · ${esc(fmtDate(latest.updatedAt || latest.createdAt, { day: 'numeric', month: 'long' }))}</span>
-          <span class="t">${esc(latest.title)}</span>
-          <span class="s">${esc([mediumName(latest.medium), sourceLine(latest)].filter(Boolean).join(' · '))}${latest.versions.length > 1 ? ` · ${plural(latest.versions.length, 'version')}` : ''}</span></span>
-      </a>
       <div class="btn-row home-acts"><button class="btn primary" data-act="upload">${icon('plus')}Add work</button><a class="btn outline" href="#/learn" aria-label="Create something new with the Academy">${icon('learn')}Create new</a></div>
+      <section class="section" aria-labelledby="allT">
+        <div class="section-head"><h2 id="allT">${filter ? esc((pf.collections.find(c => c.id === filter) || {}).name || 'Collection') : 'Your work'}</h2>
+          ${filter ? '<button class="link-btn" data-act="filter" data-id="">Show all</button>' : '<span class="small muted">Newest first · tap to open</span>'}</div>
+        <div class="thumbs">${shown.map(p => `<a href="#/piece/${p.id}" aria-label="${esc(p.title)}">${p.image ? `<img src="${esc(p.image.thumb)}" alt="" loading="lazy">` : ''}${p.visibility === 'public' ? '<span class="dot-shared" aria-hidden="true"></span>' : ''}</a>`).join('')}</div>
+      </section>
       ${makeRow()}
       <section class="dark-card" aria-label="Your journey" style="gap:12px">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="eyebrow">Your journey</span><span class="s" style="font-size:12.5px">${esc(nextLabel)}</span></div>
@@ -1113,11 +1196,7 @@ async function screenPortfolio(query, seq) {
         ${pf.collections.length ? `<div class="col-grid">${pf.collections.map(c => `<button class="col" data-act="filter" data-id="${c.id}" aria-pressed="${filter === c.id}">${collThumb(c)}<b>${esc(c.name)}</b><span>${plural(c.count, 'piece')}</span></button>`).join('')}</div>`
           : '<p class="small muted">Group pieces however you like: by subject, by season, by medium. Open a piece to add it to one.</p>'}
       </section>
-      <section class="section" aria-labelledby="allT">
-        <div class="section-head"><h2 id="allT">${filter ? esc((pf.collections.find(c => c.id === filter) || {}).name || 'Collection') : 'All work'}</h2>
-          ${filter ? '<button class="link-btn" data-act="filter" data-id="">Show all</button>' : '<span class="small muted">Your first piece → now</span>'}</div>
-        <div class="work-grid">${shown.map(p => `<a href="#/piece/${p.id}" aria-label="${esc(p.title)}">${p.image ? `<img src="${esc(p.image.thumb)}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>
-      </section>`;
+`;
   }
   const mediums = pf.stats.mediums;
   mount(`<header class="topbar titled"><h1>My work</h1>${topChip()}</header>
@@ -1168,6 +1247,15 @@ function drawPiece(pf) {
         <div class="toggle-row" data-comments-row hidden><span style="display:flex;flex-direction:column"><b style="font-size:15px">Invite comments and critique</b>
           <span class="small muted" data-comments-sub>For the brave: other members can write what they think. You can delete any comment.</span></span>
           <label class="switch"><input type="checkbox" data-change="comments" aria-label="Invite comments and critique"><span></span></label></div>
+      </section>
+      <section class="card pad section sell" aria-labelledby="sellT">
+        <h2 id="sellT" style="font-size:19px;margin:0">${icon('tag').replace('<svg', '<svg style="width:20px;height:20px;color:var(--oxblood);vertical-align:-3px;margin-right:6px"')}Sell this piece</h2>
+        <p class="small muted" style="margin:0">Not sure what to ask? Start with the pricing guide, then list it on the UAH marketplace${member() ? ': members pay 5% commission' : ''}.</p>
+        <div class="btn-row">
+          <a class="btn primary small" href="#/pricing?piece=${p.id}">${icon('tag')}Price it</a>
+          <a class="btn outline small" href="${MARKETPLACE_URL}" target="_blank" rel="noopener">List it for sale</a>
+        </div>
+        <p class="small muted" style="margin:0">Selling prints too? ${member() ? 'Members get 20% off giclée printing of their own work, from A4 to A0.' : 'UAH prints fine art giclées from A4 to A0.'} Ask in the shop.</p>
       </section>
       <section class="section" aria-labelledby="pcT">
         <div class="section-head"><h2 id="pcT" style="font-size:17px">Collections</h2><button class="link-btn" data-act="new-collection" data-piece="${p.id}">New collection</button></div>
@@ -1756,6 +1844,7 @@ function screenStudio() {
       <button class="banner" data-act="framing" style="text-align:left;width:100%">${icon('image').replace('<svg', '<svg style="width:28px;height:28px;color:var(--navy);flex-shrink:0"')}<span class="grow"><b>Framing at UAH</b><span>${rewards() && rewards().active ? `${rewards().discount}% off framing your own artwork` : 'Members get 10% off framing their own artwork'}, with no limit</span></span>${icon('chev').replace('<svg', '<svg style="width:18px;height:18px;color:var(--ink-mute);flex-shrink:0"')}</button>
       <div class="list">
         ${FRAME_STUDIO ? tool(FRAME_STUDIO, 'image', 'Frame Studio', 'Plan a frame for a piece from your portfolio: mouldings, mounts and a preview on your wall') : ''}
+        ${tool('#/pricing', 'tag', 'Pricing your work', 'A guide to what to ask, and a calculator for your own pieces')}
         ${tool('/card-studio.html', 'card', 'Card Studio', 'Design your own cards and order a printed pack')}
         ${tool('/colour-companion.html', 'palette', 'Colour Companion', 'Find colours that sit well together')}
         ${tool(ARTWAY, 'bag', 'Art kits at Artway', 'Materials for every lesson and side-shoot', true)}
@@ -1836,7 +1925,7 @@ const FORMS = {
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
-  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.')
+  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f)
 };
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('form[data-form]');
@@ -1849,12 +1938,14 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'tReply') { e.preventDefault(); e.target.form.requestSubmit(); }
 });
 document.addEventListener('input', (e) => {
+  if (e.target.form && e.target.form.dataset.form === 'pricing') updatePrice(e.target.form);
   if (e.target.id === 'tReply') { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 140) + 'px'; }
   if (e.target.id === 'tExplain') { const s = currentTutorSession(); if (s) s.explanation = e.target.value; }
   if (e.target.id === 'loginCode' && e.target.value.replace(/\D/g, '').length === 6) e.target.form.requestSubmit();
 });
 document.addEventListener('change', async (e) => {
   const el = e.target;
+  if (el.form && el.form.dataset.form === 'pricing') { updatePrice(el.form); return; }
   if (el.name === 'target' && el.form && el.form.dataset.form === 'save') {
     // Adding to an existing piece keeps that piece's title unless it's changed here.
     const opts = el.closest('.sheet')._save;
