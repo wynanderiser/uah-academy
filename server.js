@@ -326,6 +326,60 @@ const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const MODEL = 'claude-sonnet-4-6';
 
 const LESSONS = {
+  // The Pastel course: the third medium course, about soft pastel itself.
+  pastel1: {
+    tier: 'pastel',
+    title: 'Pastel 1: The Stick and the Tooth',
+    scope: `1. A real range of marks: the side of the stick for areas, the tip for edges
+2. Pressure that's varied: light where the paper shows through, firmer where it needs to be solid
+3. A clear light side and dark side, from only three colours
+The piece is a pear, an apple or a smooth stone in three pastels: a dark, a middle and a light.
+Common pitfall to watch for: pressing hard from the first layer, which fills the paper's tooth so later layers won't stick.`
+  },
+  pastel2: {
+    tier: 'pastel',
+    title: 'Pastel 2: Coloured Grounds',
+    scope: `1. A tinted ground chosen on purpose, to warm, cool or unify the picture
+2. The paper left showing in places, not buried everywhere
+3. Lights and darks stated clearly against the ground's middle tone
+The piece is a simple landscape on a mid-tone tinted sheet.
+Common pitfall to watch for: covering every bit of the paper, so the ground does no work.`
+  },
+  pastel3: {
+    tier: 'pastel',
+    title: 'Pastel 3: Layering, Light over Dark',
+    scope: `1. Darks and middle tones laid first, lights on top
+2. Layers that stay fresh, with earlier colours glimmering through
+3. The brightest lights saved for the very end, laid on firmly
+The piece is an evening sky or a window at dusk, in at least three layers; pastel pencil may be used for fine lines at the end.
+Common pitfall to watch for: putting the lightest lights in early, so they get dirtied by everything after.`
+  },
+  pastel4: {
+    tier: 'pastel',
+    title: 'Pastel 4: Blend or Break',
+    scope: `1. Blending used on purpose, where the subject is soft
+2. Broken, visible strokes where the subject has texture or sparkle
+3. Colours that stay clean, not blended into mud
+The piece is a soft, blended sky above ground, water or foliage in crisp, broken strokes.
+Common pitfall to watch for: blending everything with a finger, which flattens the picture and dulls the colour.`
+  },
+  pastel5: {
+    tier: 'pastel',
+    title: 'Pastel 5: Colour without Mixing',
+    scope: `1. Colour mixed in the eye: strokes of different colours placed side by side, not rubbed together
+2. Warm and cool used to separate light from shadow
+3. Darks built from deep colours, not black
+The piece is a few flowers in a jar, or a bowl of fruit.
+Common pitfall to watch for: reaching for black for every shadow.`
+  },
+  pastel6: {
+    tier: 'pastel',
+    title: 'Pastel 6: The Finished Pastel',
+    scope: `1. A clear plan: the ground colour, the lights and the darks decided before starting
+2. Skills from the earlier Pastel lessons working together: layering, blended and broken colour, colour placed side by side
+3. Freshness: rich, but not overworked or muddy, and signed
+This is the final piece of the Pastel course, on sanded paper, meant to be good enough to frame.`
+  },
   // The Watercolour course: the second medium course, about the paint itself.
   watercolour1: {
     tier: 'watercolour',
@@ -566,6 +620,12 @@ function getLesson(slug) {
 
 // The medium courses share one tutor brief, filled in per medium.
 const MEDIUM_COURSE_BRIEFS = {
+  pastel: {
+    name: 'Pastel', about: 'soft pastel itself: pressure and the paper\'s tooth, tinted grounds, layering light over dark, blending or leaving strokes broken, and colour placed side by side',
+    colour: 'Discuss colour only as this lesson needs it (colour placed side by side is lesson 5; before that, keep to clean versus muddy colour and lights versus darks). Composition only where the lesson asks for it (the final lesson asks for a plan).',
+    practical: 'how hard to press, the side or the tip of the stick, which layer goes first, where to blend and where to leave strokes, which colours to place next to each other, pastel pencil for detail',
+    photo: '\n\nPastel photographs with some glare and a slight colour shift, and the paper texture can look rougher in a photo than in life. Allow for that, and do not treat it as a fault in the pastel.'
+  },
   drawing: {
     name: 'Drawing', about: 'graphite pencil itself: marks, measuring, tone, texture and speed',
     colour: 'Do not discuss colour. Composition only where the lesson asks for it (the final lesson asks for a planned composition).',
@@ -751,6 +811,7 @@ function tierForLesson(slug) {
   if (/^advanced\d+$/.test(slug)) return 'advanced';
   if (/^drawing[1-6]$/.test(slug)) return 'drawing';
   if (/^watercolour[1-6]$/.test(slug)) return 'watercolour';
+  if (/^pastel[1-6]$/.test(slug)) return 'pastel';
   return null;
 }
 
@@ -1579,7 +1640,8 @@ const COURSES = [
   { key: 'making-pictures', name: 'Making Pictures', lessons: ['intermediate1', 'intermediate2', 'intermediate3', 'intermediate4', 'intermediate5', 'intermediate6'] },
   { key: 'your-own-voice', name: 'Your Own Voice', lessons: ['advanced1', 'advanced2', 'advanced3', 'advanced4', 'advanced5'] },
   { key: 'drawing', name: 'Drawing', lessons: ['drawing1', 'drawing2', 'drawing3', 'drawing4', 'drawing5', 'drawing6'] },
-  { key: 'watercolour', name: 'Watercolour', lessons: ['watercolour1', 'watercolour2', 'watercolour3', 'watercolour4', 'watercolour5', 'watercolour6'] }
+  { key: 'watercolour', name: 'Watercolour', lessons: ['watercolour1', 'watercolour2', 'watercolour3', 'watercolour4', 'watercolour5', 'watercolour6'] },
+  { key: 'pastel', name: 'Pastel', lessons: ['pastel1', 'pastel2', 'pastel3', 'pastel4', 'pastel5', 'pastel6'] }
 ];
 // Marketplace commission on the main UAH site: members pay less.
 const STANDARD_COMMISSION = 7;
@@ -1781,7 +1843,8 @@ const LESSON_SEQUENCE = [
   'intermediate1', 'intermediate2', 'intermediate3', 'intermediate4', 'intermediate5', 'intermediate6',
   'advanced1', 'advanced2', 'advanced3', 'advanced4', 'advanced5',
   'drawing1', 'drawing2', 'drawing3', 'drawing4', 'drawing5', 'drawing6',
-  'watercolour1', 'watercolour2', 'watercolour3', 'watercolour4', 'watercolour5', 'watercolour6'
+  'watercolour1', 'watercolour2', 'watercolour3', 'watercolour4', 'watercolour5', 'watercolour6',
+  'pastel1', 'pastel2', 'pastel3', 'pastel4', 'pastel5', 'pastel6'
 ];
 
 app.get('/api/lessons/progress', async (req, res) => {
@@ -1926,7 +1989,7 @@ const ACADEMY_FACTS = `
 - It's aimed mainly at people who want to improve for their own enjoyment. Exhibiting is available at the top level, but it's always optional, never a requirement.
 - ${betaOpen() ? `The Academy is currently in a free beta: the first ${BETA.places} people to join get everything free until ${BETA.until} (31 March 2027), and there is nothing to pay for during the beta. People join the beta in the UAH Academy app (academy.ulverstonarthouse.co.uk/app) by tapping "Join the free beta"; once the places are taken there is a waiting list. After the beta, membership will be £2.50 a month or £25 a year, and beta members will be offered their first year for £${BETA.founderYearly} as a thank-you.` : `Pricing is one simple membership: £2.50 a month (cancel any time) or £25 a year (two months free). Members join in the UAH Academy app (academy.ulverstonarthouse.co.uk/app).`} Membership includes every lesson, every side-shoot, 10 tutor conversations every month, and a personal portfolio.
 - The first side-shoot is free, with real feedback, no account and no card needed. Side-shoots are short themed pieces in groups called Texture, General and Memory Lane.
-- Medium courses, six lessons each: the Drawing course (graphite pencil: marks and pressure, measuring and proportion, light into tone, texture, quick sketching, and a finished A3 drawing) is open now, with no prerequisite, included in the plan. The Watercolour course (water and pigment, washes, hard and soft edges, light to dark, mixing colour, and a finished painting) is also open, with no prerequisite. Pastel, acrylic and oil are planned, with no dates yet. Finishing either course counts as a finished course for the framing discount. Watercolour kit: a student pan set of about 12 colours (or 7 tubes: lemon yellow, yellow ochre, a warm red, a rose, ultramarine, a cool blue and burnt sienna), a size 8 or 10 round brush, a size 4 round, a 2.5 cm flat or mop, an A4 300 gsm watercolour pad, one sheet of 100% cotton paper for the final painting, a board and masking tape, a white palette, two water jars; roughly £35 to £60. Drawing kit: HB, 2B, 4B and 6B pencils, a putty eraser, a sharpener, an A4 cartridge pad, one A3 sheet of good drawing paper and a small sketchbook, roughly £20 to £30. The pathway lessons work in any medium the student enjoys. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
+- Medium courses, six lessons each: the Drawing course (graphite pencil: marks and pressure, measuring and proportion, light into tone, texture, quick sketching, and a finished A3 drawing) is open now, with no prerequisite, included in the plan. The Watercolour course (water and pigment, washes, hard and soft edges, light to dark, mixing colour, and a finished painting) is also open, with no prerequisite. The Pastel course (soft pastel: the stick and the tooth, coloured grounds, layering light over dark, blend or break, colour without mixing, and a finished pastel on sanded paper) is open too. Acrylic and oil are planned, with no dates yet. Finishing any of these courses counts as a finished course for the framing discount. Watercolour kit: a student pan set of about 12 colours (or 7 tubes: lemon yellow, yellow ochre, a warm red, a rose, ultramarine, a cool blue and burnt sienna), a size 8 or 10 round brush, a size 4 round, a 2.5 cm flat or mop, an A4 300 gsm watercolour pad, one sheet of 100% cotton paper for the final painting, a board and masking tape, a white palette, two water jars; roughly £35 to £60. Pastel kit: a set of about 24 to 36 soft pastel half sticks (with darks, greys and earth colours), a few pastel pencils, an A4 pad of tinted pastel paper such as Canson Mi-Teintes, one sheet of sanded pastel paper for lesson 6, a board, tape, glassine, a kneadable eraser and cotton buds; roughly £30 to £60. Pastel dust shouldn't be breathed in: work upright, tap dust off rather than blowing, wipe up with a damp cloth, use fixative only outdoors, and wash hands after. Drawing kit: HB, 2B, 4B and 6B pencils, a putty eraser, a sharpener, an A4 cartridge pad, one A3 sheet of good drawing paper and a small sketchbook, roughly £20 to £30. The pathway lessons work in any medium the student enjoys. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
 - Lessons are self-paced. The Beginner tier needs no experience: Lesson 1 is drawing one everyday object (an egg, apple or mug) using light and shadow.
 - A tutor conversation is one upload of the student's work plus the follow-up that comes with it (asking for more detail, or uploading a revised version). The plan includes 10 a month, refreshing on the 1st; unused ones don't carry over. ${betaOpen() ? 'During the beta, top-ups are not available.' : 'Members can top up 10 more for £2 in the app.'}
 - Every student has a portfolio that keeps their finished pieces, including how each piece developed. Their work is always theirs: they can download all of it at any time, and if they stop paying it stays viewable and downloadable. They can also delete their account and everything in it.

@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -22,7 +22,8 @@ const MEDIUM_COURSES = [
     kit: ['Graphite pencils: HB, 2B, 4B and 6B (a boxed set is fine)', 'A putty eraser and a sharpener', 'An A4 cartridge pad, around 120 to 150 gsm', 'One sheet of good A3 drawing paper, for lesson 6', 'A small A5 sketchbook', 'Optional: a blending stump or a stick of willow charcoal'] },
   { key: 'watercolour', name: 'Watercolour', open: true, blurb: 'Washes, edges, layers and mixing, ending in a fresh, finished painting you would happily frame.',
     kit: ['Watercolour paints: a student pan set of about 12, or 7 tubes (lemon yellow, yellow ochre, a warm red, a rose, ultramarine, a cool blue and burnt sienna)', 'A round brush, size 8 or 10, and a small round, size 4', 'A flat or mop brush, about 2.5 cm', 'An A4 pad of 300 gsm watercolour paper', 'One sheet of 100% cotton watercolour paper, for lesson 6', 'A board, masking tape, a white palette, two water jars and kitchen roll', 'Optional: masking fluid and a spray bottle'], cost: 'Roughly £35 to £60 for the whole course; the paper matters most.' },
-  { key: 'pastel', name: 'Pastel', status: 'Planned' },
+  { key: 'pastel', name: 'Pastel', open: true, blurb: 'Soft pastel, from the stick and the paper to a rich, layered pastel you would happily frame.',
+    kit: ['Soft pastels: a set of about 24 to 36 half sticks, with plenty of darks, greys and earth colours', 'Pastel pencils: white, black, a mid grey and 2 or 3 earth colours', 'An A4 pad of tinted pastel paper, such as Canson Mi-Teintes', 'One sheet of sanded pastel paper, such as UART or Pastelmat, for lesson 6', 'A board, masking tape or clips, and glassine or baking paper', 'A kneadable eraser, cotton buds, and baby wipes or a damp cloth', 'Optional: a blending stump and fixative'], cost: 'Roughly £30 to £60 for the whole course. Work upright, and wash your hands after: pastel dust shouldn\'t be breathed in.' },
   { key: 'acrylic', name: 'Acrylic', status: 'Planned' },
   { key: 'oil', name: 'Oil', status: 'Planned' }
 ];
@@ -602,7 +603,7 @@ function screenLesson(slug) {
   const l = lessonBySlug(slug);
   if (!l) return go('/learn');
   const open = tierOpen(l.tier);
-  const canRead = member() || slug === 'lesson1' || slug === 'drawing1' || slug === 'watercolour1';
+  const canRead = member() || slug === 'lesson1' || slug === 'drawing1' || slug === 'watercolour1' || slug === 'pastel1';
   const done = state.progress.includes(slug);
   const s = state.tutor['lesson:' + slug];
   let foot;
@@ -1053,7 +1054,7 @@ function makeRow() {
       ${t ? card('#/sideshoot/' + t.slug, t.image, 'Side-shoots', t.title, t.free ? 'Free to try, then a new one whenever you like' : 'One-off projects, whenever you like') : ''}
       <a class="make-card plain" href="#/learn?courses=1">
         <span class="make-ico" aria-hidden="true">${icon('pencil')}</span>
-        <span class="eyebrow">Medium courses</span><span class="t">${esc(open.map(c => c.name).join(' and '))}</span><span class="s">Six lessons each, in one medium</span></a>
+        <span class="eyebrow">Medium courses</span><span class="t">${esc(open.length > 1 ? open.slice(0, -1).map(c => c.name).join(', ') + ' and ' + open[open.length - 1].name : (open[0] || {}).name || '')}</span><span class="s">Six lessons each, in one medium</span></a>
     </div>
   </section>`;
 }
