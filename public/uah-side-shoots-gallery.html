@@ -175,6 +175,13 @@
   .course p{margin:0;font-size:15px;color:var(--ink-soft);line-height:1.55;}
   .course .kit{font-size:14px;}
 
+  .expert-feature{margin-top:44px;display:flex;gap:26px;align-items:flex-start;padding:28px 30px;background:rgba(201,162,39,0.08);border:1px solid rgba(224,193,105,0.45);border-left:4px solid var(--brass);}
+  .expert-feature h3{font-size:clamp(22px,2.4vw,28px);margin:6px 0 10px;color:var(--cream);}
+  .expert-feature p{margin:0;font-size:16.5px;line-height:1.6;color:rgba(237,228,211,0.88);max-width:68ch;}
+  .expert-feature .ef-note{margin-top:12px;font-size:14px;color:rgba(237,228,211,0.6);}
+  .ef-tag{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:var(--brass-light);}
+  .ef-ic{width:56px;height:56px;flex-shrink:0;fill:none;stroke:var(--brass-light);stroke-width:2.2;stroke-linecap:round;}
+  @media (max-width:600px){.expert-feature{flex-direction:column;gap:14px;padding:22px 20px;}.ef-ic{width:44px;height:44px;}}
   .artist-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px;margin-top:48px;}
   .artist-grid h3{font-family:var(--sans);font-weight:600;font-size:18px;margin-bottom:8px;color:var(--brass-light);}
   .artist-grid p{margin:0;font-size:15.5px;line-height:1.55;color:rgba(237,228,211,0.82);}
@@ -372,7 +379,7 @@
         <span class="pv-tag">Now available &middot; free to install</span>
         <h2 id="app-title">Your art, in your pocket.</h2>
       </div>
-      <p class="lede" style="margin:0;max-width:44ch;">The UAH Academy app puts your lessons, your tutor and your own portfolio on your phone and computer. It installs straight from this website, with no app store needed, and your first side-shoot is free.</p>
+      <p class="lede" style="margin:0;max-width:44ch;">The UAH Academy app puts your lessons, your tutor, the Art Expert and your own portfolio on your phone and computer. It installs straight from this website, with no app store needed, and your first side-shoot is free.</p>
     </div>
     <div class="pv-row">
       <figure class="pv-item">
@@ -650,7 +657,16 @@
   <div class="wrap">
     <div class="head-row">
       <h2 id="artists-title">Already an artist? Show, sell and frame your work.</h2>
-      <p class="lede" style="margin:0;max-width:44ch;">You don't need the courses to get something from membership. It gives working artists a real gallery behind them, for the same &pound;2.50 a month.</p>
+      <p class="lede" style="margin:0;max-width:44ch;">You don't need the courses to get something from membership. It gives working artists a real gallery behind them, and our AI Art Expert on your work in progress, for the same &pound;2.50 a month.</p>
+    </div>
+    <div class="expert-feature">
+      <svg class="ef-ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="13"/><path d="M30.6 30.6L42 42"/><path d="M16 18.5c1.2-2.8 3.6-4.5 6.4-4.5"/></svg>
+      <div>
+        <span class="ef-tag">New in the app</span>
+        <h3>The Art Expert: an honest eye on your work in progress</h3>
+        <p>Show it any piece from your portfolio, at any stage, from first blocking-in to the last touches. Tell it what you'd like looked at, and it gives you a considered reading: how the piece reads, what's working, and the one or two changes that would make the biggest difference. Ask it questions, then show it a newer photo and it tells you what has moved on. It isn't tied to a course or a level, and it adapts to where you are, from first-timer to working painter.</p>
+        <p class="ef-note">An AI, built by a working gallery. Each new look uses one of your ten monthly tutor conversations.</p>
+      </div>
     </div>
     <div class="artist-grid">
       <div><h3>Sell through UAH</h3><p>List originals on our marketplace. Members pay 5% commission instead of 7%.</p></div>

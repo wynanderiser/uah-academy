@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.15.0';
+const APP_VERSION = '1.16.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -389,7 +389,9 @@ const ROUTES = [
   [/^\/c\/(\d+)$/, screenCommunityPiece],
   [/^\/artist\/(\d+)$/, screenArtist],
   [/^\/studio$/, screenStudio],
-  [/^\/shop-requests$/, screenShopRequests]
+  [/^\/shop-requests$/, screenShopRequests],
+  [/^\/expert$/, screenExpertPick],
+  [/^\/expert\/(\d+)$/, (id, q, seq) => screenExpert(Number(id), q, seq)]
 ];
 let renderSeq = 0;
 async function render() {
@@ -1344,6 +1346,7 @@ function drawPiece(pf) {
       ${v ? `<img class="piece-img" src="${esc(v.full)}" alt="${esc(p.title)}${p.versions.length > 1 ? `, version ${sel + 1} of ${p.versions.length}` : ''}">` : ''}
       <div class="lesson-hero"><h1>${esc(p.title)}</h1>
         <span class="small muted">${esc([mediumName, source, fmtDate(p.createdAt)].filter(Boolean).join(' · '))}</span></div>
+      ${v ? `<a class="expert-cta" href="#/expert/${p.id}">${EXPERT_ICON}<span class="grow"><b>Ask the Art Expert</b><span>Honest, experienced feedback on this piece, at any stage</span></span>${icon('chev').replace('<svg', '<svg style="width:18px;height:18px;flex-shrink:0"')}</a>` : ''}
       ${p.versions.length > 1 || p.tutorNote ? `<section class="card pad section" aria-label="How it developed">
         <span class="eyebrow">${p.versions.length > 1 ? 'How it developed' : 'From your tutor'}</span>
         ${p.versions.length > 1 ? `<div class="versions">${p.versions.map((x, i) => `<button data-act="version" data-i="${i}" aria-pressed="${i === sel}" aria-label="Version ${i + 1}"><img src="${esc(x.thumb)}" alt=""></button>`).join('')}
@@ -1926,6 +1929,170 @@ async function adminPiece(id, body, done) {
   try { await api('/api/admin/community/piece/' + id, { body }); closeSheet(); state.community = null; toast(done); render(); }
   catch (e) { toast(e.message); }
 }
+// ---------- The Art Expert ----------
+// Feedback on an artist's own work, at any stage and any level. It lives per piece, on the
+// server, so the conversation is there when they come back with a newer photo.
+const EXPERT_ICON = '<svg class="ex-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21"/><path d="M8 9.2c.6-1.4 1.8-2.2 3.2-2.2"/></svg>';
+const EXPERT_STAGES = [['starting', 'Just started'], ['underway', 'Under way'], ['nearly', 'Nearly there'], ['finished', 'Finished?']];
+const EXPERT_FOCUS = [['composition', 'Composition'], ['values', 'Light & values'], ['colour', 'Colour'], ['drawing', 'Drawing'], ['edges', 'Edges & surface'], ['mood', 'Mood'], ['finished', 'Is it finished?'], ['presenting', 'Framing & selling']];
+function expertSubline(e) {
+  const n = conversationsLeft();
+  if (n === Infinity) return `${e.piece.title} · admin`;
+  if (n === null) return e.piece.title;
+  const a = state.me.allowance || { left: 0, limit: 10 }, credits = state.me.conversationCredits || 0;
+  return `${e.piece.title} · ${a.left} of ${a.limit} conversations left${credits ? ` + ${credits}` : ''}`;
+}
+async function screenExpertPick(query, seq) {
+  if (!loggedIn()) return mount(`<div class="topbar">${backBtn('#/studio', 'Back to Studio')}<span class="crumb">Art Expert</span></div>
+    <div class="body"><div class="empty"><h2>The Art Expert</h2><p>Honest, experienced feedback on your own work, at any stage. Log in to choose a piece.</p><button class="btn primary block" data-act="login-then" data-to="/expert">Log in</button></div></div>`, { nav: 'studio', title: 'Art Expert' });
+  loading('studio');
+  await loadPortfolio();
+  if (seq !== renderSeq) return;
+  const pieces = (state.portfolio.pieces || []).filter(p => p.image);
+  mount(`<div class="topbar">${backBtn('#/studio', 'Back to Studio')}<span class="crumb">Art Expert</span></div>
+    <div class="body">
+      <div class="lesson-hero"><span class="eyebrow">Art Expert</span><h1>Which piece?</h1>
+        <p class="muted">The expert looks at your own work, whatever stage it's at, and tells you honestly how it reads and what would make the biggest difference. Keep talking it through, then show it a newer photo to see what's moved on.</p></div>
+      ${pieces.length ? `<div class="thumbs expert-pick">${pieces.map(p => `<a href="#/expert/${p.id}" aria-label="${esc(p.title)}"><img src="${esc(p.image.thumb)}" alt="" loading="lazy"><span>${esc(p.title)}</span></a>`).join('')}</div>` : ''}
+      <button class="btn ${pieces.length ? 'outline' : 'primary'} block" data-act="add-work">${icon('camera')}Add a new piece</button>
+      <p class="small muted">Each new look uses one of your monthly tutor conversations. Questions and comparisons on the same piece within a day are included.</p>
+    </div>`, { nav: 'studio', title: 'Art Expert' });
+}
+async function screenExpert(id, query, seq) {
+  if (!loggedIn()) return go('/expert');
+  loading('studio');
+  let e;
+  try { e = await api('/api/expert/' + id); } catch (err) { if (seq === renderSeq) { toast(err.message); go('/expert'); } return; }
+  if (seq !== renderSeq) return;
+  state.expert = Object.assign({ id, busy: false, notice: null, fresh: false, stage: null, focus: [], note: '' }, e);
+  mount(`<div class="topbar tutor-head">${backBtn('#/piece/' + id, 'Back to the piece')}
+      <div class="who"><b>Art Expert</b><span data-subline>${esc(expertSubline(e))}</span></div>
+      <button class="icon-btn" data-act="ex-more" aria-label="More options">${icon('more')}</button></div>
+    <h1 class="sr">Art Expert: ${esc(e.piece.title)}</h1>
+    <div class="thread" data-thread aria-live="polite"></div>
+    <div class="composer" data-composer></div>`, { nav: 'studio', title: 'Art Expert' });
+  drawExpert(false);
+  if (e.messages.length) state.scrollToEnd = true;
+}
+function exList(items, numbered) {
+  if (!items || !items.length) return '';
+  const tag = numbered ? 'ol' : 'ul';
+  return `<${tag}>${items.map(x => `<li>${esc(x)}</li>`).join('')}</${tag}>`;
+}
+function exBubble(m, e) {
+  const b = m.body || {};
+  const ver = (vid) => e.piece.versions.find(v => v.id === vid);
+  if (m.kind === 'ask') {
+    const v = ver(m.versionId);
+    const stage = (EXPERT_STAGES.find(x => x[0] === b.stage) || [])[1];
+    const focus = (b.focus || []).map(f => (EXPERT_FOCUS.find(x => x[0] === f) || [])[1]).filter(Boolean);
+    const said = [stage ? `Stage: ${stage}` : '', focus.length ? `Look at: ${focus.join(', ')}` : ''].filter(Boolean).join(' · ');
+    return `<p class="sys">${fmtDate(m.createdAt)}</p>
+      ${v ? `<div class="bubble photo"><img src="${esc(v.full)}" alt="Version ${v.n} of ${esc(e.piece.title)}"><span>Version ${v.n}</span></div>` : ''}
+      ${said || b.note ? `<div class="bubble me">${said ? `<span class="small" style="display:block;opacity:.8">${esc(said)}</span>` : ''}${b.note ? esc(b.note) : ''}</div>` : ''}`;
+  }
+  if (m.kind === 'compare' && m.role === 'artist') {
+    const v = ver(m.versionId);
+    return v ? `<div class="bubble photo"><img src="${esc(v.full)}" alt="Version ${v.n} of ${esc(e.piece.title)}"><span>Newer photo: version ${v.n}</span></div>` : '';
+  }
+  if (m.role === 'artist') return `<div class="bubble me">${esc(b.text)}</div>`;
+  if (m.kind === 'critique') return `<div class="bubble tutor ex">
+      <div class="fb"><span class="lab">How it reads</span><span>${esc(b.seeing)}</span></div>
+      ${b.working && b.working.length ? `<div class="fb"><span class="lab good">What's working</span>${exList(b.working)}</div>` : ''}
+      ${b.consider && b.consider.length ? `<div class="fb"><span class="lab try">To consider</span>${exList(b.consider, true)}</div>` : ''}
+      ${b.next ? `<div class="fb"><span class="lab go">Next step</span><span>${esc(b.next)}</span></div>` : ''}
+      ${b.question ? `<p class="ex-q">${esc(b.question)}</p>` : ''}</div>`;
+  if (m.kind === 'compare') return `<div class="bubble tutor ex">
+      <div class="fb"><span class="lab good">What's moved on</span><span>${esc(b.progress)}</span></div>
+      ${b.working && b.working.length ? `<div class="fb"><span class="lab good">Working now</span>${exList(b.working)}</div>` : ''}
+      ${b.consider && b.consider.length ? `<div class="fb"><span class="lab try">Still to consider</span>${exList(b.consider, true)}</div>` : ''}
+      ${b.next ? `<div class="fb"><span class="lab go">Next step</span><span>${esc(b.next)}</span></div>` : ''}</div>`;
+  return `<div class="bubble tutor"><span style="white-space:pre-wrap">${esc(b.text)}</span></div>`;
+}
+function drawExpert(scroll = true) {
+  const e = state.expert; const thread = document.querySelector('[data-thread]'), composer = document.querySelector('[data-composer]');
+  if (!e || !thread) return;
+  const sub = document.querySelector('[data-subline]'); if (sub) sub.textContent = expertSubline(e);
+  const latest = e.piece.versions[e.piece.versions.length - 1];
+  const intake = !e.open || e.fresh;
+  let html = e.messages.map(m => exBubble(m, e)).join('');
+  if (intake) {
+    if (e.blocked && !(e.credits > 0)) {
+      html += `<div class="empty"><h2>The Art Expert is for members</h2><p>${esc(e.blocked)}</p><a class="btn primary block" href="#/plan">${joinLabel()}</a></div>`;
+    } else {
+      html += `<div class="card pad section ex-intake">
+        ${e.messages.length ? '<span class="eyebrow">A fresh look</span>' : '<span class="eyebrow">Ask the Art Expert</span>'}
+        ${latest ? `<img class="ex-photo" src="${esc(latest.full)}" alt="${esc(e.piece.title)}, version ${latest.n}">` : ''}
+        <p class="small muted" style="margin:0">The expert will look at ${e.piece.versions.length > 1 ? `your newest photo (version ${latest.n})` : 'this photo'}. A clear, straight-on photo in daylight gives the best reading.</p>
+        <fieldset><legend>What stage is it at?</legend><div class="chips">${EXPERT_STAGES.map(([k, l]) => `<button type="button" class="chip" data-act="ex-stage" data-k="${k}" aria-pressed="${e.stage === k}">${l}</button>`).join('')}</div></fieldset>
+        <fieldset><legend>What would you like looked at? <span style="font-weight:400">(up to four)</span></legend><div class="chips">${EXPERT_FOCUS.map(([k, l]) => `<button type="button" class="chip" data-act="ex-focus" data-k="${k}" aria-pressed="${e.focus.includes(k)}">${l}</button>`).join('')}</div></fieldset>
+        <div class="field"><label for="exNote">Anything the expert should know? <span style="font-weight:400">(optional)</span></label>
+          <textarea id="exNote" rows="3" maxlength="800" placeholder="What you're after, what's bothering you, the paper or support…">${esc(e.note)}</textarea></div>
+      </div>`;
+    }
+  }
+  if (e.notice) html += `<p class="sys err" role="alert">${esc(e.notice)}${e.noticeAct || ''}</p>`;
+  if (e.busy) html += '<div class="thinking" aria-label="The expert is looking"><i></i><i></i><i></i></div>';
+  thread.innerHTML = html;
+
+  let c = '';
+  if (intake) {
+    if (!(e.blocked && !(e.credits > 0))) c = `<button class="btn primary block" data-act="ex-ask"${e.busy || !latest ? ' disabled' : ''}>${e.busy ? 'Looking closely…' : 'Ask the Art Expert'}</button>
+      <p class="small muted" style="margin:6px 0 0;text-align:center">Uses one tutor conversation. Questions on it for the next day are included.${e.fresh ? ' <button class="link-btn small" data-act="ex-cancel-fresh">Cancel</button>' : ''}</p>`;
+  } else {
+    c = `${e.canCompare ? `<button class="btn primary block" data-act="ex-compare"${e.busy ? ' disabled' : ''}>${icon('camera')}Show the expert your newest photo (version ${latest.n})</button>` : ''}
+      <div class="btn-row">
+        <button class="btn outline small" data-act="ex-new-photo"${e.busy ? ' disabled' : ''}>${icon('camera')}Add a newer photo</button>
+        <button class="btn outline small" data-act="ex-fresh"${e.busy ? ' disabled' : ''}>Start a fresh look</button>
+      </div>
+      <form class="send-row" data-form="ex-chat">
+        <label class="sr" for="exReply">Ask the Art Expert</label>
+        <textarea id="exReply" rows="1" placeholder="Ask about it, or explain what you meant…" ${e.busy ? 'disabled' : ''}></textarea>
+        <button class="send-btn" type="submit" aria-label="Send"${e.busy ? ' disabled' : ''}>${icon('send')}</button>
+      </form>`;
+  }
+  composer.innerHTML = `<div class="inner">${c}</div>`;
+  if (scroll) window.scrollTo({ top: document.body.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+async function expertCall(path, body) {
+  const e = state.expert; if (!e || e.busy) return;
+  const note = document.getElementById('exNote'); if (note) e.note = note.value;
+  e.busy = true; e.notice = null; e.noticeAct = ''; drawExpert();
+  try {
+    const r = await api(`/api/expert/${e.id}/${path}`, { body });
+    if (state.expert !== e) return;
+    Object.assign(e, r, { fresh: false, stage: null, focus: [], note: '' });
+  } catch (err) {
+    e.notice = err.message;
+    if (err.status === 402 && member() && !betaOn()) e.noticeAct = ' <a href="#/account">Top up</a>';
+    else if (err.status === 402 || err.status === 403) e.noticeAct = ` <a href="#/plan">${joinLabel()}</a>`;
+  } finally {
+    e.busy = false;
+    loadMe().then(() => { const sub = document.querySelector('[data-subline]'); if (sub && state.expert === e) sub.textContent = expertSubline(e); });
+    if (state.expert === e && document.querySelector('[data-thread]')) drawExpert();
+  }
+}
+async function expertNewPhoto() {
+  const e = state.expert; if (!e) return;
+  const file = await pickPhoto(); if (!file) return;
+  let photo; try { photo = await readPhoto(file); } catch (err) { toast(err.message); return; }
+  toast('Saving the new photo…');
+  try {
+    await api(`/api/portfolio/pieces/${e.id}/versions`, { body: { image: photo.full, thumb: photo.thumb } });
+    state.portfolio = null; state.piece = null;
+    const r = await api('/api/expert/' + e.id);
+    if (state.expert === e) { Object.assign(e, r); drawExpert(); toast('Saved. Show it to the expert when you\'re ready.'); }
+  } catch (err) { toast(err.message); }
+}
+function expertMore() {
+  const e = state.expert; if (!e) return;
+  openSheet(`<div class="head"><h2>Art Expert</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <div class="list">
+      <a class="row" href="#/piece/${e.id}"><span class="grow"><span class="title">Open the piece</span></span>${icon('chev', 'chev')}</a>
+      ${e.messages.length ? `<button class="row" data-act="ex-clear"><span class="grow"><span class="title">Clear this conversation</span><span class="sub">Deletes what the expert has said about this piece</span></span></button>` : ''}
+    </div>`, { label: 'Art Expert options' });
+}
+
 // ---------- The UAH shop ----------
 function drawShopRow(p, on) {
   const row = document.querySelector('[data-shop-row]'); if (!row) return;
@@ -2050,6 +2217,7 @@ function screenStudio() {
   mount(`<header class="topbar titled"><h1>Studio</h1>${topChip()}</header>
     <div class="body">
       <p class="muted">Tools for making, finishing and sharing your work.</p>
+      <a class="expert-cta" href="#/expert">${EXPERT_ICON}<span class="grow"><b>Art Expert</b><span>Feedback on your own work in progress, from first marks to the last touches</span></span>${icon('chev').replace('<svg', '<svg style="width:18px;height:18px;flex-shrink:0"')}</a>
       <button class="banner" data-act="framing" style="text-align:left;width:100%">${icon('image').replace('<svg', '<svg style="width:28px;height:28px;color:var(--navy);flex-shrink:0"')}<span class="grow"><b>Framing at UAH</b><span>${rewards() && rewards().active ? `${rewards().discount}% off framing your own artwork` : 'Members get 10% off framing their own artwork'}, with no limit</span></span>${icon('chev').replace('<svg', '<svg style="width:18px;height:18px;color:var(--ink-mute);flex-shrink:0"')}</button>
       <div class="list">
         ${FRAME_STUDIO ? tool(FRAME_STUDIO, 'image', 'Frame Studio', 'Plan a frame for a piece from your portfolio: mouldings, mounts and a preview on your wall') : ''}
@@ -2109,6 +2277,15 @@ const ACTIONS = {
   'more-community': (el) => moreCommunity(el),
   'artist-name': () => artistNameSheet(),
   report: (el) => reportSheet(el.dataset.id),
+  'ex-stage': (el) => { const e = state.expert; if (!e) return; const n = document.getElementById('exNote'); if (n) e.note = n.value; e.stage = e.stage === el.dataset.k ? null : el.dataset.k; drawExpert(false); },
+  'ex-focus': (el) => { const e = state.expert; if (!e) return; const n = document.getElementById('exNote'); if (n) e.note = n.value; const k = el.dataset.k; e.focus = e.focus.includes(k) ? e.focus.filter(x => x !== k) : (e.focus.length >= 4 ? e.focus : e.focus.concat(k)); drawExpert(false); },
+  'ex-ask': () => { const e = state.expert; if (e) expertCall('ask', { stage: e.stage, focus: e.focus, note: (document.getElementById('exNote') || {}).value || '' }); },
+  'ex-compare': () => expertCall('compare', {}),
+  'ex-fresh': () => { const e = state.expert; if (e) { e.fresh = true; drawExpert(); } },
+  'ex-cancel-fresh': () => { const e = state.expert; if (e) { e.fresh = false; drawExpert(); } },
+  'ex-new-photo': () => expertNewPhoto(),
+  'ex-more': () => expertMore(),
+  'ex-clear': (el) => { if (!confirmTwice(el, 'Tap again to clear it')) return; closeSheet(); const e = state.expert; if (e) api(`/api/expert/${e.id}/clear`, { body: {} }).then(r => { Object.assign(e, r); drawExpert(false); toast('Cleared.'); }).catch(err => toast(err.message)); },
   'shop-send': (el) => shopSendSheet(el.dataset.id),
   'shop-withdraw': (el) => shopWithdraw(el),
   'shop-approve': (el) => shopApprove(el),
@@ -2139,7 +2316,8 @@ const FORMS = {
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
-  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale, 'shop-request': submitShopRequest, 'shop-decline': submitShopDecline
+  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale,
+  'ex-chat': (f) => { const t = f.querySelector('textarea'); const text = t.value.trim(); if (!text) return; t.value = ''; const e = state.expert; if (e) { e.messages = e.messages.concat({ id: 0, role: 'artist', kind: 'chat', body: { text } }); expertCall('chat', { text }).then(() => {}); } }, 'shop-request': submitShopRequest, 'shop-decline': submitShopDecline
 };
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('form[data-form]');
