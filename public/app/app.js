@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.11.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -24,7 +24,8 @@ const MEDIUM_COURSES = [
     kit: ['Watercolour paints: a student pan set of about 12, or 7 tubes (lemon yellow, yellow ochre, a warm red, a rose, ultramarine, a cool blue and burnt sienna)', 'A round brush, size 8 or 10, and a small round, size 4', 'A flat or mop brush, about 2.5 cm', 'An A4 pad of 300 gsm watercolour paper', 'One sheet of 100% cotton watercolour paper, for lesson 6', 'A board, masking tape, a white palette, two water jars and kitchen roll', 'Optional: masking fluid and a spray bottle'], cost: 'Roughly £35 to £60 for the whole course; the paper matters most.' },
   { key: 'pastel', name: 'Pastel', open: true, blurb: 'Soft pastel, from the stick and the paper to a rich, layered pastel you would happily frame.',
     kit: ['Soft pastels: a set of about 24 to 36 half sticks, with plenty of darks, greys and earth colours', 'Pastel pencils: white, black, a mid grey and 2 or 3 earth colours', 'An A4 pad of tinted pastel paper, such as Canson Mi-Teintes', 'One sheet of sanded pastel paper, such as UART or Pastelmat, for lesson 6', 'A board, masking tape or clips, and glassine or baking paper', 'A kneadable eraser, cotton buds, and baby wipes or a damp cloth', 'Optional: a blending stump and fixative'], cost: 'Roughly £30 to £60 for the whole course. Work upright, and wash your hands after: pastel dust shouldn\'t be breathed in.' },
-  { key: 'acrylic', name: 'Acrylic', status: 'Planned' },
+  { key: 'acrylic', name: 'Acrylic', open: true, blurb: 'Mixing, blocking in, light over dark and texture, ending in a confident finished painting on canvas.',
+    kit: ['Acrylic paint: titanium white, lemon yellow, a warm red, a rose or magenta, ultramarine and burnt sienna, plus a large white', 'Synthetic brushes: flats of about 2.5 cm and 1 cm, and a size 4 round', 'A palette knife', 'A stay-wet palette, or a plate with damp kitchen roll under baking paper', 'An A4 canvas pad or acrylic paper', 'One canvas or canvas board, about 30 × 40 cm, for lesson 6', 'Two water jars, a spray bottle, kitchen roll and an apron', 'Optional: slow-drying medium, glazing medium and texture paste'], cost: 'Roughly £40 to £70 for the whole course. Keep brushes wet while you work: dried acrylic ruins them.' },
   { key: 'oil', name: 'Oil', status: 'Planned' }
 ];
 const courseByKey = (key) => MEDIUM_COURSES.find(c => c.key === key);
@@ -618,7 +619,7 @@ function screenLesson(slug) {
   const l = lessonBySlug(slug);
   if (!l) return go('/learn');
   const open = tierOpen(l.tier);
-  const canRead = member() || slug === 'lesson1' || slug === 'drawing1' || slug === 'watercolour1' || slug === 'pastel1';
+  const canRead = member() || slug === 'lesson1' || slug === 'drawing1' || slug === 'watercolour1' || slug === 'pastel1' || slug === 'acrylic1';
   const done = state.progress.includes(slug);
   const s = state.tutor['lesson:' + slug];
   let foot;

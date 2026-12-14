@@ -326,6 +326,60 @@ const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
 const MODEL = 'claude-sonnet-4-6';
 
 const LESSONS = {
+  // The Acrylic course: the fourth medium course, about acrylic paint itself.
+  acrylic1: {
+    tier: 'acrylic',
+    title: 'Acrylic 1: Mixing and Keeping It Wet',
+    scope: `1. Mixed colours that match the objects, rather than colours straight from the tube (white is the exception)
+2. Lighter and darker versions of each colour, for the lit side and the shadow side
+3. Paint applied cleanly, not dried and dragged
+The piece is a simple still life of two or three objects, painted only in mixed colours.
+Common pitfall to watch for: tiny blobs of paint that dry on the palette before they're used.`
+  },
+  acrylic2: {
+    tier: 'acrylic',
+    title: 'Acrylic 2: Block It In',
+    scope: `1. Big shapes stated first, with the big flat brush, in thin paint
+2. Clear differences of value between the shapes, so the picture reads from a distance
+3. Detail kept to the end, and kept to a minimum
+The piece is a landscape in no more than six or seven big shapes, with a few details on top.
+Common pitfall to watch for: starting with the small brush on one detail.`
+  },
+  acrylic3: {
+    tier: 'acrylic',
+    title: 'Acrylic 3: Light over Dark',
+    scope: `1. A toned ground that shows through in places and unifies the picture
+2. Lights built up in steps, not jumped to straight away
+3. The brightest highlight saved for the end, placed with care
+The piece is a jug, bottle or vase under one light, painted on a mid or dark toned ground.
+Common pitfall to watch for: lightening everything with white, which makes colours chalky.`
+  },
+  acrylic4: {
+    tier: 'acrylic',
+    title: 'Acrylic 4: Soft Edges, Fast',
+    scope: `1. Smooth transitions blended while the paint was wet
+2. Working in manageable areas, so nothing dried half-blended
+3. A clear difference between the soft sky and the crisp silhouette painted on top once dry
+The piece is a sunset or a misty sky with one crisp silhouette.
+Common pitfall to watch for: trying to blend a big area at once, so it dries part-way.`
+  },
+  acrylic5: {
+    tier: 'acrylic',
+    title: 'Acrylic 5: Thick and Thin',
+    scope: `1. Thick paint and texture used where the surface is rough and lit
+2. A thin glaze used for shadow, letting the layer below show through
+3. Restraint: texture where it matters, quieter areas elsewhere
+The piece is a close-up of something textured: bark, stone, a brick wall or an old door.
+Common pitfall to watch for: texture everywhere, so it fights itself.`
+  },
+  acrylic6: {
+    tier: 'acrylic',
+    title: 'Acrylic 6: The Finished Painting',
+    scope: `1. A clear plan: the composition, the light and the darkest darks decided before starting
+2. Skills from the earlier Acrylic lessons working together: a toned ground, blocking in, light over dark, a blended passage and some texture
+3. A finished quality: edges resolved, colour clean, nothing left by accident, signed
+This is the final piece of the Acrylic course, on canvas or board of about 30 x 40 cm, meant to be good enough to frame.`
+  },
   // The Pastel course: the third medium course, about soft pastel itself.
   pastel1: {
     tier: 'pastel',
@@ -620,6 +674,12 @@ function getLesson(slug) {
 
 // The medium courses share one tutor brief, filled in per medium.
 const MEDIUM_COURSE_BRIEFS = {
+  acrylic: {
+    name: 'Acrylic', about: 'acrylic paint itself: mixing from a limited palette and keeping paint workable, blocking in, light over dark on a toned ground, blending before it dries, texture and glazing',
+    colour: 'Discuss colour as mixing, lighter and darker versions, and clean versus chalky or muddy colour. Composition only where the lesson asks for it (blocking in big shapes is lesson 2; the final lesson asks for a plan).',
+    practical: 'which brush, how thick or thin the paint should be, mixing more paint, keeping it wet with a mist or slow-drying medium, which layer goes first, where to add texture or a glaze',
+    photo: '\n\nAcrylic can be glossy, so photos may show glare or a slight colour shift. Allow for that, and do not treat it as a fault in the painting.'
+  },
   pastel: {
     name: 'Pastel', about: 'soft pastel itself: pressure and the paper\'s tooth, tinted grounds, layering light over dark, blending or leaving strokes broken, and colour placed side by side',
     colour: 'Discuss colour only as this lesson needs it (colour placed side by side is lesson 5; before that, keep to clean versus muddy colour and lights versus darks). Composition only where the lesson asks for it (the final lesson asks for a plan).',
@@ -684,7 +744,7 @@ What you must NOT do at this tier:
 }
 
 function buildLessonSystemPrompt(lesson) {
-  const tierLabel = MEDIUM_COURSE_BRIEFS[lesson.tier] ? `a ${MEDIUM_COURSE_BRIEFS[lesson.tier].name.toUpperCase()} COURSE` : lesson.tier === 'advanced' ? 'an ADVANCED' : (lesson.tier === 'intermediate' ? 'an INTERMEDIATE' : 'a BEGINNER');
+  const tierLabel = MEDIUM_COURSE_BRIEFS[lesson.tier] ? `${/^[AEIOU]/i.test(MEDIUM_COURSE_BRIEFS[lesson.tier].name) ? 'an' : 'a'} ${MEDIUM_COURSE_BRIEFS[lesson.tier].name.toUpperCase()} COURSE` : lesson.tier === 'advanced' ? 'an ADVANCED' : (lesson.tier === 'intermediate' ? 'an INTERMEDIATE' : 'a BEGINNER');
   return `You are the AI feedback step for an online art course run by Ulverston Art House, a small gallery and framing studio. This specific request is for ${tierLabel}-tier student working on "${lesson.title}."
 
 ${tierConstraintText(lesson)}
@@ -812,6 +872,7 @@ function tierForLesson(slug) {
   if (/^drawing[1-6]$/.test(slug)) return 'drawing';
   if (/^watercolour[1-6]$/.test(slug)) return 'watercolour';
   if (/^pastel[1-6]$/.test(slug)) return 'pastel';
+  if (/^acrylic[1-6]$/.test(slug)) return 'acrylic';
   return null;
 }
 
@@ -1641,7 +1702,8 @@ const COURSES = [
   { key: 'your-own-voice', name: 'Your Own Voice', lessons: ['advanced1', 'advanced2', 'advanced3', 'advanced4', 'advanced5'] },
   { key: 'drawing', name: 'Drawing', lessons: ['drawing1', 'drawing2', 'drawing3', 'drawing4', 'drawing5', 'drawing6'] },
   { key: 'watercolour', name: 'Watercolour', lessons: ['watercolour1', 'watercolour2', 'watercolour3', 'watercolour4', 'watercolour5', 'watercolour6'] },
-  { key: 'pastel', name: 'Pastel', lessons: ['pastel1', 'pastel2', 'pastel3', 'pastel4', 'pastel5', 'pastel6'] }
+  { key: 'pastel', name: 'Pastel', lessons: ['pastel1', 'pastel2', 'pastel3', 'pastel4', 'pastel5', 'pastel6'] },
+  { key: 'acrylic', name: 'Acrylic', lessons: ['acrylic1', 'acrylic2', 'acrylic3', 'acrylic4', 'acrylic5', 'acrylic6'] }
 ];
 // Marketplace commission on the main UAH site: members pay less.
 const STANDARD_COMMISSION = 7;
@@ -1844,7 +1906,8 @@ const LESSON_SEQUENCE = [
   'advanced1', 'advanced2', 'advanced3', 'advanced4', 'advanced5',
   'drawing1', 'drawing2', 'drawing3', 'drawing4', 'drawing5', 'drawing6',
   'watercolour1', 'watercolour2', 'watercolour3', 'watercolour4', 'watercolour5', 'watercolour6',
-  'pastel1', 'pastel2', 'pastel3', 'pastel4', 'pastel5', 'pastel6'
+  'pastel1', 'pastel2', 'pastel3', 'pastel4', 'pastel5', 'pastel6',
+  'acrylic1', 'acrylic2', 'acrylic3', 'acrylic4', 'acrylic5', 'acrylic6'
 ];
 
 app.get('/api/lessons/progress', async (req, res) => {
@@ -1989,7 +2052,7 @@ const ACADEMY_FACTS = `
 - It's aimed mainly at people who want to improve for their own enjoyment. Exhibiting is available at the top level, but it's always optional, never a requirement.
 - ${betaOpen() ? `The Academy is currently in a free beta: the first ${BETA.places} people to join get everything free until ${BETA.until} (31 March 2027), and there is nothing to pay for during the beta. People join the beta in the UAH Academy app (academy.ulverstonarthouse.co.uk/app) by tapping "Join the free beta"; once the places are taken there is a waiting list. After the beta, membership will be £2.50 a month or £25 a year, and beta members will be offered their first year for £${BETA.founderYearly} as a thank-you.` : `Pricing is one simple membership: £2.50 a month (cancel any time) or £25 a year (two months free). Members join in the UAH Academy app (academy.ulverstonarthouse.co.uk/app).`} Membership includes every lesson, every side-shoot, 10 tutor conversations every month, and a personal portfolio.
 - The first side-shoot is free, with real feedback, no account and no card needed. Side-shoots are short themed pieces in groups called Texture, General and Memory Lane.
-- Medium courses, six lessons each: the Drawing course (graphite pencil: marks and pressure, measuring and proportion, light into tone, texture, quick sketching, and a finished A3 drawing) is open now, with no prerequisite, included in the plan. The Watercolour course (water and pigment, washes, hard and soft edges, light to dark, mixing colour, and a finished painting) is also open, with no prerequisite. The Pastel course (soft pastel: the stick and the tooth, coloured grounds, layering light over dark, blend or break, colour without mixing, and a finished pastel on sanded paper) is open too. Acrylic and oil are planned, with no dates yet. Finishing any of these courses counts as a finished course for the framing discount. Watercolour kit: a student pan set of about 12 colours (or 7 tubes: lemon yellow, yellow ochre, a warm red, a rose, ultramarine, a cool blue and burnt sienna), a size 8 or 10 round brush, a size 4 round, a 2.5 cm flat or mop, an A4 300 gsm watercolour pad, one sheet of 100% cotton paper for the final painting, a board and masking tape, a white palette, two water jars; roughly £35 to £60. Pastel kit: a set of about 24 to 36 soft pastel half sticks (with darks, greys and earth colours), a few pastel pencils, an A4 pad of tinted pastel paper such as Canson Mi-Teintes, one sheet of sanded pastel paper for lesson 6, a board, tape, glassine, a kneadable eraser and cotton buds; roughly £30 to £60. Pastel dust shouldn't be breathed in: work upright, tap dust off rather than blowing, wipe up with a damp cloth, use fixative only outdoors, and wash hands after. Drawing kit: HB, 2B, 4B and 6B pencils, a putty eraser, a sharpener, an A4 cartridge pad, one A3 sheet of good drawing paper and a small sketchbook, roughly £20 to £30. The pathway lessons work in any medium the student enjoys. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
+- Medium courses, six lessons each: the Drawing course (graphite pencil: marks and pressure, measuring and proportion, light into tone, texture, quick sketching, and a finished A3 drawing) is open now, with no prerequisite, included in the plan. The Watercolour course (water and pigment, washes, hard and soft edges, light to dark, mixing colour, and a finished painting) is also open, with no prerequisite. The Pastel course (soft pastel: the stick and the tooth, coloured grounds, layering light over dark, blend or break, colour without mixing, and a finished pastel on sanded paper) is open too, and so is the Acrylic course (mixing and keeping paint wet, blocking in, light over dark, soft edges fast, thick and thin, and a finished painting on canvas). Oil is planned, with no date yet. Finishing any of these courses counts as a finished course for the framing discount. Watercolour kit: a student pan set of about 12 colours (or 7 tubes: lemon yellow, yellow ochre, a warm red, a rose, ultramarine, a cool blue and burnt sienna), a size 8 or 10 round brush, a size 4 round, a 2.5 cm flat or mop, an A4 300 gsm watercolour pad, one sheet of 100% cotton paper for the final painting, a board and masking tape, a white palette, two water jars; roughly £35 to £60. Pastel kit: a set of about 24 to 36 soft pastel half sticks (with darks, greys and earth colours), a few pastel pencils, an A4 pad of tinted pastel paper such as Canson Mi-Teintes, one sheet of sanded pastel paper for lesson 6, a board, tape, glassine, a kneadable eraser and cotton buds; roughly £30 to £60. Pastel dust shouldn't be breathed in: work upright, tap dust off rather than blowing, wipe up with a damp cloth, use fixative only outdoors, and wash hands after. Acrylic kit: six tubes (titanium white, lemon yellow, a warm red, a rose or magenta, ultramarine, burnt sienna) plus a large white, synthetic flat brushes of about 2.5 cm and 1 cm and a size 4 round, a palette knife, a stay-wet palette (or a plate with damp kitchen roll under baking paper), an A4 canvas pad or acrylic paper, one canvas or canvas board of about 30 x 40 cm, water jars, a spray bottle and kitchen roll; roughly £40 to £70. Slow-drying medium, glazing medium and texture paste are optional. Keep brushes wet while working and wash them with soap before the paint dries. Drawing kit: HB, 2B, 4B and 6B pencils, a putty eraser, a sharpener, an A4 cartridge pad, one A3 sheet of good drawing paper and a small sketchbook, roughly £20 to £30. The pathway lessons work in any medium the student enjoys. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
 - Lessons are self-paced. The Beginner tier needs no experience: Lesson 1 is drawing one everyday object (an egg, apple or mug) using light and shadow.
 - A tutor conversation is one upload of the student's work plus the follow-up that comes with it (asking for more detail, or uploading a revised version). The plan includes 10 a month, refreshing on the 1st; unused ones don't carry over. ${betaOpen() ? 'During the beta, top-ups are not available.' : 'Members can top up 10 more for £2 in the app.'}
 - Every student has a portfolio that keeps their finished pieces, including how each piece developed. Their work is always theirs: they can download all of it at any time, and if they stop paying it stays viewable and downloadable. They can also delete their account and everything in it.
