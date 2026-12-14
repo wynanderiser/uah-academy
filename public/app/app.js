@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.11.0';
+const APP_VERSION = '1.12.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -26,7 +26,8 @@ const MEDIUM_COURSES = [
     kit: ['Soft pastels: a set of about 24 to 36 half sticks, with plenty of darks, greys and earth colours', 'Pastel pencils: white, black, a mid grey and 2 or 3 earth colours', 'An A4 pad of tinted pastel paper, such as Canson Mi-Teintes', 'One sheet of sanded pastel paper, such as UART or Pastelmat, for lesson 6', 'A board, masking tape or clips, and glassine or baking paper', 'A kneadable eraser, cotton buds, and baby wipes or a damp cloth', 'Optional: a blending stump and fixative'], cost: 'Roughly £30 to £60 for the whole course. Work upright, and wash your hands after: pastel dust shouldn\'t be breathed in.' },
   { key: 'acrylic', name: 'Acrylic', open: true, blurb: 'Mixing, blocking in, light over dark and texture, ending in a confident finished painting on canvas.',
     kit: ['Acrylic paint: titanium white, lemon yellow, a warm red, a rose or magenta, ultramarine and burnt sienna, plus a large white', 'Synthetic brushes: flats of about 2.5 cm and 1 cm, and a size 4 round', 'A palette knife', 'A stay-wet palette, or a plate with damp kitchen roll under baking paper', 'An A4 canvas pad or acrylic paper', 'One canvas or canvas board, about 30 × 40 cm, for lesson 6', 'Two water jars, a spray bottle, kitchen roll and an apron', 'Optional: slow-drying medium, glazing medium and texture paste'], cost: 'Roughly £40 to £70 for the whole course. Keep brushes wet while you work: dried acrylic ruins them.' },
-  { key: 'oil', name: 'Oil', status: 'Planned' }
+  { key: 'oil', name: 'Oil', open: true, blurb: 'A tonal underpainting, fat over lean, wet into wet and edges, ending in a finished oil on canvas. No solvents needed.',
+    kit: ['Oil paint: titanium white (large), lemon yellow, yellow ochre, a warm red, a rose, ultramarine and burnt sienna. Water-mixable oils are fine', 'Bristle brushes: flats or filberts around sizes 4, 8 and 12, and a small round', 'A palette knife and a palette', 'Linseed oil or a solvent-free medium', 'Oil painting paper or canvas boards, about A4', 'One canvas or canvas board, about 30 × 40 cm, for lesson 6', 'Vegetable oil, soap and plenty of rags, for cleaning'], cost: 'Roughly £50 to £90 for the whole course. No turps or white spirit needed. Dry oily rags flat outside, or keep them in a sealed tin, before throwing away.' }
 ];
 const courseByKey = (key) => MEDIUM_COURSES.find(c => c.key === key);
 const GROUPS = [
@@ -619,7 +620,7 @@ function screenLesson(slug) {
   const l = lessonBySlug(slug);
   if (!l) return go('/learn');
   const open = tierOpen(l.tier);
-  const canRead = member() || slug === 'lesson1' || slug === 'drawing1' || slug === 'watercolour1' || slug === 'pastel1' || slug === 'acrylic1';
+  const canRead = member() || slug === 'lesson1' || slug === 'drawing1' || slug === 'watercolour1' || slug === 'pastel1' || slug === 'acrylic1' || slug === 'oil1';
   const done = state.progress.includes(slug);
   const s = state.tutor['lesson:' + slug];
   let foot;
@@ -980,6 +981,7 @@ function saveFromTutor(s) {
     images: s.images.slice(),
     title: last ? `${course.name} course: finished piece` : course ? `${course.name} ${cl.number}: ${cl.title}` : contextTitle(s),
     medium: course ? course.key : '',
+    continues: cl && cl.continues ? cl.continues : null,
     sourceType: s.kind, sourceRef: s.slug,
     tutorNote: s.lastFeedback ? s.lastFeedback.praise : '',
     onSaved: (pieceId) => { s.saved = pieceId; if (currentTutorSession() === s) drawTutor(s, false); }
@@ -992,6 +994,10 @@ async function openSaveSheet(opts) {
   try { pf = await loadPortfolio(); } catch (e) { /* new piece still works */ }
   const pieces = pf ? pf.pieces : [];
   const n = opts.images.length;
+  // A lesson that continues an earlier one (oil 3 paints over oil 2) suggests adding to that piece.
+  const sug = opts.continues ? pieces.find(p => p.source && p.source.type === 'lesson' && p.source.ref === opts.continues) : null;
+  const choices = sug ? [sug, ...pieces.filter(p => p !== sug)].slice(0, 6) : pieces.slice(0, 6);
+  if (sug) { opts.title = sug.title; opts.medium = sug.medium || opts.medium; }
   const sheet = openSheet(`
     <div class="head"><h2>Keep it in your portfolio</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
     <form class="section" data-form="save">
@@ -1004,9 +1010,9 @@ async function openSaveSheet(opts) {
         <select id="svMedium" name="medium"><option value="">Choose…</option>${MEDIUMS.map(([v, l]) => `<option value="${v}"${opts.medium === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
       ${pieces.length ? `<fieldset class="field" style="border:none;padding:0;margin:0"><legend class="lab" style="margin-bottom:6px">Where should it go?</legend>
         <div class="opt-list">
-          <label class="opt"><input type="radio" name="target" value="new" checked><span>A new piece</span></label>
-          ${pieces.slice(0, 6).map(p => `<label class="opt"><input type="radio" name="target" value="${p.id}">${p.image ? `<img src="${esc(p.image.thumb)}" alt="">` : ''}<span>New version of <b>${esc(p.title)}</b></span></label>`).join('')}
-        </div></fieldset>` : ''}
+          <label class="opt"><input type="radio" name="target" value="new"${sug ? '' : ' checked'}><span>A new piece</span></label>
+          ${choices.map(p => `<label class="opt"><input type="radio" name="target" value="${p.id}"${sug === p ? ' checked' : ''}>${p.image ? `<img src="${esc(p.image.thumb)}" alt="">` : ''}<span>New version of <b>${esc(p.title)}</b></span></label>`).join('')}
+        </div>${sug ? `<p class="small muted" style="margin:6px 0 0">This lesson paints over your lesson ${esc(String(opts.continues).replace(/\D/g, ''))} piece, so it's added as its next version. Choose "A new piece" if you'd rather keep them apart.</p>` : ''}</fieldset>` : ''}
       <p class="small muted" role="alert" data-msg></p>
       <button class="btn primary block" type="submit">Keep it</button>
     </form>`, { label: 'Keep it in your portfolio' });
@@ -1139,7 +1145,7 @@ function makeRow() {
       ${t ? card('#/sideshoot/' + t.slug, t.image, 'Side-shoots', t.title, t.free ? 'Free to try, then a new one whenever you like' : 'One-off projects, whenever you like') : ''}
       <a class="make-card plain" href="#/learn?courses=1">
         <span class="make-ico" aria-hidden="true">${icon('pencil')}</span>
-        <span class="eyebrow">Medium courses</span><span class="t">${esc(open.length > 1 ? open.slice(0, -1).map(c => c.name).join(', ') + ' and ' + open[open.length - 1].name : (open[0] || {}).name || '')}</span><span class="s">Six lessons each, in one medium</span></a>
+        <span class="eyebrow">Medium courses</span><span class="t">${open.length === MEDIUM_COURSES.length ? 'All five mediums' : esc(open.map(c => c.name).join(', '))}</span><span class="s">${esc(open.map(c => c.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1').replace(/^./, m => m.toUpperCase()))}: six lessons each</span></a>
     </div>
   </section>`;
 }
