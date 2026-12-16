@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.16.0';
+const APP_VERSION = '1.16.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -148,10 +148,15 @@ function leftLabel() {
 // ---------- server ----------
 async function api(path, opts = {}) {
   const init = { method: opts.method || (opts.body !== undefined ? 'POST' : 'GET'), headers: {}, credentials: 'same-origin' };
+  // A slow answer must never leave a screen waiting for ever.
+  if (opts.timeout) init.signal = AbortSignal.timeout(opts.timeout);
   if (opts.body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
   let res;
   try { res = await fetch(path, init); }
-  catch (e) { const err = new Error("You seem to be offline. Please check your connection and try again."); err.offline = true; throw err; }
+  catch (e) {
+    if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) { const err = new Error('That took too long to answer, so it was stopped. Please try again in a moment.'); err.timeout = true; throw err; }
+    const err = new Error("You seem to be offline. Please check your connection and try again."); err.offline = true; throw err;
+  }
   let data = null;
   try { data = await res.json(); } catch (e) { /* not JSON */ }
   if (!res.ok) {
@@ -2032,7 +2037,7 @@ function drawExpert(scroll = true) {
     }
   }
   if (e.notice) html += `<p class="sys err" role="alert">${esc(e.notice)}${e.noticeAct || ''}</p>`;
-  if (e.busy) html += '<div class="thinking" aria-label="The expert is looking"><i></i><i></i><i></i></div>';
+  if (e.busy) html += '<div class="thinking" aria-label="The expert is looking"><i></i><i></i><i></i></div><p class="sys">The Art Expert is looking closely. This usually takes 20 to 40 seconds.</p>';
   thread.innerHTML = html;
 
   let c = '';
@@ -2059,7 +2064,7 @@ async function expertCall(path, body) {
   const note = document.getElementById('exNote'); if (note) e.note = note.value;
   e.busy = true; e.notice = null; e.noticeAct = ''; drawExpert();
   try {
-    const r = await api(`/api/expert/${e.id}/${path}`, { body });
+    const r = await api(`/api/expert/${e.id}/${path}`, { body, timeout: 120000 });
     if (state.expert !== e) return;
     Object.assign(e, r, { fresh: false, stage: null, focus: [], note: '' });
   } catch (err) {

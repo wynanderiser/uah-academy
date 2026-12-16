@@ -1230,7 +1230,7 @@ Respond in plain text only. No JSON, no markdown formatting, no headers — just
 
 // General-purpose Claude call: takes a full messages array (supports multi-image and multi-turn),
 // returns either parsed JSON (default) or raw text (expectJSON=false).
-async function callClaudeMessages(systemPrompt, messages, maxTokens, expectJSON = true){
+async function callClaudeMessages(systemPrompt, messages, maxTokens, expectJSON = true, timeoutMs = 0){
   if (!ANTHROPIC_API_KEY) {
     throw new Error('Server has no ANTHROPIC_API_KEY set yet — add it in Render\'s Environment settings.');
   }
@@ -1241,7 +1241,8 @@ async function callClaudeMessages(systemPrompt, messages, maxTokens, expectJSON 
       'x-api-key': ANTHROPIC_API_KEY,
       'anthropic-version': '2023-06-01'
     },
-    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system: systemPrompt, messages })
+    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system: systemPrompt, messages }),
+    ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {})
   });
   if (!response.ok) {
     const errText = await response.text();
