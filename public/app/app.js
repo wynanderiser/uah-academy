@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.16.1';
+const APP_VERSION = '1.17.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -94,6 +94,7 @@ const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -395,6 +396,7 @@ const ROUTES = [
   [/^\/artist\/(\d+)$/, screenArtist],
   [/^\/studio$/, screenStudio],
   [/^\/shop-requests$/, screenShopRequests],
+  [/^\/catalogue-admin$/, screenCatalogueAdmin],
   [/^\/expert$/, screenExpertPick],
   [/^\/expert\/(\d+)$/, (id, q, seq) => screenExpert(Number(id), q, seq)]
 ];
@@ -1336,6 +1338,7 @@ async function screenPiece(id, query, seq) {
   state.piece = { id: p.id, data: p, sel: Math.min(keep, p.versions.length - 1) };
   drawPiece(pf);
   drawMyCommunity(p);
+  loadBuyerDetails(p);
 }
 function drawPiece(pf) {
   const p = state.piece.data; const sel = state.piece.sel;
@@ -1376,6 +1379,12 @@ function drawPiece(pf) {
           <a class="btn outline small" href="${MARKETPLACE_URL}" target="_blank" rel="noopener">Sell now</a>
         </div>
         <p class="small muted" style="margin:0">Selling prints too? ${member() ? 'Members get 20% off giclée printing of their own work, from A4 to A0.' : 'UAH prints fine art giclées from A4 to A0.'} <a href="#/pricing?piece=${p.id}&kind=open">Price prints of it</a>.</p>
+      </section>
+      <section class="card pad section buyers" aria-labelledby="buyT">
+        <h2 id="buyT" style="font-size:19px;margin:0">Details for buyers</h2>
+        <p class="small muted" style="margin:0">How this piece is described on the UAH shop and in the hospitality catalogue. Worked out from the photo; you can change any of it.</p>
+        <div data-buyer-details><p class="small muted" style="margin:0">Reading the photo…</p></div>
+        <div data-catalogue-row></div>
       </section>
       <section class="section" aria-labelledby="pcT">
         <div class="section-head"><h2 id="pcT" style="font-size:17px">Collections</h2><button class="link-btn" data-act="new-collection" data-piece="${p.id}">New collection</button></div>
@@ -1576,7 +1585,7 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       <section class="list" aria-label="Your work and data">
         <a class="row" href="/api/account/export" download><span class="grow"><span class="title">Download all my work</span><span class="sub">Every picture and version, in one zip file</span></span>${icon('download', 'chev')}</a>
@@ -2098,6 +2107,201 @@ function expertMore() {
     </div>`, { label: 'Art Expert options' });
 }
 
+// ---------- Details for buyers: colours, tags, and the hospitality catalogue ----------
+// Colours are measured here from the photo with the same method as Colour Companion (hues
+// weighted by how vivid they are), so nothing heavy runs on the server. Tags are suggested by
+// AI on the server and checked by the artist.
+const COLOUR_FAMILIES = [[15, 'red'], [40, 'orange'], [55, 'ochre'], [70, 'yellow'], [160, 'green'], [195, 'teal'], [255, 'blue'], [290, 'violet'], [340, 'pink'], [361, 'red']];
+function colourFamily(h, s, l) {
+  if (s < 0.15) return l > 0.82 ? 'white' : l < 0.18 ? 'black' : 'grey';
+  if ((h < 45 || h > 340) && l < 0.4 && s < 0.65) return 'brown';
+  for (const [max, name] of COLOUR_FAMILIES) if (h < max) return name;
+  return 'red';
+}
+function hsl2hex(h, s, l) {
+  h = ((h % 360) + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return '#' + [r, g, b].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+}
+function rgb2hsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b); let h = 0, s = 0; const l = (max + min) / 2;
+  if (max !== min) { const d = max - min; s = l > 0.5 ? d / (2 - max - min) : d / (max + min); h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+  return [h, s, l];
+}
+function analyseColours(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const N = 100, cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+        const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, N, N);
+        const d = ctx.getImageData(0, 0, N, N).data;
+        const buckets = Array.from({ length: 24 }, () => ({ w: 0, h: 0, s: 0, l: 0, n: 0 }));
+        const greys = { n: 0, l: 0 }; let lSum = 0, warm = 0, cool = 0, total = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const [h, sat, l] = rgb2hsl(d[i], d[i + 1], d[i + 2]); lSum += l; total++;
+          if (sat < 0.12 || l < 0.06 || l > 0.96) { greys.n++; greys.l += l; continue; }
+          const b = buckets[Math.floor(h / 15) % 24]; b.w += sat; b.h += h * sat; b.s += sat * sat; b.l += l * sat; b.n++;
+          if (h < 70 || h > 330) warm += sat; else if (h > 150 && h < 290) cool += sat;
+        }
+        const live = buckets.filter(b => b.w > 0).sort((a, b) => b.w - a.w);
+        const all = live.reduce((t, b) => t + b.n, 0) + greys.n;
+        const palette = live.slice(0, 5).map(b => { const h = b.h / b.w, sat = Math.min(b.s / b.w, 1), l = Math.min(Math.max(b.l / b.w, 0.2), 0.8);
+          return { hex: hsl2hex(h, sat, l), share: Math.round(b.n / all * 100) / 100, family: colourFamily(h, sat, l), h, s: sat, l }; });
+        if (greys.n / total > 0.25) { const gl = greys.l / greys.n; palette.push({ hex: hsl2hex(0, 0, gl), share: Math.round(greys.n / all * 100) / 100, family: colourFamily(0, 0, gl), h: 0, s: 0, l: gl }); }
+        palette.sort((a, b) => b.share - a.share);
+        const top = live[0] ? palette.find(p => p.s > 0) || palette[0] : palette[0];
+        if (!top) return reject(new Error('No colours found'));
+        const avgL = lSum / total;
+        resolve({ colours: {
+          dominant: top.hex, palette: palette.slice(0, 6).map(({ hex, share, family }) => ({ hex, share, family })),
+          temperature: warm > cool * 1.3 ? 'warm' : cool > warm * 1.3 ? 'cool' : 'neutral',
+          lightness: avgL > 0.62 ? 'light' : avgL < 0.38 ? 'dark' : 'mid',
+          companions: { complementary: hsl2hex(top.h + 180, top.s, top.l), analogous: [hsl2hex(top.h - 30, top.s, top.l), hsl2hex(top.h + 30, top.s, top.l)] }
+        }, aspect: img.naturalWidth / img.naturalHeight });
+      } catch (e) { reject(e); }
+    };
+    img.onerror = () => reject(new Error('Could not load the photo'));
+    img.src = src;
+  });
+}
+const TAG_LABELS = { subject: 'Subject', style: 'Style', mood: 'Mood', suits: 'Suits' };
+async function loadBuyerDetails(p) {
+  let r;
+  try { r = await api('/api/index/' + p.id); } catch (e) { const b = document.querySelector('[data-buyer-details]'); if (b) b.innerHTML = `<p class="small muted" style="margin:0">${esc(e.message)}</p>`; return; }
+  if (!state.piece || state.piece.id !== p.id) return;
+  state.buyer = Object.assign({ pieceId: p.id, busy: false }, r);
+  drawBuyerDetails();
+  // Measure the colours if they're missing or from an older photo.
+  const latest = p.versions[p.versions.length - 1];
+  if (latest && (!r.index || !r.index.colours || r.index.versionId !== latest.id)) {
+    try {
+      const a = await analyseColours(latest.full);
+      const saved = await api(`/api/index/${p.id}/colours`, { body: { colours: a.colours, aspect: a.aspect } });
+      if (state.buyer && state.buyer.pieceId === p.id) { state.buyer.index = saved.index; drawBuyerDetails(); }
+    } catch (e) { /* colours are a nice-to-have */ }
+  }
+}
+function drawBuyerDetails() {
+  const b = state.buyer; const box = document.querySelector('[data-buyer-details]'); if (!b || !box) return;
+  const i = b.index || {}, c = i.colours, t = i.tags;
+  const sw = c ? `<div class="bd-colours" aria-label="Colours: ${esc(c.families.join(', '))}">${c.palette.map(x => `<span class="bd-sw" style="background:${x.hex}" title="${esc(x.family)}"></span>`).join('')}
+      <span class="small muted">${esc([c.temperature, c.lightness ? c.lightness + ' overall' : '', i.orientation].filter(Boolean).join(' · '))}</span></div>` : '';
+  const chips = t ? Object.keys(TAG_LABELS).filter(k => t[k] && t[k].length).map(k => `<div class="bd-row"><span class="bd-k">${TAG_LABELS[k]}</span><span class="bd-v">${t[k].map(x => `<span class="bd-chip">${esc(x)}</span>`).join('')}</span></div>`).join('') : '';
+  box.innerHTML = `${sw}
+    ${t ? `${chips}${t.keywords && t.keywords.length ? `<p class="small muted" style="margin:0">${esc(t.keywords.join(', '))}</p>` : ''}${i.summary ? `<p class="bd-sum">${esc(i.summary)}</p>` : ''}` : ''}
+    <div class="btn-row">
+      ${t ? `<button class="btn outline small" data-act="bd-edit">Edit the details</button>` : ''}
+      <button class="btn ${t ? 'outline' : 'primary'} small" data-act="bd-suggest"${b.busy ? ' disabled' : ''}>${b.busy ? 'Looking at the photo…' : t ? 'Ask again from the photo' : 'Fill in from the photo'}</button>
+    </div>`;
+  drawCatalogueRow();
+}
+async function buyerSuggest() {
+  const b = state.buyer; if (!b || b.busy) return;
+  b.busy = true; drawBuyerDetails();
+  try { const r = await api(`/api/index/${b.pieceId}/suggest`, { body: {}, timeout: 90000 }); b.index = r.index; }
+  catch (e) { toast(e.message); }
+  b.busy = false; if (state.buyer === b) drawBuyerDetails();
+}
+function buyerEditSheet() {
+  const b = state.buyer; if (!b) return;
+  const t = (b.index && b.index.tags) || {}, v = b.vocab;
+  openSheet(`<div class="head"><h2>Details for buyers</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <form class="section" data-form="bd-tags">
+      ${Object.keys(TAG_LABELS).map(k => `<fieldset class="bd-fs"><legend>${TAG_LABELS[k]}</legend><div class="chips">${v[k].map(w => `<label class="chip-check"><input type="checkbox" name="${k}" value="${esc(w)}"${(t[k] || []).includes(w) ? ' checked' : ''}><span>${esc(w)}</span></label>`).join('')}</div></fieldset>`).join('')}
+      <div class="field"><label for="bdK">Keywords <span style="font-weight:400">(separate with commas)</span></label><input id="bdK" name="keywords" value="${esc((t.keywords || []).join(', '))}" placeholder="e.g. coniston, morning mist"></div>
+      <div class="field"><label for="bdS">One line for a curator</label><textarea id="bdS" name="summary" rows="2" maxlength="240">${esc((b.index && b.index.summary) || '')}</textarea></div>
+      <button class="btn primary block" type="submit">Save the details</button>
+    </form>`, { label: 'Details for buyers' });
+}
+async function submitBuyerTags(form) {
+  const b = state.buyer; if (!b) return;
+  const tags = {}; for (const k of Object.keys(TAG_LABELS)) tags[k] = [...form.querySelectorAll(`input[name="${k}"]:checked`)].map(x => x.value);
+  tags.keywords = form.keywords.value.split(',').map(x => x.trim()).filter(Boolean);
+  try { const r = await api(`/api/index/${b.pieceId}/tags`, { body: { tags, summary: form.summary.value } }); b.index = r.index; closeSheet(); toast('Saved.'); drawBuyerDetails(); }
+  catch (e) { toast(e.message); }
+}
+function drawCatalogueRow() {
+  const b = state.buyer; const row = document.querySelector('[data-catalogue-row]'); if (!b || !row) return;
+  const e = b.catalogue, st = e && e.status;
+  const what = e ? [e.original ? 'the original' : '', e.prints ? `prints at ${money(e.printPrice)} each` : ''].filter(Boolean).join(' and ') : '';
+  let html;
+  if (st === 'offered') html = `<div class="shop-state wait">${icon('clock')}<span class="grow"><b>Offered to the hospitality catalogue</b><span class="small muted">UAH will look at it soon: ${esc(what)}.</span></span><button class="link-btn small" data-act="cat-withdraw">Cancel</button></div>`;
+  else if (st === 'included') html = `<div class="shop-state live">${icon('check')}<span class="grow"><b>In the hospitality catalogue</b><span class="small muted">Offered: ${esc(what)}. We'll contact you before anything is agreed.</span></span><button class="link-btn small" data-act="cat-offer">Change</button><button class="link-btn small" data-act="cat-withdraw">Take it out</button></div>`;
+  else html = `${st === 'declined' ? `<div class="shop-state">${icon('info')}<span class="grow"><b>Not included last time</b>${e.adminNote ? `<span class="small muted">${esc(e.adminNote)}</span>` : ''}</span></div>` : ''}
+    <div class="cat-offer"><span class="grow"><b>Hotels and businesses</b><span class="small muted">UAH puts art packages together for hotels, restaurants and offices. Offer this piece, as an original or as prints, to be considered.</span></span>
+    <button class="btn outline small" data-act="cat-offer">Offer it</button></div>`;
+  row.innerHTML = html;
+}
+function catalogueSheet() {
+  const b = state.buyer, p = state.piece && state.piece.data; if (!b || !p) return;
+  const e = b.catalogue || {}, sale = p.sale || {};
+  openSheet(`<div class="head"><h2>The UAH hospitality catalogue</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p class="muted">A curated collection, separate from the web shop, that UAH draws on to put art together for hotels, restaurants and businesses. Nothing is sold without your agreement: when a client is interested, we contact you first to agree the price, the commission and the details.</p>
+    <form class="section" data-form="cat-offer">
+      <label class="check"><input type="checkbox" name="original"${(e.status ? e.original : !!sale.original) ? ' checked' : ''}${sale.original ? '' : ' disabled'}> The original${sale.original ? ` (your price: ${money(sale.original)})` : ' (set a price first)'}</label>
+      <label class="check"><input type="checkbox" name="prints"${e.prints ? ' checked' : ''}> Prints, for several rooms</label>
+      <div class="field"><label for="catP">Your price for each print (£)</label><input id="catP" name="printPrice" inputmode="numeric" value="${e.printPrice || sale.prints || ''}" placeholder="e.g. 45"><span class="small muted">Hotels often want several copies. We'll agree the sizes and quantities with you.</span></div>
+      <div class="field"><label for="catN">Anything UAH should know <span style="font-weight:400">(optional)</span></label><textarea id="catN" name="note" rows="2" maxlength="600" placeholder="Other sizes, a matching series, framing…">${esc(e.note || '')}</textarea></div>
+      <label class="check"><input type="checkbox" name="commissions"${b.openToCommissions ? ' checked' : ''}> I'm open to commissions for hotels and businesses <span class="small muted">(applies to all your work)</span></label>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">${e.status === 'included' ? 'Save the changes' : 'Offer it to the catalogue'}</button>
+    </form>`, { label: 'Hospitality catalogue' });
+}
+async function submitCatalogue(form) {
+  const b = state.buyer; if (!b) return;
+  const msg = form.querySelector('[data-msg]'); const btn = form.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '';
+  try {
+    if (form.commissions.checked !== !!b.openToCommissions) { await api('/api/catalogue/commissions', { body: { open: form.commissions.checked } }); b.openToCommissions = form.commissions.checked; }
+    const r = await api(`/api/catalogue/${b.pieceId}/offer`, { body: { original: form.original.checked, prints: form.prints.checked, printPrice: form.printPrice.value, note: form.note.value }, timeout: 90000 });
+    b.catalogue = r.catalogue; if (r.index) b.index = r.index;
+    closeSheet(); toast(r.catalogue.status === 'included' ? 'Saved.' : 'Offered. UAH will look at it soon.'); drawBuyerDetails();
+  } catch (e) { msg.textContent = e.message; btn.disabled = false; }
+}
+async function catalogueWithdraw(el) {
+  const b = state.buyer; if (!b) return;
+  if (!confirmTwice(el, 'Tap again to confirm')) return;
+  try { const r = await api(`/api/catalogue/${b.pieceId}/withdraw`, { body: {} }); b.catalogue = r.catalogue; toast('Taken out of the catalogue.'); drawCatalogueRow(); }
+  catch (e) { toast(e.message); }
+}
+async function screenCatalogueAdmin(query, seq) {
+  if (!loggedIn() || !state.me.isAdmin) return go('/account');
+  loading('studio');
+  const r = await api('/api/admin/catalogue');
+  if (seq !== renderSeq) return;
+  const q = (query.get('q') || '').toLowerCase().trim();
+  const words = (x) => [x.title, x.artist, x.medium, x.summary, x.orientation, ...(x.colours ? x.colours.families || [] : []), ...Object.values(x.tags || {}).flat()].join(' ').toLowerCase();
+  const match = (x) => !q || q.split(/\s+/).every(w => words(x).includes(w));
+  const offered = r.entries.filter(x => x.status === 'offered'), included = r.entries.filter(x => x.status === 'included' && match(x)), other = r.entries.filter(x => !['offered', 'included'].includes(x.status));
+  const card = (x) => `<article class="card pad shop-req" data-cat="${x.id}">
+      <div class="shop-req-top">${x.thumb ? `<a href="${esc(x.full)}" target="_blank" rel="noopener"><img src="${esc(x.thumb)}" alt="${esc(x.title)}"></a>` : ''}
+        <div class="grow"><b>${esc(x.title)}</b><span class="small muted">${esc(x.artist)}${x.openToCommissions ? ' · open to commissions' : ''}</span>
+          <span class="small">${[x.original && x.price ? `Original ${money(x.price)}` : '', x.prints ? `Prints ${money(x.printPrice)} each` : '', x.medium, x.size ? `${x.size.w} × ${x.size.h} cm` : '', x.orientation].filter(Boolean).map(esc).join(' · ')}</span></div></div>
+      ${x.colours ? `<div class="bd-colours">${x.colours.palette.map(c => `<span class="bd-sw" style="background:${c.hex}"></span>`).join('')}<span class="small muted">${esc([x.colours.temperature, ...(x.colours.families || [])].filter(Boolean).join(', '))}</span></div>` : ''}
+      ${x.tags ? `<p class="small" style="margin:0">${esc(['subject', 'style', 'mood', 'suits'].flatMap(k => x.tags[k] || []).join(' · '))}</p>` : ''}
+      ${x.summary ? `<p class="bd-sum">${esc(x.summary)}</p>` : ''}
+      ${x.note ? `<p class="small muted" style="margin:0">Artist's note: ${esc(x.note)}</p>` : ''}
+      ${x.status === 'offered' ? `<div class="btn-row"><button class="btn primary small" data-act="cat-include" data-id="${x.id}">${icon('check')}Include</button>
+        <button class="btn outline small" data-act="cat-decline" data-id="${x.id}">Decline</button></div>
+        <form class="section" data-form="cat-decline" data-id="${x.id}" hidden><div class="field"><label for="cd${x.id}">A short note for the artist <span style="font-weight:400">(optional)</span></label><textarea id="cd${x.id}" name="note" rows="2" maxlength="300"></textarea></div>
+        <button class="btn outline small" type="submit">Send decline</button></form>`
+      : `<span class="tag ${x.status === 'included' ? 'navy' : ''}">${{ included: 'In the catalogue', declined: 'Declined', withdrawn: 'Withdrawn by the artist' }[x.status] || x.status}</span>`}
+    </article>`;
+  mount(`<div class="topbar">${backBtn('#/account', 'Back to your account')}<span class="crumb">Hospitality catalogue</span></div>
+    <div class="body">
+      <div class="lesson-hero"><h1>Hospitality catalogue</h1><p class="muted">Pieces artists have offered for hotels and businesses. Separate from the web shop: including a piece doesn't list or sell anything.</p></div>
+      <section class="section"><div class="section-head"><h2 style="font-size:17px">Offered (${offered.length})</h2></div>
+        ${offered.length ? offered.map(card).join('') : '<p class="small muted">Nothing waiting.</p>'}</section>
+      <section class="section"><div class="section-head"><h2 style="font-size:17px">In the catalogue (${included.length})</h2></div>
+        <form class="send-row" data-form="cat-search" role="search"><label class="sr" for="catQ">Search the catalogue</label>
+          <input id="catQ" name="q" value="${esc(q)}" placeholder="e.g. calm blue landscape bedroom"><button class="send-btn" type="submit" aria-label="Search">${icon('search')}</button></form>
+        ${included.length ? included.map(card).join('') : `<p class="small muted">${q ? 'Nothing matches that.' : 'Nothing included yet.'}</p>`}</section>
+      ${other.length ? `<section class="section"><div class="section-head"><h2 style="font-size:17px">Recent</h2></div>${other.map(card).join('')}</section>` : ''}
+    </div>`, { nav: 'studio', title: 'Hospitality catalogue' });
+}
+
 // ---------- The UAH shop ----------
 function drawShopRow(p, on) {
   const row = document.querySelector('[data-shop-row]'); if (!row) return;
@@ -2282,6 +2486,12 @@ const ACTIONS = {
   'more-community': (el) => moreCommunity(el),
   'artist-name': () => artistNameSheet(),
   report: (el) => reportSheet(el.dataset.id),
+  'bd-suggest': () => buyerSuggest(),
+  'bd-edit': () => buyerEditSheet(),
+  'cat-offer': () => catalogueSheet(),
+  'cat-withdraw': (el) => catalogueWithdraw(el),
+  'cat-include': (el) => { el.disabled = true; api('/api/admin/catalogue/' + el.dataset.id, { body: { include: true } }).then(() => { toast('Included.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
+  'cat-decline': (el) => { const f = document.querySelector(`form[data-form=cat-decline][data-id="${el.dataset.id}"]`); if (f) { f.hidden = false; f.note.focus(); } },
   'ex-stage': (el) => { const e = state.expert; if (!e) return; const n = document.getElementById('exNote'); if (n) e.note = n.value; e.stage = e.stage === el.dataset.k ? null : el.dataset.k; drawExpert(false); },
   'ex-focus': (el) => { const e = state.expert; if (!e) return; const n = document.getElementById('exNote'); if (n) e.note = n.value; const k = el.dataset.k; e.focus = e.focus.includes(k) ? e.focus.filter(x => x !== k) : (e.focus.length >= 4 ? e.focus : e.focus.concat(k)); drawExpert(false); },
   'ex-ask': () => { const e = state.expert; if (e) expertCall('ask', { stage: e.stage, focus: e.focus, note: (document.getElementById('exNote') || {}).value || '' }); },
@@ -2322,6 +2532,9 @@ const FORMS = {
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
   'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale,
+  'bd-tags': submitBuyerTags, 'cat-offer': submitCatalogue,
+  'cat-decline': (f) => api('/api/admin/catalogue/' + f.dataset.id, { body: { include: false, note: f.note.value } }).then(() => { toast('Declined. The artist has been emailed.'); render(); }).catch(e => toast(e.message)),
+  'cat-search': (f) => go('/catalogue-admin' + (f.q.value.trim() ? '?q=' + encodeURIComponent(f.q.value.trim()) : '')),
   'ex-chat': (f) => { const t = f.querySelector('textarea'); const text = t.value.trim(); if (!text) return; t.value = ''; const e = state.expert; if (e) { e.messages = e.messages.concat({ id: 0, role: 'artist', kind: 'chat', body: { text } }); expertCall('chat', { text }).then(() => {}); } }, 'shop-request': submitShopRequest, 'shop-decline': submitShopDecline
 };
 document.addEventListener('submit', (e) => {
