@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.17.0';
+const APP_VERSION = '1.17.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2226,7 +2226,7 @@ async function submitBuyerTags(form) {
 function drawCatalogueRow() {
   const b = state.buyer; const row = document.querySelector('[data-catalogue-row]'); if (!b || !row) return;
   const e = b.catalogue, st = e && e.status;
-  const what = e ? [e.original ? 'the original' : '', e.prints ? `prints at ${money(e.printPrice)} each` : ''].filter(Boolean).join(' and ') : '';
+  const what = e ? [e.original ? (e.originalSold ? 'the original (sold)' : 'the original') : '', e.prints ? `prints at ${money(e.printPrice)} each` : ''].filter(Boolean).join(' and ') + (e.commission ? `, ${e.commission}% commission` : '') : '';
   let html;
   if (st === 'offered') html = `<div class="shop-state wait">${icon('clock')}<span class="grow"><b>Offered to the hospitality catalogue</b><span class="small muted">UAH will look at it soon: ${esc(what)}.</span></span><button class="link-btn small" data-act="cat-withdraw">Cancel</button></div>`;
   else if (st === 'included') html = `<div class="shop-state live">${icon('check')}<span class="grow"><b>In the hospitality catalogue</b><span class="small muted">Offered: ${esc(what)}. We'll contact you before anything is agreed.</span></span><button class="link-btn small" data-act="cat-offer">Change</button><button class="link-btn small" data-act="cat-withdraw">Take it out</button></div>`;
@@ -2239,15 +2239,20 @@ function catalogueSheet() {
   const b = state.buyer, p = state.piece && state.piece.data; if (!b || !p) return;
   const e = b.catalogue || {}, sale = p.sale || {};
   openSheet(`<div class="head"><h2>The UAH hospitality catalogue</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
-    <p class="muted">A curated collection, separate from the web shop, that UAH draws on to put art together for hotels, restaurants and businesses. Nothing is sold without your agreement: when a client is interested, we contact you first to agree the price, the commission and the details.</p>
+    <p class="muted">A curated collection, separate from the web shop, that UAH draws on to put art together for hotels, restaurants and businesses. When a client is interested, we contact you before anything is agreed.</p>
+    <div class="cat-terms"><b>The terms</b>
+      <span>Your original has one price everywhere: ${sale.original ? `<b>${money(sale.original)}</b>, ` : ''}the same as on the web shop.</span>
+      <span>If it sells through the catalogue, UAH's commission is <b>${b.commission}%</b> of your price${b.commission === b.commissionRates.member ? ' (the members\' rate)' : ` (${b.commissionRates.member}% for Academy members)`}, so you'd receive ${sale.original ? `<b>${money(sale.original * (100 - b.commission) / 100)}</b>` : 'the rest'}. Framing, hanging and curation are charged to the client separately.</span>
+      <span>Prints for hotels are priced by you, per print.</span>
+      <span>If the original sells in one place, it comes off the other.</span></div>
     <form class="section" data-form="cat-offer">
-      <label class="check"><input type="checkbox" name="original"${(e.status ? e.original : !!sale.original) ? ' checked' : ''}${sale.original ? '' : ' disabled'}> The original${sale.original ? ` (your price: ${money(sale.original)})` : ' (set a price first)'}</label>
+      <label class="check"><input type="checkbox" name="original"${(e.status ? e.original : !!sale.original) && !(sale.shop && sale.shop.status === 'sold') ? ' checked' : ''}${sale.original && !(sale.shop && sale.shop.status === 'sold') ? '' : ' disabled'}> The original${sale.shop && sale.shop.status === 'sold' ? ' (already sold)' : sale.original ? ` at ${money(sale.original)}` : ' (set a price first)'}</label>
       <label class="check"><input type="checkbox" name="prints"${e.prints ? ' checked' : ''}> Prints, for several rooms</label>
       <div class="field"><label for="catP">Your price for each print (£)</label><input id="catP" name="printPrice" inputmode="numeric" value="${e.printPrice || sale.prints || ''}" placeholder="e.g. 45"><span class="small muted">Hotels often want several copies. We'll agree the sizes and quantities with you.</span></div>
       <div class="field"><label for="catN">Anything UAH should know <span style="font-weight:400">(optional)</span></label><textarea id="catN" name="note" rows="2" maxlength="600" placeholder="Other sizes, a matching series, framing…">${esc(e.note || '')}</textarea></div>
       <label class="check"><input type="checkbox" name="commissions"${b.openToCommissions ? ' checked' : ''}> I'm open to commissions for hotels and businesses <span class="small muted">(applies to all your work)</span></label>
       <p class="small muted" role="alert" data-msg></p>
-      <button class="btn primary block" type="submit">${e.status === 'included' ? 'Save the changes' : 'Offer it to the catalogue'}</button>
+      <button class="btn primary block" type="submit">${e.status === 'included' ? 'Save the changes' : 'Agree and offer it'}</button>
     </form>`, { label: 'Hospitality catalogue' });
 }
 async function submitCatalogue(form) {
@@ -2278,7 +2283,7 @@ async function screenCatalogueAdmin(query, seq) {
   const card = (x) => `<article class="card pad shop-req" data-cat="${x.id}">
       <div class="shop-req-top">${x.thumb ? `<a href="${esc(x.full)}" target="_blank" rel="noopener"><img src="${esc(x.thumb)}" alt="${esc(x.title)}"></a>` : ''}
         <div class="grow"><b>${esc(x.title)}</b><span class="small muted">${esc(x.artist)}${x.openToCommissions ? ' · open to commissions' : ''}</span>
-          <span class="small">${[x.original && x.price ? `Original ${money(x.price)}` : '', x.prints ? `Prints ${money(x.printPrice)} each` : '', x.medium, x.size ? `${x.size.w} × ${x.size.h} cm` : '', x.orientation].filter(Boolean).map(esc).join(' · ')}</span></div></div>
+          <span class="small">${[x.original && x.price ? `Original ${money(x.price)}${x.originalSold ? ' (sold)' : ''}` : '', x.prints ? `Prints ${money(x.printPrice)} each` : '', x.commission ? `${x.commission}% commission` : '', x.medium, x.size ? `${x.size.w} × ${x.size.h} cm` : '', x.orientation].filter(Boolean).map(esc).join(' · ')}</span></div></div>
       ${x.colours ? `<div class="bd-colours">${x.colours.palette.map(c => `<span class="bd-sw" style="background:${c.hex}"></span>`).join('')}<span class="small muted">${esc([x.colours.temperature, ...(x.colours.families || [])].filter(Boolean).join(', '))}</span></div>` : ''}
       ${x.tags ? `<p class="small" style="margin:0">${esc(['subject', 'style', 'mood', 'suits'].flatMap(k => x.tags[k] || []).join(' · '))}</p>` : ''}
       ${x.summary ? `<p class="bd-sum">${esc(x.summary)}</p>` : ''}
@@ -2287,7 +2292,7 @@ async function screenCatalogueAdmin(query, seq) {
         <button class="btn outline small" data-act="cat-decline" data-id="${x.id}">Decline</button></div>
         <form class="section" data-form="cat-decline" data-id="${x.id}" hidden><div class="field"><label for="cd${x.id}">A short note for the artist <span style="font-weight:400">(optional)</span></label><textarea id="cd${x.id}" name="note" rows="2" maxlength="300"></textarea></div>
         <button class="btn outline small" type="submit">Send decline</button></form>`
-      : `<span class="tag ${x.status === 'included' ? 'navy' : ''}">${{ included: 'In the catalogue', declined: 'Declined', withdrawn: 'Withdrawn by the artist' }[x.status] || x.status}</span>`}
+      : `<div class="btn-row"><span class="tag ${x.status === 'included' ? 'navy' : ''}">${{ included: 'In the catalogue', declined: 'Declined', withdrawn: 'Withdrawn by the artist' }[x.status] || x.status}</span>${x.status === 'included' && x.original && !x.originalSold ? `<button class="btn outline small" data-act="cat-sold" data-id="${x.id}">Original sold to a client</button>` : ''}</div>`}
     </article>`;
   mount(`<div class="topbar">${backBtn('#/account', 'Back to your account')}<span class="crumb">Hospitality catalogue</span></div>
     <div class="body">
@@ -2310,7 +2315,7 @@ function drawShopRow(p, on) {
   let html;
   if (status === 'requested') html = `<div class="shop-state wait">${icon('clock')}<span class="grow"><b>Waiting for UAH to approve</b><span class="small muted">It goes live on the shop at ${money(sale.original)} once approved. We'll email you.</span></span><button class="link-btn small" data-act="shop-withdraw" data-id="${p.id}">Cancel</button></div>`;
   else if (status === 'listed') html = `<div class="shop-state live">${icon('check')}<span class="grow"><b>Live on the UAH shop</b><span class="small muted">${sale.shopUrl ? `<a href="${esc(sale.shopUrl)}" target="_blank" rel="noopener">See it on the shop</a> · ` : ''}Change the price here and the shop follows.</span></span><button class="link-btn small" data-act="shop-withdraw" data-id="${p.id}">Take it off</button></div>`;
-  else if (status === 'sold') html = `<div class="shop-state live">${icon('check')}<span class="grow"><b>Sold on the UAH shop</b><span class="small muted">Congratulations. It shows as sold in the community.</span></span></div>`;
+  else if (status === 'sold') html = `<div class="shop-state live">${icon('check')}<span class="grow"><b>Sold through UAH</b><span class="small muted">Congratulations. It shows as sold in the community.</span></span></div>`;
   else if (!sale.original) html = `<p class="small muted" style="margin:0">Set a price for the original and you can send it to the UAH shop from here.</p>`;
   else html = `${status === 'declined' ? `<div class="shop-state">${icon('info')}<span class="grow"><b>Not put live last time</b>${shop.note ? `<span class="small muted">${esc(shop.note)}</span>` : ''}</span></div>` : ''}
     <button class="btn primary small" data-act="shop-send" data-id="${p.id}">${icon('tag')}Send to the UAH shop</button>`;
@@ -2491,6 +2496,7 @@ const ACTIONS = {
   'cat-offer': () => catalogueSheet(),
   'cat-withdraw': (el) => catalogueWithdraw(el),
   'cat-include': (el) => { el.disabled = true; api('/api/admin/catalogue/' + el.dataset.id, { body: { include: true } }).then(() => { toast('Included.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
+  'cat-sold': (el) => { if (!confirmTwice(el, 'Tap again: marks it sold and takes it off the shop')) return; el.disabled = true; api('/api/admin/catalogue/' + el.dataset.id + '/sold', { body: {} }).then(r => { toast(r.shopNote || 'Marked sold, and taken off the shop.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'cat-decline': (el) => { const f = document.querySelector(`form[data-form=cat-decline][data-id="${el.dataset.id}"]`); if (f) { f.hidden = false; f.note.focus(); } },
   'ex-stage': (el) => { const e = state.expert; if (!e) return; const n = document.getElementById('exNote'); if (n) e.note = n.value; e.stage = e.stage === el.dataset.k ? null : el.dataset.k; drawExpert(false); },
   'ex-focus': (el) => { const e = state.expert; if (!e) return; const n = document.getElementById('exNote'); if (n) e.note = n.value; const k = el.dataset.k; e.focus = e.focus.includes(k) ? e.focus.filter(x => x !== k) : (e.focus.length >= 4 ? e.focus : e.focus.concat(k)); drawExpert(false); },
