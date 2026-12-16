@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.17.1';
+const APP_VERSION = '1.18.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2168,9 +2168,37 @@ function analyseColours(src) {
   });
 }
 const TAG_LABELS = { subject: 'Subject', style: 'Style', mood: 'Mood', suits: 'Suits' };
+// The artist's tier for hotels and businesses: First Walls, New Light, Landmark.
+async function loadStanding() {
+  try { state.standing = await api('/api/catalogue/me'); } catch (e) { state.standing = null; }
+  return state.standing;
+}
+function standingLine(st) {
+  if (!st) return '';
+  if (st.tier === 'first_walls') return `You're a <b>First Walls</b> artist. Your first hotel or business placement moves you to New Light.`;
+  if (st.tier === 'new_light') return `You're a <b>New Light</b> artist, with ${st.points} of ${st.landmarkAt} points towards Landmark.`;
+  return `You're a <b>Landmark</b> artist.`;
+}
+function tiersSheet() {
+  const st = state.standing; if (!st) return;
+  const bar = Math.min(100, Math.round(st.points / st.landmarkAt * 100));
+  openSheet(`<div class="head"><h2>Artist tiers</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p class="muted">Hotels and businesses choose from three groups of UAH artists. You move up as your work is placed and sold.</p>
+    <ol class="tier-list">
+      <li class="${st.tier === 'first_walls' ? 'on' : ''}"><b>First Walls</b><span>Artists chosen by UAH who haven't yet been placed with a hotel. Hotels that buy from First Walls are the ones who discovered you.</span></li>
+      <li class="${st.tier === 'new_light' ? 'on' : ''}"><b>New Light</b><span>Your first hotel or business placement moves you here automatically. Another hotel has already chosen you.</span></li>
+      <li class="${st.tier === 'landmark' ? 'on' : ''}"><b>Landmark</b><span>Artists hotels seek out. ${st.landmarkAt} points, with at least one placement, confirmed by UAH.</span></li>
+    </ol>
+    <div class="card pad section" style="gap:8px">
+      <b>Your points: ${st.points}</b>
+      <div class="tier-bar" role="img" aria-label="${st.points} of ${st.landmarkAt} points"><span style="width:${bar}%"></span></div>
+      <span class="small muted">${st.placements} placement${st.placements === 1 ? '' : 's'} (3 points each) · ${st.commissions} commission${st.commissions === 1 ? '' : 's'} (3 points each) · ${money(st.sales)} of sales through UAH (1 point per £500; ${money(st.towardsNextSalePoint)} to the next point)</span>
+      <span class="small muted">Points add up over your whole career, and nobody moves down a tier.</span>
+    </div>`, { label: 'Artist tiers' });
+}
 async function loadBuyerDetails(p) {
   let r;
-  try { r = await api('/api/index/' + p.id); } catch (e) { const b = document.querySelector('[data-buyer-details]'); if (b) b.innerHTML = `<p class="small muted" style="margin:0">${esc(e.message)}</p>`; return; }
+  try { [r] = await Promise.all([api('/api/index/' + p.id), loadStanding()]); } catch (e) { const b = document.querySelector('[data-buyer-details]'); if (b) b.innerHTML = `<p class="small muted" style="margin:0">${esc(e.message)}</p>`; return; }
   if (!state.piece || state.piece.id !== p.id) return;
   state.buyer = Object.assign({ pieceId: p.id, busy: false }, r);
   drawBuyerDetails();
@@ -2233,6 +2261,8 @@ function drawCatalogueRow() {
   else html = `${st === 'declined' ? `<div class="shop-state">${icon('info')}<span class="grow"><b>Not included last time</b>${e.adminNote ? `<span class="small muted">${esc(e.adminNote)}</span>` : ''}</span></div>` : ''}
     <div class="cat-offer"><span class="grow"><b>Hotels and businesses</b><span class="small muted">UAH puts art packages together for hotels, restaurants and offices. Offer this piece, as an original or as prints, to be considered.</span></span>
     <button class="btn outline small" data-act="cat-offer">Offer it</button></div>`;
+  const stg = state.standing;
+  if (stg) html += `<p class="small muted" style="margin:0">${standingLine(stg)} <button class="link-btn small" data-act="tiers">How the tiers work</button></p>`;
   row.innerHTML = html;
 }
 function catalogueSheet() {
@@ -2271,18 +2301,52 @@ async function catalogueWithdraw(el) {
   try { const r = await api(`/api/catalogue/${b.pieceId}/withdraw`, { body: {} }); b.catalogue = r.catalogue; toast('Taken out of the catalogue.'); drawCatalogueRow(); }
   catch (e) { toast(e.message); }
 }
+function eventSheet(id) {
+  const a = (state.adminArtists || []).find(x => String(x.id) === String(id)); if (!a) return;
+  openSheet(`<div class="head"><h2>Record for ${esc(a.name)}</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <form class="section" data-form="ev-add" data-id="${a.id}">
+      <fieldset class="bd-fs"><legend>What happened?</legend><div class="chips">
+        <label class="chip-check"><input type="radio" name="kind" value="placement" checked><span>Hotel or business placement</span></label>
+        <label class="chip-check"><input type="radio" name="kind" value="commission"><span>Commission completed</span></label>
+        <label class="chip-check"><input type="radio" name="kind" value="sale"><span>Gallery sale</span></label></div></fieldset>
+      <div class="field"><label for="evC">Hotel or business <span style="font-weight:400">(not needed for a gallery sale)</span></label><input id="evC" name="client" maxlength="120"></div>
+      <div class="field"><label for="evA">Sale price (£) <span style="font-weight:400">(gallery sales)</span></label><input id="evA" name="amount" inputmode="numeric"></div>
+      <div class="field"><label for="evN">Note <span style="font-weight:400">(optional)</span></label><input id="evN" name="note" maxlength="300" placeholder="e.g. 12 A2 prints for the bedrooms"></div>
+      <p class="small muted">A print order for a hotel counts as a placement. Sales on the web shop are counted automatically.</p>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Record it</button>
+    </form>`, { label: 'Record a sale or placement' });
+}
+function soldSheet(id) {
+  openSheet(`<div class="head"><h2>Original sold to a client</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p class="muted">This marks the original sold, takes it off the web shop, and counts as a hotel or business placement for the artist.</p>
+    <form class="section" data-form="cat-sold" data-id="${id}">
+      <div class="field"><label for="soC">Which hotel or business?</label><input id="soC" name="client" maxlength="120" required></div>
+      <p class="small muted" role="alert" data-msg></p>
+      <button class="btn primary block" type="submit">Mark it sold</button>
+    </form>`, { label: 'Original sold to a client' });
+}
 async function screenCatalogueAdmin(query, seq) {
   if (!loggedIn() || !state.me.isAdmin) return go('/account');
   loading('studio');
-  const r = await api('/api/admin/catalogue');
+  const [r, ar] = await Promise.all([api('/api/admin/catalogue'), api('/api/admin/artists')]);
   if (seq !== renderSeq) return;
+  state.adminArtists = ar.artists;
+  const artistCard = (a) => `<article class="card pad shop-req" data-artist="${a.id}">
+      <div class="artist-top"><span class="grow"><b>${esc(a.name)}</b><span class="small muted">${esc(a.email)}${a.openToCommissions ? ' · open to commissions' : ''}</span></span><span class="tier-tag t-${a.tier}">${esc(a.tierName)}</span></div>
+      <div class="tier-bar" role="img" aria-label="${a.points} of ${a.landmarkAt} points"><span style="width:${Math.min(100, Math.round(a.points / a.landmarkAt * 100))}%"></span></div>
+      <span class="small">${a.points} points · ${a.placements} placement${a.placements === 1 ? '' : 's'} · ${a.commissions} commission${a.commissions === 1 ? '' : 's'} · ${money(a.sales)} sales</span>
+      ${a.events.length ? `<details><summary class="small">History</summary><ul class="ev-list">${a.events.map(e => `<li><span>${esc({ placement: 'Placement', commission: 'Commission', sale: 'Sale' }[e.kind])}${e.client ? `: ${esc(e.client)}` : ''}${e.title ? ` · ${esc(e.title)}` : ''}${e.amount ? ` · ${money(e.amount)}` : ''} <span class="muted">(${esc(e.source)}, ${fmtDate(e.at)})</span></span><button class="link-btn small" data-act="ev-del" data-id="${e.id}" aria-label="Remove this entry">Remove</button></li>`).join('')}</ul></details>` : ''}
+      <div class="btn-row">${a.eligibleForLandmark ? `<button class="btn primary small" data-act="make-landmark" data-id="${a.id}">${icon('check')}Make Landmark</button>` : ''}
+        <button class="btn outline small" data-act="ev-add" data-id="${a.id}">Record a sale or placement</button></div>
+    </article>`;
   const q = (query.get('q') || '').toLowerCase().trim();
-  const words = (x) => [x.title, x.artist, x.medium, x.summary, x.orientation, ...(x.colours ? x.colours.families || [] : []), ...Object.values(x.tags || {}).flat()].join(' ').toLowerCase();
+  const words = (x) => [x.title, x.artist, x.tierName, x.medium, x.summary, x.orientation, ...(x.colours ? x.colours.families || [] : []), ...Object.values(x.tags || {}).flat()].join(' ').toLowerCase();
   const match = (x) => !q || q.split(/\s+/).every(w => words(x).includes(w));
   const offered = r.entries.filter(x => x.status === 'offered'), included = r.entries.filter(x => x.status === 'included' && match(x)), other = r.entries.filter(x => !['offered', 'included'].includes(x.status));
   const card = (x) => `<article class="card pad shop-req" data-cat="${x.id}">
       <div class="shop-req-top">${x.thumb ? `<a href="${esc(x.full)}" target="_blank" rel="noopener"><img src="${esc(x.thumb)}" alt="${esc(x.title)}"></a>` : ''}
-        <div class="grow"><b>${esc(x.title)}</b><span class="small muted">${esc(x.artist)}${x.openToCommissions ? ' · open to commissions' : ''}</span>
+        <div class="grow"><b>${esc(x.title)}</b><span class="small muted">${esc(x.artist)} · <span class="tier-tag t-${x.tier}">${esc(x.tierName)}</span>${x.openToCommissions ? ' · open to commissions' : ''}</span>
           <span class="small">${[x.original && x.price ? `Original ${money(x.price)}${x.originalSold ? ' (sold)' : ''}` : '', x.prints ? `Prints ${money(x.printPrice)} each` : '', x.commission ? `${x.commission}% commission` : '', x.medium, x.size ? `${x.size.w} × ${x.size.h} cm` : '', x.orientation].filter(Boolean).map(esc).join(' · ')}</span></div></div>
       ${x.colours ? `<div class="bd-colours">${x.colours.palette.map(c => `<span class="bd-sw" style="background:${c.hex}"></span>`).join('')}<span class="small muted">${esc([x.colours.temperature, ...(x.colours.families || [])].filter(Boolean).join(', '))}</span></div>` : ''}
       ${x.tags ? `<p class="small" style="margin:0">${esc(['subject', 'style', 'mood', 'suits'].flatMap(k => x.tags[k] || []).join(' · '))}</p>` : ''}
@@ -2297,6 +2361,7 @@ async function screenCatalogueAdmin(query, seq) {
   mount(`<div class="topbar">${backBtn('#/account', 'Back to your account')}<span class="crumb">Hospitality catalogue</span></div>
     <div class="body">
       <div class="lesson-hero"><h1>Hospitality catalogue</h1><p class="muted">Pieces artists have offered for hotels and businesses. Separate from the web shop: including a piece doesn't list or sell anything.</p></div>
+      ${ar.artists.some(a => a.eligibleForLandmark) ? `<div class="note">${ar.artists.filter(a => a.eligibleForLandmark).length} artist${ar.artists.filter(a => a.eligibleForLandmark).length === 1 ? ' is' : 's are'} ready for Landmark: see Artists below.</div>` : ''}
       <section class="section"><div class="section-head"><h2 style="font-size:17px">Offered (${offered.length})</h2></div>
         ${offered.length ? offered.map(card).join('') : '<p class="small muted">Nothing waiting.</p>'}</section>
       <section class="section"><div class="section-head"><h2 style="font-size:17px">In the catalogue (${included.length})</h2></div>
@@ -2304,6 +2369,9 @@ async function screenCatalogueAdmin(query, seq) {
           <input id="catQ" name="q" value="${esc(q)}" placeholder="e.g. calm blue landscape bedroom"><button class="send-btn" type="submit" aria-label="Search">${icon('search')}</button></form>
         ${included.length ? included.map(card).join('') : `<p class="small muted">${q ? 'Nothing matches that.' : 'Nothing included yet.'}</p>`}</section>
       ${other.length ? `<section class="section"><div class="section-head"><h2 style="font-size:17px">Recent</h2></div>${other.map(card).join('')}</section>` : ''}
+      <section class="section" id="artists-admin"><div class="section-head"><h2 style="font-size:17px">Artists (${ar.artists.length})</h2></div>
+        <p class="small muted" style="margin:0">First Walls → New Light at the first placement, automatically. Landmark at ${ar.rules.landmark} points with at least one placement, when you confirm it. Placements and commissions 3 points; sales 1 point per £${ar.rules.salePounds}.</p>
+        ${ar.artists.length ? ar.artists.map(artistCard).join('') : '<p class="small muted">No artists yet.</p>'}</section>
     </div>`, { nav: 'studio', title: 'Hospitality catalogue' });
 }
 
@@ -2496,7 +2564,11 @@ const ACTIONS = {
   'cat-offer': () => catalogueSheet(),
   'cat-withdraw': (el) => catalogueWithdraw(el),
   'cat-include': (el) => { el.disabled = true; api('/api/admin/catalogue/' + el.dataset.id, { body: { include: true } }).then(() => { toast('Included.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
-  'cat-sold': (el) => { if (!confirmTwice(el, 'Tap again: marks it sold and takes it off the shop')) return; el.disabled = true; api('/api/admin/catalogue/' + el.dataset.id + '/sold', { body: {} }).then(r => { toast(r.shopNote || 'Marked sold, and taken off the shop.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
+  'cat-sold': (el) => soldSheet(el.dataset.id),
+  tiers: () => tiersSheet(),
+  'ev-add': (el) => eventSheet(el.dataset.id),
+  'ev-del': (el) => { if (!confirmTwice(el, 'Tap again to remove')) return; api('/api/admin/artists/event/' + el.dataset.id + '/delete', { body: {} }).then(() => { toast('Removed.'); render(); }).catch(e => toast(e.message)); },
+  'make-landmark': (el) => { if (!confirmTwice(el, 'Tap again to confirm Landmark')) return; el.disabled = true; api('/api/admin/artists/' + el.dataset.id + '/landmark', { body: {} }).then(() => { toast('Now a Landmark artist. They have been emailed.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'cat-decline': (el) => { const f = document.querySelector(`form[data-form=cat-decline][data-id="${el.dataset.id}"]`); if (f) { f.hidden = false; f.note.focus(); } },
   'ex-stage': (el) => { const e = state.expert; if (!e) return; const n = document.getElementById('exNote'); if (n) e.note = n.value; e.stage = e.stage === el.dataset.k ? null : el.dataset.k; drawExpert(false); },
   'ex-focus': (el) => { const e = state.expert; if (!e) return; const n = document.getElementById('exNote'); if (n) e.note = n.value; const k = el.dataset.k; e.focus = e.focus.includes(k) ? e.focus.filter(x => x !== k) : (e.focus.length >= 4 ? e.focus : e.focus.concat(k)); drawExpert(false); },
@@ -2540,6 +2612,8 @@ const FORMS = {
   'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale,
   'bd-tags': submitBuyerTags, 'cat-offer': submitCatalogue,
   'cat-decline': (f) => api('/api/admin/catalogue/' + f.dataset.id, { body: { include: false, note: f.note.value } }).then(() => { toast('Declined. The artist has been emailed.'); render(); }).catch(e => toast(e.message)),
+  'cat-sold': (f) => { const m = f.querySelector('[data-msg]'); api('/api/admin/catalogue/' + f.dataset.id + '/sold', { body: { client: f.client.value } }).then(r => { closeSheet(); toast(r.shopNote || 'Marked sold, taken off the shop, and counted as a placement.'); render(); }).catch(e => { m.textContent = e.message; }); },
+  'ev-add': (f) => { const m = f.querySelector('[data-msg]'); const kind = f.querySelector('input[name=kind]:checked').value; api('/api/admin/artists/' + f.dataset.id + '/event', { body: { kind, client: f.client.value, amount: f.amount.value, note: f.note.value } }).then(r => { closeSheet(); toast(`Recorded. ${r.standing.points} points, ${r.standing.tierName}.`); render(); }).catch(e => { m.textContent = e.message; }); },
   'cat-search': (f) => go('/catalogue-admin' + (f.q.value.trim() ? '?q=' + encodeURIComponent(f.q.value.trim()) : '')),
   'ex-chat': (f) => { const t = f.querySelector('textarea'); const text = t.value.trim(); if (!text) return; t.value = ''; const e = state.expert; if (e) { e.messages = e.messages.concat({ id: 0, role: 'artist', kind: 'chat', body: { text } }); expertCall('chat', { text }).then(() => {}); } }, 'shop-request': submitShopRequest, 'shop-decline': submitShopDecline
 };
