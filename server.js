@@ -243,6 +243,7 @@ async function initSchema() {
       );
     `);
     await pool.query(`ALTER TABLE card_orders ADD COLUMN IF NOT EXISTS preview TEXT;`);
+    await pool.query(`ALTER TABLE card_orders ADD COLUMN IF NOT EXISTS orientation TEXT;`);
     // Unpaid orders (checkout started, never finished) only hold an image, so clear them out.
     await pool.query(`DELETE FROM card_orders WHERE status = 'pending' AND created_at < NOW() - INTERVAL '3 days'`);
     await pool.query(`
@@ -1296,8 +1297,8 @@ app.post('/api/cards/checkout', async (req, res) => {
 
     const user = await getSessionUser(req);
     const order = await pool.query(
-      `INSERT INTO card_orders (user_id, visitor_hash, theme, image, media_type, preview) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-      [user ? user.id : null, hash, slug, image, mediaType, preview || null]
+      `INSERT INTO card_orders (user_id, visitor_hash, theme, image, media_type, preview, orientation) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      [user ? user.id : null, hash, slug, image, mediaType, preview || null, req.body.orientation === 'landscape' ? 'landscape' : 'portrait']
     );
     const orderId = order.rows[0].id;
     const back = fromStudio ? `${SITE_URL}/card-studio.html?` : `${SITE_URL}/side-shoot-submission.html?theme=${encodeURIComponent(slug)}&`;
@@ -1305,7 +1306,7 @@ app.post('/api/cards/checkout', async (req, res) => {
     const sessionParams = {
       mode: 'payment',
       line_items: [{
-        price_data: { currency: 'gbp', unit_amount: CARD_PACK.amount, product_data: { name: CARD_PACK.name, description: 'A5 folded cards printed from your own design. Includes UK postage.' } },
+        price_data: { currency: 'gbp', unit_amount: CARD_PACK.amount, product_data: { name: CARD_PACK.name, description: `A5 ${req.body.orientation === 'landscape' ? 'landscape' : 'portrait'} folded cards printed from your own design. Includes UK postage.` } },
         quantity: 1
       }],
       shipping_address_collection: { allowed_countries: ['GB'] },
@@ -1336,12 +1337,13 @@ async function fulfilCardOrder(session) {
 
   const updated = await pool.query(
     `UPDATE card_orders SET status = 'paid', paid_at = NOW(), customer_email = $1, shipping = $2
-     WHERE id = $3 AND status = 'pending' RETURNING image, media_type, preview, theme`,
+     WHERE id = $3 AND status = 'pending' RETURNING image, media_type, preview, theme, orientation`,
     [email, JSON.stringify(shipping), orderId]
   );
   if (!updated.rows.length) return; // already handled
 
-  const { image, media_type, preview, theme: orderSource } = updated.rows[0];
+  const { image, media_type, preview, theme: orderSource, orientation } = updated.rows[0];
+  const shape = orientation === 'landscape' ? 'Landscape (A5, 210 × 148 mm, folds along the top)' : 'Portrait (A5, 148 × 210 mm, folds along the left)';
   const fromStudio = orderSource === 'card-studio';
   const ext = media_type === 'image/png' ? 'png' : 'jpg';
   const addressHtml = [shipping.name, shipping.line1, shipping.line2, shipping.city, shipping.postcode].filter(Boolean).map(escapeHtml).join('<br>');
@@ -1356,7 +1358,7 @@ async function fulfilCardOrder(session) {
       reply_to: email || undefined,
       subject: `Christmas card order #${orderId}: ${CARD_PACK.packSize} cards, paid`,
       html: `<p>A customer has paid £${(CARD_PACK.amount / 100).toFixed(2)} for a pack of ${CARD_PACK.packSize} Christmas cards printed from their own design.</p>
-<p><b>Order:</b> #${orderId}<br><b>Customer email:</b> ${escapeHtml(email)}</p>
+<p><b>Order:</b> #${orderId}<br><b>Shape:</b> ${shape}<br><b>Customer email:</b> ${escapeHtml(email)}</p>
 <p><b>Send the cards to:</b><br>${addressHtml}</p>
 ${fromStudio
   ? '<p>Designed in the Card Studio. The attached print file is ready for Prodigi: A5 folded card, 7086 × 2526 px, four panels left to right: back, front, inside left, inside right. A small picture of the front is attached too.</p>'

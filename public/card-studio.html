@@ -90,6 +90,14 @@ button{cursor:pointer;}
 
 .layouts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
 .layout{background:none;border:1px solid var(--line);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;}
+.land .layout canvas{aspect-ratio:1426/1000;}
+.land .card3d{width:min(420px,80vw);aspect-ratio:1426/1000;transform:rotateX(14deg) rotateY(-6deg);}
+.land .card3d .back-leaf{transform:translateZ(-2px) rotateX(-24deg);transform-origin:center top;box-shadow:inset 0 -18px 26px rgba(0,0,0,.12);}
+.land .opened{flex-direction:column;}
+.land .opened canvas{width:min(420px,80vw);aspect-ratio:1426/1000;}
+.land .opened canvas:first-child{box-shadow:inset 0 -14px 18px -10px rgba(0,0,0,.18);}
+.land .sheet .thumb{aspect-ratio:1426/1000;}
+.seg.orient{margin-bottom:14px;}
 .layout canvas{width:100%;aspect-ratio:1000/1426;display:block;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.18);}
 .layout span{font-size:13px;font-weight:500;}
 .layout[aria-pressed="true"]{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass);}
@@ -244,7 +252,7 @@ textarea.field{width:100%;border:1px solid var(--line);border-radius:6px;backgro
           <button data-page="inside" aria-pressed="false">Inside</button>
           <button data-page="back" aria-pressed="false">Back</button>
         </div>
-        <span class="size">A5 folded · 148 × 210 mm</span>
+        <span class="size" data-size="short">A5 portrait · 148 × 210 mm</span>
         <div class="seg" role="group" aria-label="View">
           <button data-view="edit" aria-pressed="true">Edit</button>
           <button data-view="preview" aria-pressed="false">Preview</button>
@@ -295,7 +303,7 @@ textarea.field{width:100%;border:1px solid var(--line);border-radius:6px;backgro
     <div>
       <h2 id="sheetTitle">Ready to print</h2>
       <ul class="spec">
-        <li><span>Card</span><span>A5 folded, 148 × 210 mm</span></li>
+        <li><span>Card</span><span data-size="long">A5 folded, portrait, 148 × 210 mm</span></li>
         <li><span>Pack</span><span>10 cards with envelopes</span></li>
         <li><span>Price</span><span id="sheetPrice">£17.95 including UK postage</span></li>
         <li><span>Order by</span><span id="sheetOrderBy">12 December for Christmas</span></li>
@@ -316,10 +324,25 @@ textarea.field{width:100%;border:1px solid var(--line);border-radius:6px;backgro
 // ---------- card geometry ----------
 // One panel = A5 plus bleed: 150 × 214 mm. Prodigi's file is four panels side by side,
 // 7086 × 2526 px. Design units: 1000 wide, 1426 tall.
-const W = 1000, H = 1426;
-const PRINT = { width: 7086, height: 2526, order: ['back', 'front', 'insideLeft', 'inside'] }; // confirm order against Prodigi's template
-const TRIM = { x: 1 / 150 * W, y: 2 / 214 * H };         // bleed trimmed off each edge
-const SAFE = { x: TRIM.x + 5 / 150 * W, y: TRIM.y + 5 / 214 * H }; // keep text inside this
+// Landscape turns the panel round: 214 × 150 mm with bleed, design units 1426 wide, 1000 tall,
+// a print file of four landscape panels side by side (10104 × 1772 px).
+let W = 1000, H = 1426, PANEL_MM = { w: 150, h: 214 };
+let PRINT = { width: 7086, height: 2526, order: ['back', 'front', 'insideLeft', 'inside'] }; // confirm order against Prodigi's template
+let TRIM = { x: 1 / 150 * W, y: 2 / 214 * H };         // bleed trimmed off each edge
+let SAFE = { x: TRIM.x + 5 / 150 * W, y: TRIM.y + 5 / 214 * H }; // keep text inside this
+function setGeometry(orient) {
+  const land = orient === 'landscape';
+  W = land ? 1426 : 1000; H = land ? 1000 : 1426;
+  PANEL_MM = land ? { w: 214, h: 150 } : { w: 150, h: 214 };
+  PRINT = land ? { width: 10104, height: 1772, order: ['back', 'front', 'insideLeft', 'inside'] } : { width: 7086, height: 2526, order: ['back', 'front', 'insideLeft', 'inside'] };
+  TRIM = { x: (land ? 2 : 1) / PANEL_MM.w * W, y: (land ? 1 : 2) / PANEL_MM.h * H };
+  SAFE = { x: TRIM.x + 5 / PANEL_MM.w * W, y: TRIM.y + 5 / PANEL_MM.h * H };
+  document.body.classList.toggle('land', land);
+  const size = land ? 'A5 landscape, 210 × 148 mm' : 'A5 portrait, 148 × 210 mm';
+  document.querySelectorAll('[data-size]').forEach(el => { el.textContent = el.dataset.size === 'short' ? size.replace(',', ' ·') : 'A5 folded, ' + size.slice(3); });
+  const oL = document.getElementById('openL'), oR = document.getElementById('openR');
+  if (oL) { oL.width = oR.width = land ? 713 : 500; oL.height = oR.height = land ? 500 : 713; }
+}
 
 const FONTS = {
   fraunces: { label: 'Fraunces', css: "'Fraunces', Georgia, serif", weight: 400 },
@@ -386,7 +409,7 @@ function makeSample() {
 // ---------- state ----------
 const images = { sample: makeSample() };
 let uid = 0; const nid = () => 'i' + (++uid);
-const state = { page: 'front', tab: 'layout', view: 'edit', pv: 'standing', sel: null, layout: 'mount', pages: null };
+const state = { page: 'front', tab: 'layout', view: 'edit', pv: 'standing', sel: null, layout: 'mount', pages: null, orient: 'portrait' };
 
 function photoItem(o) { return Object.assign({ id: nid(), type: 'photo', src: 'sample', zoom: 1, offX: 0, offY: 0, shape: 'rect', border: null }, o); }
 function textItem(o) { return Object.assign({ id: nid(), type: 'text', font: 'fraunces', italic: false, size: 100, color: '#1B2740', align: 'center', w: 860, shadow: false }, o); }
@@ -421,6 +444,64 @@ const LAYOUTS = {
   ] }) }
 };
 
+const LAYOUTS_L = {
+  mount: { label: 'Gallery mount', make: (g) => ({ bg: '#F4EEE3', frame: null, items: [
+    photoItem({ x: 713, y: 410, w: 1060, h: 600, border: { color: '#2A2A2A', width: 3 } }),
+    textItem({ role: 'greeting', text: g.text || 'Merry Christmas', font: g.font || 'vibes', size: 120, color: '#8E1B24', x: 713, y: 840, w: 1200 })
+  ] }) },
+  full: { label: 'Full picture', make: (g) => ({ bg: '#111111', frame: null, items: [
+    photoItem({ x: 713, y: 500, w: 1426, h: 1000 }),
+    textItem({ role: 'greeting', text: g.text || 'Merry Christmas', font: g.font || 'fraunces', italic: true, size: 104, color: '#F7F1E3', x: 713, y: 840, w: 1200, shadow: true })
+  ] }) },
+  window: { label: 'Arched window', make: (g) => ({ bg: '#1F4A35', frame: '#C9A227', items: [
+    photoItem({ x: 450, y: 510, w: 520, h: 700, shape: 'arch', border: { color: '#C9A227', width: 10 } }),
+    textItem({ role: 'greeting', text: g.text || "Season's\nGreetings", font: g.font || 'playfair', italic: true, size: 96, color: '#E6C86A', x: 1010, y: 500, w: 620 }),
+    stickerItem({ key: 'sparkle', color: '#E6C86A', x: 1000, y: 220, s: 60 }),
+    stickerItem({ key: 'sparkle', color: '#E6C86A', x: 1250, y: 780, s: 46 })
+  ] }) },
+  bauble: { label: 'Bauble', make: (g) => ({ bg: '#1B2740', frame: null, items: [
+    photoItem({ x: 450, y: 540, w: 600, h: 600, shape: 'circle', border: { color: '#C9A227', width: 12 } }),
+    stickerItem({ key: 'star', color: '#C9A227', x: 450, y: 165, s: 90 }),
+    stickerItem({ key: 'snowflake', color: '#F7F1E3', x: 1260, y: 190, s: 80 }),
+    stickerItem({ key: 'snowflake', color: '#F7F1E3', x: 860, y: 850, s: 60 }),
+    textItem({ role: 'greeting', text: g.text || 'Merry\nChristmas', font: g.font || 'moc', size: 110, color: '#F7F1E3', x: 1040, y: 500, w: 620 })
+  ] }) },
+  lettering: { label: 'Words only', make: (g) => ({ bg: '#8E1B24', frame: '#E6C86A', items: [
+    stickerItem({ key: 'holly', x: 713, y: 220, s: 200 }),
+    textItem({ role: 'greeting', text: g.text || 'Merry Christmas', font: g.font || 'fraunces', size: 150, color: '#F7F1E3', x: 713, y: 520, w: 1200 }),
+    textItem({ text: 'and a happy New Year', font: 'josefin', size: 50, color: '#E6C86A', x: 713, y: 740 })
+  ] }) }
+};
+const layouts = () => state.orient === 'landscape' ? LAYOUTS_L : LAYOUTS;
+function defaultPagesLandscape(insideText) {
+  return {
+    front: LAYOUTS_L.mount.make({}),
+    inside: { bg: '#FFFFFF', frame: null, items: [
+      stickerItem({ key: 'holly', x: 713, y: 300, s: 130 }),
+      textItem({ role: 'inside', text: insideText || INSIDE_MESSAGES[0], font: 'fraunces', italic: true, size: 62, color: '#1B2740', x: 713, y: 520, w: 1100 })
+    ] },
+    back: { bg: '#FFFFFF', frame: null, items: [
+      stickerItem({ key: 'star', color: '#C9A227', x: 713, y: 760, s: 42, locked: true }),
+      textItem({ text: 'Designed with Ulverston Art House', font: 'work', size: 30, color: '#6B6B6B', x: 713, y: 830, locked: true }),
+      textItem({ text: 'ulverstonarthouse.co.uk', font: 'work', size: 26, color: '#8A8A8A', x: 713, y: 875, locked: true })
+    ] }
+  };
+}
+// Turning the card round: the picture, the greeting and the inside message come with you;
+// the rest is laid out afresh for the new shape.
+function setOrientation(orient) {
+  if (orient === state.orient) return;
+  const front = state.pages.front, ph = front.items.find(i => i.type === 'photo'), g = front.items.find(i => i.role === 'greeting');
+  const ins = state.pages.inside.items.find(i => i.role === 'inside');
+  state.orient = orient; setGeometry(orient);
+  const fresh = orient === 'landscape' ? defaultPagesLandscape(ins && ins.text) : defaultPages();
+  if (orient !== 'landscape' && ins) { const ni = fresh.inside.items.find(i => i.role === 'inside'); if (ni) ni.text = ins.text; }
+  const key = layouts()[state.layout] ? state.layout : 'mount';
+  fresh.front = layouts()[key].make({ text: g && g.text, font: g && g.font });
+  const np = fresh.front.items.find(i => i.type === 'photo'); if (np && ph) np.src = ph.src;
+  state.pages = fresh; state.layout = key; state.sel = null;
+  fitStage(true); render(); renderPanel(); commit();
+}
 function defaultPages() {
   return {
     front: LAYOUTS.mount.make({}),
@@ -614,12 +695,12 @@ function renderPanel() {
   let h = '';
   if (state.tab === 'layout') {
     if (state.page !== 'front') h = `<h2>Layouts are for the front</h2><p>Switch to the front of the card to choose a layout. Here on the ${state.page}, use Text and Decorate.</p><button class="btn" id="goFront">Go to the front</button>`;
-    else h = `<h2>Choose a layout</h2><p>Your picture and greeting move with you when you switch.</p><div class="layouts">${Object.entries(LAYOUTS).map(([k, l]) => `<button class="layout" data-layout="${k}" aria-pressed="${state.layout === k}"><canvas width="200" height="285" data-thumb="${k}"></canvas><span>${l.label}</span></button>`).join('')}</div>`;
+    else h = `<h2>Shape</h2><div class="seg orient" role="group" aria-label="Card shape"><button data-orient="portrait" aria-pressed="${state.orient === 'portrait'}">Portrait</button><button data-orient="landscape" aria-pressed="${state.orient === 'landscape'}">Landscape</button></div><h2>Choose a layout</h2><p>Your picture and greeting move with you when you switch.</p><div class="layouts">${Object.entries(layouts()).map(([k, l]) => `<button class="layout" data-layout="${k}" aria-pressed="${state.layout === k}"><canvas width="${state.orient === 'landscape' ? 285 : 200}" height="${state.orient === 'landscape' ? 200 : 285}" data-thumb="${k}"></canvas><span>${l.label}</span></button>`).join('')}</div>`;
   } else if (state.tab === 'photo') {
     const ph = state.pages.front.items.find(i => i.type === 'photo');
     if (state.page !== 'front' || !ph) h = `<h2>Picture</h2><p>${state.page !== 'front' ? 'Pictures go on the front of the card.' : 'This layout has no picture. Choose another layout to add one.'}</p>${state.page !== 'front' ? '<button class="btn" id="goFront">Go to the front</button>' : ''}`;
     else {
-      const g = photoGeom(ph), dpi = g ? Math.round(g.ppu * (W / 150) * 25.4) : 0;
+      const g = photoGeom(ph), dpi = g ? Math.round(g.ppu * (W / PANEL_MM.w) * 25.4) : 0;
       h = `<h2>Your picture</h2>
       ${portfolioStrip()}
       <div class="upload" id="drop"><b>Add your painting or photo</b><span class="note">Drop it here, or</span><button class="btn primary" id="pickBtn">Choose a picture</button><input type="file" id="fileIn" accept="image/*" hidden></div>
@@ -722,14 +803,14 @@ function bindPanel() {
 }
 function drawThumb(cv, key) {
   const c = cv.getContext('2d'), g = currentGreeting(), ph = state.pages.front.items.find(i => i.type === 'photo');
-  const pg = LAYOUTS[key].make({ text: g && g.text, font: null });
+  const pg = layouts()[key].make({ text: g && g.text, font: null });
   pg.items.forEach(i => { if (i.type === 'photo' && ph) i.src = ph.src; });
   c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); drawPage(c, pg, {});
 }
 function currentGreeting() { return state.pages.front.items.find(i => i.role === 'greeting'); }
 function applyLayout(key) {
   const old = state.pages.front, g = currentGreeting(), ph = old.items.find(i => i.type === 'photo');
-  const next = LAYOUTS[key].make({ text: g && g.text, font: null });
+  const next = layouts()[key].make({ text: g && g.text, font: null });
   const np = next.items.find(i => i.type === 'photo'); if (np && ph) np.src = ph.src;
   // keep decorations the person added themselves
   const added = old.items.filter(i => i.type === 'sticker' && i.userAdded);
@@ -772,7 +853,7 @@ function renderPreview() {
   draw('openL', 'insideLeft'); draw('openR', 'inside');
   document.getElementById('standing').hidden = state.pv !== 'standing';
   document.getElementById('openedWrap').hidden = state.pv !== 'opened';
-  document.getElementById('previewCap').textContent = state.pv === 'standing' ? 'How it looks on the mantelpiece.' : 'Opened up: the left side is left blank for the envelope-side fold.';
+  document.getElementById('previewCap').textContent = state.pv === 'standing' ? 'How it looks on the mantelpiece.' : (state.orient === 'landscape' ? 'Opened up: the top half is left blank, and your message is on the bottom half.' : 'Opened up: the left side is left blank for the envelope-side fold.');
 }
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
   state.view = b.dataset.view; document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x.dataset.view === state.view));
@@ -796,7 +877,7 @@ function preflight() {
   const out = [];
   if (state.pages.front.items.some(i => i.type === 'photo' && i.src === 'sample')) out.push(['warn', 'The front still uses the sample painting. Add your own picture in the Picture tab.']);
   const ph = state.pages.front.items.find(i => i.type === 'photo' && i.src === 'user');
-  if (ph) { const g = photoGeom(ph), dpi = Math.round(g.ppu * (W / 150) * 25.4); if (dpi < 150) out.push(['warn', `Your picture prints at about ${dpi} dpi and may look soft.`]); }
+  if (ph) { const g = photoGeom(ph), dpi = Math.round(g.ppu * (W / PANEL_MM.w) * 25.4); if (dpi < 150) out.push(['warn', `Your picture prints at about ${dpi} dpi and may look soft.`]); }
   ['front', 'inside', 'back'].forEach(k => state.pages[k].items.forEach(it => { if (it.type !== 'text' || !it._bb || !it.text.trim()) return; const b = it._bb; if (b.x < SAFE.x || b.y < SAFE.y || b.x + b.w > W - SAFE.x || b.y + b.h > H - SAFE.y) out.push(['warn', `Some words on the ${k} are close to the edge and could be trimmed: “${it.text.split('\n')[0].slice(0, 30)}”.`]); }));
   if (!out.length) out.push(['ok', 'Everything sits safely inside the trim and your picture is sharp enough to print.']);
   return out;
@@ -832,7 +913,7 @@ orderBtn.onclick = async () => {
     const image = await toBase64(renderPrintFile(), 0.9);
     const preview = await toBase64(renderPanelCanvas('front', 500), 0.85);
     orderBtn.textContent = 'Opening secure checkout…';
-    const r = await fetch('/api/cards/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'studio', image, mediaType: 'image/jpeg', preview }) });
+    const r = await fetch('/api/cards/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'studio', orientation: state.orient, image, mediaType: 'image/jpeg', preview }) });
     const result = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(result.error || 'Something went wrong starting your order.');
     window.location.href = result.url;
@@ -863,7 +944,7 @@ async function ask(q) {
   busy = true; tsend.disabled = true;
   const words = ['front', 'inside'].map(k => state.pages[k].items.filter(i => i.type === 'text').map(i => `${k}: "${i.text.replace(/\n/g, ' ')}" (${FONTS[i.font].label})`).join('; ')).filter(Boolean).join('; ');
   const pic = state.pages.front.items.some(i => i.src === 'user') ? 'their own upload' : state.pages.front.items.some(i => i.src === 'sample') ? 'the studio sample painting (not theirs)' : 'none';
-  const context = `Layout: ${LAYOUTS[state.layout] ? LAYOUTS[state.layout].label : 'custom'}. Words: ${words || 'none yet'}. Picture: ${pic}.`;
+  const context = `Shape: ${state.orient}. Layout: ${layouts()[state.layout] ? layouts()[state.layout].label : 'custom'}. Words: ${words || 'none yet'}. Picture: ${pic}.`;
   turns.push({ role: 'user', content: q });
   const bubble = addMsg('t', 'Looking at your card…');
   try {
@@ -897,6 +978,7 @@ function usePortfolioPiece(id) {
   loadPhotoSrc(p.image.full);
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pf]'); if (b) usePortfolioPiece(b.dataset.pf); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-orient]'); if (b) setOrientation(b.dataset.orient); });
 function loadPortfolio() {
   const wanted = new URLSearchParams(location.search).get('piece');
   fetch('/api/portfolio', { credentials: 'same-origin' }).then(r => {
@@ -924,7 +1006,7 @@ function userImageDataUrl() {
 function saveDraft(now) {
   clearTimeout(draftTimer);
   const write = () => {
-    const draft = { pages: JSON.parse(JSON.stringify(state.pages)), layout: state.layout, userImage: userImageDataUrl() };
+    const draft = { pages: JSON.parse(JSON.stringify(state.pages)), layout: state.layout, orient: state.orient, userImage: userImageDataUrl() };
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }
     catch (e) { try { draft.userImage = null; localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e2) {} }
   };
@@ -934,10 +1016,12 @@ function useUserImage(dataUrl, then) {
   const img = new Image(); img.onload = () => { img._dataUrl = dataUrl; images.user = img; if (then) then(); render(); renderPanel(); }; img.src = dataUrl;
 }
 function loadStart() {
+  setGeometry(state.orient);
   let handoff = null, draft = null;
   try { handoff = JSON.parse(localStorage.getItem(HANDOFF_KEY) || 'null'); localStorage.removeItem(HANDOFF_KEY); } catch (e) {}
   try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
   if (draft && draft.pages) {
+    state.orient = draft.orient === 'landscape' ? 'landscape' : 'portrait'; setGeometry(state.orient);
     state.pages = draft.pages; state.layout = draft.layout || 'mount';
     ['front', 'inside', 'back'].forEach(k => state.pages[k].items.forEach(i => { const n = +String(i.id).slice(1); if (n > uid) uid = n; if (i.src === 'user' && !draft.userImage) i.src = 'sample'; }));
     if (draft.userImage) useUserImage(draft.userImage);
