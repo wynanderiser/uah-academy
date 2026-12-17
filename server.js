@@ -244,6 +244,8 @@ async function initSchema() {
     `);
     await pool.query(`ALTER TABLE card_orders ADD COLUMN IF NOT EXISTS preview TEXT;`);
     await pool.query(`ALTER TABLE card_orders ADD COLUMN IF NOT EXISTS orientation TEXT;`);
+    await pool.query(`ALTER TABLE card_orders ADD COLUMN IF NOT EXISTS fulfilment TEXT;`);
+    await pool.query(`ALTER TABLE card_orders ADD COLUMN IF NOT EXISTS sent_at TIMESTAMPTZ;`);
     // Unpaid orders (checkout started, never finished) only hold an image, so clear them out.
     await pool.query(`DELETE FROM card_orders WHERE status = 'pending' AND created_at < NOW() - INTERVAL '3 days'`);
     await pool.query(`
@@ -1360,8 +1362,9 @@ async function fulfilCardOrder(session) {
       html: `<p>A customer has paid £${(CARD_PACK.amount / 100).toFixed(2)} for a pack of ${CARD_PACK.packSize} Christmas cards printed from their own design.</p>
 <p><b>Order:</b> #${orderId}<br><b>Shape:</b> ${shape}<br><b>Customer email:</b> ${escapeHtml(email)}</p>
 <p><b>Send the cards to:</b><br>${addressHtml}</p>
+<p><b>To print it yourself:</b> open the app → Account → Card orders, and tap <b>Print it myself</b> for a double-sided PDF with crop marks.</p>
 ${fromStudio
-  ? '<p>Designed in the Card Studio. The attached print file is ready for Prodigi: A5 folded card, 7086 × 2526 px, four panels left to right: back, front, inside left, inside right. A small picture of the front is attached too.</p>'
+  ? '<p>Designed in the Card Studio. As a back-up, the attached print file is ready for Prodigi: A5 folded card, 7086 × 2526 px, four panels left to right: back, front, inside left, inside right. A small picture of the front is attached too.</p>'
   : '<p>Their design is attached exactly as they photographed it. It may need cropping or straightening before printing.</p>'}`,
       attachments: [
         { content: image, filename: fromStudio ? `card-order-${orderId}-print-A5.${ext}` : `card-order-${orderId}.${ext}` },
@@ -1378,6 +1381,54 @@ ${fromStudio
 // Prices and the order deadline, for the Card Studio page.
 app.get('/api/cards/info', (req, res) => {
   res.json({ price: CARD_PACK.amount / 100, packSize: CARD_PACK.packSize, orderBy: CARD_ORDER_CUTOFF, open: cardOrdersOpen() });
+});
+
+// ---------- Card orders, for UAH: print them yourself, or send them to Prodigi ----------
+async function requireAdminReq(req, res) {
+  const user = await getSessionUser(req);
+  if (!user) { res.status(401).json({ error: 'Please log in first.' }); return null; }
+  if (!user.is_admin) { res.status(403).json({ error: 'Only UAH can do that.' }); return null; }
+  return user;
+}
+app.get('/api/admin/card-orders', async (req, res) => {
+  try {
+    if (!(await requireAdminReq(req, res))) return;
+    const r = await pool.query(`SELECT id, theme, orientation, customer_email, shipping, paid_at, fulfilment, sent_at, preview IS NOT NULL AS has_preview
+      FROM card_orders WHERE status = 'paid' ORDER BY (sent_at IS NULL) DESC, paid_at DESC LIMIT 200`);
+    res.json({ orders: r.rows.map(o => ({
+      id: o.id, studio: o.theme === 'card-studio', orientation: o.orientation === 'landscape' ? 'landscape' : 'portrait',
+      email: o.customer_email, shipping: o.shipping || {}, paidAt: o.paid_at, fulfilment: o.fulfilment, sentAt: o.sent_at,
+      preview: o.has_preview ? `/api/admin/card-orders/${o.id}/preview` : null, file: `/api/admin/card-orders/${o.id}/file`, packSize: CARD_PACK.packSize
+    })) });
+  } catch (err) { console.error('admin card orders error:', err); res.status(500).json({ error: 'Could not load the orders.' }); }
+});
+async function sendOrderImage(req, res, col) {
+  try {
+    if (!(await requireAdminReq(req, res))) return;
+    const id = parseInt(req.params.id, 10); if (!Number.isInteger(id)) return res.status(404).end();
+    const r = await pool.query(`SELECT ${col === 'preview' ? 'preview AS data, \'image/jpeg\' AS media_type' : 'image AS data, media_type'} FROM card_orders WHERE id = $1 AND status = 'paid'`, [id]);
+    if (!r.rows.length || !r.rows[0].data) return res.status(404).end();
+    const ext = r.rows[0].media_type === 'image/png' ? 'png' : 'jpg';
+    res.setHeader('Content-Type', r.rows[0].media_type);
+    res.setHeader('Cache-Control', 'private, no-store');
+    if (col !== 'preview') res.setHeader('Content-Disposition', `inline; filename="card-order-${id}-prodigi.${ext}"`);
+    res.end(Buffer.from(r.rows[0].data, 'base64'));
+  } catch (err) { console.error('admin card order image error:', err); res.status(500).end(); }
+}
+app.get('/api/admin/card-orders/:id/file', (req, res) => sendOrderImage(req, res, 'image'));
+app.get('/api/admin/card-orders/:id/preview', (req, res) => sendOrderImage(req, res, 'preview'));
+// Body: { fulfilment: 'self' | 'prodigi', sent: true|false }
+app.post('/api/admin/card-orders/:id', async (req, res) => {
+  try {
+    if (!(await requireAdminReq(req, res))) return;
+    const id = parseInt(req.params.id, 10); if (!Number.isInteger(id)) return res.status(404).json({ error: 'Not found.' });
+    const b = req.body || {};
+    const how = ['self', 'prodigi'].includes(b.fulfilment) ? b.fulfilment : null;
+    const r = await pool.query(`UPDATE card_orders SET fulfilment = COALESCE($2, fulfilment), sent_at = CASE WHEN $3 THEN COALESCE(sent_at, NOW()) ELSE NULL END
+      WHERE id = $1 AND status = 'paid' RETURNING id`, [id, how, !!b.sent]);
+    if (!r.rows.length) return res.status(404).json({ error: 'Not found.' });
+    res.json({ ok: true });
+  } catch (err) { console.error('admin card order update error:', err); res.status(500).json({ error: 'Could not save that.' }); }
 });
 
 // The Card Studio's tutor on standby. Free, so it has its own daily limit per connection.

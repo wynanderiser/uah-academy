@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.18.1';
+const APP_VERSION = '1.19.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -396,6 +396,7 @@ const ROUTES = [
   [/^\/artist\/(\d+)$/, screenArtist],
   [/^\/studio$/, screenStudio],
   [/^\/shop-requests$/, screenShopRequests],
+  [/^\/card-orders$/, screenCardOrders],
   [/^\/catalogue-admin$/, screenCatalogueAdmin],
   [/^\/expert$/, screenExpertPick],
   [/^\/expert\/(\d+)$/, (id, q, seq) => screenExpert(Number(id), q, seq)]
@@ -1585,7 +1586,7 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       <section class="list" aria-label="Your work and data">
         <a class="row" href="/api/account/export" download><span class="grow"><span class="title">Download all my work</span><span class="sub">Every picture and version, in one zip file</span></span>${icon('download', 'chev')}</a>
@@ -2431,6 +2432,134 @@ async function shopWithdraw(el) {
     drawShopRow(p, true);
   } catch (e) { toast(e.message); }
 }
+// ---------- Card orders: print them yourself, with Prodigi as the back-up ----------
+// The Card Studio's file is four panels side by side (back, front, inside left, inside right),
+// each with bleed. "Print it myself" turns it into a two-page PDF for double-sided printing:
+// the outside on page 1 and the inside on page 2, with bleed and crop marks, ready to trim to A4
+// and fold. Everything is done here in the browser; nothing extra is stored.
+const CARD_PANEL = {
+  portrait: { w: 150, h: 214, bx: 1, by: 2 },   // mm, with bleed: bx each side, by top and bottom
+  landscape: { w: 214, h: 150, bx: 2, by: 1 }
+};
+function makePdf(pages) {
+  // pages: [{ jpeg: Uint8Array, wPx, hPx, wMm, hMm }]. A plain PDF with one full-page JPEG per page.
+  const enc = new TextEncoder(), parts = [], offsets = [];
+  let length = 0;
+  const push = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); length += b.length; };
+  const obj = (n, body) => { offsets[n] = length; push(`${n} 0 obj\n`); body(); push('\nendobj\n'); };
+  const pt = (mm) => (mm * 72 / 25.4).toFixed(2);
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const n = pages.length, kids = pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+  obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => push(`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`));
+  pages.forEach((p, i) => {
+    const pg = 3 + i * 3, ct = pg + 1, im = pg + 2, w = pt(p.wMm), h = pt(p.hMm);
+    const stream = `q ${w} 0 0 ${h} 0 0 cm /Im${i} Do Q`;
+    obj(pg, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im${i} ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+    obj(ct, () => push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`));
+    obj(im, () => { push(`<< /Type /XObject /Subtype /Image /Width ${p.wPx} /Height ${p.hPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`); push(p.jpeg); push('\nendstream'); });
+  });
+  const xref = length, total = 3 + n * 3;
+  push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for (let k = 1; k < total; k++) push(String(offsets[k]).padStart(10, '0') + ' 00000 n \n');
+  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+async function selfPrintPdf(order) {
+  const blob = await (await fetch(order.file, { credentials: 'same-origin' })).blob();
+  const img = await createImageBitmap(blob);
+  const land = order.orientation === 'landscape', P = CARD_PANEL[order.orientation];
+  const spx = img.width / 4 / P.w;                 // source pixels per mm
+  const DPI = 300, ppm = DPI / 25.4, M = 12;       // 12 mm margin for crop marks
+  const tw = P.w - 2 * P.bx, th = P.h - 2 * P.by;  // trimmed panel size
+  // The flat sheet, with bleed: side by side for a portrait card, one above the other for landscape.
+  const sw = land ? P.w : 2 * tw + 2 * P.bx, sh = land ? 2 * th + 2 * P.by : P.h;
+  const panel = (k) => ['back', 'front', 'insideLeft', 'inside'].indexOf(k);
+  // Draw one panel, cutting away the bleed on its fold side, at (dx, dy) mm on the sheet.
+  function place(c, key, crop, dx, dy, flip) {
+    const i = panel(key), sx = (i * P.w + crop.l) * spx, sy = crop.t * spx;
+    const w = P.w - crop.l - crop.r, h = P.h - crop.t - crop.b;
+    c.save();
+    if (flip) { c.translate((M + dx + w) * ppm, (M + dy + h) * ppm); c.rotate(Math.PI); c.drawImage(img, sx, sy, w * spx, h * spx, 0, 0, w * ppm, h * ppm); }
+    else c.drawImage(img, sx, sy, w * spx, h * spx, (M + dx) * ppm, (M + dy) * ppm, w * ppm, h * ppm);
+    c.restore();
+  }
+  function marks(c, label) {
+    c.strokeStyle = '#000'; c.lineWidth = 0.25 * ppm;
+    const xs = land ? [P.bx, P.bx + tw] : [P.bx, P.bx + 2 * tw], ys = land ? [P.by, P.by + 2 * th] : [P.by, P.by + th];
+    const line = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(x1 * ppm, y1 * ppm); c.lineTo(x2 * ppm, y2 * ppm); c.stroke(); };
+    xs.forEach(x => { line(M + x, 1, M + x, M - 3); line(M + x, M + sh + 3, M + x, 2 * M + sh - 1); });
+    ys.forEach(y => { line(1, M + y, M - 3, M + y); line(M + sw + 3, M + y, 2 * M + sw - 1, M + y); });
+    c.setLineDash([1.5 * ppm, 1.5 * ppm]);   // the fold
+    if (land) { const y = M + P.by + th; line(1, y, M - 3, y); line(M + sw + 3, y, 2 * M + sw - 1, y); }
+    else { const x = M + P.bx + tw; line(x, 1, x, M - 3); line(x, M + sh + 3, x, 2 * M + sh - 1); }
+    c.setLineDash([]);
+    c.fillStyle = '#555'; c.font = `${2.6 * ppm}px sans-serif`; c.fillText(label, (M + 2) * ppm, (2 * M + sh - 3.5) * ppm);
+  }
+  const pageW = sw + 2 * M, pageH = sh + 2 * M;
+  const sheet = (draw, label) => {
+    const cv = document.createElement('canvas'); cv.width = Math.round(pageW * ppm); cv.height = Math.round(pageH * ppm);
+    const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+    draw(c); marks(c, label); return cv;
+  };
+  const flipHow = land ? 'flip on long edge' : 'flip on short edge';
+  const outside = sheet(c => {
+    if (land) { place(c, 'back', { l: 0, r: 0, t: P.by, b: 0 }, 0, 0, true); place(c, 'front', { l: 0, r: 0, t: P.by, b: 0 }, 0, P.by + th); }
+    else { place(c, 'back', { l: 0, r: P.bx, t: 0, b: 0 }, 0, 0); place(c, 'front', { l: P.bx, r: 0, t: 0, b: 0 }, P.bx + tw, 0); }
+  }, `UAH card order #${order.id} · page 1, outside · print double-sided, ${flipHow} · trim to the marks, fold on the dashed line`);
+  const inside = sheet(c => {
+    if (land) {
+      // Read open, the message is on the lower panel; on the sheet the whole inside turns round.
+      place(c, 'inside', { l: 0, r: 0, t: 0, b: P.by }, 0, 0, true);
+      place(c, 'insideLeft', { l: 0, r: 0, t: 0, b: P.by }, 0, P.by + th, true);
+    } else { place(c, 'insideLeft', { l: 0, r: P.bx, t: 0, b: 0 }, 0, 0); place(c, 'inside', { l: P.bx, r: 0, t: 0, b: 0 }, P.bx + tw, 0); }
+  }, `UAH card order #${order.id} · page 2, inside`);
+  const jpeg = (cv) => new Promise(r => cv.toBlob(b => b.arrayBuffer().then(a => r(new Uint8Array(a))), 'image/jpeg', 0.92));
+  const pages = [];
+  for (const cv of [outside, inside]) pages.push({ jpeg: await jpeg(cv), wPx: cv.width, hPx: cv.height, wMm: pageW, hMm: pageH });
+  return { pdf: makePdf(pages), sizeMm: [Math.round(pageW), Math.round(pageH)], flipHow };
+}
+async function cardPrintMyself(el) {
+  const o = (state.cardOrders || []).find(x => String(x.id) === el.dataset.id); if (!o) return;
+  const was = el.innerHTML; el.disabled = true; el.textContent = 'Making the PDF…';
+  try {
+    const r = await selfPrintPdf(o);
+    const url = URL.createObjectURL(r.pdf), a = document.createElement('a');
+    a.href = url; a.download = `uah-card-order-${o.id}-print-myself.pdf`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast(`PDF ready: ${r.sizeMm[0]} × ${r.sizeMm[1]} mm pages. Print double-sided, ${r.flipHow}.`);
+    if (!o.fulfilment) { await api('/api/admin/card-orders/' + o.id, { body: { fulfilment: 'self', sent: !!o.sentAt } }); o.fulfilment = 'self'; }
+  } catch (e) { toast('Could not make the PDF: ' + e.message); }
+  el.disabled = false; el.innerHTML = was;
+}
+async function screenCardOrders(query, seq) {
+  if (!loggedIn() || !state.me.isAdmin) return go('/account');
+  loading('studio');
+  const r = await api('/api/admin/card-orders');
+  if (seq !== renderSeq) return;
+  state.cardOrders = r.orders;
+  const addr = (s) => [s.name, s.line1, s.line2, s.city, s.postcode].filter(Boolean).map(esc).join(', ');
+  const card = (o) => `<article class="card pad shop-req">
+      <div class="shop-req-top">${o.preview ? `<img src="${esc(o.preview)}" alt="Front of the card" style="${o.orientation === 'landscape' ? 'width:96px;height:68px' : ''}">` : ''}
+        <div class="grow"><b>Order #${o.id}</b><span class="small muted">${fmtDate(o.paidAt)} · ${o.packSize} cards · ${o.orientation === 'landscape' ? 'landscape, folds at the top' : 'portrait, folds at the left'}${o.studio ? '' : ' · photo upload'}</span>
+          <span class="small">${addr(o.shipping)}</span><span class="small muted">${esc(o.email || '')}</span></div></div>
+      ${o.sentAt ? `<div class="btn-row"><span class="tag navy">Sent${o.fulfilment === 'prodigi' ? ' by Prodigi' : o.fulfilment === 'self' ? ', printed by UAH' : ''} · ${fmtDate(o.sentAt)}</span><button class="link-btn small" data-act="card-unsent" data-id="${o.id}">Undo</button></div>`
+        : `<div class="btn-row">
+          ${o.studio ? `<button class="btn primary small" data-act="card-self" data-id="${o.id}">${icon('download')}Print it myself (PDF)</button>` : ''}
+          <a class="btn outline small" href="${esc(o.file)}" download="card-order-${o.id}-prodigi.jpg" data-act="card-prodigi-file" data-id="${o.id}">Prodigi file</a>
+        </div>
+        <div class="btn-row"><button class="btn outline small" data-act="card-sent" data-id="${o.id}" data-how="self">${icon('check')}Printed and posted</button><button class="btn outline small" data-act="card-sent" data-id="${o.id}" data-how="prodigi">Sent to Prodigi</button></div>`}
+    </article>`;
+  const todo = r.orders.filter(o => !o.sentAt), done = r.orders.filter(o => o.sentAt);
+  mount(`<div class="topbar">${backBtn('#/account', 'Back to your account')}<span class="crumb">Card orders</span></div>
+    <div class="body">
+      <div class="lesson-hero"><h1>Card orders</h1><p class="muted">Print them yourself, or send them to Prodigi as a back-up.</p></div>
+      <div class="note"><span><b>Printing yourself:</b> the PDF has the outside on page 1 and the inside on page 2, with 2 mm bleed and crop marks. Print it double-sided at 100% (actual size) on A3 card, trim to the marks, which gives A4, and fold on the dashed line. The PDF says whether to flip on the long or short edge. <b>Prodigi:</b> download the Prodigi file and upload it to your Prodigi dashboard as an A5 greeting card.</span></div>
+      <section class="section"><div class="section-head"><h2 style="font-size:17px">To send (${todo.length})</h2></div>
+        ${todo.length ? todo.map(card).join('') : '<p class="small muted">Nothing waiting.</p>'}</section>
+      ${done.length ? `<section class="section"><div class="section-head"><h2 style="font-size:17px">Sent</h2></div>${done.map(card).join('')}</section>` : ''}
+    </div>`, { nav: 'studio', title: 'Card orders' });
+}
 async function screenShopRequests(query, seq) {
   if (!loggedIn() || !state.me.isAdmin) return go('/account');
   loading('studio');
@@ -2559,6 +2688,10 @@ const ACTIONS = {
   'more-community': (el) => moreCommunity(el),
   'artist-name': () => artistNameSheet(),
   report: (el) => reportSheet(el.dataset.id),
+  'card-self': (el) => cardPrintMyself(el),
+  'card-prodigi-file': (el) => { const o = (state.cardOrders || []).find(x => String(x.id) === el.dataset.id); if (o && !o.fulfilment) api('/api/admin/card-orders/' + o.id, { body: { fulfilment: 'prodigi', sent: false } }).then(() => { o.fulfilment = 'prodigi'; }).catch(() => {}); return 'default'; },
+  'card-sent': (el) => api('/api/admin/card-orders/' + el.dataset.id, { body: { fulfilment: el.dataset.how, sent: true } }).then(() => { toast('Marked as sent.'); render(); }).catch(e => toast(e.message)),
+  'card-unsent': (el) => api('/api/admin/card-orders/' + el.dataset.id, { body: { sent: false } }).then(() => render()).catch(e => toast(e.message)),
   'bd-suggest': () => buyerSuggest(),
   'bd-edit': () => buyerEditSheet(),
   'cat-offer': () => catalogueSheet(),
