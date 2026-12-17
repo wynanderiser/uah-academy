@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.18.0';
+const APP_VERSION = '1.18.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -1397,7 +1397,7 @@ function drawPiece(pf) {
           ${v ? `<a class="btn outline small" href="${esc(v.full)}" download="${esc(p.title.replace(/[^\w\- ]+/g, '').trim() || 'piece')}.jpg">${icon('download')}Download</a>` : ''}
         </div>
         <button class="row card" data-act="framing" data-piece="${p.id}" style="border:1px solid var(--line);border-radius:12px">${icon('image').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Frame it at UAH</span><span class="sub">${rewards() && rewards().active ? `${rewards().discount}% off framing your own artwork` : 'Members get 10% off framing their own artwork'}</span></span>${icon('chev', 'chev')}</button>
-        <a class="row card" href="/card-studio.html" style="border:1px solid var(--line);border-radius:12px">${icon('card').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Make it into cards</span><span class="sub">Design a card in the Card Studio and order a printed pack</span></span>${icon('chev', 'chev')}</a>
+        <a class="row card" href="/card-studio.html?piece=${p.id}" style="border:1px solid var(--line);border-radius:12px">${icon('card').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Make it into cards</span><span class="sub">Design a card in the Card Studio and order a printed pack</span></span>${icon('chev', 'chev')}</a>
       </section>
     </div>`, { nav: 'portfolio', title: p.title });
 }

@@ -124,6 +124,12 @@ textarea.field{width:100%;border:1px solid var(--line);border-radius:6px;backgro
 .stk:hover{border-color:var(--brass);}
 .stk canvas{width:100%;height:100%;}
 
+.pf{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;}
+.pf-thumbs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity;}
+.pf-thumbs button{flex:0 0 auto;width:56px;height:56px;padding:0;border:2px solid transparent;border-radius:6px;background:var(--surface-2);cursor:pointer;overflow:hidden;scroll-snap-align:start;}
+.pf-thumbs button img{width:100%;height:100%;object-fit:cover;display:block;}
+.pf-thumbs button[aria-pressed="true"]{border-color:var(--accent, #8a6b4a);box-shadow:0 0 0 2px #fff inset;}
+.pf-thumbs button:focus-visible{outline:2px solid #1B2740;outline-offset:2px;}
 .upload{border:1.5px dashed var(--line);border-radius:8px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;background:var(--surface-2);}
 .upload.drag{border-color:var(--brass);}
 .note{font-size:13px;color:var(--muted);}
@@ -615,6 +621,7 @@ function renderPanel() {
     else {
       const g = photoGeom(ph), dpi = g ? Math.round(g.ppu * (W / 150) * 25.4) : 0;
       h = `<h2>Your picture</h2>
+      ${portfolioStrip()}
       <div class="upload" id="drop"><b>Add your painting or photo</b><span class="note">Drop it here, or</span><button class="btn primary" id="pickBtn">Choose a picture</button><input type="file" id="fileIn" accept="image/*" hidden></div>
       ${ph.src === 'sample' ? '<p class="note">You’re seeing a sample painting. Photograph your own artwork straight on, in daylight, or use any photo.</p>' : ''}
       ${slider('zoom', 'Zoom', 100, 300, Math.round(ph.zoom * 100), v => v + '%')}
@@ -731,7 +738,11 @@ function applyLayout(key) {
 }
 function loadPhoto(file) {
   if (!file.type.startsWith('image/')) return;
-  const url = URL.createObjectURL(file), img = new Image();
+  pf.chosen = null;
+  loadPhotoSrc(URL.createObjectURL(file));
+}
+function loadPhotoSrc(url) {
+  const img = new Image();
   img.onload = () => {
     images.user = img; delete img._dataUrl;
     let ph = state.pages.front.items.find(i => i.type === 'photo');
@@ -867,6 +878,38 @@ async function ask(q) {
   } finally { busy = false; tsend.disabled = false; log.scrollTop = log.scrollHeight; }
 }
 
+// ---------- pieces from the member's portfolio ----------
+// Academy members see their own work as small thumbnails to pick from, as in the Frame Studio.
+// The pictures come from this site with the member's own login, so nobody else sees them.
+// Opened from a piece in the app (?piece=ID), that piece goes straight onto the card.
+const pf = { pieces: [], status: 'loading', chosen: null };
+function portfolioStrip() {
+  if (pf.status === 'anon') return '<p class="note">Academy member? <a href="/app/#/login">Log in</a> to use a piece from your portfolio.</p>';
+  if (pf.status !== 'ok' || !pf.pieces.length) return '';
+  return `<div class="pf"><span class="label">From your portfolio</span><div class="pf-thumbs" role="group" aria-label="Pieces from your portfolio">${pf.pieces.map(p =>
+    `<button type="button" data-pf="${p.id}" aria-pressed="${String(pf.chosen) === String(p.id)}" aria-label="Use ${esc(p.title || 'Untitled')}" title="${esc(p.title || 'Untitled')}"><img src="${esc(p.image.thumb)}" alt="" loading="lazy"></button>`).join('')}</div></div>`;
+}
+function usePortfolioPiece(id) {
+  const p = pf.pieces.find(x => String(x.id) === String(id)); if (!p) return;
+  pf.chosen = p.id;
+  if (state.page !== 'front') setPage('front');
+  state.tab = 'photo';
+  loadPhotoSrc(p.image.full);
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pf]'); if (b) usePortfolioPiece(b.dataset.pf); });
+function loadPortfolio() {
+  const wanted = new URLSearchParams(location.search).get('piece');
+  fetch('/api/portfolio', { credentials: 'same-origin' }).then(r => {
+    if (r.status === 401) { pf.status = 'anon'; return null; }
+    return r.ok ? r.json() : null;
+  }).then(data => {
+    if (data && data.pieces) { pf.pieces = data.pieces.filter(p => p.image); pf.status = 'ok'; }
+    else if (pf.status === 'loading') pf.status = 'none';
+    if (wanted && pf.pieces.some(p => String(p.id) === wanted)) usePortfolioPiece(wanted);
+    else renderPanel();
+  }).catch(() => { pf.status = 'none'; });
+}
+
 // ---------- your design is kept in this browser ----------
 const DRAFT_KEY = 'uah_card_studio_draft', HANDOFF_KEY = 'uah_card_studio_handoff';
 let draftTimer = null;
@@ -924,6 +967,7 @@ const undoBtn = document.getElementById('undoBtn'), redoBtn = document.getElemen
 
 loadStart();
 renderPanel(); fitStage(true);
+loadPortfolio();
 const fontLoads = Object.values(FONTS).flatMap(f => [document.fonts.load(`${f.weight} 60px ${f.css}`), document.fonts.load(`italic ${f.weight} 60px ${f.css}`)]);
 Promise.allSettled(fontLoads).then(() => { render(); renderPanel(); });
 document.fonts && document.fonts.ready.then(() => { render(); });
