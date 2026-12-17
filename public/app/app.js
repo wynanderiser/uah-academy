@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.20.0';
+const APP_VERSION = '1.20.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2416,6 +2416,7 @@ async function screenHotelAdmin(query, seq) {
       <section class="section"><div class="section-head"><h2 style="font-size:17px">Works from the WordPress shop</h2></div>
         <p class="small" style="margin:0">${esc(syncLine)}</p>
         ${sy.configured ? `<div class="btn-row"><button class="btn outline small" data-act="hotel-sync">Check WordPress now</button></div>` : ''}
+        ${sy.ok === false && /removing it/.test(sy.error || '') ? `<div class="note small">Many hosts strip the login from requests. Ask your host, or add this line near the top of the <b>.htaccess</b> file in your WordPress folder, above "# BEGIN WordPress":<br><code>SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1</code></div>` : ''}
         <p class="small muted" style="margin:0">Tick "Approved for hospitality clients" on a product in WordPress and it joins the collection here; untick it and it leaves. Prices and trade prices are never copied.</p></section>
       <section class="section"><div class="section-head"><h2 style="font-size:17px">On the page (${r.works.filter(w => !w.hidden).length})</h2></div>
         ${r.works.length ? r.works.map(work).join('') : '<p class="small muted">Nothing yet. Include pieces in the catalogue, or approve works in WordPress, and they appear here.</p>'}</section>
