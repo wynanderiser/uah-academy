@@ -33,8 +33,9 @@ const courseByKey = (key) => MEDIUM_COURSES.find(c => c.key === key);
 const GROUPS = [
   ['seasonal', 'This Christmas'], ['winter', 'This winter'], ['general', 'Light and mood'], ['texture', 'Texture'], ['memory', 'Memory Lane']
 ];
-// When Christmas card orders close (the server's CARD_ORDER_CUTOFF), the Christmas
-// side-shoot steps aside and Frost on Glass is featured for the winter instead.
+// The Christmas side-shoot is featured through November and up to Christmas Eve; the rest of
+// the winter, Frost on Glass is featured instead. (Card orders themselves are open all year.)
+function christmasSeason(d = new Date()) { return d.getMonth() === 10 || (d.getMonth() === 11 && d.getDate() <= 24); }
 const WINTER_FEATURE = 'frost';
 const CHRISTMAS = 'christmas-card';
 function themeGroup(t) {
@@ -120,7 +121,7 @@ const state = {
   me: null, progress: [], lessons: [], themes: [],
   portfolio: null, tutor: {}, ssAccess: null,
   install: null, pathwayTier: null, filter: null, piece: null, beta: null,
-  christmas: Date.now() <= Date.parse('2026-12-12T23:59:59Z')
+  christmas: christmasSeason()
 };
 const loggedIn = () => !!(state.me && state.me.loggedIn);
 const member = () => loggedIn() && !!(state.me.isAdmin || (state.me.plan && state.me.plan.active));
@@ -2830,7 +2831,7 @@ async function start() {
     fetch('lessons.json').then(r => r.json()),
     fetch('sideshoots.json').then(r => r.json()),
     loadMe(),
-    api('/api/cards/info').then(r => { state.christmas = !!r.open; }).catch(() => { /* keep the date guess */ }),
+
     api('/api/beta').then(r => { state.beta = r; }).catch(() => { /* no beta info: normal wording */ })
   ]);
   state.lessons = lessons; state.themes = themes;

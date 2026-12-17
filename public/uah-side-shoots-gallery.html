@@ -223,6 +223,8 @@
   .seasonal[hidden],.pt-row[hidden]{display:none;}
   .seasonal{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:0;margin-top:64px;background:var(--paper);color:var(--ink);border-top:4px solid var(--oxblood);}
   .seasonal img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:3/2;}
+  .cards-feature{margin-top:28px;}
+  .cards-feature img{object-fit:contain;background:#E9E1D3;}
   .seasonal-body{padding:36px 40px;display:flex;flex-direction:column;justify-content:center;gap:14px;}
   .seasonal-body h3{font-size:32px;}
   .seasonal-body p{margin:0;color:var(--ink-soft);}
@@ -910,8 +912,8 @@
       <div class="seasonal-body">
         <span class="chip">New for Christmas</span>
         <h3>Design your own Christmas card</h3>
-        <p>Open the Card Studio, add your own painting or a favourite photo, choose a greeting and a message inside, and see the finished card as you go. Your tutor is on standby if you'd like advice. A pack of 10 A5 cards with envelopes is £17.95, including UK postage. Order by 12 December for Christmas.</p>
-        <a class="btn btn-navy" style="align-self:flex-start;" href="card-studio.html">Open the Card Studio</a>
+        <p>Open the Card Studio, add your own painting or a favourite photo, choose a greeting and a message inside, and see the finished card as you go. Your tutor is on standby if you'd like advice. A pack of 10 A5 cards with envelopes is £17.95, including UK postage.</p>
+        <a class="btn btn-navy" style="align-self:flex-start;" href="card-studio.html?occasion=christmas">Open the Card Studio</a>
         <a class="text-link" style="font-size:15px;" href="/app/#/sideshoot/christmas-card">Or get free feedback on a painting first</a>
       </div>
     </div>
@@ -923,6 +925,17 @@
         <p>This winter's featured side-shoot. Delicate, branching ice patterns in fine line, where restraint matters more than big shapes. A lovely one to do by a cold window, with the real thing in front of you.</p>
         <a class="btn btn-navy" style="align-self:flex-start;" href="/app/#/sideshoot/frost">Start it in the app</a>
         <span style="font-size:15px;color:var(--ink-soft);">Your first side-shoot is free, with no card needed.</span>
+      </div>
+    </div>
+    <div class="seasonal cards-feature" id="card-studio">
+      <img src="/app/img/cards-feature.webp" alt="Three cards made in the Card Studio: a birthday card, a thank-you card with a painting in a circle, and a wedding card with a painting in an arched window" loading="lazy">
+      <div class="seasonal-body">
+        <span class="chip">The Card Studio</span>
+        <h3>Turn your art into cards</h3>
+        <p>Put your own painting or a favourite photo on a card for any occasion: birthdays, thank yous, weddings, new babies, sympathy, Christmas or just because. Choose a layout and your words, portrait or landscape, and see the finished card before you order.</p>
+        <p>A pack of 10 A5 cards with envelopes is <b>&pound;17.95</b>, including UK postage, printed in our Ulverston studio.</p>
+        <a class="btn btn-navy" style="align-self:flex-start;" href="card-studio.html">Open the Card Studio</a>
+        <span style="font-size:15px;color:var(--ink-soft);">No account needed. Academy members can pick straight from their portfolio.</span>
       </div>
     </div>
   </div>
@@ -1319,9 +1332,10 @@ fetch('/api/beta').then(function (r) { return r.json(); }).then(function (b) {
   if (b.left > 20) return;
   el.textContent = b.left > 0 ? 'Only ' + b.left + ' places left' : 'The beta is full: join the waiting list';
 }).catch(function () {});
-// Once Christmas card orders close, the Christmas card feature gives way to the winter one.
+// The Christmas card feature shows in November and up to Christmas Eve; then the winter one.
 (function () {
-  if (Date.now() <= Date.parse('2026-12-12T23:59:59Z')) return;
+  var d = new Date();
+  if (d.getMonth() === 10 || (d.getMonth() === 11 && d.getDate() <= 24)) return;
   var xmas = document.getElementById('seasonal-christmas'), winter = document.getElementById('seasonal-winter'), row = document.getElementById('pt-christmas');
   if (xmas) xmas.hidden = true;
   if (winter) winter.hidden = false;

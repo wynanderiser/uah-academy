@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>UAH Card Studio — design your own Christmas card</title>
-<meta name="description" content="Design your own Christmas card with Ulverston Art House: add your painting or photo, greetings and decorations, see it live, and order 10 printed A5 cards for £17.95 including UK postage.">
-<meta property="og:title" content="UAH Card Studio — design your own Christmas card">
+<title>UAH Card Studio — design your own card</title>
+<meta name="description" content="Design your own card with Ulverston Art House, for any occasion: add your painting or photo, choose your words and decorations, see it live, and order 10 printed A5 cards for £17.95 including UK postage.">
+<meta property="og:title" content="UAH Card Studio — design your own card">
 <meta property="og:description" content="Add your own painting or photo, choose a greeting, and order 10 printed cards for £17.95 including UK postage.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,6 +76,8 @@ button{cursor:pointer;}
 /* main grid */
 .studio{flex:1;display:grid;grid-template-columns:330px minmax(0,1fr);min-height:0;}
 .studio.with-tutor{grid-template-columns:330px minmax(0,1fr) 340px;}
+/* On a wide screen the page fits the window: the tools panel scrolls on its own, so a long panel never pushes the card down. */
+@media (min-width:761px){ .app{height:100vh;height:100dvh;} .studio{overflow:hidden;} .tools{min-height:0;overflow:hidden;} .panel{flex:1;min-height:0;} }
 
 .tools{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line);}
@@ -98,6 +100,8 @@ button{cursor:pointer;}
 .land .opened canvas:first-child{box-shadow:inset 0 -14px 18px -10px rgba(0,0,0,.18);}
 .land .sheet .thumb{aspect-ratio:1426/1000;}
 .seg.orient{margin-bottom:14px;}
+.occ{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;}
+.occ .chip[aria-pressed="true"]{background:var(--ink, #1B2740);color:#fff;border-color:var(--ink, #1B2740);}
 .layout canvas{width:100%;aspect-ratio:1000/1426;display:block;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.18);}
 .layout span{font-size:13px;font-weight:500;}
 .layout[aria-pressed="true"]{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass);}
@@ -224,8 +228,8 @@ textarea.field{width:100%;border:1px solid var(--line);border-radius:6px;backgro
 <body>
 <div class="app">
   <header class="bar">
-    <a class="btn icon" href="uah-side-shoots-gallery.html" aria-label="Back to UAH Academy" title="Back to UAH Academy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <div class="brand"><b>UAH Card Studio</b><span>Ulverston Art House · design your own Christmas card</span></div>
+    <a class="btn icon" id="backLink" href="uah-side-shoots-gallery.html" aria-label="Back to UAH Academy" title="Back to UAH Academy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div class="brand"><b>UAH Card Studio</b><span>Ulverston Art House · design your own card</span></div>
     <button class="btn icon" id="undoBtn" title="Undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="btn icon" id="redoBtn" title="Redo" aria-label="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
     <button class="btn" id="tutorBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg><span class="label-txt">Ask the tutor</span></button>
@@ -306,7 +310,7 @@ textarea.field{width:100%;border:1px solid var(--line);border-radius:6px;backgro
         <li><span>Card</span><span data-size="long">A5 folded, portrait, 148 × 210 mm</span></li>
         <li><span>Pack</span><span>10 cards with envelopes</span></li>
         <li><span>Price</span><span id="sheetPrice">£17.95 including UK postage</span></li>
-        <li><span>Order by</span><span id="sheetOrderBy">12 December for Christmas</span></li>
+        <li><span>Printing</span><span id="sheetOrderBy">Printed in our Ulverston studio and posted to you</span></li>
       </ul>
       <div class="checks" id="checks"></div>
       <div class="sheet-actions">
@@ -354,8 +358,48 @@ const FONTS = {
   work:     { label: 'Work Sans', css: "'Work Sans', 'Helvetica Neue', sans-serif", weight: 400 }
 };
 const PALETTE = ['#F7F1E3', '#FFFFFF', '#C9A227', '#8E1B24', '#B3202A', '#1F4A35', '#2E6B4E', '#1B2740', '#3B5B8C', '#1A1A1A'];
-const GREETINGS = ['Merry Christmas', "Season's Greetings", 'Peace & Joy', 'Happy Christmas', 'Noel', 'Wishing you a\nwonderful Christmas', 'Happy Holidays'];
-const INSIDE_MESSAGES = ['Wishing you a peaceful Christmas\nand a happy New Year', 'With love at Christmas', 'Warmest wishes for the festive season', 'Merry Christmas and a\nhappy, healthy New Year'];
+// ---------- occasions: the words, colours and decorations each kind of card starts with ----------
+// pal: accent (words on a pale mount), dark (deep background), light (words on dark), gold (trim),
+//      word (background for "Words only") and wordText (its lettering).
+const OCCASIONS = {
+  any: { label: 'Any occasion', greeting: 'With love', sub: 'thinking of you', symbol: 'heart', sample: 'summer', decor: ['heart', 'sparkle', 'flower', 'sprig', 'star'],
+    pal: { accent: '#1B2740', dark: '#1B2740', light: '#F7F1E3', gold: '#E6C86A', word: '#3E5C76', wordText: '#F7F1E3' },
+    greetings: ['With love', 'Thinking of you', 'Hello!', 'Just because', 'For you', 'With warmest wishes'],
+    inside: ['Thinking of you,\nwith love', 'Sending you warmest wishes', 'Just a note to say hello', 'With love, always'] },
+  birthday: { label: 'Birthday', greeting: 'Happy Birthday', sub: 'have a wonderful day', symbol: 'balloon', sample: 'summer', decor: ['balloon', 'confetti', 'star', 'sparkle', 'heart'],
+    pal: { accent: '#B4413C', dark: '#2F3E75', light: '#FFF8EE', gold: '#F2C14E', word: '#2F3E75', wordText: '#FFF8EE' },
+    greetings: ['Happy Birthday', 'Happy Birthday!', 'Many happy returns', 'Birthday wishes', 'Hip hip hooray!', 'Celebrate!'],
+    inside: ['Wishing you a very\nhappy birthday', 'Have a wonderful day,\nwith love', 'Many happy returns of the day', 'Hope your birthday is\nas lovely as you are'] },
+  thanks: { label: 'Thank you', greeting: 'Thank you', sub: 'for everything', symbol: 'flower', sample: 'summer', decor: ['flower', 'sprig', 'heart', 'sparkle'],
+    pal: { accent: '#3E6B4E', dark: '#33553F', light: '#F7F4EC', gold: '#E9D8A6', word: '#5E7D5E', wordText: '#F7F4EC' },
+    greetings: ['Thank you', 'Thank you!', 'With thanks', 'Thanks a million', 'With gratitude'],
+    inside: ['Thank you so much\nfor everything', 'With heartfelt thanks', 'You made such a difference.\nThank you.', 'Thank you for your kindness'] },
+  love: { label: 'Wedding & love', greeting: 'With love', sub: 'on your special day', symbol: 'heart', sample: 'summer', decor: ['heart', 'flower', 'sparkle', 'sprig'],
+    pal: { accent: '#8C2F4B', dark: '#4A2A3A', light: '#FFF6F2', gold: '#E8C9A0', word: '#9E5068', wordText: '#FFF6F2' },
+    greetings: ['Congratulations', 'Happy Anniversary', 'On your wedding day', 'With love', 'Mr & Mrs', 'Be mine'],
+    inside: ['Wishing you a lifetime\nof happiness together', 'Congratulations on\nyour special day', 'Happy anniversary,\nwith all our love', 'With all my love'] },
+  baby: { label: 'New baby', greeting: 'Welcome, little one', sub: 'congratulations', symbol: 'star', sample: 'summer', decor: ['star', 'heart', 'balloon', 'sparkle', 'flower'],
+    pal: { accent: '#4F7CA8', dark: '#4F6F94', light: '#FBF8F2', gold: '#F2C14E', word: '#DCE8F2', wordText: '#2F4A66' },
+    greetings: ['Welcome, little one', 'Hello, baby!', 'Congratulations', 'A new arrival', "It's a girl!", "It's a boy!"],
+    inside: ['Congratulations on your\nbeautiful new arrival', 'Welcome to the world,\nlittle one', 'Wishing you all joy\nwith your new baby'] },
+  congrats: { label: 'Congratulations', greeting: 'Congratulations', sub: 'well done!', symbol: 'star', sample: 'summer', decor: ['star', 'confetti', 'sparkle', 'balloon'],
+    pal: { accent: '#1B6F72', dark: '#1B4E52', light: '#F7F1E3', gold: '#F2C14E', word: '#1B6F72', wordText: '#F7F1E3' },
+    greetings: ['Congratulations', 'Well done!', 'Good luck', 'You did it!', 'Bravo!', 'Happy retirement'],
+    inside: ['Congratulations,\nyou deserve it', 'So proud of you!', 'Wishing you every success', 'Good luck in your new adventure'] },
+  sympathy: { label: 'Sympathy', greeting: 'With sympathy', sub: 'thinking of you', symbol: 'sprig', sample: 'summer', decor: ['sprig', 'flower', 'heart'],
+    pal: { accent: '#4A5560', dark: '#3D4A52', light: '#F4F1EA', gold: '#B9A57A', word: '#E9E6DF', wordText: '#3D4A52' },
+    greetings: ['With sympathy', 'With deepest sympathy', 'Thinking of you', 'In loving memory', 'With love and sympathy'],
+    inside: ['Thinking of you\nat this difficult time', 'With deepest sympathy', 'Sending love and strength', 'Holding you in our thoughts'] },
+  getwell: { label: 'Get well', greeting: 'Get well soon', sub: 'thinking of you', symbol: 'flower', sample: 'summer', decor: ['flower', 'heart', 'sparkle', 'sprig'],
+    pal: { accent: '#2E7D6B', dark: '#2E5E55', light: '#F7F4EC', gold: '#F2C14E', word: '#F2E3B3', wordText: '#2E5E55' },
+    greetings: ['Get well soon', 'Feel better soon', 'Thinking of you', 'Sending hugs'],
+    inside: ['Wishing you a speedy recovery', 'Get well soon,\nwith love', 'Thinking of you and\nsending healing wishes'] },
+  christmas: { label: 'Christmas', greeting: 'Merry Christmas', sub: 'and a happy New Year', symbol: 'holly', sample: 'winter', decor: ['holly', 'star', 'snowflake', 'bauble', 'tree', 'robin', 'sparkle'],
+    pal: { accent: '#8E1B24', dark: '#1F4A35', light: '#F7F1E3', gold: '#E6C86A', word: '#8E1B24', wordText: '#F7F1E3' },
+    greetings: ['Merry Christmas', "Season's Greetings", 'Peace & Joy', 'Happy Christmas', 'Noel', 'Wishing you a\nwonderful Christmas', 'Happy Holidays'],
+    inside: ['Wishing you a peaceful Christmas\nand a happy New Year', 'With love at Christmas', 'Warmest wishes for the festive season', 'Merry Christmas and a\nhappy, healthy New Year'] }
+};
+const occ = () => OCCASIONS[state.occasion] || OCCASIONS.any;
 
 // ---------- decorations: original drawings, in a box from -0.5 to 0.5 ----------
 const STICKERS = {
@@ -379,6 +423,10 @@ const STICKERS = {
     c.fillStyle = '#C9A227'; c.beginPath(); c.moveTo(0.36, -0.16); c.lineTo(0.46, -0.13); c.lineTo(0.36, -0.11); c.closePath(); c.fill();
     c.strokeStyle = '#3A2A1A'; c.lineWidth = 0.02; c.beginPath(); c.moveTo(0.0, 0.3); c.lineTo(-0.02, 0.44); c.moveTo(0.08, 0.3); c.lineTo(0.08, 0.44); c.stroke();
   } },
+  balloon: { label: 'Balloon', color: '#D9534F', draw(c, col) { c.strokeStyle = '#6B6B6B'; c.lineWidth = 0.015; c.beginPath(); c.moveTo(0, 0.2); c.quadraticCurveTo(0.08, 0.34, -0.02, 0.5); c.stroke(); c.beginPath(); c.ellipse(0, -0.1, 0.27, 0.33, 0, 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.beginPath(); c.moveTo(-0.04, 0.24); c.lineTo(0.04, 0.24); c.lineTo(0, 0.19); c.closePath(); c.fill(); c.beginPath(); c.ellipse(-0.1, -0.22, 0.05, 0.09, -0.5, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.45)'; c.fill(); } },
+  confetti: { label: 'Confetti', color: '#F2C14E', draw(c, col) { const bits = [[-0.38, -0.3, '#D9534F', 0.4], [-0.1, -0.42, col, 1.2], [0.25, -0.3, '#4F7CA8', 0.2], [0.4, 0.05, '#3E6B4E', 1.9], [0.1, 0.0, '#D9534F', 2.4], [-0.3, 0.12, col, 0.9], [-0.05, 0.35, '#4F7CA8', 1.5], [0.32, 0.38, col, 0.6], [-0.4, 0.4, '#3E6B4E', 2.1]]; bits.forEach(([x, y, f, r], i) => { c.save(); c.translate(x, y); c.rotate(r); c.fillStyle = f; if (i % 3 === 0) { c.beginPath(); c.arc(0, 0, 0.045, 0, Math.PI * 2); c.fill(); } else c.fillRect(-0.06, -0.025, 0.12, 0.05); c.restore(); }); } },
+  flower: { label: 'Flower', color: '#E58FA5', draw(c, col) { for (let i = 0; i < 5; i++) { c.save(); c.rotate(i * Math.PI * 2 / 5); c.beginPath(); c.ellipse(0, -0.24, 0.15, 0.24, 0, 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.restore(); } c.beginPath(); c.arc(0, 0, 0.12, 0, Math.PI * 2); c.fillStyle = '#F2C14E'; c.fill(); } },
+  sprig: { label: 'Leaves', color: '#5E7D5E', draw(c, col) { c.strokeStyle = col; c.lineWidth = 0.03; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0.48); c.quadraticCurveTo(0.05, 0, 0, -0.46); c.stroke(); c.fillStyle = col; [[-1, 0.3], [1, 0.16], [-1, 0.02], [1, -0.12], [-1, -0.26]].forEach(([d, y]) => { c.save(); c.translate(0.02, y); c.rotate(d * 0.9); c.beginPath(); c.ellipse(d * 0.12, 0, 0.13, 0.055, 0, 0, Math.PI * 2); c.fill(); c.restore(); }); c.beginPath(); c.ellipse(0, -0.48, 0.05, 0.1, 0, 0, Math.PI * 2); c.fill(); } },
   heart: { label: 'Heart', color: '#B3202A', draw(c, col) { c.beginPath(); c.moveTo(0, 0.42); c.bezierCurveTo(-0.6, 0.0, -0.32, -0.5, 0, -0.18); c.bezierCurveTo(0.32, -0.5, 0.6, 0.0, 0, 0.42); c.fillStyle = col; c.fill(); } }
 };
 
@@ -406,79 +454,106 @@ function makeSample() {
   return cv;
 }
 
+// The sample for other occasions: a bright day in the fells.
+function makeSampleSummer() {
+  const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 1600; const c = cv.getContext('2d');
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const sky = c.createLinearGradient(0, 0, 0, 1000); sky.addColorStop(0, '#6FA3CF'); sky.addColorStop(0.7, '#B8D4E8'); sky.addColorStop(1, '#EAF1E6');
+  c.fillStyle = sky; c.fillRect(0, 0, 1200, 1600);
+  const sun = c.createRadialGradient(880, 260, 10, 880, 260, 300); sun.addColorStop(0, 'rgba(255,248,220,.95)'); sun.addColorStop(0.25, 'rgba(255,240,200,.35)'); sun.addColorStop(1, 'rgba(255,240,200,0)');
+  c.fillStyle = sun; c.fillRect(500, 0, 700, 700); c.beginPath(); c.arc(880, 260, 62, 0, Math.PI * 2); c.fillStyle = '#FFF6DA'; c.fill();
+  for (let i = 0; i < 9; i++) { const x = rnd() * 1200, y = 120 + rnd() * 380; c.fillStyle = 'rgba(255,255,255,.75)'; for (let k = 0; k < 6; k++) { c.beginPath(); c.ellipse(x + k * 34 - 80, y + Math.sin(k) * 10, 60 + rnd() * 30, 24 + rnd() * 10, 0, 0, Math.PI * 2); c.fill(); } }
+  const hill = (y, col, amp, f) => { c.beginPath(); c.moveTo(0, 1600); c.lineTo(0, y); for (let x = 0; x <= 1200; x += 30) c.lineTo(x, y + Math.sin(x / f + amp) * 60 + Math.sin(x / 70) * 8); c.lineTo(1200, 1600); c.closePath(); c.fillStyle = col; c.fill(); };
+  hill(820, '#8FA7B5', 1, 260); hill(920, '#7E9B7A', 3, 200); hill(1040, '#9DB86F', 5, 240);
+  const tree = (x, y, r) => { c.fillStyle = '#5A4632'; c.fillRect(x - 8, y - 10, 16, 70); c.fillStyle = '#4E7A3E'; [[0, -40, 1], [-r * 0.5, -10, 0.8], [r * 0.5, -14, 0.8], [0, -80, 0.75]].forEach(([dx, dy, k]) => { c.beginPath(); c.arc(x + dx, y + dy, r * k, 0, Math.PI * 2); c.fill(); }); c.fillStyle = 'rgba(255,255,220,.18)'; c.beginPath(); c.arc(x + r * 0.3, y - 70, r * 0.5, 0, Math.PI * 2); c.fill(); };
+  [[180, 1080, 80], [330, 1110, 60], [980, 1090, 90]].forEach(t => tree(...t));
+  c.fillStyle = '#F1EBDD'; c.fillRect(520, 1020, 230, 130); c.fillStyle = '#6E6A66'; c.beginPath(); c.moveTo(500, 1030); c.lineTo(635, 940); c.lineTo(770, 1030); c.closePath(); c.fill();
+  c.fillStyle = '#3F5B73'; c.fillRect(560, 1060, 40, 40); c.fillRect(680, 1060, 40, 40); c.fillStyle = '#7A4E3A'; c.fillRect(620, 1080, 36, 70);
+  const field = c.createLinearGradient(0, 1150, 0, 1600); field.addColorStop(0, '#A9C66F'); field.addColorStop(1, '#7FA453'); hill(1160, field, 2, 300);
+  for (let i = 0; i < 420; i++) { const x = rnd() * 1200, y = 1200 + rnd() * 400; c.beginPath(); c.arc(x, y, 2 + rnd() * 5, 0, Math.PI * 2); c.fillStyle = ['#F2C14E', '#FFFFFF', '#E58FA5', '#D9534F', '#B9A0D8'][i % 5]; c.globalAlpha = 0.55 + rnd() * 0.45; c.fill(); }
+  c.globalAlpha = 1;
+  return cv;
+}
+
 // ---------- state ----------
-const images = { sample: makeSample() };
+const SAMPLES = { winter: null, summer: null };
+function sampleFor(kind) { if (!SAMPLES[kind]) SAMPLES[kind] = kind === 'winter' ? makeSample() : makeSampleSummer(); return SAMPLES[kind]; }
+const images = { sample: null };
 let uid = 0; const nid = () => 'i' + (++uid);
-const state = { page: 'front', tab: 'layout', view: 'edit', pv: 'standing', sel: null, layout: 'mount', pages: null, orient: 'portrait' };
+const state = { page: 'front', tab: 'layout', view: 'edit', pv: 'standing', sel: null, layout: 'mount', pages: null, orient: 'portrait', occasion: 'any' };
+images.sample = sampleFor('summer');
 
 function photoItem(o) { return Object.assign({ id: nid(), type: 'photo', src: 'sample', zoom: 1, offX: 0, offY: 0, shape: 'rect', border: null }, o); }
 function textItem(o) { return Object.assign({ id: nid(), type: 'text', font: 'fraunces', italic: false, size: 100, color: '#1B2740', align: 'center', w: 860, shadow: false }, o); }
 function stickerItem(o) { return Object.assign({ id: nid(), type: 'sticker', s: 120, rot: 0 }, o); }
 
+// Layouts take their words and colours from the chosen occasion.
+const greet = (g, fallback) => g.text || fallback || occ().greeting;
 const LAYOUTS = {
-  mount: { label: 'Gallery mount', make: (g) => ({ bg: '#F4EEE3', frame: null, items: [
+  mount: { label: 'Gallery mount', make: (g) => { const P = occ().pal; return { bg: '#F4EEE3', frame: null, items: [
     photoItem({ x: 500, y: 560, w: 740, h: 860, border: { color: '#2A2A2A', width: 3 } }),
-    textItem({ role: 'greeting', text: g.text || 'Merry Christmas', font: g.font || 'vibes', size: 132, color: '#8E1B24', x: 500, y: 1170 })
-  ] }) },
+    textItem({ role: 'greeting', text: greet(g), font: g.font || 'vibes', size: 132, color: P.accent, x: 500, y: 1170 })
+  ] }; } },
   full: { label: 'Full picture', make: (g) => ({ bg: '#111111', frame: null, items: [
     photoItem({ x: 500, y: 713, w: 1000, h: 1426 }),
-    textItem({ role: 'greeting', text: g.text || 'Merry Christmas', font: g.font || 'fraunces', italic: true, size: 112, color: '#F7F1E3', x: 500, y: 1210, shadow: true })
+    textItem({ role: 'greeting', text: greet(g), font: g.font || 'fraunces', italic: true, size: 112, color: '#F7F1E3', x: 500, y: 1210, shadow: true })
   ] }) },
-  window: { label: 'Arched window', make: (g) => ({ bg: '#1F4A35', frame: '#C9A227', items: [
-    photoItem({ x: 500, y: 620, w: 700, h: 860, shape: 'arch', border: { color: '#C9A227', width: 10 } }),
-    textItem({ role: 'greeting', text: g.text || "Season's Greetings", font: g.font || 'playfair', italic: true, size: 96, color: '#E6C86A', x: 500, y: 1215 }),
-    stickerItem({ key: 'sparkle', color: '#E6C86A', x: 170, y: 200, s: 70 }),
-    stickerItem({ key: 'sparkle', color: '#E6C86A', x: 840, y: 250, s: 50 })
-  ] }) },
-  bauble: { label: 'Bauble', make: (g) => ({ bg: '#1B2740', frame: null, items: [
-    photoItem({ x: 500, y: 640, w: 700, h: 700, shape: 'circle', border: { color: '#C9A227', width: 12 } }),
-    stickerItem({ key: 'star', color: '#C9A227', x: 500, y: 215, s: 110 }),
-    stickerItem({ key: 'snowflake', color: '#F7F1E3', x: 150, y: 1000, s: 90 }),
-    stickerItem({ key: 'snowflake', color: '#F7F1E3', x: 860, y: 330, s: 70 }),
-    textItem({ role: 'greeting', text: g.text || 'Merry Christmas', font: g.font || 'moc', size: 118, color: '#F7F1E3', x: 500, y: 1170 })
-  ] }) },
-  lettering: { label: 'Words only', make: (g) => ({ bg: '#8E1B24', frame: '#E6C86A', items: [
-    stickerItem({ key: 'holly', x: 500, y: 330, s: 260 }),
-    textItem({ role: 'greeting', text: g.text || 'Merry\nChristmas', font: g.font || 'fraunces', size: 190, color: '#F7F1E3', x: 500, y: 690, w: 860 }),
-    textItem({ text: 'and a happy New Year', font: 'josefin', size: 52, color: '#E6C86A', x: 500, y: 1000 })
-  ] }) }
+  window: { label: 'Arched window', make: (g) => { const P = occ().pal; return { bg: P.dark, frame: P.gold, items: [
+    photoItem({ x: 500, y: 620, w: 700, h: 860, shape: 'arch', border: { color: P.gold, width: 10 } }),
+    textItem({ role: 'greeting', text: greet(g), font: g.font || 'playfair', italic: true, size: 96, color: P.gold, x: 500, y: 1215 }),
+    stickerItem({ key: 'sparkle', color: P.gold, x: 170, y: 200, s: 70 }),
+    stickerItem({ key: 'sparkle', color: P.gold, x: 840, y: 250, s: 50 })
+  ] }; } },
+  bauble: { label: 'Circle', make: (g) => { const O = occ(), P = O.pal, d = O.decor; return { bg: P.dark, frame: null, items: [
+    photoItem({ x: 500, y: 640, w: 700, h: 700, shape: 'circle', border: { color: P.gold, width: 12 } }),
+    stickerItem({ key: 'star', color: P.gold, x: 500, y: 215, s: 110 }),
+    stickerItem({ key: d[state.occasion === 'christmas' ? 2 : 0], color: P.light, x: 150, y: 1000, s: 90 }),
+    stickerItem({ key: d[state.occasion === 'christmas' ? 2 : 0], color: P.light, x: 860, y: 330, s: 70 }),
+    textItem({ role: 'greeting', text: greet(g), font: g.font || (state.occasion === 'christmas' ? 'moc' : 'fraunces'), size: 118, color: P.light, x: 500, y: 1170 })
+  ] }; } },
+  lettering: { label: 'Words only', make: (g) => { const O = occ(), P = O.pal; return { bg: P.word, frame: P.gold, items: [
+    stickerItem({ key: O.symbol, x: 500, y: 330, s: 260, color: STICKERS[O.symbol].fixed ? undefined : (P.wordText === '#F7F1E3' || P.wordText.startsWith('#F') ? P.gold : P.accent) }),
+    textItem({ role: 'greeting', text: greet(g, O.greeting.replace(' ', '\n')), font: g.font || 'fraunces', size: 170, color: P.wordText, x: 500, y: 690, w: 860 }),
+    textItem({ text: O.sub, font: 'josefin', size: 52, color: P.wordText === '#F7F1E3' || P.wordText.startsWith('#F') ? P.gold : P.accent, x: 500, y: 1000 })
+  ] }; } }
 };
-
+// Landscape: 1426 wide, 1000 tall.
 const LAYOUTS_L = {
-  mount: { label: 'Gallery mount', make: (g) => ({ bg: '#F4EEE3', frame: null, items: [
+  mount: { label: 'Gallery mount', make: (g) => { const P = occ().pal; return { bg: '#F4EEE3', frame: null, items: [
     photoItem({ x: 713, y: 410, w: 1060, h: 600, border: { color: '#2A2A2A', width: 3 } }),
-    textItem({ role: 'greeting', text: g.text || 'Merry Christmas', font: g.font || 'vibes', size: 120, color: '#8E1B24', x: 713, y: 840, w: 1200 })
-  ] }) },
+    textItem({ role: 'greeting', text: greet(g), font: g.font || 'vibes', size: 120, color: P.accent, x: 713, y: 840, w: 1200 })
+  ] }; } },
   full: { label: 'Full picture', make: (g) => ({ bg: '#111111', frame: null, items: [
     photoItem({ x: 713, y: 500, w: 1426, h: 1000 }),
-    textItem({ role: 'greeting', text: g.text || 'Merry Christmas', font: g.font || 'fraunces', italic: true, size: 104, color: '#F7F1E3', x: 713, y: 840, w: 1200, shadow: true })
+    textItem({ role: 'greeting', text: greet(g), font: g.font || 'fraunces', italic: true, size: 104, color: '#F7F1E3', x: 713, y: 840, w: 1200, shadow: true })
   ] }) },
-  window: { label: 'Arched window', make: (g) => ({ bg: '#1F4A35', frame: '#C9A227', items: [
-    photoItem({ x: 450, y: 510, w: 520, h: 700, shape: 'arch', border: { color: '#C9A227', width: 10 } }),
-    textItem({ role: 'greeting', text: g.text || "Season's\nGreetings", font: g.font || 'playfair', italic: true, size: 96, color: '#E6C86A', x: 1010, y: 500, w: 620 }),
-    stickerItem({ key: 'sparkle', color: '#E6C86A', x: 1000, y: 220, s: 60 }),
-    stickerItem({ key: 'sparkle', color: '#E6C86A', x: 1250, y: 780, s: 46 })
-  ] }) },
-  bauble: { label: 'Bauble', make: (g) => ({ bg: '#1B2740', frame: null, items: [
-    photoItem({ x: 450, y: 540, w: 600, h: 600, shape: 'circle', border: { color: '#C9A227', width: 12 } }),
-    stickerItem({ key: 'star', color: '#C9A227', x: 450, y: 165, s: 90 }),
-    stickerItem({ key: 'snowflake', color: '#F7F1E3', x: 1260, y: 190, s: 80 }),
-    stickerItem({ key: 'snowflake', color: '#F7F1E3', x: 860, y: 850, s: 60 }),
-    textItem({ role: 'greeting', text: g.text || 'Merry\nChristmas', font: g.font || 'moc', size: 110, color: '#F7F1E3', x: 1040, y: 500, w: 620 })
-  ] }) },
-  lettering: { label: 'Words only', make: (g) => ({ bg: '#8E1B24', frame: '#E6C86A', items: [
-    stickerItem({ key: 'holly', x: 713, y: 220, s: 200 }),
-    textItem({ role: 'greeting', text: g.text || 'Merry Christmas', font: g.font || 'fraunces', size: 150, color: '#F7F1E3', x: 713, y: 520, w: 1200 }),
-    textItem({ text: 'and a happy New Year', font: 'josefin', size: 50, color: '#E6C86A', x: 713, y: 740 })
-  ] }) }
+  window: { label: 'Arched window', make: (g) => { const P = occ().pal; return { bg: P.dark, frame: P.gold, items: [
+    photoItem({ x: 450, y: 510, w: 520, h: 700, shape: 'arch', border: { color: P.gold, width: 10 } }),
+    textItem({ role: 'greeting', text: greet(g), font: g.font || 'playfair', italic: true, size: 96, color: P.gold, x: 1010, y: 500, w: 620 }),
+    stickerItem({ key: 'sparkle', color: P.gold, x: 1000, y: 220, s: 60 }),
+    stickerItem({ key: 'sparkle', color: P.gold, x: 1250, y: 780, s: 46 })
+  ] }; } },
+  bauble: { label: 'Circle', make: (g) => { const O = occ(), P = O.pal, d = O.decor; return { bg: P.dark, frame: null, items: [
+    photoItem({ x: 450, y: 540, w: 600, h: 600, shape: 'circle', border: { color: P.gold, width: 12 } }),
+    stickerItem({ key: 'star', color: P.gold, x: 450, y: 165, s: 90 }),
+    stickerItem({ key: d[state.occasion === 'christmas' ? 2 : 0], color: P.light, x: 1260, y: 190, s: 80 }),
+    stickerItem({ key: d[state.occasion === 'christmas' ? 2 : 0], color: P.light, x: 860, y: 850, s: 60 }),
+    textItem({ role: 'greeting', text: greet(g), font: g.font || (state.occasion === 'christmas' ? 'moc' : 'fraunces'), size: 110, color: P.light, x: 1040, y: 500, w: 620 })
+  ] }; } },
+  lettering: { label: 'Words only', make: (g) => { const O = occ(), P = O.pal; return { bg: P.word, frame: P.gold, items: [
+    stickerItem({ key: O.symbol, x: 713, y: 220, s: 200, color: STICKERS[O.symbol].fixed ? undefined : (P.wordText.startsWith('#F') ? P.gold : P.accent) }),
+    textItem({ role: 'greeting', text: greet(g), font: g.font || 'fraunces', size: 150, color: P.wordText, x: 713, y: 520, w: 1200 }),
+    textItem({ text: O.sub, font: 'josefin', size: 50, color: P.wordText.startsWith('#F') ? P.gold : P.accent, x: 713, y: 740 })
+  ] }; } }
 };
 const layouts = () => state.orient === 'landscape' ? LAYOUTS_L : LAYOUTS;
+function insideDecor(x, y, s) { const O = occ(); const st = STICKERS[O.symbol]; return stickerItem({ key: O.symbol, x, y, s, color: st.fixed ? undefined : O.pal.accent }); }
 function defaultPagesLandscape(insideText) {
   return {
     front: LAYOUTS_L.mount.make({}),
     inside: { bg: '#FFFFFF', frame: null, items: [
-      stickerItem({ key: 'holly', x: 713, y: 300, s: 130 }),
-      textItem({ role: 'inside', text: insideText || INSIDE_MESSAGES[0], font: 'fraunces', italic: true, size: 62, color: '#1B2740', x: 713, y: 520, w: 1100 })
+      insideDecor(713, 300, 130),
+      textItem({ role: 'inside', text: insideText || occ().inside[0], font: 'fraunces', italic: true, size: 62, color: '#1B2740', x: 713, y: 520, w: 1100 })
     ] },
     back: { bg: '#FFFFFF', frame: null, items: [
       stickerItem({ key: 'star', color: '#C9A227', x: 713, y: 760, s: 42, locked: true }),
@@ -487,27 +562,13 @@ function defaultPagesLandscape(insideText) {
     ] }
   };
 }
-// Turning the card round: the picture, the greeting and the inside message come with you;
-// the rest is laid out afresh for the new shape.
-function setOrientation(orient) {
-  if (orient === state.orient) return;
-  const front = state.pages.front, ph = front.items.find(i => i.type === 'photo'), g = front.items.find(i => i.role === 'greeting');
-  const ins = state.pages.inside.items.find(i => i.role === 'inside');
-  state.orient = orient; setGeometry(orient);
-  const fresh = orient === 'landscape' ? defaultPagesLandscape(ins && ins.text) : defaultPages();
-  if (orient !== 'landscape' && ins) { const ni = fresh.inside.items.find(i => i.role === 'inside'); if (ni) ni.text = ins.text; }
-  const key = layouts()[state.layout] ? state.layout : 'mount';
-  fresh.front = layouts()[key].make({ text: g && g.text, font: g && g.font });
-  const np = fresh.front.items.find(i => i.type === 'photo'); if (np && ph) np.src = ph.src;
-  state.pages = fresh; state.layout = key; state.sel = null;
-  fitStage(true); render(); renderPanel(); commit();
-}
-function defaultPages() {
+function defaultPages(insideText) {
+  if (state.orient === 'landscape') return defaultPagesLandscape(insideText);
   return {
     front: LAYOUTS.mount.make({}),
     inside: { bg: '#FFFFFF', frame: null, items: [
-      stickerItem({ key: 'holly', x: 500, y: 470, s: 150 }),
-      textItem({ role: 'inside', text: INSIDE_MESSAGES[0], font: 'fraunces', italic: true, size: 62, color: '#1B2740', x: 500, y: 680, w: 820 })
+      insideDecor(500, 470, 150),
+      textItem({ role: 'inside', text: insideText || occ().inside[0], font: 'fraunces', italic: true, size: 62, color: '#1B2740', x: 500, y: 680, w: 820 })
     ] },
     back: { bg: '#FFFFFF', frame: null, items: [
       stickerItem({ key: 'star', color: '#C9A227', x: 500, y: 1140, s: 46, locked: true }),
@@ -516,14 +577,36 @@ function defaultPages() {
     ] }
   };
 }
+// Rebuilding the card for a new shape or occasion. The picture always comes with you. For a new
+// shape the words do too; for a new occasion they change to suit it, unless you wrote your own.
+function rebuild(keepWords) {
+  const front = state.pages.front, ph = front.items.find(i => i.type === 'photo'), g = front.items.find(i => i.role === 'greeting');
+  const ins = state.pages.inside.items.find(i => i.role === 'inside');
+  const fresh = defaultPages(keepWords && ins ? ins.text : undefined);
+  const key = layouts()[state.layout] ? state.layout : 'mount';
+  fresh.front = layouts()[key].make(keepWords ? { text: g && g.text, font: g && g.font } : {});
+  const np = fresh.front.items.find(i => i.type === 'photo'); if (np && ph) np.src = ph.src;
+  state.pages = fresh; state.layout = key; state.sel = null;
+  fitStage(true); render(); renderPanel(); commit();
+}
+function setOrientation(orient) {
+  if (orient === state.orient) return;
+  state.orient = orient; setGeometry(orient); rebuild(true);
+}
+function setOccasion(key) {
+  if (!OCCASIONS[key] || key === state.occasion) return;
+  state.occasion = key;
+  images.sample = sampleFor(OCCASIONS[key].sample);
+  rebuild(false);
+}
 state.pages = defaultPages();
 
 // ---------- history ----------
 const hist = { past: [], future: [] };
-const snap = () => JSON.stringify({ pages: state.pages, layout: state.layout });
+const snap = () => JSON.stringify({ pages: state.pages, layout: state.layout, occasion: state.occasion, orient: state.orient });
 let lastSnap = snap();
 function commit() { const s = snap(); if (s === lastSnap) return; hist.past.push(lastSnap); if (hist.past.length > 60) hist.past.shift(); hist.future = []; lastSnap = s; updateHistBtns(); saveDraft(); }
-function restore(s) { const o = JSON.parse(s); state.pages = o.pages; state.layout = o.layout; lastSnap = s; state.sel = null; render(); renderPanel(); updateHistBtns(); saveDraft(); }
+function restore(s) { const o = JSON.parse(s); state.pages = o.pages; state.layout = o.layout; if (o.orient && o.orient !== state.orient) { state.orient = o.orient; setGeometry(o.orient); fitStage(true); } if (o.occasion && o.occasion !== state.occasion) { state.occasion = o.occasion; images.sample = sampleFor(occ().sample); } lastSnap = s; state.sel = null; render(); renderPanel(); updateHistBtns(); saveDraft(); }
 function undo() { if (!hist.past.length) return; hist.future.push(lastSnap); restore(hist.past.pop()); }
 function redo() { if (!hist.future.length) return; hist.past.push(lastSnap); restore(hist.future.pop()); }
 function updateHistBtns() { undoBtn.disabled = !hist.past.length; redoBtn.disabled = !hist.future.length; }
@@ -695,7 +778,7 @@ function renderPanel() {
   let h = '';
   if (state.tab === 'layout') {
     if (state.page !== 'front') h = `<h2>Layouts are for the front</h2><p>Switch to the front of the card to choose a layout. Here on the ${state.page}, use Text and Decorate.</p><button class="btn" id="goFront">Go to the front</button>`;
-    else h = `<h2>Shape</h2><div class="seg orient" role="group" aria-label="Card shape"><button data-orient="portrait" aria-pressed="${state.orient === 'portrait'}">Portrait</button><button data-orient="landscape" aria-pressed="${state.orient === 'landscape'}">Landscape</button></div><h2>Choose a layout</h2><p>Your picture and greeting move with you when you switch.</p><div class="layouts">${Object.entries(layouts()).map(([k, l]) => `<button class="layout" data-layout="${k}" aria-pressed="${state.layout === k}"><canvas width="${state.orient === 'landscape' ? 285 : 200}" height="${state.orient === 'landscape' ? 200 : 285}" data-thumb="${k}"></canvas><span>${l.label}</span></button>`).join('')}</div>`;
+    else h = `<h2>What's it for?</h2><div class="occ" role="group" aria-label="Occasion">${Object.entries(OCCASIONS).map(([k, o]) => `<button class="chip" data-occ="${k}" aria-pressed="${state.occasion === k}">${o.label}</button>`).join('')}</div><h2>Shape</h2><div class="seg orient" role="group" aria-label="Card shape"><button data-orient="portrait" aria-pressed="${state.orient === 'portrait'}">Portrait</button><button data-orient="landscape" aria-pressed="${state.orient === 'landscape'}">Landscape</button></div><h2>Choose a layout</h2><p>Your picture and greeting move with you when you switch.</p><div class="layouts">${Object.entries(layouts()).map(([k, l]) => `<button class="layout" data-layout="${k}" aria-pressed="${state.layout === k}"><canvas width="${state.orient === 'landscape' ? 285 : 200}" height="${state.orient === 'landscape' ? 200 : 285}" data-thumb="${k}"></canvas><span>${l.label}</span></button>`).join('')}</div>`;
   } else if (state.tab === 'photo') {
     const ph = state.pages.front.items.find(i => i.type === 'photo');
     if (state.page !== 'front' || !ph) h = `<h2>Picture</h2><p>${state.page !== 'front' ? 'Pictures go on the front of the card.' : 'This layout has no picture. Choose another layout to add one.'}</p>${state.page !== 'front' ? '<button class="btn" id="goFront">Go to the front</button>' : ''}`;
@@ -723,14 +806,14 @@ function renderPanel() {
       ${swatches('tcol', it.color, 'Colour')}
       <button class="btn danger" id="delBtn">Remove this text</button>`;
     } else {
-      const presets = state.page === 'inside' ? INSIDE_MESSAGES : GREETINGS;
+      const presets = state.page === 'inside' ? occ().inside : occ().greetings;
       h = `<h2>${state.page === 'inside' ? 'Your message inside' : 'Add words'}</h2>
       <p>Tap words on the card to edit them, or add a new line below.</p>
       <div class="group"><span class="label">${state.page === 'inside' ? 'Messages' : 'Greetings'}</span><div class="chips">${presets.map((g, i) => `<button class="chip" data-preset="${i}">${esc(g.replace('\n', ' '))}</button>`).join('')}</div></div>
       <button class="btn" id="addText">Add your own text</button>`;
     }
   } else if (state.tab === 'decorate') {
-    h = `<h2>Decorate</h2><p>Tap one to add it, then drag it into place.</p><div class="stickers">${Object.entries(STICKERS).map(([k, s]) => `<button class="stk" data-stk="${k}" aria-label="Add ${s.label}" title="${s.label}"><canvas width="96" height="96" data-sthumb="${k}"></canvas></button>`).join('')}</div>`;
+    h = `<h2>Decorate</h2><p>Tap one to add it, then drag it into place.</p><div class="stickers">${Object.entries(STICKERS).sort((a, b) => { const d = occ().decor, ia = d.indexOf(a[0]), ib = d.indexOf(b[0]); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }).map(([k, s]) => `<button class="stk" data-stk="${k}" aria-label="Add ${s.label}" title="${s.label}"><canvas width="96" height="96" data-sthumb="${k}"></canvas></button>`).join('')}</div>`;
     if (it && it.type === 'sticker') {
       h += `<h2 style="margin-top:6px;">Selected: ${STICKERS[it.key].label}</h2>
       ${slider('ssize', 'Size', 24, 900, Math.round(it.s), v => v)}
@@ -778,7 +861,7 @@ function bindPanel() {
     bindSwatches('tcol', c => it.color = c);
   }
   panel.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
-    const list = state.page === 'inside' ? INSIDE_MESSAGES : GREETINGS, text = list[+b.dataset.preset];
+    const list = state.page === 'inside' ? occ().inside : occ().greetings, text = list[+b.dataset.preset];
     const role = state.page === 'inside' ? 'inside' : 'greeting';
     let t = pg.items.find(i => i.role === role);
     if (t) t.text = text; else { t = textItem({ role, text, x: 500, y: state.page === 'inside' ? 680 : 1170, color: pg.bg === '#FFFFFF' || pg.bg === '#F4EEE3' ? '#1B2740' : '#F7F1E3', font: state.page === 'inside' ? 'fraunces' : 'vibes', size: state.page === 'inside' ? 62 : 120 }); pg.items.push(t); }
@@ -894,15 +977,15 @@ document.getElementById('sheetClose').onclick = () => { sheetWrap.hidden = true;
 sheetWrap.addEventListener('click', e => { if (e.target === sheetWrap) sheetWrap.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheetWrap.hidden) sheetWrap.hidden = true; });
 const orderBtn = document.getElementById('orderBtn');
-let cardInfo = { price: 17.95, packSize: 10, orderBy: '2026-12-12', open: true };
+let cardInfo = { price: 17.95, packSize: 10, christmasBy: null, open: true };
 const orderLabel = () => `Order ${cardInfo.packSize} cards for £${cardInfo.price.toFixed(2)}`;
 fetch('/api/cards/info').then(r => r.json()).then(info => {
   cardInfo = info;
-  const by = new Date(info.orderBy + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+  const by = info.christmasBy ? new Date(info.christmasBy + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : '';
   document.getElementById('sheetPrice').textContent = `£${info.price.toFixed(2)} including UK postage`;
-  document.getElementById('sheetOrderBy').textContent = info.open ? `${by} for Christmas` : `Closed on ${by}`;
+  if (info.christmasBy && state.occasion === 'christmas') document.getElementById('sheetOrderBy').textContent = `Order by ${by} for Christmas delivery`;
   orderBtn.textContent = orderLabel();
-  if (!info.open) { orderBtn.disabled = true; document.getElementById('sheetNote').textContent = 'Christmas card orders have closed for this year. Your design is saved in this browser.'; }
+  if (!info.open) { orderBtn.disabled = true; orderBtn.textContent = 'Card orders are paused'; document.getElementById('sheetNote').textContent = 'We\'re not taking card orders just now. Your design is saved in this browser, so you can order later.'; }
 }).catch(() => {});
 const toBase64 = (cv, q) => new Promise(r => cv.toBlob(b => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(b); }, 'image/jpeg', q));
 orderBtn.onclick = async () => {
@@ -944,7 +1027,7 @@ async function ask(q) {
   busy = true; tsend.disabled = true;
   const words = ['front', 'inside'].map(k => state.pages[k].items.filter(i => i.type === 'text').map(i => `${k}: "${i.text.replace(/\n/g, ' ')}" (${FONTS[i.font].label})`).join('; ')).filter(Boolean).join('; ');
   const pic = state.pages.front.items.some(i => i.src === 'user') ? 'their own upload' : state.pages.front.items.some(i => i.src === 'sample') ? 'the studio sample painting (not theirs)' : 'none';
-  const context = `Shape: ${state.orient}. Layout: ${layouts()[state.layout] ? layouts()[state.layout].label : 'custom'}. Words: ${words || 'none yet'}. Picture: ${pic}.`;
+  const context = `Occasion: ${occ().label}. Shape: ${state.orient}. Layout: ${layouts()[state.layout] ? layouts()[state.layout].label : 'custom'}. Words: ${words || 'none yet'}. Picture: ${pic}.`;
   turns.push({ role: 'user', content: q });
   const bubble = addMsg('t', 'Looking at your card…');
   try {
@@ -979,13 +1062,19 @@ function usePortfolioPiece(id) {
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pf]'); if (b) usePortfolioPiece(b.dataset.pf); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-orient]'); if (b) setOrientation(b.dataset.orient); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-occ]'); if (b) setOccasion(b.dataset.occ); });
 function loadPortfolio() {
   const wanted = new URLSearchParams(location.search).get('piece');
   fetch('/api/portfolio', { credentials: 'same-origin' }).then(r => {
     if (r.status === 401) { pf.status = 'anon'; return null; }
     return r.ok ? r.json() : null;
   }).then(data => {
-    if (data && data.pieces) { pf.pieces = data.pieces.filter(p => p.image); pf.status = 'ok'; }
+    if (data && data.pieces) {
+      pf.pieces = data.pieces.filter(p => p.image); pf.status = 'ok';
+      // Members came from the app: the back arrow returns there, to the piece or to My work.
+      const back = document.getElementById('backLink');
+      if (back) { back.href = wanted ? `/app/#/piece/${encodeURIComponent(wanted)}` : '/app/#/portfolio'; back.setAttribute('aria-label', 'Back to the app'); back.title = 'Back to the app'; }
+    }
     else if (pf.status === 'loading') pf.status = 'none';
     if (wanted && pf.pieces.some(p => String(p.id) === wanted)) usePortfolioPiece(wanted);
     else renderPanel();
@@ -1006,7 +1095,7 @@ function userImageDataUrl() {
 function saveDraft(now) {
   clearTimeout(draftTimer);
   const write = () => {
-    const draft = { pages: JSON.parse(JSON.stringify(state.pages)), layout: state.layout, orient: state.orient, userImage: userImageDataUrl() };
+    const draft = { pages: JSON.parse(JSON.stringify(state.pages)), layout: state.layout, orient: state.orient, occasion: state.occasion, userImage: userImageDataUrl() };
     try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }
     catch (e) { try { draft.userImage = null; localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e2) {} }
   };
@@ -1022,9 +1111,16 @@ function loadStart() {
   try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
   if (draft && draft.pages) {
     state.orient = draft.orient === 'landscape' ? 'landscape' : 'portrait'; setGeometry(state.orient);
+    // Drafts from before occasions existed were Christmas cards.
+    state.occasion = OCCASIONS[draft.occasion] ? draft.occasion : 'christmas'; images.sample = sampleFor(occ().sample);
     state.pages = draft.pages; state.layout = draft.layout || 'mount';
     ['front', 'inside', 'back'].forEach(k => state.pages[k].items.forEach(i => { const n = +String(i.id).slice(1); if (n > uid) uid = n; if (i.src === 'user' && !draft.userImage) i.src = 'sample'; }));
     if (draft.userImage) useUserImage(draft.userImage);
+  }
+  // ?occasion=birthday (or a hand-off from the Christmas side-shoot) starts a new card for it.
+  const askOcc = new URLSearchParams(location.search).get('occasion') || (handoff && handoff.image && !(draft && draft.pages) ? 'christmas' : null);
+  if (askOcc && OCCASIONS[askOcc] && !(draft && draft.pages && draft.occasion === askOcc)) {
+    state.occasion = askOcc; images.sample = sampleFor(occ().sample); state.layout = 'mount'; state.pages = defaultPages();
   }
   if (handoff && handoff.image) {
     useUserImage(handoff.image, () => {

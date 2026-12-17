@@ -1267,14 +1267,19 @@ async function callClaudeMessages(systemPrompt, messages, maxTokens, expectJSON 
 // account: Stripe collects the email and a UK delivery address. The design is held in
 // the database until payment arrives, then emailed to UAH with the address to fulfil.
 const CARD_PACK = { name: 'Pack of 10 cards of your own design, with envelopes', amount: 1795, packSize: 10 };
-// Last day to order for Christmas delivery. Change in Render (CARD_ORDER_CUTOFF=YYYY-MM-DD).
-const CARD_ORDER_CUTOFF = process.env.CARD_ORDER_CUTOFF || '2026-12-12';
+// Cards are for any occasion, so orders are always open. To pause them, set CARD_ORDERS_PAUSED=1
+// in Render. For a "order by … for Christmas delivery" note on Christmas cards, set
+// CARD_CHRISTMAS_BY=YYYY-MM-DD; it shows only until that date.
+const CARD_CHRISTMAS_BY = process.env.CARD_CHRISTMAS_BY || '';
 const CARD_NOTIFY_EMAIL = process.env.CARD_NOTIFY_EMAIL || process.env.REWARD_NOTIFY_EMAIL || 'david@ulverstonarthouse.co.uk';
 const MAX_PRINT_IMAGE_CHARS = 26 * 1024 * 1024; // base64 length; a studio print file is usually 4-8MB
 const MAX_PREVIEW_CHARS = 1.5 * 1024 * 1024;
 
 function cardOrdersOpen() {
-  return new Date() <= new Date(CARD_ORDER_CUTOFF + 'T23:59:59Z');
+  return !['1', 'true', 'yes'].includes(String(process.env.CARD_ORDERS_PAUSED || '').toLowerCase());
+}
+function christmasBy() {
+  return /^\d{4}-\d{2}-\d{2}$/.test(CARD_CHRISTMAS_BY) && new Date() <= new Date(CARD_CHRISTMAS_BY + 'T23:59:59Z') ? CARD_CHRISTMAS_BY : null;
 }
 
 app.post('/api/cards/checkout', async (req, res) => {
@@ -1285,7 +1290,7 @@ app.post('/api/cards/checkout', async (req, res) => {
     const fromStudio = req.body.source === 'studio';
     const slug = fromStudio ? 'card-studio' : req.body.theme;
     if (!fromStudio && !(SIDESHOOT_THEMES[slug] && SIDESHOOT_THEMES[slug].free)) return res.status(400).json({ error: 'Cards can only be ordered from the Card Studio.' });
-    if (!cardOrdersOpen()) return res.status(400).json({ error: 'Christmas card orders have now closed for this year.' });
+    if (!cardOrdersOpen()) return res.status(400).json({ error: 'We\'re not taking card orders just now. Please try again soon.' });
     if (!image || !['image/jpeg', 'image/png'].includes(mediaType)) return res.status(400).json({ error: 'Your design is missing. Please try again.' });
     if (image.length > MAX_PRINT_IMAGE_CHARS) return res.status(400).json({ error: 'That design is too large to send. Please use a smaller photo.' });
     if (preview && preview.length > MAX_PREVIEW_CHARS) return res.status(400).json({ error: 'Preview image too large.' });
@@ -1358,8 +1363,8 @@ async function fulfilCardOrder(session) {
       from: 'UAH Academy <academy@mail.ulverstonarthouse.co.uk>',
       to: [CARD_NOTIFY_EMAIL],
       reply_to: email || undefined,
-      subject: `Christmas card order #${orderId}: ${CARD_PACK.packSize} cards, paid`,
-      html: `<p>A customer has paid £${(CARD_PACK.amount / 100).toFixed(2)} for a pack of ${CARD_PACK.packSize} Christmas cards printed from their own design.</p>
+      subject: `Card order #${orderId}: ${CARD_PACK.packSize} cards, paid`,
+      html: `<p>A customer has paid £${(CARD_PACK.amount / 100).toFixed(2)} for a pack of ${CARD_PACK.packSize} cards printed from their own design.</p>
 <p><b>Order:</b> #${orderId}<br><b>Shape:</b> ${shape}<br><b>Customer email:</b> ${escapeHtml(email)}</p>
 <p><b>Send the cards to:</b><br>${addressHtml}</p>
 <p><b>To print it yourself:</b> open the app → Account → Card orders, and tap <b>Print it myself</b> for a double-sided PDF with crop marks.</p>
@@ -1380,7 +1385,7 @@ ${fromStudio
 
 // Prices and the order deadline, for the Card Studio page.
 app.get('/api/cards/info', (req, res) => {
-  res.json({ price: CARD_PACK.amount / 100, packSize: CARD_PACK.packSize, orderBy: CARD_ORDER_CUTOFF, open: cardOrdersOpen() });
+  res.json({ price: CARD_PACK.amount / 100, packSize: CARD_PACK.packSize, christmasBy: christmasBy(), open: cardOrdersOpen() });
 });
 
 // ---------- Card orders, for UAH: print them yourself, or send them to Prodigi ----------
@@ -1434,7 +1439,7 @@ app.post('/api/admin/card-orders/:id', async (req, res) => {
 // The Card Studio's tutor on standby. Free, so it has its own daily limit per connection.
 const studioTutorHits = new Map();
 const STUDIO_TUTOR_DAILY = 25;
-const STUDIO_TUTOR_PROMPT = `You are the friendly tutor at UAH Academy, run by Ulverston Art House, a gallery and framing studio in Ulverston, Cumbria. Someone is designing a Christmas card in the UAH Card Studio. The image attached to their latest message is the current front of their card exactly as it will print: an A5 portrait folded card, 148 × 210 mm. Their picture may be their own painting or drawing, or a photo.
+const STUDIO_TUTOR_PROMPT = `You are the friendly tutor at UAH Academy, run by Ulverston Art House, a gallery and framing studio in Ulverston, Cumbria. Someone is designing a card in the UAH Card Studio; the occasion is given in their message (Christmas, birthday, thank you and so on). The image attached to their latest message is the current front of their card exactly as it will print: an A5 folded card, portrait (148 × 210 mm) or landscape (210 × 148 mm) as their message says. Their picture may be their own painting or drawing, or a photo.
 Help with what they ask. That might be design (layout, how readable the greeting is at card size, colour, balance, spacing) or the artwork itself. Look closely at the actual image and refer to what you see. Be warm, specific and brief: two to four short sentences, with one clear suggestion they can try now. Where it helps, name the studio's tools: the Layout, Picture, Text, Decorate and Colour tabs, and the Inside and Back of the card. Never invent details you can't see. If they ask about something unrelated to their card or art, gently steer back. Plain text only, no headings or bullet points.`;
 
 app.post('/api/cards/tutor', async (req, res) => {
@@ -1562,7 +1567,7 @@ app.get('/api/sideshoot/access', async (req, res) => {
       freeTheme: access.freeTheme,
       freeThemeTitle: access.freeTheme && SIDESHOOT_THEMES[access.freeTheme] ? SIDESHOOT_THEMES[access.freeTheme].title : null,
       planFrom: PLANS.monthly.amount / 100,
-      cards: SIDESHOOT_THEMES[slug].free ? { price: CARD_PACK.amount / 100, packSize: CARD_PACK.packSize, orderBy: CARD_ORDER_CUTOFF, open: cardOrdersOpen() } : null
+      cards: SIDESHOOT_THEMES[slug].free ? { price: CARD_PACK.amount / 100, packSize: CARD_PACK.packSize, orderBy: christmasBy(), open: cardOrdersOpen() } : null
     });
   } catch (err) {
     console.error('sideshoot access error:', err);
@@ -2183,7 +2188,7 @@ const ACADEMY_FACTS = `
 - Members get a discount on framing their own artwork at Ulverston Art House, with no limit: 10% as a member (including free beta members), 15% after finishing one course, 20% after finishing two. They show the member code from the app's Account screen at the shop.
 - Completing the Beginner tier earns a free greetings card of the student's own work, posted by UAH.
 - Optional extras for finished work, all including UK postage: the work printed on a mug for £16, a pack of 10 greetings cards for £17.95, or a framed print for £47.95, framed at Ulverston Art House.
-- The UAH Card Studio (card-studio.html) lets anyone design their own Christmas card in the browser, with no account: choose a layout, add their own painting or a photo, greetings, decorations and an inside message, see a live preview, and ask the tutor for advice as they go. The finished card can be ordered as a pack of 10 A5 folded cards with envelopes for £17.95 including UK postage (UK delivery only). Orders for Christmas close on ${CARD_ORDER_CUTOFF}. There is also a free "Design a Christmas card" side-shoot for getting feedback on a painting before taking it into the studio; it doesn't use up the one free side-shoot.
+- The UAH Card Studio (card-studio.html) lets anyone design their own card for any occasion (birthday, thank you, wedding and love, new baby, congratulations, sympathy, get well, Christmas, or any occasion) in the browser, with no account, portrait or landscape: choose a layout, add their own painting or a photo, greetings, decorations and an inside message, see a live preview, and ask the tutor for advice as they go. The finished card can be ordered as a pack of 10 A5 folded cards with envelopes for £17.95 including UK postage (UK delivery only). Orders are open all year; UAH prints them in the Ulverston studio and posts them. There is also a free "Design a Christmas card" side-shoot for getting feedback on a painting before taking it into the studio; it doesn't use up the one free side-shoot.
 - Art materials: students can use whatever they have. Each course links to matching kits from UAH's partner Artway, and UAH may earn a small commission on kits bought through those links.
 - Students keep full copyright of everything they make. Showing work in the community gallery is optional.
 - The Academy leads toward a planned exhibition series called "The Shape of Things to Come", where Advanced students whose work stands out can be selected to show and sell work in a real venue (always their choice; it is not guaranteed to everyone who finishes). The venue isn't finalised yet; UAH is in conversation with venues in Lancaster, Carlisle and at Rheged.

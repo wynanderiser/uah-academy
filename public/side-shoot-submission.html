@@ -1164,11 +1164,11 @@ function renderMoreDetail(details){
   function setupCardOrders(cards){
     if (!cards) return;
     const box = document.getElementById('cardOrder');
-    const orderBy = new Date(cards.orderBy + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+    const orderBy = cards.orderBy ? new Date(cards.orderBy + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : '';
     window.onSideshootFeedback = () => {
       if (!latestPrint) return;
       if (!cards.open) {
-        box.innerHTML = '<div></div><div><h2>Card orders have closed</h2><p>Christmas card orders closed on ' + esc(orderBy) + '. Your design is still yours to keep, and the feedback still stands.</p></div>';
+        box.innerHTML = '<div></div><div><h2>Card orders are paused</h2><p>We\'re not taking card orders just now. Your design is still yours to keep, and the feedback still stands.</p></div>';
         box.style.display = 'grid';
         return;
       }
@@ -1177,7 +1177,7 @@ function renderMoreDetail(details){
         <div>
           <h2>Turn it into real cards</h2>
           <p>Take your painting into the Card Studio: choose a layout, add your greeting and a message inside, and see the finished card before you order. A pack of ${cards.packSize} costs <b>£${cards.price.toFixed(2)}</b> including UK postage.</p>
-          <p class="small">Order by ${esc(orderBy)} for Christmas. The photo you uploaded last is the one that goes into the studio.</p>
+          <p class="small">${orderBy ? `Order by ${esc(orderBy)} for Christmas delivery. ` : ''}The photo you uploaded last is the one that goes into the studio.</p>
           <button class="unlock-btn" id="orderCardsBtn">Open in the Card Studio</button>
         </div>`;
       box.style.display = 'grid';
