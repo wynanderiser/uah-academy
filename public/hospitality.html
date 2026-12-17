@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Art for hotels — Ulverston Art House</title>
+<meta name="description" content="Original art from emerging artists, chosen for your spaces by a working gallery in Ulverston, Cumbria. Be the hotel that discovered them.">
+<meta property="og:title" content="Discover the artists your guests will talk about — Ulverston Art House">
+<meta property="og:description" content="Original art from emerging artists, chosen for your hotel's spaces by a working gallery in Ulverston. A growing collection, a programme that follows each artist's rise, and Founding Hotel places.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://academy.ulverstonarthouse.co.uk/hospitality">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1B2740; --navy-deep:#141D30; --brass:#C9A227; --brass-light:#E0C169;
+    --cream:#EDE4D3; --paper:#F5EFE3; --oxblood:#6B2737; --ink:#14181F; --ink-soft:#4E473E; --line:#D9CFBC;
+    --serif:'Fraunces', Georgia, 'Times New Roman', serif; --sans:'Work Sans', 'Helvetica Neue', Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{transition:none!important;animation:none!important;} }
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;}
+  img{max-width:100%;display:block;}
+  a{color:inherit;}
+  :focus-visible{outline:2px solid var(--brass);outline-offset:3px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;text-wrap:balance;}
+  h2{font-size:clamp(30px,4vw,44px);line-height:1.12;letter-spacing:-0.01em;max-width:22ch;}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--oxblood);margin:0 0 14px;}
+  .dark .eyebrow,.navy .eyebrow{color:var(--brass-light);}
+  .lede{font-size:18px;max-width:60ch;margin:18px 0 0;color:var(--ink-soft);}
+  .dark .lede,.navy .lede{color:rgba(237,228,211,.8);}
+  .band{padding:96px 0;}
+  .dark{background:var(--navy-deep);color:var(--cream);background-image:radial-gradient(circle at 15% 10%, rgba(201,162,39,.07), transparent 45%),radial-gradient(circle at 85% 80%, rgba(201,162,39,.05), transparent 40%);}
+  .navy{background:var(--navy);color:var(--cream);}
+  .cream{background:var(--cream);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;font:600 16px var(--sans);border-radius:2px;text-decoration:none;cursor:pointer;border:1.5px solid transparent;}
+  .btn-brass{background:var(--brass);color:var(--ink);} .btn-brass:hover{background:var(--brass-light);}
+  .btn-line{border-color:rgba(237,228,211,.5);color:var(--cream);background:transparent;} .btn-line:hover{border-color:var(--cream);}
+  .btn-ink{background:var(--navy);color:var(--cream);} .btn-ink:hover{background:var(--navy-deep);}
+  .btn-outline{border-color:var(--navy);color:var(--navy);background:transparent;} .btn-outline:hover{background:rgba(27,39,64,.06);}
+  .btn[disabled]{opacity:.55;cursor:default;}
+
+  /* header */
+  .site-header{position:sticky;top:0;z-index:60;background:rgba(20,29,48,.96);border-bottom:1px solid rgba(201,162,39,.25);color:var(--cream);}
+  .site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:68px;}
+  .wordmark{font-family:var(--serif);font-size:20px;text-decoration:none;letter-spacing:.01em;}
+  .wordmark span{display:inline-block;margin-left:10px;padding-left:10px;border-left:1px solid rgba(201,162,39,.5);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-light);vertical-align:3px;}
+  .site-nav{display:flex;align-items:center;gap:26px;font-size:15px;}
+  .site-nav a{text-decoration:none;opacity:.85;} .site-nav a:hover{opacity:1;}
+  .site-nav .btn{min-height:40px;padding:0 18px;font-size:14px;opacity:1;}
+  @media (max-width:900px){ .site-nav a:not(.btn){display:none;} }
+
+  /* hero */
+  .hero{padding:88px 0 96px;}
+  .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center;}
+  .hero h1{font-size:clamp(40px,5.6vw,68px);line-height:1.04;letter-spacing:-.015em;}
+  .hero h1 em{font-style:italic;color:var(--brass-light);}
+  .hero .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px;}
+  .stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:42px;padding-top:24px;border-top:1px solid rgba(201,162,39,.25);}
+  .stat b{display:block;font-family:var(--serif);font-size:34px;font-weight:500;line-height:1;color:var(--cream);}
+  .stat span{font-size:14px;color:rgba(237,228,211,.7);}
+  .wall{position:relative;aspect-ratio:1/1;max-width:520px;justify-self:end;width:100%;}
+  .wall .frame{position:absolute;background:#0d1424;border:6px solid #2a1d12;box-shadow:0 0 0 1px rgba(201,162,39,.35),0 18px 40px rgba(0,0,0,.45);overflow:hidden;}
+  .wall .frame img{width:100%;height:100%;object-fit:cover;}
+  .wall .frame.empty{border-color:rgba(201,162,39,.25);border-style:dashed;border-width:1.5px;background:rgba(201,162,39,.04);box-shadow:none;}
+  .wall .f1{left:0;top:6%;width:46%;height:56%;} .wall .f2{left:52%;top:0;width:48%;height:36%;}
+  .wall .f3{left:52%;top:41%;width:30%;height:28%;} .wall .f4{left:10%;top:68%;width:36%;height:30%;} .wall .f5{left:52%;top:74%;width:40%;height:26%;}
+  .wall-cap{position:absolute;right:0;bottom:-34px;font-size:13px;color:rgba(237,228,211,.6);}
+  @media (max-width:900px){ .hero .wrap{grid-template-columns:1fr;gap:56px;} .wall{justify-self:start;max-width:440px;} }
+
+  /* why */
+  .why{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:56px;}
+  .why article{border-top:2px solid var(--brass);padding-top:22px;}
+  .why h3{font-size:24px;margin-bottom:10px;}
+  .why p{margin:0;color:var(--ink-soft);}
+  @media (max-width:860px){ .why{grid-template-columns:1fr;} }
+
+  /* programme */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:56px;border:1px solid rgba(201,162,39,.3);}
+  .tier{padding:34px 30px 36px;position:relative;}
+  .tier + .tier{border-left:1px solid rgba(201,162,39,.3);}
+  .tier .step{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-light);}
+  .tier h3{font-size:32px;margin:10px 0 12px;color:#fff;}
+  .tier p{margin:0;color:rgba(237,228,211,.8);}
+  .tier .for{margin-top:18px;padding-top:16px;border-top:1px solid rgba(237,228,211,.15);font-size:15px;color:var(--cream);}
+  .tier.first{background:rgba(201,162,39,.08);}
+  .tier .count{position:absolute;top:30px;right:28px;font-size:13px;color:rgba(237,228,211,.6);}
+  .rise{margin:28px 0 0;font-size:16px;color:rgba(237,228,211,.75);max-width:70ch;}
+  @media (max-width:860px){ .tiers{grid-template-columns:1fr;} .tier + .tier{border-left:0;border-top:1px solid rgba(201,162,39,.3);} }
+
+  /* collection */
+  .head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:36px 0 28px;}
+  .chip{font:500 14px var(--sans);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;}
+  .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--cream);}
+  .chip-sep{width:1px;background:var(--line);margin:0 6px;}
+  .grid{columns:4 240px;column-gap:22px;}
+  .work{break-inside:avoid;margin:0 0 22px;background:#fff;border:1px solid var(--line);cursor:pointer;text-align:left;padding:0;width:100%;font:inherit;color:inherit;display:block;transition:transform .2s, box-shadow .2s;}
+  .work:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(20,24,31,.12);}
+  .work .pic{position:relative;background:var(--cream);}
+  .work .pic img{width:100%;height:auto;}
+  .work .pic.noimg{aspect-ratio:4/3;background:linear-gradient(135deg,var(--cream),#e2d6bf);}
+  .badges{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;}
+  .badge{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;background:rgba(20,29,48,.88);color:var(--cream);}
+  .badge.new{background:var(--brass);color:var(--ink);}
+  .badge.placed{background:var(--oxblood);}
+  .work .info{padding:14px 16px 16px;}
+  .work .t{font-family:var(--serif);font-size:19px;line-height:1.25;display:block;}
+  .work .a{font-size:14px;color:var(--ink-soft);display:block;margin-top:3px;}
+  .tier-tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--oxblood);margin-top:8px;}
+  .sw{display:flex;gap:3px;margin-top:10px;} .sw span{width:16px;height:16px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);}
+  .on-list{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:var(--brass);color:var(--ink);display:none;align-items:center;justify-content:center;font-weight:700;}
+  .work.listed .on-list{display:flex;}
+  .growing{border:1.5px dashed var(--line);padding:48px 36px;text-align:center;background:rgba(255,255,255,.5);}
+  .growing h3{font-size:28px;margin-bottom:10px;}
+  .growing p{margin:0 auto;max-width:56ch;color:var(--ink-soft);}
+  .more-note{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px;padding:22px 26px;background:var(--navy);color:var(--cream);}
+  .more-note p{margin:0;max-width:62ch;}
+  .loading{color:var(--ink-soft);}
+
+  /* how */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:56px;counter-reset:s;}
+  .steps li{list-style:none;counter-increment:s;}
+  .steps li::before{content:counter(s);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--oxblood);color:var(--oxblood);font-family:var(--serif);font-size:20px;margin-bottom:18px;}
+  .steps h3{font-size:22px;margin-bottom:8px;}
+  .steps p{margin:0;color:var(--ink-soft);font-size:16px;}
+  .steps{padding:0;}
+  .terms{margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+  .terms div{background:#fff;border:1px solid var(--line);padding:26px 28px;}
+  .terms h3{font-size:21px;margin-bottom:6px;}
+  .terms p{margin:0;color:var(--ink-soft);font-size:16px;}
+  @media (max-width:900px){ .steps{grid-template-columns:1fr 1fr;} .terms{grid-template-columns:1fr;} }
+  @media (max-width:560px){ .steps{grid-template-columns:1fr;} }
+
+  /* founding */
+  .founding .wrap{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start;}
+  .places{display:inline-flex;align-items:baseline;gap:10px;margin-top:26px;padding:14px 20px;border:1px solid rgba(201,162,39,.45);}
+  .places b{font-family:var(--serif);font-size:40px;font-weight:500;color:var(--brass-light);line-height:1;}
+  .perks{list-style:none;margin:0;padding:0;}
+  .perks li{padding:20px 0;border-bottom:1px solid rgba(237,228,211,.15);}
+  .perks li:first-child{padding-top:0;}
+  .perks b{display:block;font-family:var(--serif);font-weight:500;font-size:22px;color:#fff;margin-bottom:4px;}
+  .perks span{color:rgba(237,228,211,.78);}
+  @media (max-width:860px){ .founding .wrap{grid-template-columns:1fr;gap:40px;} }
+
+  /* enquiry */
+  .enq .wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;}
+  form.card{background:#fff;border:1px solid var(--line);padding:34px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+  .field label,.legend{font-size:14px;font-weight:600;}
+  .field input,.field select,.field textarea{font:16px var(--sans);padding:11px 12px;border:1px solid var(--line);border-radius:2px;background:var(--paper);color:var(--ink);}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--brass);outline-offset:0;border-color:var(--brass);}
+  fieldset{border:0;padding:0;margin:0 0 16px;}
+  .spaces{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .spaces label{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--paper);}
+  .spaces input{accent-color:var(--navy);}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:6px 0 18px;}
+  .check input{margin-top:5px;accent-color:var(--navy);}
+  .picked{background:var(--paper);border:1px solid var(--line);padding:14px 16px;margin-bottom:18px;font-size:15px;}
+  .picked ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;}
+  .picked li{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);padding:4px 8px 4px 4px;font-size:13px;}
+  .picked li img{width:34px;height:34px;object-fit:cover;}
+  .picked button{border:0;background:none;cursor:pointer;color:var(--ink-soft);font-size:16px;line-height:1;padding:2px 4px;}
+  .msg{font-size:15px;margin:0 0 14px;min-height:1px;}
+  .msg.err{color:var(--oxblood);}
+  .thanks{padding:12px 0;}
+  .thanks h3{font-size:28px;margin-bottom:8px;}
+  .hp{position:absolute;left:-5000px;}
+  .contact p{margin:0 0 6px;color:var(--ink-soft);}
+  @media (max-width:900px){ .enq .wrap{grid-template-columns:1fr;gap:36px;} .row2{grid-template-columns:1fr;} }
+
+  /* artists strip and footer */
+  .artists{padding:56px 0;border-top:1px solid var(--line);}
+  .artists .wrap{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap;}
+  .artists h2{font-size:28px;max-width:none;}
+  .artists p{margin:6px 0 0;color:var(--ink-soft);}
+  footer{background:var(--navy-deep);color:rgba(237,228,211,.7);font-size:14px;padding:34px 0;}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+
+  /* shortlist bar */
+  .listbar{visibility:hidden;position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:70;display:flex;align-items:center;gap:16px;padding:10px 10px 10px 20px;background:var(--navy-deep);color:var(--cream);box-shadow:0 12px 30px rgba(0,0,0,.35);border:1px solid rgba(201,162,39,.4);transition:transform .3s;}
+  .listbar.show{transform:translate(-50%,0);visibility:visible;}
+  .listbar .btn{min-height:40px;padding:0 18px;font-size:14px;}
+
+  /* piece dialog */
+  dialog{border:0;padding:0;max-width:min(1040px,94vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.5);}
+  dialog::backdrop{background:rgba(10,14,24,.78);}
+  .dlg{display:grid;grid-template-columns:1.2fr 1fr;max-height:88vh;}
+  .dlg .big{background:#0d1424;display:flex;align-items:center;justify-content:center;padding:28px;min-height:320px;}
+  .dlg .big img{max-height:calc(88vh - 56px);width:auto;max-width:100%;object-fit:contain;box-shadow:0 10px 30px rgba(0,0,0,.4);}
+  .dlg .txt{padding:34px 32px;overflow:auto;}
+  .dlg h3{font-size:32px;line-height:1.1;}
+  .dlg .by{margin:6px 0 0;color:var(--ink-soft);}
+  .dlg dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:22px 0;font-size:15px;}
+  .dlg dt{color:var(--ink-soft);} .dlg dd{margin:0;}
+  .dlg .about{font-family:var(--serif);font-size:19px;line-height:1.5;margin:0 0 20px;}
+  .dlg .close{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(245,239,227,.92);cursor:pointer;font-size:22px;line-height:1;}
+  .dlg .actions{display:flex;gap:10px;flex-wrap:wrap;}
+  @media (max-width:760px){ .dlg{grid-template-columns:1fr;max-height:none;} dialog{max-height:92vh;overflow:auto;} .dlg .big img{max-height:50vh;} }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="https://ulverstonarthouse.co.uk/" aria-label="Ulverston Art House website">Ulverston Art House<span>Hospitality</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#collection">The collection</a>
+      <a href="#programme">The programme</a>
+      <a href="#how">How it works</a>
+      <a href="#founding">Founding hotels</a>
+      <a class="btn btn-brass" href="#enquire">Talk to us</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero dark" aria-labelledby="heroTitle">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Art for hotels, restaurants and businesses</p>
+      <h1 id="heroTitle">Discover the artists your guests <em>will talk about.</em></h1>
+      <p class="lede">Original art from emerging artists, chosen for your spaces by a working gallery in Ulverston. Every piece comes with its story, and every artist is on the way up. Be the first hotel to show them.</p>
+      <div class="actions">
+        <a class="btn btn-brass" href="#collection">See the collection</a>
+        <a class="btn btn-line" href="#enquire">Talk to us about your spaces</a>
+      </div>
+      <div class="stats" id="stats" aria-live="polite">
+        <div class="stat"><b data-stat="works">–</b><span>works in the collection</span></div>
+        <div class="stat"><b data-stat="artists">–</b><span>artists</span></div>
+        <div class="stat"><b data-stat="newThisMonth">–</b><span>added this month</span></div>
+      </div>
+    </div>
+    <div class="wall" id="wall" aria-hidden="true">
+      <div class="frame f1 empty"></div><div class="frame f2 empty"></div><div class="frame f3 empty"></div><div class="frame f4 empty"></div><div class="frame f5 empty"></div>
+      <span class="wall-cap" id="wallCap"></span>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="whyTitle">
+  <div class="wrap">
+    <p class="eyebrow">Why emerging artists</p>
+    <h2 id="whyTitle">Your walls can do more than fill a space.</h2>
+    <div class="why">
+      <article><h3>A story on every wall</h3><p>Each piece comes with the artist's own words about it: something your team can share and your guests remember. Art with a name and a story behind it, not a print from a catalogue.</p></article>
+      <article><h3>Discovery is a reputation</h3><p>Choose artists before everyone else does. As your artists are chosen by other hotels and their work sells, your early choice becomes part of their record, and of yours.</p></article>
+      <article><h3>Chosen for the room</h3><p>We match work to your spaces by colour, mood and light, then frame and hang it in our own studio. One gallery from the first conversation to the last picture hook.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band navy" id="programme" aria-labelledby="progTitle">
+  <div class="wrap">
+    <p class="eyebrow">The programme</p>
+    <h2 id="progTitle">Three stages of an artist's rise. Every one worth hanging.</h2>
+    <p class="lede">Every artist in the collection sits at one of three stages. They move up as hotels choose them, commission them and buy their work, and they never move down.</p>
+    <div class="tiers">
+      <article class="tier first"><span class="step">Stage one</span><span class="count" data-tier-count="first_walls"></span><h3>First Walls</h3>
+        <p>Artists whose work has never hung in a hotel. Choose one and yours is their first.</p>
+        <p class="for">For hotels that want to be first: your name becomes part of the artist's story from the start.</p></article>
+      <article class="tier"><span class="step">Stage two</span><span class="count" data-tier-count="new_light"></span><h3>New Light</h3>
+        <p>Artists another hotel or business has already chosen. Proven on hospitality walls, and still on the way up.</p>
+        <p class="for">For hotels that want rising names with a track record.</p></article>
+      <article class="tier"><span class="step">Stage three</span><span class="count" data-tier-count="landmark"></span><h3>Landmark</h3>
+        <p>Artists hotels seek out, with placements, commissions and sales behind them, confirmed by the gallery.</p>
+        <p class="for">For statement pieces and signature spaces.</p></article>
+    </div>
+    <p class="rise">Artists from our wider shop collection appear without a stage until they've worked with us on a placement.</p>
+  </div>
+</section>
+
+<section class="band" id="collection" aria-labelledby="colTitle">
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <p class="eyebrow">The collection so far</p>
+        <h2 id="colTitle">Growing every month.</h2>
+        <p class="lede">A preview of the work available to hotels and businesses. Tap a piece to read about it and add it to your shortlist. We'll talk prices and framing when we know your spaces.</p>
+      </div>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter the collection"></div>
+    <div id="collectionBody"><p class="loading">Loading the collection…</p></div>
+  </div>
+</section>
+
+<section class="band cream" id="how" aria-labelledby="howTitle">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2 id="howTitle">From your first call to the last picture hook.</h2>
+    <ol class="steps">
+      <li><h3>Tell us about your spaces</h3><p>Rooms, walls, light, colours and the feeling you want. Send photos, or we'll come and see.</p></li>
+      <li><h3>We curate a proposal</h3><p>A selection from the collection matched to each space, shown on your own walls so you can see it before you choose.</p></li>
+      <li><h3>Framed and hung</h3><p>Framing in our own studio in Ulverston, then delivered and hung. Prints are available when you need the same piece in many rooms.</p></li>
+      <li><h3>Stories for your guests</h3><p>A short card for each piece: who made it, and why. Ready for a room, a menu or your website.</p></li>
+    </ol>
+    <div class="terms">
+      <div><h3>Commissions</h3><p><span data-commissions>Several of our artists</span> take commissions. If a wall needs something made for it, we'll brief the right artist and stay with the commission until it's hung.</p></div>
+      <div><h3>Straightforward pricing</h3><p>Each original has one price, set by the artist, wherever it's sold. Framing, hanging and curation are quoted separately, so you can see what everything costs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark founding" id="founding" aria-labelledby="foundTitle">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Founding hotels</p>
+      <h2 id="foundTitle">Be one of the hotels the collection is built around.</h2>
+      <p class="lede">We're inviting a small number of hotels and restaurants to grow with the collection from the start. Founding Hotels get first sight of new artists before anyone else.</p>
+      <div class="places" id="places" hidden><b data-places>10</b><span>Founding Hotel places left</span></div>
+    </div>
+    <ul class="perks">
+      <li><b>First look at new work</b><span>New pieces come to you each month before they appear on this page.</span></li>
+      <li><b>First choice of commissions</b><span>When an artist opens up for a commission, Founding Hotels hear first.</span></li>
+      <li><b>Named with the artists you champion</b><span>With your permission, your hotel is credited on this page and in the stories of the artists you chose first.</span></li>
+      <li><a class="btn btn-brass" href="#enquire" data-founding-link>Ask about a Founding Hotel place</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band enq" id="enquire" aria-labelledby="enqTitle">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Talk to us</p>
+      <h2 id="enqTitle">Tell us about your spaces.</h2>
+      <p class="lede">We'll reply within two working days to arrange a call or a visit. No obligation, and no charge for the first conversation.</p>
+      <div class="contact" style="margin-top:32px">
+        <p><b>Ulverston Art House</b></p>
+        <p>2–4 Brogden Street, Ulverston, Cumbria LA12 7AH</p>
+        <p><a href="https://ulverstonarthouse.co.uk/">ulverstonarthouse.co.uk</a></p>
+      </div>
+    </div>
+    <form class="card" id="enqForm" novalidate>
+      <div id="formBody">
+        <div class="picked" id="picked" hidden></div>
+        <div class="row2">
+          <div class="field"><label for="fName">Your name</label><input id="fName" name="name" autocomplete="name" required maxlength="100"></div>
+          <div class="field"><label for="fBiz">Hotel or business</label><input id="fBiz" name="business" autocomplete="organization" required maxlength="140"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" autocomplete="email" required maxlength="160"></div>
+          <div class="field"><label for="fPhone">Phone <span style="font-weight:400">(optional)</span></label><input id="fPhone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="fLoc">Where you are</label><input id="fLoc" name="location" maxlength="120" placeholder="e.g. Windermere"></div>
+          <div class="field"><label for="fWhen">When</label><select id="fWhen" name="timing"><option value="">Not sure yet</option><option>As soon as possible</option><option>In the next 3 months</option><option>In 3 to 6 months</option><option>Later this year or next</option></select></div>
+        </div>
+        <fieldset><legend class="legend">Which spaces? <span style="font-weight:400">(optional)</span></legend>
+          <div class="spaces" id="spaces"></div></fieldset>
+        <div class="field"><label for="fMsg">Anything else <span style="font-weight:400">(optional)</span></label><textarea id="fMsg" name="message" rows="4" maxlength="2000" placeholder="Number of rooms, a refurbishment, a feeling you're after, a wall that needs something special…"></textarea></div>
+        <label class="check"><input type="checkbox" name="founding" id="fFounding"> <span>I'd like to talk about a Founding Hotel place</span></label>
+        <div class="hp" aria-hidden="true"><label for="fWeb">Website</label><input id="fWeb" name="website" tabindex="-1" autocomplete="off"></div>
+        <p class="msg" id="formMsg" role="alert"></p>
+        <button class="btn btn-ink" type="submit" id="sendBtn">Send</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="artists" aria-labelledby="artTitle">
+  <div class="wrap">
+    <div><h2 id="artTitle">Are you an artist?</h2><p>Members of UAH Academy can offer their work to this collection straight from the app.</p></div>
+    <a class="btn btn-outline" href="/uah-side-shoots-gallery.html">Find out about the app</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Ulverston Art House · 2–4 Brogden Street, Ulverston, Cumbria LA12 7AH</span><a href="https://ulverstonarthouse.co.uk/">ulverstonarthouse.co.uk</a></div></footer>
+
+<div class="listbar" id="listbar" role="region" aria-label="Your shortlist"><span id="listCount">Shortlist</span><a class="btn btn-brass" href="#enquire">Send with an enquiry</a></div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script>
+(function () {
+  'use strict';
+  var SPACES = ['lobby', 'reception', 'restaurant', 'bar', 'lounge', 'bedrooms', 'corridors', 'spa', 'meeting rooms', 'café', 'office'];
+  var state = { works: [], filter: null, list: [] };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var cap = function (s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+  var $ = function (id) { return document.getElementById(id); };
+  var safeUrl = function (u) { return /^(\/api\/hospitality\/image\/\d+\/(thumb|full)|https:\/\/[^\s"'<>]+)$/.test(u || '') ? u : ''; };
+
+  try { state.list = JSON.parse(localStorage.getItem('uah-hotel-shortlist') || '[]').filter(function (k) { return typeof k === 'string'; }).slice(0, 24); } catch (e) { state.list = []; }
+  function saveList() { try { localStorage.setItem('uah-hotel-shortlist', JSON.stringify(state.list)); } catch (e) {} }
+
+  $('spaces').innerHTML = SPACES.map(function (s) { return '<label><input type="checkbox" name="spaces" value="' + esc(s) + '"> ' + esc(cap(s)) + '</label>'; }).join('');
+  document.querySelectorAll('[data-founding-link]').forEach(function (a) { a.addEventListener('click', function () { $('fFounding').checked = true; }); });
+
+  function byKey(k) { for (var i = 0; i < state.works.length; i++) if (state.works[i].key === k) return state.works[i]; return null; }
+
+  function draw(data) {
+    var s = data.stats || {};
+    ['works', 'artists', 'newThisMonth'].forEach(function (k) { var el = document.querySelector('[data-stat="' + k + '"]'); if (el) el.textContent = s[k] || 0; });
+    if (s.commissionArtists) document.querySelector('[data-commissions]').textContent = s.commissionArtists === 1 ? 'One of our artists' : s.commissionArtists + ' of our artists';
+    var tierCount = {}; state.works.forEach(function (w) { if (w.tier) tierCount[w.tier] = (tierCount[w.tier] || 0) + 1; });
+    document.querySelectorAll('[data-tier-count]').forEach(function (el) { var n = tierCount[el.getAttribute('data-tier-count')]; el.textContent = n ? n + ' work' + (n === 1 ? '' : 's') : ''; });
+    if (data.founding && data.founding.places) { $('places').hidden = false; document.querySelector('[data-places]').textContent = data.founding.left; if (!data.founding.left) $('places').querySelector('span').textContent = 'Founding Hotel places left: ask to join the waiting list'; }
+    // the wall in the hero
+    var frames = document.querySelectorAll('#wall .frame'), pics = state.works.filter(function (w) { return safeUrl(w.image.thumb); }).slice(0, frames.length);
+    pics.forEach(function (w, i) { frames[i].classList.remove('empty'); frames[i].innerHTML = '<img src="' + esc(safeUrl(w.image.thumb)) + '" alt="" loading="lazy">'; frames[i].firstChild.onerror = function () { frames[i].innerHTML = ''; frames[i].classList.add('empty'); }; });
+    $('wallCap').textContent = pics.length ? 'From the collection' : 'The first walls are waiting';
+    drawFilters(data.filters || {});
+    drawGrid();
+    drawList();
+  }
+
+  function drawFilters(f) {
+    if (state.works.length < 4) { $('filters').innerHTML = ''; return; }
+    var chips = [['all', 'All']];
+    if (state.works.some(function (w) { return w.isNew; })) chips.push(['new', 'New this month']);
+    ['first_walls', 'new_light', 'landmark'].forEach(function (t) { if (state.works.some(function (w) { return w.tier === t; })) chips.push(['tier:' + t, { first_walls: 'First Walls', new_light: 'New Light', landmark: 'Landmark' }[t]]); });
+    if (state.works.some(function (w) { return w.commissions; })) chips.push(['commissions', 'Open to commissions']);
+    var html = chips.map(function (c) { return '<button class="chip" data-f="' + esc(c[0]) + '" aria-pressed="' + ((state.filter || 'all') === c[0]) + '">' + esc(c[1]) + '</button>'; }).join('');
+    if ((f.moods || []).length) html += '<span class="chip-sep" aria-hidden="true"></span>' + f.moods.slice(0, 6).map(function (m) { return '<button class="chip" data-f="mood:' + esc(m) + '" aria-pressed="' + (state.filter === 'mood:' + m) + '">' + esc(cap(m)) + '</button>'; }).join('');
+    if ((f.suits || []).length) html += '<span class="chip-sep" aria-hidden="true"></span>' + f.suits.slice(0, 6).map(function (m) { return '<button class="chip" data-f="suits:' + esc(m) + '" aria-pressed="' + (state.filter === 'suits:' + m) + '">For the ' + esc(m) + '</button>'; }).join('');
+    $('filters').innerHTML = html;
+  }
+  $('filters').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-f]'); if (!b) return;
+    state.filter = b.getAttribute('data-f') === 'all' ? null : b.getAttribute('data-f');
+    document.querySelectorAll('#filters .chip').forEach(function (c) { c.setAttribute('aria-pressed', String((state.filter || 'all') === c.getAttribute('data-f'))); });
+    drawGrid();
+  });
+
+  function shown() {
+    var f = state.filter; if (!f) return state.works;
+    return state.works.filter(function (w) {
+      if (f === 'new') return w.isNew;
+      if (f === 'commissions') return w.commissions;
+      if (f.indexOf('tier:') === 0) return w.tier === f.slice(5);
+      if (f.indexOf('mood:') === 0) return (w.moods || []).indexOf(f.slice(5)) > -1;
+      if (f.indexOf('suits:') === 0) return (w.suits || []).indexOf(f.slice(6)) > -1;
+      return true;
+    });
+  }
+
+  function card(w) {
+    var badges = (w.isNew ? '<span class="badge new">New</span>' : '') + (w.placed ? '<span class="badge placed">Now in a hotel</span>' : '');
+    var pal = w.colours && w.colours.palette && w.colours.palette.length ? '<span class="sw" aria-hidden="true">' + w.colours.palette.slice(0, 5).map(function (h) { return /^#[0-9a-f]{6}$/i.test(h) ? '<span style="background:' + h + '"></span>' : ''; }).join('') + '</span>' : '';
+    return '<button class="work' + (state.list.indexOf(w.key) > -1 ? ' listed' : '') + '" data-key="' + esc(w.key) + '" aria-label="' + esc(w.title + ' by ' + w.artist) + '">' +
+      '<span class="pic" style="display:block">' + (safeUrl(w.image.thumb) ? '<img src="' + esc(safeUrl(w.image.thumb)) + '" alt="" loading="lazy">' : '') +
+      '<span class="badges">' + badges + '</span><span class="on-list" title="On your shortlist">✓</span></span>' +
+      '<span class="info"><span class="t">' + esc(w.title) + '</span><span class="a">' + esc(w.artist) + (w.medium ? ' · ' + esc(cap(w.medium)) : '') + '</span>' +
+      (w.tierName ? '<span class="tier-tag">' + esc(w.tierName) + '</span>' : '') + pal + '</span></button>';
+  }
+
+  function drawGrid() {
+    var body = $('collectionBody'), list = shown();
+    if (!state.works.length) {
+      body.innerHTML = '<div class="growing"><h3>The first collection is being gathered now.</h3><p>Artists are offering their work for hotels and businesses, and we\'re choosing the first pieces. Founding Hotels see every new piece before it appears here.</p><p style="margin-top:22px"><a class="btn btn-ink" href="#founding">About Founding Hotels</a></p></div>';
+      return;
+    }
+    body.innerHTML = (list.length ? '<div class="grid">' + list.map(card).join('') + '</div>' : '<p class="loading">Nothing matches that just now. New work arrives every month.</p>') +
+      '<div class="more-note"><p><b>This is a preview.</b> New pieces join the collection every month, and Founding Hotels see them first. We also hold work that isn\'t shown here: tell us what you\'re looking for.</p><a class="btn btn-brass" href="#enquire">Tell us about your spaces</a></div>';
+  }
+  // a picture that fails to load leaves a soft placeholder, not a broken icon
+  $('collectionBody').addEventListener('error', function (e) { if (e.target.tagName === 'IMG') { var pic = e.target.parentNode; e.target.remove(); pic.classList.add('noimg'); } }, true);
+  $('collectionBody').addEventListener('click', function (e) { var b = e.target.closest('.work'); if (b) openPiece(b.getAttribute('data-key')); });
+
+  var dlg = $('dlg');
+  function openPiece(key) {
+    var w = byKey(key); if (!w) return;
+    var on = state.list.indexOf(w.key) > -1;
+    var rows = [];
+    if (w.tierName) rows.push(['Stage', w.tierName]);
+    if (w.medium) rows.push(['Medium', cap(w.medium)]);
+    if (w.size) rows.push(['Size', w.size.w + ' × ' + w.size.h + ' cm']);
+    if (w.offers && w.offers.length) rows.push(['Available as', w.offers.map(function (o) { return o === 'original' ? 'the original' : o === 'prints' ? 'prints, for several rooms' : o; }).join(', ')]);
+    if (w.moods && w.moods.length) rows.push(['Mood', w.moods.map(cap).join(', ')]);
+    if (w.suits && w.suits.length) rows.push(['Suits', w.suits.map(cap).join(', ')]);
+    if (w.commissions) rows.push(['Commissions', 'This artist takes commissions']);
+    if (w.placed) rows.push(['', 'The original now hangs in a hotel']);
+    $('dlgBody').innerHTML = '<button class="close" data-close aria-label="Close">×</button>' +
+      '<div class="big">' + (safeUrl(w.image.full) ? '<img src="' + esc(safeUrl(w.image.full)) + '" alt="' + esc(w.title + ' by ' + w.artist) + '">' : '') + '</div>' +
+      '<div class="txt"><h3 id="dlgTitle">' + esc(w.title) + '</h3><p class="by">' + esc(w.artist) + '</p>' +
+      '<dl>' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
+      (w.about ? '<p class="about">' + esc(w.about) + '</p>' : '') +
+      '<div class="actions"><button class="btn ' + (on ? 'btn-outline' : 'btn-ink') + '" data-toggle="' + esc(w.key) + '">' + (on ? 'Remove from shortlist' : 'Add to my shortlist') + '</button>' +
+      '<a class="btn btn-outline" href="#enquire" data-close-go>Ask about it</a></div></div>';
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+  function closeDlg() { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
+  dlg.addEventListener('click', function (e) {
+    if (e.target === dlg || e.target.closest('[data-close]')) return closeDlg();
+    var t = e.target.closest('[data-toggle]');
+    if (t) { toggle(t.getAttribute('data-toggle')); openPiece(t.getAttribute('data-toggle')); return; }
+    var g = e.target.closest('[data-close-go]');
+    if (g) { var k = g.closest('.txt').querySelector('[data-toggle]').getAttribute('data-toggle'); if (state.list.indexOf(k) < 0) toggle(k); closeDlg(); }
+  });
+
+  function toggle(k) {
+    var i = state.list.indexOf(k);
+    if (i > -1) state.list.splice(i, 1); else if (state.list.length < 24) state.list.push(k);
+    saveList(); drawList();
+    document.querySelectorAll('.work').forEach(function (b) { b.classList.toggle('listed', state.list.indexOf(b.getAttribute('data-key')) > -1); });
+  }
+  function drawList() {
+    state.list = state.list.filter(function (k) { return byKey(k); });
+    var n = state.list.length;
+    $('listbar').classList.toggle('show', n > 0);
+    $('listCount').textContent = 'Your shortlist: ' + n + ' piece' + (n === 1 ? '' : 's');
+    var p = $('picked');
+    if (!n) { p.hidden = true; p.innerHTML = ''; return; }
+    p.hidden = false;
+    p.innerHTML = '<b>Your shortlist</b> goes with your enquiry:<ul>' + state.list.map(function (k) { var w = byKey(k); return '<li>' + (safeUrl(w.image.thumb) ? '<img src="' + esc(safeUrl(w.image.thumb)) + '" alt="">' : '') + '<span>' + esc(w.title) + '</span><button type="button" data-unlist="' + esc(k) + '" aria-label="Remove ' + esc(w.title) + '">×</button></li>'; }).join('') + '</ul>';
+  }
+  $('picked').addEventListener('click', function (e) { var b = e.target.closest('[data-unlist]'); if (b) toggle(b.getAttribute('data-unlist')); });
+
+  $('enqForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, msg = $('formMsg'), btn = $('sendBtn');
+    msg.className = 'msg'; msg.textContent = '';
+    if (!f.name.value.trim() || !f.business.value.trim()) { msg.className = 'msg err'; msg.textContent = 'Please give your name and your hotel or business.'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) { msg.className = 'msg err'; msg.textContent = 'Please check your email address.'; f.email.focus(); return; }
+    var spaces = Array.prototype.slice.call(f.querySelectorAll('input[name=spaces]:checked')).map(function (c) { return c.value; }).join(', ');
+    btn.disabled = true; btn.textContent = 'Sending…';
+    fetch('/api/hospitality/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      name: f.name.value, business: f.business.value, email: f.email.value, phone: f.phone.value, location: f.location.value, timing: f.timing.value,
+      spaces: spaces, message: f.message.value, founding: f.founding.checked, shortlist: state.list, website: f.website.value }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }); })
+      .then(function () {
+        var n = state.list.length;
+        $('formBody').innerHTML = '<div class="thanks" tabindex="-1" id="thanks"><h3>Thank you.</h3><p>We\'ve sent a copy to ' + esc(f.email.value.trim()) + ' and we\'ll be in touch within two working days' + (n ? ', with your shortlist of ' + n + ' in mind' : '') + '.</p></div>';
+        $('thanks').focus();
+        state.list = []; saveList(); $('listbar').classList.remove('show');
+        document.querySelectorAll('.work.listed').forEach(function (b) { b.classList.remove('listed'); });
+      })
+      .catch(function (err) { msg.className = 'msg err'; msg.textContent = err.message; btn.disabled = false; btn.textContent = 'Send'; });
+  });
+
+  fetch('/api/hospitality/showcase').then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+    .then(function (d) { state.works = Array.isArray(d.works) ? d.works : []; draw(d); })
+    .catch(function () { $('collectionBody').innerHTML = '<p class="loading">The collection couldn\'t be loaded just now. Please try again shortly, or tell us what you\'re looking for below.</p>'; });
+})();
+</script>
+</body>
+</html>

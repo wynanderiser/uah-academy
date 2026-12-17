@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.19.0';
+const APP_VERSION = '1.20.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -399,6 +399,7 @@ const ROUTES = [
   [/^\/shop-requests$/, screenShopRequests],
   [/^\/card-orders$/, screenCardOrders],
   [/^\/catalogue-admin$/, screenCatalogueAdmin],
+  [/^\/hotel-admin$/, screenHotelAdmin],
   [/^\/expert$/, screenExpertPick],
   [/^\/expert\/(\d+)$/, (id, q, seq) => screenExpert(Number(id), q, seq)]
 ];
@@ -1587,7 +1588,7 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       <section class="list" aria-label="Your work and data">
         <a class="row" href="/api/account/export" download><span class="grow"><span class="title">Download all my work</span><span class="sub">Every picture and version, in one zip file</span></span>${icon('download', 'chev')}</a>
@@ -2276,7 +2277,8 @@ function catalogueSheet() {
       <span>Your original has one price everywhere: ${sale.original ? `<b>${money(sale.original)}</b>, ` : ''}the same as on the web shop.</span>
       <span>If it sells through the catalogue, UAH's commission is <b>${b.commission}%</b> of your price${b.commission === b.commissionRates.member ? ' (the members\' rate)' : ` (${b.commissionRates.member}% for Academy members)`}, so you'd receive ${sale.original ? `<b>${money(sale.original * (100 - b.commission) / 100)}</b>` : 'the rest'}. Framing, hanging and curation are charged to the client separately.</span>
       <span>Prints for hotels are priced by you, per print.</span>
-      <span>If the original sells in one place, it comes off the other.</span></div>
+      <span>If the original sells in one place, it comes off the other.</span>
+      <span>Once included, it can appear on UAH's <a href="/hospitality" target="_blank" rel="noopener">page for hotels</a> with your name and its description, never its price. Ask us and we'll keep it off that page.</span></div>
     <form class="section" data-form="cat-offer">
       <label class="check"><input type="checkbox" name="original"${(e.status ? e.original : !!sale.original) && !(sale.shop && sale.shop.status === 'sold') ? ' checked' : ''}${sale.original && !(sale.shop && sale.shop.status === 'sold') ? '' : ' disabled'}> The original${sale.shop && sale.shop.status === 'sold' ? ' (already sold)' : sale.original ? ` at ${money(sale.original)}` : ' (set a price first)'}</label>
       <label class="check"><input type="checkbox" name="prints"${e.prints ? ' checked' : ''}> Prints, for several rooms</label>
@@ -2363,6 +2365,7 @@ async function screenCatalogueAdmin(query, seq) {
   mount(`<div class="topbar">${backBtn('#/account', 'Back to your account')}<span class="crumb">Hospitality catalogue</span></div>
     <div class="body">
       <div class="lesson-hero"><h1>Hospitality catalogue</h1><p class="muted">Pieces artists have offered for hotels and businesses. Separate from the web shop: including a piece doesn't list or sell anything.</p></div>
+      <a class="row card" href="#/hotel-admin" style="margin-bottom:14px"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">What hotels see, works from the WordPress shop, and enquiries</span></span>${icon('chev', 'chev')}</a>
       ${ar.artists.some(a => a.eligibleForLandmark) ? `<div class="note">${ar.artists.filter(a => a.eligibleForLandmark).length} artist${ar.artists.filter(a => a.eligibleForLandmark).length === 1 ? ' is' : 's are'} ready for Landmark: see Artists below.</div>` : ''}
       <section class="section"><div class="section-head"><h2 style="font-size:17px">Offered (${offered.length})</h2></div>
         ${offered.length ? offered.map(card).join('') : '<p class="small muted">Nothing waiting.</p>'}</section>
@@ -2375,6 +2378,48 @@ async function screenCatalogueAdmin(query, seq) {
         <p class="small muted" style="margin:0">First Walls → New Light at the first placement, automatically. Landmark at ${ar.rules.landmark} points with at least one placement, when you confirm it. Placements and commissions 3 points; sales 1 point per £${ar.rules.salePounds}.</p>
         ${ar.artists.length ? ar.artists.map(artistCard).join('') : '<p class="small muted">No artists yet.</p>'}</section>
     </div>`, { nav: 'studio', title: 'Hospitality catalogue' });
+}
+
+// ---------- The page for hotels ----------
+async function screenHotelAdmin(query, seq) {
+  if (!loggedIn() || !state.me.isAdmin) return go('/account');
+  loading('studio');
+  const r = await api('/api/admin/hospitality');
+  if (seq !== renderSeq) return;
+  const sy = r.sync || {};
+  const open = r.enquiries.filter(q => !q.handled), done = r.enquiries.filter(q => q.handled);
+  const syncLine = !sy.configured ? 'Not connected yet. On Render, add WP_HOSPITALITY_USER and WP_HOSPITALITY_APP_PASSWORD (an Application Password from Users → Profile in WordPress).'
+    : sy.ok === false ? `Last try failed: ${sy.error}` : sy.at ? `Last checked ${fmtDate(sy.at)}: ${sy.count} approved work${sy.count === 1 ? '' : 's'}${sy.added ? `, ${sy.added} new` : ''}. Checks again every hour.` : 'Connected. The first check runs shortly after each restart.';
+  const enq = (q) => `<article class="card pad shop-req">
+      <div class="artist-top"><span class="grow"><b>${esc(q.business)}</b><span class="small muted">${esc(q.name)} · <a href="mailto:${esc(q.email)}">${esc(q.email)}</a>${q.phone ? ` · ${esc(q.phone)}` : ''} · ${fmtDate(q.at)}</span></span>
+        ${q.founding ? `<span class="tier-tag t-landmark">${q.foundingConfirmed ? 'Founding Hotel' : 'Asks about Founding'}</span>` : ''}</div>
+      <span class="small">${[q.location, q.spaces, q.timing].filter(Boolean).map(esc).join(' · ')}</span>
+      ${q.message ? `<p class="small" style="margin:0;white-space:pre-line">${esc(q.message)}</p>` : ''}
+      ${q.shortlist.length ? `<div class="hotel-picks">${q.shortlist.map(w => `<span title="${esc(w.title + ', ' + w.artist)}"><img src="${esc(w.thumb)}" alt="">${esc(w.title)}</span>`).join('')}</div>` : ''}
+      <div class="btn-row">${q.handled ? `<button class="btn outline small" data-act="enq-handled" data-id="${q.id}" data-v="0">Move back to open</button>` : `<button class="btn primary small" data-act="enq-handled" data-id="${q.id}" data-v="1">${icon('check')}Replied</button>`}
+        ${q.founding ? `<button class="btn outline small" data-act="enq-founding" data-id="${q.id}" data-v="${q.foundingConfirmed ? 0 : 1}">${q.foundingConfirmed ? 'Not a Founding Hotel after all' : 'Confirm Founding Hotel place'}</button>` : ''}</div>
+    </article>`;
+  const work = (w) => `<article class="card pad shop-req${w.hidden ? ' faded' : ''}">
+      <div class="shop-req-top"><img src="${esc(w.image.thumb)}" alt="" loading="lazy">
+        <div class="grow"><b>${esc(w.title)}</b><span class="small muted">${esc(w.artist)}${w.tierName ? ` · ${esc(w.tierName)}` : ''} · ${w.source === 'shop' ? 'from the WordPress shop' : 'from the app'}${w.isNew ? ' · new' : ''}${w.placed ? ' · placed' : ''}</span>
+          <span class="small">${w.hidden ? 'Hidden from the page' : w.featured ? 'Featured: shown first' : 'On the page'}</span></div></div>
+      <div class="btn-row"><button class="btn outline small" data-act="hotel-flag" data-key="${esc(w.key)}" data-f="featured" data-v="${w.featured ? 0 : 1}">${w.featured ? 'Stop featuring' : 'Feature'}</button>
+        <button class="btn outline small" data-act="hotel-flag" data-key="${esc(w.key)}" data-f="hidden" data-v="${w.hidden ? 0 : 1}">${w.hidden ? 'Show on the page' : 'Hide from the page'}</button></div>
+    </article>`;
+  mount(`<div class="topbar">${backBtn('#/catalogue-admin', 'Back to the catalogue')}<span class="crumb">Hotel page</span></div>
+    <div class="body">
+      <div class="lesson-hero"><h1>Hotel page and enquiries</h1><p class="muted">The public page shows everything in the catalogue, from the app and from the WordPress shop, without prices.</p>
+        <div class="btn-row"><a class="btn primary small" href="/hospitality" target="_blank" rel="noopener">${icon('share')}Open the page</a></div></div>
+      <section class="section"><div class="section-head"><h2 style="font-size:17px">Enquiries (${open.length} open)</h2></div>
+        ${open.length ? open.map(enq).join('') : '<p class="small muted">No open enquiries.</p>'}
+        ${done.length ? `<details><summary class="small">Replied (${done.length})</summary>${done.map(enq).join('')}</details>` : ''}</section>
+      <section class="section"><div class="section-head"><h2 style="font-size:17px">Works from the WordPress shop</h2></div>
+        <p class="small" style="margin:0">${esc(syncLine)}</p>
+        ${sy.configured ? `<div class="btn-row"><button class="btn outline small" data-act="hotel-sync">Check WordPress now</button></div>` : ''}
+        <p class="small muted" style="margin:0">Tick "Approved for hospitality clients" on a product in WordPress and it joins the collection here; untick it and it leaves. Prices and trade prices are never copied.</p></section>
+      <section class="section"><div class="section-head"><h2 style="font-size:17px">On the page (${r.works.filter(w => !w.hidden).length})</h2></div>
+        ${r.works.length ? r.works.map(work).join('') : '<p class="small muted">Nothing yet. Include pieces in the catalogue, or approve works in WordPress, and they appear here.</p>'}</section>
+    </div>`, { nav: 'studio', title: 'Hotel page' });
 }
 
 // ---------- The UAH shop ----------
@@ -2699,6 +2744,10 @@ const ACTIONS = {
   'cat-withdraw': (el) => catalogueWithdraw(el),
   'cat-include': (el) => { el.disabled = true; api('/api/admin/catalogue/' + el.dataset.id, { body: { include: true } }).then(() => { toast('Included.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'cat-sold': (el) => soldSheet(el.dataset.id),
+  'hotel-sync': (el) => { el.disabled = true; el.textContent = 'Checking…'; api('/api/admin/hospitality/sync', { body: {}, timeout: 120000 }).then(r => { toast(r.sync.ok ? `${r.sync.count} approved work${r.sync.count === 1 ? '' : 's'} in WordPress.` : (r.sync.error || 'Could not check.')); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
+  'hotel-flag': (el) => { el.disabled = true; api('/api/admin/hospitality/showcase', { body: { key: el.dataset.key, [el.dataset.f]: el.dataset.v === '1' } }).then(() => render()).catch(e => { toast(e.message); el.disabled = false; }); },
+  'enq-handled': (el) => { el.disabled = true; api('/api/admin/hospitality/enquiry/' + el.dataset.id, { body: { handled: el.dataset.v === '1' } }).then(() => render()).catch(e => { toast(e.message); el.disabled = false; }); },
+  'enq-founding': (el) => { el.disabled = true; api('/api/admin/hospitality/enquiry/' + el.dataset.id, { body: { foundingConfirmed: el.dataset.v === '1' } }).then(() => { toast(el.dataset.v === '1' ? 'Founding Hotel confirmed. The page shows one place fewer.' : 'Undone.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   tiers: () => tiersSheet(),
   'ev-add': (el) => eventSheet(el.dataset.id),
   'ev-del': (el) => { if (!confirmTwice(el, 'Tap again to remove')) return; api('/api/admin/artists/event/' + el.dataset.id + '/delete', { body: {} }).then(() => { toast('Removed.'); render(); }).catch(e => toast(e.message)); },
