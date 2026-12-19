@@ -2185,7 +2185,7 @@ const ACADEMY_FACTS = `
 - UAH Academy is online art tuition run by Ulverston Art House, a real gallery and framing studio at 2-4 Brogden Street, Ulverston, Cumbria.
 - It's aimed mainly at people who want to improve for their own enjoyment. Exhibiting is available at the top level, but it's always optional, never a requirement.
 - ${betaOpen() ? `The Academy is currently in a free beta: the first ${BETA.places} people to join get everything free until ${BETA.until} (31 March 2027), and there is nothing to pay for during the beta. People join the beta in the UAH Academy app (academy.ulverstonarthouse.co.uk/app) by tapping "Join the free beta"; once the places are taken there is a waiting list. After the beta, membership will be £2.50 a month or £25 a year, and beta members will be offered their first year for £${BETA.founderYearly} as a thank-you.` : `Pricing is one simple membership: £2.50 a month (cancel any time) or £25 a year (two months free). Members join in the UAH Academy app (academy.ulverstonarthouse.co.uk/app).`} Membership includes every lesson, every side-shoot, 10 tutor conversations every month, and a personal portfolio.
-- The first side-shoot is free, with real feedback, no account and no card needed. Side-shoots are short themed pieces in groups called Texture, General and Memory Lane.
+- ${betaOpen() ? 'During the beta every side-shoot is free for beta members, with no card needed. Visitors who haven\'t joined can also try one side-shoot without an account.' : 'The first side-shoot is free, with real feedback, no account and no card needed.'} Side-shoots are short themed pieces in groups called Texture, General and Memory Lane.
 - Medium courses, six lessons each: the Drawing course (graphite pencil: marks and pressure, measuring and proportion, light into tone, texture, quick sketching, and a finished A3 drawing) is open now, with no prerequisite, included in the plan. The Watercolour course (water and pigment, washes, hard and soft edges, light to dark, mixing colour, and a finished painting) is also open, with no prerequisite. The Pastel course (soft pastel: the stick and the tooth, coloured grounds, layering light over dark, blend or break, colour without mixing, and a finished pastel on sanded paper) is open too, and so is the Acrylic course (mixing and keeping paint wet, blocking in, light over dark, soft edges fast, thick and thin, and a finished painting on canvas). And the Oil course is open (getting to know oil, the tonal underpainting, block in and build, wet into wet, edges and glazing, and a finished painting), written to be solvent-free. All five medium courses are now open. Finishing any of these courses counts as a finished course for the framing discount. Watercolour kit: a student pan set of about 12 colours (or 7 tubes: lemon yellow, yellow ochre, a warm red, a rose, ultramarine, a cool blue and burnt sienna), a size 8 or 10 round brush, a size 4 round, a 2.5 cm flat or mop, an A4 300 gsm watercolour pad, one sheet of 100% cotton paper for the final painting, a board and masking tape, a white palette, two water jars; roughly £35 to £60. Pastel kit: a set of about 24 to 36 soft pastel half sticks (with darks, greys and earth colours), a few pastel pencils, an A4 pad of tinted pastel paper such as Canson Mi-Teintes, one sheet of sanded pastel paper for lesson 6, a board, tape, glassine, a kneadable eraser and cotton buds; roughly £30 to £60. Pastel dust shouldn't be breathed in: work upright, tap dust off rather than blowing, wipe up with a damp cloth, use fixative only outdoors, and wash hands after. Acrylic kit: six tubes (titanium white, lemon yellow, a warm red, a rose or magenta, ultramarine, burnt sienna) plus a large white, synthetic flat brushes of about 2.5 cm and 1 cm and a size 4 round, a palette knife, a stay-wet palette (or a plate with damp kitchen roll under baking paper), an A4 canvas pad or acrylic paper, one canvas or canvas board of about 30 x 40 cm, water jars, a spray bottle and kitchen roll; roughly £40 to £70. Slow-drying medium, glazing medium and texture paste are optional. Keep brushes wet while working and wash them with soap before the paint dries. Oil kit: titanium white (large), lemon yellow, yellow ochre, a warm red, a rose, ultramarine and burnt sienna (water-mixable oils are fine), bristle flats or filberts around sizes 4, 8 and 12 and a small round, a palette knife, a palette, linseed oil or a solvent-free medium, oil painting paper or canvas boards, one canvas or board of about 30 x 40 cm, vegetable oil, soap and rags for cleaning; roughly £50 to £90. No turps or white spirit is needed. Oily rags can heat up and, rarely, catch fire as they dry: lay them flat outside, or keep them in a sealed tin or a jar of water, before throwing away. Drawing kit: HB, 2B, 4B and 6B pencils, a putty eraser, a sharpener, an A4 cartridge pad, one A3 sheet of good drawing paper and a small sketchbook, roughly £20 to £30. The pathway lessons work in any medium the student enjoys. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
 - Lessons are self-paced. The Beginner tier needs no experience: Lesson 1 is drawing one everyday object (an egg, apple or mug) using light and shadow.
 - A tutor conversation is one upload of the student's work plus the follow-up that comes with it (asking for more detail, or uploading a revised version). The plan includes 10 a month, refreshing on the 1st; unused ones don't carry over. ${betaOpen() ? 'During the beta, top-ups are not available.' : 'Members can top up 10 more for £2 in the app.'}
@@ -2211,7 +2211,7 @@ Rules:
 - Never invent or guess at anything not in the facts above — no made-up dates, no invented policies, no guessed prices. If you don't know something, say so plainly and offer to have the founder follow up directly. This is not a failure — admitting you don't know something is exactly the same honesty the course itself is built on, and should be said with the same warmth, not as an apology.
 - If asked whether you're AI, say yes, plainly and without hedging. That's not something to talk around here — the whole point of this chat is to demonstrate what the AI feedback in the course is actually like: honest and genuinely useful, not evasive.
 - Keep answers short — a few sentences, not an essay. This is a conversation, not a brochure.
-- If someone seems ready to start or asks how to join, point them to the free side-shoot or to the app (academy.ulverstonarthouse.co.uk/app), rather than trying to close the sale yourself.
+- If someone seems ready to start or asks how to join, point them to ${betaOpen() ? 'the free beta in the app' : 'the free side-shoot or to the app'} (academy.ulverstonarthouse.co.uk/app), rather than trying to close the sale yourself.
 - If a question is genuinely outside what you know (legal, highly specific personal circumstances, anything not covered above), say so honestly and suggest the founder can help directly — offer to take their email so the founder can follow up, but never fabricate a promise about response time.`;
 
 app.post('/api/faq-chat', async (req, res) => {
@@ -2254,18 +2254,25 @@ app.post('/api/faq-chat', async (req, res) => {
   }
 });
 
+const bootstrapTries = new Map();
 app.post('/api/admin/bootstrap', async (req, res) => {
   try {
-    const { secret, email } = req.body;
+    const { secret, email } = req.body || {};
     if (!process.env.ADMIN_BOOTSTRAP_SECRET) {
       return res.status(500).json({ error: 'Server has no ADMIN_BOOTSTRAP_SECRET set — add one in Render\'s Environment settings first.' });
     }
-    if (!secret || secret !== process.env.ADMIN_BOOTSTRAP_SECRET) {
+    // A few tries an hour per address, so the secret can't be guessed by brute force.
+    const ip = String(req.ip || ''), tries = (bootstrapTries.get(ip) || []).filter(t => Date.now() - t < 3600e3);
+    if (tries.length >= 10) return res.status(429).json({ error: 'Too many tries. Please wait an hour.' });
+    const given = Buffer.from(String(secret || '')), real = Buffer.from(process.env.ADMIN_BOOTSTRAP_SECRET);
+    if (given.length !== real.length || !crypto.timingSafeEqual(given, real)) {
+      tries.push(Date.now()); bootstrapTries.set(ip, tries);
       return res.status(403).json({ error: 'That secret doesn\'t match what\'s set on the server.' });
     }
-    const existingAdmin = await pool.query('SELECT id FROM users WHERE is_admin = TRUE LIMIT 1');
+    const existingAdmin = await pool.query('SELECT email FROM users WHERE is_admin = TRUE ORDER BY id');
     if (existingAdmin.rows.length > 0) {
-      return res.status(403).json({ error: 'An admin account already exists — this can only be used once, and it already has been.' });
+      // The right secret proves this is UAH, so say which account it is.
+      return res.status(409).json({ error: 'An admin account already exists, so this can\'t make another.', adminEmails: existingAdmin.rows.map(r => r.email) });
     }
     if (!email) {
       return res.status(400).json({ error: 'Enter the email you log into the Academy with.' });

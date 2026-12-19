@@ -104,6 +104,7 @@
 
   <button id="submitBtn">Make this account admin</button>
   <div class="result" id="result"></div>
+  <p class="lede" style="margin-top:22px;font-size:14px">Forgotten which email is the admin? Enter the admin secret (it's in Render → Environment, as ADMIN_BOOTSTRAP_SECRET) and press the button: you can leave the email box empty.</p>
 </div>
 
 <script>
@@ -113,9 +114,9 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
   const resultEl = document.getElementById('result');
   const btn = document.getElementById('submitBtn');
 
-  if (!email || !secret) {
+  if (!secret) {
     resultEl.className = 'result error';
-    resultEl.textContent = 'Fill in both fields first.';
+    resultEl.textContent = 'Enter the admin secret first.';
     return;
   }
 
@@ -129,6 +130,12 @@ document.getElementById('submitBtn').addEventListener('click', async () => {
       body: JSON.stringify({ email, secret })
     });
     const data = await response.json();
+    if (data.adminEmails) {
+      resultEl.className = 'result success';
+      resultEl.textContent = `The admin account is ${data.adminEmails.join(' and ')}. Log in to the app with that email to see the admin options.`;
+      btn.disabled = false; btn.textContent = 'Make this account admin';
+      return;
+    }
     if (!response.ok) throw new Error(data.error || 'Something went wrong.');
 
     resultEl.className = 'result success';
