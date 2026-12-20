@@ -2536,6 +2536,7 @@ async function screenHotelAdmin(query, seq) {
         ${q.founding ? `<span class="tier-tag t-landmark">${q.foundingConfirmed ? 'Founding Hotel' : 'Asks about Founding'}</span>` : ''}</div>
       <span class="small">${[q.location, q.spaces, q.timing].filter(Boolean).map(esc).join(' · ')}</span>
       ${q.message ? `<p class="small" style="margin:0;white-space:pre-line">${esc(q.message)}</p>` : ''}
+      ${q.concept && q.concept.text ? `<p class="small" style="margin:0"><b>Curator's concept${q.concept.title ? `: ${esc(q.concept.title)}` : ''}.</b> ${esc(q.concept.text)} <span class="muted">(${plural(q.concept.messages, 'message')} in the consultation; the full conversation is in the enquiry email)</span></p>` : ''}
       ${q.route ? `<p class="small" style="margin:0"><b>${q.route === 'full' ? 'Wants us to do it all.' : 'Wants to curate and hang it themselves.'}</b></p>` : ''}
       ${q.brief && q.brief.length ? `<p class="small" style="margin:0"><b>Proposal from the curation tool:</b> ${q.brief.map(sp => `${esc(sp.name || 'A space')}${sp.format === 'prints' ? ` (prints ×${sp.copies})` : ''}: ${sp.picks.length ? sp.picks.map(esc).join(', ') : 'no pieces chosen'}`).join('; ')}</p>` : ''}
       ${q.shortlist.length ? `<div class="hotel-picks">${q.shortlist.map(w => `<span title="${esc(w.title + ', ' + w.artist)}"><img src="${esc(w.thumb)}" alt="">${esc(w.title)}</span>`).join('')}</div>` : ''}
