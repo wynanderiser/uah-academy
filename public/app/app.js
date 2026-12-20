@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.23.0';
+const APP_VERSION = '1.23.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2478,6 +2478,7 @@ async function screenHotelAdmin(query, seq) {
         ${q.founding ? `<span class="tier-tag t-landmark">${q.foundingConfirmed ? 'Founding Hotel' : 'Asks about Founding'}</span>` : ''}</div>
       <span class="small">${[q.location, q.spaces, q.timing].filter(Boolean).map(esc).join(' · ')}</span>
       ${q.message ? `<p class="small" style="margin:0;white-space:pre-line">${esc(q.message)}</p>` : ''}
+      ${q.brief && q.brief.length ? `<p class="small" style="margin:0"><b>Proposal from the curation tool:</b> ${q.brief.map(sp => `${esc(sp.name || 'A space')}: ${sp.picks.length ? sp.picks.map(esc).join(', ') : 'no pieces chosen'}`).join('; ')}</p>` : ''}
       ${q.shortlist.length ? `<div class="hotel-picks">${q.shortlist.map(w => `<span title="${esc(w.title + ', ' + w.artist)}"><img src="${esc(w.thumb)}" alt="">${esc(w.title)}</span>`).join('')}</div>` : ''}
       <div class="btn-row">${q.handled ? `<button class="btn outline small" data-act="enq-handled" data-id="${q.id}" data-v="0">Move back to open</button>` : `<button class="btn primary small" data-act="enq-handled" data-id="${q.id}" data-v="1">${icon('check')}Replied</button>`}
         ${q.founding ? `<button class="btn outline small" data-act="enq-founding" data-id="${q.id}" data-v="${q.foundingConfirmed ? 0 : 1}">${q.foundingConfirmed ? 'Not a Founding Hotel after all' : 'Confirm Founding Hotel place'}</button>` : ''}</div>

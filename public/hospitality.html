@@ -199,9 +199,74 @@
   .dlg dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:22px 0;font-size:15px;}
   .dlg dt{color:var(--ink-soft);} .dlg dd{margin:0;}
   .dlg .about{font-family:var(--serif);font-size:19px;line-height:1.5;margin:0 0 20px;}
-  .dlg .close{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(245,239,227,.92);cursor:pointer;font-size:22px;line-height:1;}
+  .dlg .close{position:absolute;z-index:5;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(245,239,227,.92);cursor:pointer;font-size:22px;line-height:1;}
   .dlg .actions{display:flex;gap:10px;flex-wrap:wrap;}
   @media (max-width:760px){ .dlg{grid-template-columns:1fr;max-height:none;} dialog{max-height:92vh;overflow:auto;} .dlg .big img{max-height:50vh;} }
+  /* curation tool */
+  .curate{background:var(--cream);}
+  .curate .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;}
+  .privacy{font-size:14px;color:var(--ink-soft);display:flex;gap:8px;align-items:center;margin:14px 0 0;}
+  .spaces-list{display:grid;gap:22px;margin-top:40px;}
+  .space{background:#fff;border:1px solid var(--line);padding:26px 28px;display:grid;grid-template-columns:220px 1fr;gap:28px;}
+  .space .photo{display:flex;flex-direction:column;gap:10px;}
+  .space .drop{position:relative;aspect-ratio:4/3;border:1.5px dashed var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;color:var(--ink-soft);padding:12px;cursor:pointer;overflow:hidden;}
+  .space .drop:hover{border-color:var(--navy);}
+  .space .drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .space .drop input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .space .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;align-content:start;}
+  .space .full{grid-column:1/-1;}
+  .space .field{margin:0;}
+  .swatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .swatch{position:relative;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);border:0;padding:0;cursor:pointer;}
+  .swatch span{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--navy);color:var(--cream);font-size:12px;line-height:18px;text-align:center;display:none;}
+  .swatch:hover span,.swatch:focus-visible span{display:block;}
+  .add-colour{position:relative;width:36px;height:36px;border-radius:50%;border:1.5px dashed var(--ink-soft);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink-soft);overflow:hidden;}
+  .add-colour input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden;}
+  .seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;padding:9px 10px;cursor:pointer;background:var(--paper);text-align:center;}
+  .seg input{position:absolute;opacity:0;}
+  .seg label:has(input:checked){background:var(--navy);color:var(--cream);}
+  .seg label:has(input:focus-visible){outline:2px solid var(--brass);outline-offset:-2px;}
+  .moods{display:flex;flex-wrap:wrap;gap:6px;}
+  .moods label{font-size:13px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;cursor:pointer;background:var(--paper);}
+  .moods input{position:absolute;opacity:0;}
+  .moods label:has(input:checked){background:var(--navy);border-color:var(--navy);color:var(--cream);}
+  .moods label:has(input:focus-visible){outline:2px solid var(--brass);}
+  .space-foot{display:flex;justify-content:space-between;align-items:center;}
+  .link{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--oxblood);text-decoration:underline;cursor:pointer;}
+  .curate-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:24px;}
+  .results{margin-top:56px;display:grid;gap:44px;}
+  .result-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px;}
+  .result-head h3{font-size:28px;}
+  .result-head .meta{font-size:14px;color:var(--ink-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .mini-sw{display:inline-flex;gap:3px;} .mini-sw i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);display:block;}
+  .note-curator{font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink);margin:0 0 20px;max-width:70ch;}
+  .note-curator small{display:block;font-family:var(--sans);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);margin-bottom:6px;}
+  .note-curator.wait{color:var(--ink-soft);font-size:15px;font-family:var(--sans);}
+  .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;}
+  .rcard{background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;}
+  .rcard.chosen{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy);}
+  .rcard .pic{aspect-ratio:4/3;background:var(--paper);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;border:0;padding:0;}
+  .rcard .pic img{width:100%;height:100%;object-fit:contain;}
+  .rcard .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;}
+  .rcard .t{font-family:var(--serif);font-size:19px;line-height:1.2;}
+  .rcard .a{font-size:14px;color:var(--ink-soft);}
+  .why-list{list-style:none;margin:0;padding:0;font-size:14px;display:flex;flex-direction:column;gap:4px;}
+  .why-list li{display:flex;gap:6px;} .why-list li::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:var(--brass);margin-top:8px;}
+  .rcard .row{display:flex;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap;}
+  .rcard .row .btn{min-height:40px;padding:0 14px;font-size:14px;}
+  .more-opts{margin-top:14px;}
+  .proposal-bar{position:sticky;bottom:16px;z-index:50;margin-top:40px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 20px;background:var(--navy-deep);color:var(--cream);border:1px solid rgba(201,162,39,.4);}
+  .proposal-bar p{margin:0;}
+  .wallprev{position:relative;background:#000;overflow:hidden;touch-action:none;user-select:none;}
+  .wallprev > img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;}
+  .hung{position:absolute;border:7px solid #2a1d12;box-shadow:0 0 0 2px #f5efe3 inset,0 12px 26px rgba(0,0,0,.45);cursor:grab;}
+  .hung.white{border-color:#f4f1ea;} .hung.oak{border-color:#b08455;}
+  .hung img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;}
+  .wall-tools{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px 20px;font-size:14px;}
+  .wall-tools input[type=range]{width:180px;}
+  @media (max-width:820px){ .space{grid-template-columns:1fr;} .space .fields{grid-template-columns:1fr;} }
+
 </style>
 </head>
 <body>
@@ -209,6 +274,7 @@
   <div class="wrap">
     <a class="wordmark" href="https://ulverstonarthouse.co.uk/" aria-label="Ulverston Art House website">Ulverston Art House<span>Hospitality</span></a>
     <nav class="site-nav" aria-label="Main">
+      <a href="#curate">Curate your spaces</a>
       <a href="#collection">The collection</a>
       <a href="#programme">The programme</a>
       <a href="#how">How it works</a>
@@ -226,8 +292,8 @@
       <h1 id="heroTitle">Discover the artists your guests <em>will talk about.</em></h1>
       <p class="lede">Original art from emerging artists, chosen for your spaces by a working gallery in Ulverston. Every piece comes with its story, and every artist is on the way up. Be the first to champion them.</p>
       <div class="actions">
-        <a class="btn btn-brass" href="#collection">See the collection</a>
-        <a class="btn btn-line" href="#enquire">Talk to us about your spaces</a>
+        <a class="btn btn-brass" href="#curate">Curate your spaces</a>
+        <a class="btn btn-line" href="#collection">See the collection</a>
       </div>
       <div class="stats" id="stats" aria-live="polite">
         <div class="stat"><b data-stat="works">–</b><span>works in the collection</span></div>
@@ -239,6 +305,25 @@
       <div class="frame f1 empty"></div><div class="frame f2 empty"></div><div class="frame f3 empty"></div><div class="frame f4 empty"></div><div class="frame f5 empty"></div>
       <span class="wall-cap" id="wallCap"></span>
     </div>
+  </div>
+</section>
+
+<section class="band curate" id="curate" aria-labelledby="curateTitle">
+  <div class="wrap">
+    <div class="intro">
+      <div>
+        <p class="eyebrow">Curate your spaces</p>
+        <h2 id="curateTitle">See what would hang in your rooms.</h2>
+        <p class="lede">Tell us about a space, or just add a photo of it. We'll match pieces from the collection to its colours, mood and light, and you can see them on your own wall.</p>
+        <p class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your photos stay on your device. They're only used to read the room's colours and to show the preview.</p>
+      </div>
+    </div>
+    <div class="spaces-list" id="spacesList"></div>
+    <div class="curate-actions">
+      <button class="btn btn-ink" type="button" id="curateBtn">Curate my spaces</button>
+      <button class="link" type="button" id="addSpace">+ Add another space</button>
+    </div>
+    <div class="results" id="results" aria-live="polite"></div>
   </div>
 </section>
 
@@ -488,6 +573,7 @@
   function closeDlg() { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); }
   dlg.addEventListener('click', function (e) {
     if (e.target === dlg || e.target.closest('[data-close]')) return closeDlg();
+    if (e.target.closest('.wallprev') || e.target.closest('.wall-tools')) return;
     var t = e.target.closest('[data-toggle]');
     if (t) { toggle(t.getAttribute('data-toggle')); openPiece(t.getAttribute('data-toggle')); return; }
     var g = e.target.closest('[data-close-go]');
@@ -508,7 +594,7 @@
     var p = $('picked');
     if (!n) { p.hidden = true; p.innerHTML = ''; return; }
     p.hidden = false;
-    p.innerHTML = '<b>Your shortlist</b> goes with your enquiry:<ul>' + state.list.map(function (k) { var w = byKey(k); return '<li>' + (safeUrl(w.image.thumb) ? '<img src="' + esc(safeUrl(w.image.thumb)) + '" alt="">' : '') + '<span>' + esc(w.title) + '</span><button type="button" data-unlist="' + esc(k) + '" aria-label="Remove ' + esc(w.title) + '">×</button></li>'; }).join('') + '</ul>';
+    p.innerHTML = (state.brief && state.brief.length ? '<b>Your proposal</b> for ' + state.brief.map(function (b2) { return esc(b2.name); }).join(', ') + ' goes with your enquiry, with these pieces:' : '<b>Your shortlist</b> goes with your enquiry:') + '<ul>' + state.list.map(function (k) { var w = byKey(k); return '<li>' + (safeUrl(w.image.thumb) ? '<img src="' + esc(safeUrl(w.image.thumb)) + '" alt="">' : '') + '<span>' + esc(w.title) + '</span><button type="button" data-unlist="' + esc(k) + '" aria-label="Remove ' + esc(w.title) + '">×</button></li>'; }).join('') + '</ul>';
   }
   $('picked').addEventListener('click', function (e) { var b = e.target.closest('[data-unlist]'); if (b) toggle(b.getAttribute('data-unlist')); });
 
@@ -522,21 +608,316 @@
     btn.disabled = true; btn.textContent = 'Sending…';
     fetch('/api/hospitality/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
       name: f.name.value, business: f.business.value, email: f.email.value, phone: f.phone.value, location: f.location.value, timing: f.timing.value,
-      spaces: spaces, message: f.message.value, founding: f.founding.checked, shortlist: state.list, website: f.website.value }) })
+      spaces: spaces, message: f.message.value, founding: f.founding.checked, shortlist: state.list, brief: state.brief || [], website: f.website.value }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }); })
       .then(function () {
         var n = state.list.length;
         $('formBody').innerHTML = '<div class="thanks" tabindex="-1" id="thanks"><h3>Thank you.</h3><p>We\'ve sent a copy to ' + esc(f.email.value.trim()) + ' and we\'ll be in touch within two working days' + (n ? ', with your shortlist of ' + n + ' in mind' : '') + '.</p></div>';
         $('thanks').focus();
-        state.list = []; saveList(); $('listbar').classList.remove('show');
+        state.list = []; state.brief = []; saveList(); $('listbar').classList.remove('show');
         document.querySelectorAll('.work.listed').forEach(function (b) { b.classList.remove('listed'); });
       })
       .catch(function (err) { msg.className = 'msg err'; msg.textContent = err.message; btn.disabled = false; btn.textContent = 'Send'; });
   });
 
+  // ---------------- The curation tool ----------------
+  // Everything here runs in the visitor's browser on the public collection preview: the room photo is
+  // read for its colours and shown in the wall preview, and is never uploaded.
+  var TYPES = [['lobby', 'Lobby'], ['reception', 'Reception'], ['restaurant', 'Restaurant'], ['bar', 'Bar'], ['lounge', 'Lounge'], ['bedroom', 'Bedrooms'], ['corridor', 'Corridors'], ['spa', 'Spa'], ['meeting room', 'Meeting room'], ['café', 'Café'], ['office', 'Office']];
+  var MOODS = ['calm', 'uplifting', 'dramatic', 'playful', 'nostalgic', 'contemplative', 'energetic', 'cosy', 'elegant', 'moody', 'fresh', 'warm'];
+  var cur = { spaces: [], seq: 0, results: null };
+  function newSpace(type) {
+    cur.seq++;
+    var t = TYPES.find(function (x) { return x[0] === type; }) || TYPES[0];
+    return { id: 's' + cur.seq, name: '', type: t[0], wall: 'any', width: '', light: 'natural', approach: 'blend', moods: [], colours: [], photo: null, count: 3 };
+  }
+  cur.spaces.push(newSpace('lobby'));
+
+  // colour helpers
+  function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function rgbHex(r, g, b) { return '#' + [r, g, b].map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join(''); }
+  function lab(h) {
+    var c = hexRgb(h).map(function (v) { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; });
+    var x = (c[0] * 0.4124 + c[1] * 0.3576 + c[2] * 0.1805) / 0.95047, y = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, z = (c[0] * 0.0193 + c[1] * 0.1192 + c[2] * 0.9505) / 1.08883;
+    var f = function (t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; };
+    return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+  }
+  function dist(a, b) { var p = lab(a), q = lab(b); return Math.sqrt(Math.pow(p[0] - q[0], 2) + Math.pow(p[1] - q[1], 2) + Math.pow(p[2] - q[2], 2)); }
+  function hsl(h) {
+    var c = hexRgb(h).map(function (v) { return v / 255; }), mx = Math.max.apply(null, c), mn = Math.min.apply(null, c), l = (mx + mn) / 2, d = mx - mn, s = 0, hue = 0;
+    if (d) { s = d / (1 - Math.abs(2 * l - 1)); hue = mx === c[0] ? ((c[1] - c[2]) / d) % 6 : mx === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4; hue = (hue * 60 + 360) % 360; }
+    return [hue, s, l];
+  }
+  function colourName(h) {
+    var x = hsl(h), hue = x[0], s = x[1], l = x[2];
+    if (s < 0.12 || (l > 0.92) || (l < 0.1)) return l > 0.85 ? 'white' : l > 0.6 ? 'pale grey' : l > 0.3 ? 'grey' : 'charcoal';
+    var names = [[15, 'red'], [40, 'terracotta'], [55, 'ochre'], [70, 'yellow'], [160, 'green'], [195, 'teal'], [255, 'blue'], [290, 'violet'], [340, 'pink'], [360, 'red']];
+    var n = names.find(function (p) { return hue < p[0]; })[1];
+    if (n === 'terracotta' && l > 0.6) n = 'peach';
+    if (n === 'ochre' && s < 0.4) n = 'sand';
+    var pre = l > 0.75 ? 'pale ' : l < 0.3 ? 'deep ' : s < 0.35 ? 'soft ' : '';
+    return pre + n;
+  }
+  function warmth(h) { var x = hsl(h); return x[1] < 0.12 ? 0 : (x[0] < 70 || x[0] > 320) ? 1 : (x[0] > 160 && x[0] < 290) ? -1 : 0; }
+  // the main colours of a photo, by a small k-means on a thumbnail
+  function photoColours(img) {
+    var cv = document.createElement('canvas'), w = 48, h = Math.max(1, Math.round(48 * img.naturalHeight / img.naturalWidth));
+    cv.width = w; cv.height = h; var c = cv.getContext('2d'); c.drawImage(img, 0, 0, w, h);
+    var d = c.getImageData(0, 0, w, h).data, px = [];
+    for (var i = 0; i < d.length; i += 4) px.push([d[i], d[i + 1], d[i + 2]]);
+    var k = 6, cent = [];
+    for (var j = 0; j < k; j++) cent.push(px[Math.floor((j + 0.5) * px.length / k)].slice());
+    var asg = new Array(px.length);
+    for (var it = 0; it < 10; it++) {
+      var sum = cent.map(function () { return [0, 0, 0, 0]; });
+      px.forEach(function (p, n) {
+        var best = 0, bd = 1e9;
+        cent.forEach(function (q, m) { var e = (p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2]); if (e < bd) { bd = e; best = m; } });
+        asg[n] = best; sum[best][0] += p[0]; sum[best][1] += p[1]; sum[best][2] += p[2]; sum[best][3]++;
+      });
+      cent = cent.map(function (q, m) { return sum[m][3] ? [sum[m][0] / sum[m][3], sum[m][1] / sum[m][3], sum[m][2] / sum[m][3], sum[m][3]] : q; });
+    }
+    var out = [];
+    cent.sort(function (a, b) { return (b[3] || 0) - (a[3] || 0); }).forEach(function (q) {
+      var hx = rgbHex(q[0], q[1], q[2]);
+      if (!out.some(function (o) { return dist(o, hx) < 12; })) out.push(hx);
+    });
+    return out.slice(0, 5);
+  }
+
+  // drawing the spaces
+  function spaceHtml(sp, i) {
+    var opt = function (v, l, cur2) { return '<option value="' + v + '"' + (v === cur2 ? ' selected' : '') + '>' + esc(l) + '</option>'; };
+    return '<article class="space" data-sp="' + sp.id + '" aria-label="Space ' + (i + 1) + '">' +
+      '<div class="photo"><label class="drop">' + (sp.photo ? '<img src="' + sp.photo + '" alt="Your photo of this space">' : '<span>Add a photo of the room<br><small>optional</small></span>') +
+        '<input type="file" accept="image/*" data-f="photo" aria-label="Add a photo of this room"></label>' +
+        (sp.photo ? '<button class="link" type="button" data-f="unphoto">Remove photo</button>' : '') + '</div>' +
+      '<div class="fields">' +
+        '<div class="field"><label for="' + sp.id + 'n">Name</label><input id="' + sp.id + 'n" data-f="name" value="' + esc(sp.name) + '" placeholder="e.g. Main lobby" maxlength="60"></div>' +
+        '<div class="field"><label for="' + sp.id + 't">Type of space</label><select id="' + sp.id + 't" data-f="type">' + TYPES.map(function (t) { return opt(t[0], t[1], sp.type); }).join('') + '</select></div>' +
+        '<div class="field full"><span class="legend">The room\'s colours</span><div class="swatches" style="margin-top:8px">' +
+          sp.colours.map(function (h, n) { return '<button type="button" class="swatch" style="background:' + h + '" data-f="uncolour" data-n="' + n + '" aria-label="Remove ' + esc(colourName(h)) + '" title="' + esc(colourName(h)) + '"><span aria-hidden="true">×</span></button>'; }).join('') +
+          (sp.colours.length < 5 ? '<label class="add-colour" title="Add a colour"><span aria-hidden="true">+</span><input type="color" data-f="colour" aria-label="Add a colour from the room" value="#c8b89a"></label>' : '') +
+          '<span class="small" style="font-size:13px;color:var(--ink-soft)">' + (sp.colours.length ? (sp.photo ? 'Read from your photo. Tap one to remove it.' : '') : 'Add a photo, or pick the colours of the walls and furnishings.') + '</span></div></div>' +
+        '<div class="field full"><span class="legend">The art should</span><div class="seg" style="margin-top:8px">' +
+          '<label><input type="radio" name="' + sp.id + 'a" value="blend" data-f="approach"' + (sp.approach === 'blend' ? ' checked' : '') + '>Blend with the room</label>' +
+          '<label><input type="radio" name="' + sp.id + 'a" value="contrast" data-f="approach"' + (sp.approach === 'contrast' ? ' checked' : '') + '>Stand out as a focal point</label></div></div>' +
+        '<div class="field full"><span class="legend">How should it feel? <span style="font-weight:400">(up to 3)</span></span><div class="moods" style="margin-top:8px">' +
+          MOODS.map(function (m) { return '<label><input type="checkbox" data-f="mood" value="' + m + '"' + (sp.moods.indexOf(m) > -1 ? ' checked' : '') + '>' + esc(cap(m)) + '</label>'; }).join('') + '</div></div>' +
+        '<div class="field"><label for="' + sp.id + 'w">The wall</label><select id="' + sp.id + 'w" data-f="wall">' + opt('any', 'Any shape', sp.wall) + opt('wide', 'Wide', sp.wall) + opt('tall', 'Tall', sp.wall) + opt('square', 'Squarish', sp.wall) + '</select></div>' +
+        '<div class="field"><label for="' + sp.id + 'x">Wall width in cm <span style="font-weight:400">(optional)</span></label><input id="' + sp.id + 'x" data-f="width" type="number" inputmode="numeric" min="30" max="2000" value="' + esc(sp.width) + '" placeholder="e.g. 240"></div>' +
+        '<div class="field"><label for="' + sp.id + 'l">Light</label><select id="' + sp.id + 'l" data-f="light">' + opt('natural', 'Good natural light', sp.light) + opt('bright', 'Bright', sp.light) + opt('low', 'Low or evening light', sp.light) + opt('warm', 'Warm lamps', sp.light) + '</select></div>' +
+        '<div class="field"><label for="' + sp.id + 'c">Pieces for this space</label><select id="' + sp.id + 'c" data-f="count">' + [1, 2, 3, 4].map(function (n) { return opt(String(n), String(n), String(sp.count)); }).join('') + '</select></div>' +
+        (cur.spaces.length > 1 ? '<div class="space-foot full"><span></span><button class="link" type="button" data-f="remove">Remove this space</button></div>' : '') +
+      '</div></article>';
+  }
+  function drawSpaces() {
+    $('spacesList').innerHTML = cur.spaces.map(spaceHtml).join('');
+    $('addSpace').hidden = cur.spaces.length >= 6;
+  }
+  function spaceOf(el) { var a = el.closest('[data-sp]'); return a ? cur.spaces.find(function (x) { return x.id === a.getAttribute('data-sp'); }) : null; }
+  $('spacesList').addEventListener('change', function (e) {
+    var el = e.target, sp = spaceOf(el), f = el.getAttribute('data-f'); if (!sp) return;
+    if (f === 'photo' && el.files && el.files[0]) {
+      var file = el.files[0]; if (!/^image\//.test(file.type)) return;
+      if (sp.photo) URL.revokeObjectURL(sp.photo);
+      sp.photo = URL.createObjectURL(file);
+      var im = new Image(); im.onload = function () { try { sp.colours = photoColours(im); } catch (x) {} drawSpaces(); }; im.onerror = drawSpaces; im.src = sp.photo;
+      return;
+    }
+    if (f === 'colour') { if (sp.colours.length < 5 && /^#[0-9a-f]{6}$/i.test(el.value)) sp.colours.push(el.value.toLowerCase()); drawSpaces(); return; }
+    if (f === 'mood') {
+      var i = sp.moods.indexOf(el.value);
+      if (el.checked && i < 0) { if (sp.moods.length >= 3) { el.checked = false; return; } sp.moods.push(el.value); }
+      if (!el.checked && i > -1) sp.moods.splice(i, 1);
+      return;
+    }
+    if (f === 'approach') sp.approach = el.value;
+    else if (f === 'count') sp.count = Number(el.value) || 3;
+    else if (f === 'name' || f === 'type' || f === 'wall' || f === 'width' || f === 'light') sp[f] = el.value;
+  });
+  $('spacesList').addEventListener('input', function (e) { var sp = spaceOf(e.target); if (sp && e.target.getAttribute('data-f') === 'name') sp.name = e.target.value; });
+  $('spacesList').addEventListener('click', function (e) {
+    var el = e.target.closest('[data-f]'), sp = el && spaceOf(el); if (!sp) return;
+    var f = el.getAttribute('data-f');
+    if (f === 'uncolour') { sp.colours.splice(Number(el.getAttribute('data-n')), 1); drawSpaces(); }
+    if (f === 'unphoto') { URL.revokeObjectURL(sp.photo); sp.photo = null; drawSpaces(); }
+    if (f === 'remove') { cur.spaces = cur.spaces.filter(function (x) { return x !== sp; }); drawSpaces(); }
+  });
+  $('addSpace').addEventListener('click', function () {
+    var used = cur.spaces.map(function (x) { return x.type; }), next = ['restaurant', 'bedroom', 'bar', 'lounge', 'corridor', 'spa'].find(function (t) { return used.indexOf(t) < 0; });
+    cur.spaces.push(newSpace(next)); drawSpaces();
+    var last = $('spacesList').lastElementChild; if (last) last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  drawSpaces();
+
+  // matching: each piece gets a score and the reasons behind it
+  function typeLabel(t) { var x = TYPES.find(function (y) { return y[0] === t; }); return x ? x[1].toLowerCase() : t; }
+  function scoreWork(w, sp) {
+    var score = 0, why = [], pal = (w.colours && w.colours.palette || []).filter(function (h) { return /^#[0-9a-f]{6}$/i.test(h); });
+    if (sp.colours.length && pal.length) {
+      if (sp.approach === 'blend') {
+        var best = null, total = 0;
+        sp.colours.forEach(function (rc) { var m = 1e9, mh = null; pal.forEach(function (wc) { var d = dist(rc, wc); if (d < m) { m = d; mh = wc; } }); total += m; if (!best || m < best.d) best = { d: m, room: rc, art: mh }; });
+        var avg = total / sp.colours.length, cs = Math.max(0, 1 - avg / 55);
+        score += 0.4 * cs;
+        if (best && best.d < 22) why.push('Picks up the ' + colourName(best.room) + ' in the room');
+        else if (cs > 0.45) why.push('Its colours sit easily with the room');
+      } else {
+        var dom = hsl(sp.colours[0]), bestC = 0, bc = null;
+        pal.forEach(function (wc) { var x = hsl(wc), dh = Math.abs(((x[0] - dom[0] + 540) % 360) - 180), c = (1 - dh / 180) * Math.min(1, x[1] / 0.45); if (c > bestC) { bestC = c; bc = wc; } });
+        var lumGap = Math.abs(hsl(pal[0])[2] - dom[2]);
+        var cs2 = Math.min(1, bestC * 0.8 + lumGap * 0.6);
+        score += 0.4 * cs2;
+        if (bc && bestC > 0.55) why.push('Its ' + colourName(bc) + ' stands out against the ' + colourName(sp.colours[0]));
+        else if (lumGap > 0.35) why.push('Strong contrast with the room, so it draws the eye');
+      }
+    } else score += 0.2;
+    if (sp.moods.length) {
+      var hit = sp.moods.filter(function (m) { return (w.moods || []).indexOf(m) > -1; });
+      score += 0.3 * hit.length / sp.moods.length;
+      if (hit.length) why.push(cap(hit.join(' and ')) + ', as you asked');
+    } else score += 0.1;
+    if ((w.suits || []).indexOf(sp.type) > -1) { score += 0.12; why.push('Suits a ' + typeLabel(sp.type).replace(/s$/, '')); }
+    var o = w.orientation;
+    if (sp.wall !== 'any' && o) {
+      var fit = (sp.wall === 'wide' && o === 'landscape') || (sp.wall === 'tall' && o === 'portrait') || (sp.wall === 'square' && o === 'square');
+      score += fit ? 0.08 : -0.05; if (fit) why.push(cap(o) + ', for a ' + (sp.wall === 'square' ? 'squarish' : sp.wall) + ' wall');
+    }
+    var ww = Number(sp.width);
+    if (ww > 0 && w.size && w.size.w) {
+      var r = w.size.w / ww;
+      if (r >= 0.35 && r <= 0.75) { score += 0.08; why.push('About ' + Math.round(w.size.w) + ' cm wide: a good size for that wall'); }
+      else if (r > 0.9) score -= 0.15;
+    }
+    if (pal.length && sp.light === 'low') { var lt = hsl(pal[0])[2]; if (lt > 0.55) { score += 0.05; why.push('Light in tone, to lift a dimmer space'); } }
+    if (pal.length && sp.light === 'warm' && warmth(pal[0]) > 0) { score += 0.04; why.push('Warm tones that glow under lamplight'); }
+    return { w: w, score: score, why: why.slice(0, 3) };
+  }
+  function curate() {
+    var pool = state.works.filter(function (w) { return !w.placed || (w.offers || []).length; });
+    var used = {};
+    cur.results = cur.spaces.map(function (sp) {
+      var ranked = pool.map(function (w) { var r = scoreWork(w, sp); if (used[w.key]) r.score -= 0.25; return r; })
+        .sort(function (a, b) { return b.score - a.score; });
+      var top = ranked.slice(0, sp.count);
+      top.forEach(function (r) { used[r.w.key] = true; });
+      return { sp: sp, ranked: ranked.slice(0, sp.count + 3), chosen: top.map(function (r) { return r.w.key; }), showMore: false, note: null };
+    });
+    drawResults();
+    askCurator();
+  }
+  function rcard(r, res, i) {
+    var w = r.w, on = res.chosen.indexOf(w.key) > -1, img = safeUrl(w.image.thumb);
+    return '<article class="rcard' + (on ? ' chosen' : '') + '">' +
+      '<button class="pic" type="button" data-open="' + esc(w.key) + '" aria-label="More about ' + esc(w.title) + '">' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '') + '</button>' +
+      '<div class="body"><span class="t">' + esc(w.title) + '</span><span class="a">' + esc(w.artist) + (w.medium ? ' · ' + esc(cap(w.medium)) : '') + (w.tierName ? ' · ' + esc(w.tierName) : '') + '</span>' +
+      (r.why.length ? '<ul class="why-list">' + r.why.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="row"><button type="button" class="btn ' + (on ? 'btn-ink' : 'btn-outline') + '" data-choose="' + i + '" data-key="' + esc(w.key) + '" aria-pressed="' + on + '">' + (on ? '✓ In my proposal' : 'Add to my proposal') + '</button>' +
+      (res.sp.photo && img ? '<button type="button" class="btn btn-outline" data-hang="' + i + '" data-key="' + esc(w.key) + '">See it on my wall</button>' : '') + '</div></div></article>';
+  }
+  function drawResults() {
+    var box = $('results');
+    if (!cur.results) { box.innerHTML = ''; return; }
+    if (!state.works.length) {
+      box.innerHTML = '<div class="growing"><h3>The first collection is being gathered now.</h3><p>Send us what you\'ve described and we\'ll curate from the work arriving now, before it\'s shown here.</p><p style="margin-top:22px"><button class="btn btn-ink" type="button" data-propose>Send my brief to UAH</button></p></div>';
+      return;
+    }
+    var total = 0;
+    box.innerHTML = cur.results.map(function (res, i) {
+      var sp = res.sp; total += res.chosen.length;
+      var list = res.showMore ? res.ranked : res.ranked.slice(0, sp.count);
+      return '<section aria-label="' + esc(sp.name || typeLabel(sp.type)) + '"><div class="result-head"><h3>' + esc(sp.name || cap(typeLabel(sp.type))) + '</h3><span class="meta">' +
+        (sp.colours.length ? '<span class="mini-sw" aria-hidden="true">' + sp.colours.map(function (h) { return '<i style="background:' + h + '"></i>'; }).join('') + '</span>' : '') +
+        esc([sp.approach === 'contrast' ? 'To stand out' : 'To blend in'].concat(sp.moods).join(' · ')) + '</span></div>' +
+        (res.note ? '<p class="note-curator"><small>Our curator</small>' + esc(res.note) + '</p>' : res.note === null && cur.noteState === 'wait' ? '<p class="note-curator wait">Our curator is writing a note…</p>' : '') +
+        '<div class="rgrid">' + list.map(function (r) { return rcard(r, res, i); }).join('') + '</div>' +
+        (!res.showMore && res.ranked.length > sp.count ? '<button class="link more-opts" type="button" data-more="' + i + '">Show ' + (res.ranked.length - sp.count) + ' more options</button>' : '') + '</section>';
+    }).join('') +
+      '<div class="proposal-bar"><p><b>Your proposal:</b> ' + total + ' piece' + (total === 1 ? '' : 's') + ' across ' + cur.results.length + ' space' + (cur.results.length === 1 ? '' : 's') + '. We\'ll take it from here: framing, hanging and the stories for your guests.</p><button class="btn btn-brass" type="button" data-propose>Send this proposal</button></div>' +
+      (state.works.length < 12 ? '<p class="privacy" style="margin-top:14px">The collection is still growing. Tell us about your spaces and we\'ll also curate from work that isn\'t shown here yet.</p>' : '');
+  }
+  function askCurator() {
+    var body = { spaces: cur.results.map(function (res) { return { name: res.sp.name, type: typeLabel(res.sp.type), moods: res.sp.moods, approach: res.sp.approach, light: res.sp.light, picks: res.chosen }; }) };
+    if (!body.spaces.some(function (s2) { return s2.picks.length; })) return;
+    cur.noteState = 'wait'; drawResults();
+    var ask = cur.results;
+    fetch('/api/hospitality/curator-note', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (j) { if (cur.results !== ask) return; (j.notes || []).forEach(function (n) { if (ask[n.space]) ask[n.space].note = n.note; }); })
+      .catch(function () {})
+      .then(function () { if (cur.results === ask) { cur.noteState = 'done'; drawResults(); } });
+  }
+  $('curateBtn').addEventListener('click', function () {
+    if (!state.loaded) { $('results').innerHTML = '<p class="loading">Loading the collection…</p>'; cur.pending = true; return; }
+    curate();
+    $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('results').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-choose]');
+    if (c) {
+      var res = cur.results[Number(c.getAttribute('data-choose'))], k = c.getAttribute('data-key'), at = res.chosen.indexOf(k);
+      if (at > -1) res.chosen.splice(at, 1); else res.chosen.push(k);
+      var y = window.scrollY; drawResults(); window.scrollTo(0, y); return;
+    }
+    var m = e.target.closest('[data-more]');
+    if (m) { cur.results[Number(m.getAttribute('data-more'))].showMore = true; var y2 = window.scrollY; drawResults(); window.scrollTo(0, y2); return; }
+    var o = e.target.closest('[data-open]'); if (o) { openPiece(o.getAttribute('data-open')); return; }
+    var h = e.target.closest('[data-hang]'); if (h) { hangOnWall(cur.results[Number(h.getAttribute('data-hang'))].sp, h.getAttribute('data-key')); return; }
+    if (e.target.closest('[data-propose]')) propose();
+  });
+  function propose() {
+    var keys = [];
+    (cur.results || []).forEach(function (res) { res.chosen.forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); }); });
+    keys.forEach(function (k) { if (state.list.indexOf(k) < 0 && state.list.length < 24) state.list.push(k); });
+    saveList();
+    state.brief = cur.spaces.map(function (sp) {
+      var res = (cur.results || []).find(function (r) { return r.sp === sp; });
+      return { name: sp.name || cap(typeLabel(sp.type)), type: typeLabel(sp.type), approach: sp.approach, light: sp.light, wall: sp.wall, width: sp.width, moods: sp.moods, colours: sp.colours, picks: res ? res.chosen : [] };
+    });
+    drawList();
+    document.querySelectorAll('.work').forEach(function (b) { b.classList.toggle('listed', state.list.indexOf(b.getAttribute('data-key')) > -1); });
+    $('enquire').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () { $('fName').focus({ preventScroll: true }); }, 600);
+  }
+
+  // see it on your wall: the room photo with the piece in a frame you can move and size
+  function hangOnWall(sp, key) {
+    var w = byKey(key); if (!w || !sp.photo) return;
+    var ratio = w.size && w.size.w && w.size.h ? w.size.h / w.size.w : (w.orientation === 'portrait' ? 1.3 : w.orientation === 'square' ? 1 : 0.75);
+    $('dlgBody').innerHTML = '<button class="close" data-close aria-label="Close">×</button><div style="grid-column:1/-1">' +
+      '<div class="wallprev" id="wallPrev"><img src="' + sp.photo + '" alt="Your photo of ' + esc(sp.name || typeLabel(sp.type)) + '">' +
+      '<div class="hung" id="hung" role="img" tabindex="0" aria-label="' + esc(w.title) + ' hung on your wall. Use the arrow keys to move it."><img src="' + esc(safeUrl(w.image.full)) + '" alt=""></div></div>' +
+      '<div class="wall-tools"><b id="dlgTitle">' + esc(w.title) + '</b><label>Size <input type="range" id="hungSize" min="10" max="80" value="30"></label>' +
+      '<label>Frame <select id="hungFrame"><option value="">Dark wood</option><option value="oak">Oak</option><option value="white">White</option></select></label>' +
+      '<span style="color:var(--ink-soft)">Drag the picture, or use the arrow keys, to move it. We frame every piece in our own studio.</span></div></div>';
+    var prev = $('wallPrev'), hung = $('hung'), bg = prev.querySelector('img');
+    var pos = { x: 0.5, y: 0.42, s: 0.3 };
+    function place() { var W = bg.clientWidth, H = bg.clientHeight, ww2 = W * pos.s, hh = ww2 * ratio; hung.style.width = ww2 + 'px'; hung.style.height = hh + 'px'; hung.style.left = (pos.x * W - ww2 / 2) + 'px'; hung.style.top = (pos.y * H - hh / 2) + 'px'; }
+    bg.onload = place; if (bg.complete) place();
+    var art = hung.querySelector('img');
+    art.onload = function () { if (art.naturalWidth) { ratio = art.naturalHeight / art.naturalWidth; place(); } };
+    if (art.complete && art.naturalWidth) ratio = art.naturalHeight / art.naturalWidth;
+    $('hungSize').addEventListener('input', function (e) { pos.s = Number(e.target.value) / 100; place(); });
+    $('hungFrame').addEventListener('change', function (e) { hung.className = 'hung' + (e.target.value ? ' ' + e.target.value : ''); });
+    var drag = null;
+    function move(e) { if (!drag) return; e.preventDefault(); pos.x = Math.min(1, Math.max(0, drag.px + (e.clientX - drag.x) / bg.clientWidth)); pos.y = Math.min(1, Math.max(0, drag.py + (e.clientY - drag.y) / bg.clientHeight)); place(); }
+    function stop() { drag = null; hung.style.cursor = ''; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); }
+    hung.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); drag = { x: e.clientX, y: e.clientY, px: pos.x, py: pos.y }; hung.style.cursor = 'grabbing';
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', stop); window.addEventListener('pointercancel', stop);
+    });
+    hung.addEventListener('keydown', function (e) {
+      var d = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[e.key]; if (!d) return;
+      e.preventDefault(); pos.x = Math.min(1, Math.max(0, pos.x + d[0])); pos.y = Math.min(1, Math.max(0, pos.y + d[1])); place();
+    });
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    setTimeout(place, 50);
+  }
+
   fetch('/api/hospitality/showcase').then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-    .then(function (d) { state.works = Array.isArray(d.works) ? d.works : []; draw(d); })
-    .catch(function () { $('collectionBody').innerHTML = '<p class="loading">The collection couldn\'t be loaded just now. Please try again shortly, or tell us what you\'re looking for below.</p>'; });
+    .then(function (d) { state.works = Array.isArray(d.works) ? d.works : []; state.loaded = true; draw(d); if (cur.pending) { cur.pending = false; curate(); } })
+    .catch(function () { state.loaded = true; if (cur.pending) { cur.pending = false; curate(); } $('collectionBody').innerHTML = '<p class="loading">The collection couldn\'t be loaded just now. Please try again shortly, or tell us what you\'re looking for below.</p>'; });
 })();
 </script>
 </body>
