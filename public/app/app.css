@@ -472,3 +472,10 @@ label.check{display:flex;gap:8px;align-items:center;font-size:15px;}
 .note.brass{border-color:var(--brass,#C9A227);background:#FBF5E4}
 .choice-tag.light{color:var(--brass-light,#E0C169);margin:0}
 .note[hidden]{display:none;}
+/* community views */
+.c-views{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin:0 -2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.c-views::-webkit-scrollbar{display:none}
+.c-views .chip{flex-shrink:0;white-space:nowrap;}
+.c-views .chip[aria-pressed="true"]{background:var(--navy);color:var(--cream,#F5EFE3);}
+.c-medium{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 14px;}
+.c-medium select{min-height:36px;border-radius:18px;border:1px solid var(--line);background:var(--card);padding:0 12px;font:600 13.5px var(--sans,inherit);color:var(--ink);}

@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.22.0';
+const APP_VERSION = '1.23.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -1752,10 +1752,32 @@ async function screenCommunity(query, seq) {
         <button class="btn primary" data-act="login-then" data-to="/community">Log in to see it</button></div></div>`, { nav: 'community', title: 'Community' });
   }
   loading('community');
-  const c = await api('/api/community');
+  const c = await api(communityUrl());
   if (seq !== renderSeq) return;
   state.community = c;
   drawCommunity();
+}
+// Ways to look at the community, and a medium to narrow any of them.
+const COMMUNITY_VIEWS = [
+  ['latest', 'Latest', 'Nothing shared yet', 'The first pieces will appear here as artists share them.'],
+  ['moving', 'Moving people', 'Nothing yet this week', "Pieces that people say they'd hang, buy or were moved by in the last 7 days appear here."],
+  ['new', 'New voices', 'No new voices yet', "Each artist's first few shared pieces appear here, so newcomers get seen."],
+  ['critique', 'Open to critique', 'No pieces asking for critique', 'When an artist invites comments on a piece, it appears here.'],
+  ['sale', 'For sale', 'Nothing for sale yet', 'Pieces their artists have priced, or put on the UAH shop, appear here.']
+];
+function communityUrl(extra) {
+  const q = new URLSearchParams();
+  if (state.communityView && state.communityView !== 'latest') q.set('view', state.communityView);
+  if (state.communityMedium) q.set('medium', state.communityMedium);
+  Object.entries(extra || {}).forEach(([k, v]) => q.set(k, v));
+  const s = q.toString();
+  return '/api/community' + (s ? '?' + s : '');
+}
+async function reloadCommunity() {
+  const box = document.querySelector('.feed, .community-empty');
+  if (box) box.style.opacity = '0.5';
+  try { state.community = await api(communityUrl()); drawCommunity(); }
+  catch (e) { if (box) box.style.opacity = ''; toast(e.message); }
 }
 function drawCommunity() {
   const c = state.community;
@@ -1769,20 +1791,30 @@ function drawCommunity() {
       ${c.pick.commentsOpen ? `<span class="s crit-tag light">${icon('chat')}<span>Open to critique${c.pick.commentCount ? ` · ${plural(c.pick.commentCount, 'comment')}` : ''}</span></span>` : ''}
     </a>` : '';
   const list = c.pieces.filter(p => !c.pick || p.id !== c.pick.id);
+  const view = COMMUNITY_VIEWS.find(v => v[0] === (state.communityView || 'latest')) || COMMUNITY_VIEWS[0];
+  const medName = state.communityMedium ? (MEDIUMS.find(m => m[0] === state.communityMedium) || [0, ''])[1] : '';
+  const views = `<div class="c-views" role="group" aria-label="Ways to look at the community">
+      ${COMMUNITY_VIEWS.map(v => `<button class="chip" data-act="community-view" data-v="${v[0]}" aria-pressed="${v[0] === view[0]}">${esc(v[1])}</button>`).join('')}
+    </div>
+    <div class="c-medium"><label for="cMedium" class="small muted">Medium</label><select id="cMedium" data-change="community-medium">
+        <option value="">All mediums</option>${MEDIUMS.map(m => `<option value="${m[0]}" ${m[0] === state.communityMedium ? 'selected' : ''}>${esc(m[1])}</option>`).join('')}</select></div>`;
   mount(`<header class="topbar titled"><h1>Community</h1>${topChip()}</header>
     <div class="body">
       ${communityIntro(c)}
-      ${pick}
+      ${views}
+      ${view[0] === 'latest' && !state.communityMedium ? pick : ''}
       ${list.length ? `<div class="feed">${list.map(p => feedCard(p, c.reactions)).join('')}</div>`
-        : !c.pick ? `<div class="empty">${icon('people').replace('<svg', '<svg style="width:40px;height:40px;color:var(--navy)"')}<h2>Nothing shared yet</h2><p>The first pieces will appear here as artists share them.</p></div>` : ''}
+        : !(c.pick && view[0] === 'latest' && !state.communityMedium) ? `<div class="empty community-empty">${icon('people').replace('<svg', '<svg style="width:40px;height:40px;color:var(--navy)"')}<h2>${esc(medName ? `${view[2]} in ${medName.toLowerCase()}` : view[2])}</h2><p>${esc(view[3])}</p></div>` : ''}
       ${c.more ? `<button class="btn outline block" data-act="more-community">Show more</button>` : ''}
     </div>`, { nav: 'community', title: 'Community' });
+  const on = document.querySelector('.c-views [aria-pressed="true"]');
+  if (on && on.parentNode.scrollWidth > on.parentNode.clientWidth) on.parentNode.scrollLeft = Math.max(0, on.offsetLeft - 24);
 }
 async function moreCommunity(el) {
   const c = state.community; const last = c.pieces[c.pieces.length - 1];
   el.disabled = true;
   try {
-    const r = await api('/api/community?before=' + last.id);
+    const r = await api(communityUrl((state.communityView || 'latest') === 'latest' ? { before: last.id } : { offset: c.pieces.length }));
     c.pieces = c.pieces.concat(r.pieces); c.more = r.more;
     const y = window.scrollY; drawCommunity(); window.scrollTo(0, y);
   } catch (e) { el.disabled = false; toast(e.message); }
@@ -2849,6 +2881,7 @@ const ACTIONS = {
   'cat-withdraw': (el) => catalogueWithdraw(el),
   'cat-include': (el) => { el.disabled = true; api('/api/admin/catalogue/' + el.dataset.id, { body: { include: true } }).then(() => { toast('Included.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'cat-sold': (el) => soldSheet(el.dataset.id),
+  'community-view': (el) => { if (state.communityView === el.dataset.v) return; state.communityView = el.dataset.v; document.querySelectorAll('[data-act=community-view]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); reloadCommunity(); },
   'choice-screens': (el) => { el.disabled = true; api('/api/admin/ripple/choice/' + el.dataset.id, { body: { screens: el.dataset.v === '1' } }).then(() => { toast(el.dataset.v === '1' ? 'Marked as on the screens. The artist has been told.' : 'Marked as off the screens.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'weekly-preview': (el) => { el.disabled = true; api('/api/admin/ripple/weekly', { body: { preview: true }, timeout: 120000 }).then(r => { toast(r.sent ? 'Preview sent to your email.' : 'Nothing to preview: you need a community name.'); el.disabled = false; }).catch(e => { toast(e.message); el.disabled = false; }); },
   'weekly-send': (el) => { if (!confirm('Send the weekly note to every artist with activity this week?')) return; el.disabled = true; api('/api/admin/ripple/weekly', { body: { preview: false }, timeout: 120000 }).then(r => { toast(`Sent to ${plural(r.sent, 'artist')}.`); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
@@ -2936,6 +2969,7 @@ document.addEventListener('change', async (e) => {
     else if (!p && opts.medium) el.form.medium.value = opts.medium;
     return;
   }
+  if (el.dataset.change === 'community-medium') { state.communityMedium = el.value || null; reloadCommunity(); return; }
   if (el.dataset.change === 'community-emails') {
     const on = el.checked;
     try { await api('/api/community/emails', { body: { on } }); state.me.communityEmails = on; toast(on ? 'Community emails on.' : 'Community emails off.'); }
