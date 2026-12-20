@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.23.1';
+const APP_VERSION = '1.24.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -402,6 +402,7 @@ const ROUTES = [
   [/^\/catalogue-admin$/, screenCatalogueAdmin],
   [/^\/hotel-admin$/, screenHotelAdmin],
   [/^\/ripple-admin$/, screenRippleAdmin],
+  [/^\/hotel-requests$/, screenHotelRequests],
   [/^\/expert$/, screenExpertPick],
   [/^\/expert\/(\d+)$/, (id, q, seq) => screenExpert(Number(id), q, seq)]
 ];
@@ -1561,7 +1562,8 @@ async function screenAccount(query, seq) {
     } else toast('Payment cancelled. Nothing was charged.');
     if (seq !== renderSeq) return;
   }
-  if (!checkout) { try { await loadMe(); } catch (e) {} if (seq !== renderSeq) return; }
+  let hotelAsks = 0;
+  if (!checkout) { try { const [, hr] = await Promise.all([loadMe(), api('/api/hotel-requests')]); hotelAsks = hr.requests.filter(i => i.status === 'asked').length; } catch (e) {} if (seq !== renderSeq) return; }
   const me = state.me;
   const a = me.allowance || { left: 0, limit: 10, refreshesOn: null };
   const credits = me.conversationCredits || 0;
@@ -1594,6 +1596,7 @@ async function screenAccount(query, seq) {
       ${me.isAdmin ? '' : rewardsCard()}
       <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
+      ${hotelAsks ? `<section class="list" aria-label="Hotel requests"><a class="row" href="#/hotel-requests"><span class="grow"><span class="title">Hotel requests</span><span class="sub">${plural(hotelAsks, 'piece')} a hotel has chosen: please answer</span></span><span class="count-badge">${hotelAsks}</span>${icon('chev', 'chev')}</a></section>` : ''}
       <section class="list" aria-label="Community emails">
         <div class="toggle-row"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Community emails</b>
           <span class="small muted">A weekly note when people react to your work, Community choice news, and a note when a piece you said you'd buy goes on sale.</span></span>
@@ -2300,7 +2303,8 @@ async function submitBuyerTags(form) {
 function drawCatalogueRow() {
   const b = state.buyer; const row = document.querySelector('[data-catalogue-row]'); if (!b || !row) return;
   const e = b.catalogue, st = e && e.status;
-  const what = e ? [e.original ? (e.originalSold ? 'the original (sold)' : 'the original') : '', e.prints ? `prints at ${money(e.printPrice)} each` : ''].filter(Boolean).join(' and ') + (e.commission ? `, ${e.commission}% commission` : '') : '';
+  const what = e ? [e.original ? (e.originalSold ? 'the original (sold)' : 'the original') : '', e.prints ? `prints at ${money(e.printPrice)} each` : ''].filter(Boolean).join(' and ') + (e.commission ? `, ${e.commission}% commission` : '')
+    + (e.original && !e.originalSold ? (e.lodge === 'held' ? '. The original is at the gallery, ready to go' : e.lodge === 'sending' ? '. We\'re expecting the original at the gallery' : `. You'll send the original within ${e.dispatchDays / 7} week${e.dispatchDays === 7 ? '' : 's'} of an order`) : '') : '';
   let html;
   if (st === 'offered') html = `<div class="shop-state wait">${icon('clock')}<span class="grow"><b>Offered to the hospitality catalogue</b><span class="small muted">UAH will look at it soon: ${esc(what)}.</span></span><button class="link-btn small" data-act="cat-withdraw">Cancel</button></div>`;
   else if (st === 'included') html = `<div class="shop-state live">${icon('check')}<span class="grow"><b>In the hospitality catalogue</b><span class="small muted">Offered: ${esc(what)}. We'll contact you before anything is agreed.</span></span><button class="link-btn small" data-act="cat-offer">Change</button><button class="link-btn small" data-act="cat-withdraw">Take it out</button></div>`;
@@ -2321,13 +2325,21 @@ function catalogueSheet() {
       <span>If it sells through the catalogue, UAH's commission is <b>${b.commission}%</b> of your price${b.commission === b.commissionRates.member ? ' (the members\' rate)' : ` (${b.commissionRates.member}% for Academy members)`}, so you'd receive ${sale.original ? `<b>${money(sale.original * (100 - b.commission) / 100)}</b>` : 'the rest'}. Framing, hanging and curation are charged to the client separately.</span>
       <span>Prints for hotels are priced by you, per print.</span>
       <span>If the original sells in one place, it comes off the other.</span>
-      <span>Once included, it can appear on UAH's <a href="/hospitality" target="_blank" rel="noopener">page for hotels</a> with your name and its description, never its price. Ask us and we'll keep it off that page.</span></div>
+      <span>Once included, it can appear on UAH's <a href="/hospitality" target="_blank" rel="noopener">page for hotels</a> with your name and its description, never its price. Ask us and we'll keep it off that page.</span>
+      <span>Everything for a hotel goes through the gallery: you send the work to UAH, and we check, frame where needed and deliver it with the rest of the hotel's order.</span></div>
     <form class="section" data-form="cat-offer">
       <label class="check"><input type="checkbox" name="original"${(e.status ? e.original : !!sale.original) && !(sale.shop && sale.shop.status === 'sold') ? ' checked' : ''}${sale.original && !(sale.shop && sale.shop.status === 'sold') ? '' : ' disabled'}> The original${sale.shop && sale.shop.status === 'sold' ? ' (already sold)' : sale.original ? ` at ${money(sale.original)}` : ' (set a price first)'}</label>
-      <label class="check"><input type="checkbox" name="prints"${e.prints ? ' checked' : ''}> Prints, for several rooms</label>
+      <fieldset class="bd-fs" data-orig-only><legend>Where will the original be?</legend><div class="chips">
+        <label class="chip-check"><input type="radio" name="where" value="artist"${e.lodge === 'held' || e.lodge === 'sending' ? '' : ' checked'}><span>With me: I'll send it when a hotel order is confirmed</span></label>
+        <label class="chip-check"><input type="radio" name="where" value="uah"${e.lodge === 'held' || e.lodge === 'sending' ? ' checked' : ''}><span>${e.lodge === 'held' ? 'At UAH (it has arrived)' : 'I\'ll lodge it at UAH'}</span></label></div>
+        <span class="small muted">Pieces held at the gallery are shown to hotels as ready now, which makes them an easier choice.</span></fieldset>
+      <div class="field" data-orig-only><label for="catD">If it's with you, you can get it to UAH within</label><select id="catD" name="dispatchDays">${[7, 14, 21, 28].map(d => `<option value="${d}"${(e.dispatchDays || 14) === d ? ' selected' : ''}>${d / 7} week${d === 7 ? '' : 's'} of an order being confirmed</option>`).join('')}</select></div>
+      <label class="check" data-orig-only><input type="checkbox" name="readyToHang"${e.readyToHang ? ' checked' : ''}> It's framed and ready to hang (D-rings and cord, a label on the back). <span class="small muted">If not, UAH frames it.</span></label>
+      <label class="check"><input type="checkbox" name="prints"${e.prints ? ' checked' : ''}> Prints, for several rooms <span class="small muted">(we print and frame them here from your print file)</span></label>
       <div class="field"><label for="catP">Your price for each print (£)</label><input id="catP" name="printPrice" inputmode="numeric" value="${e.printPrice || sale.prints || ''}" placeholder="e.g. 45"><span class="small muted">Hotels often want several copies. We'll agree the sizes and quantities with you.</span></div>
       <div class="field"><label for="catN">Anything UAH should know <span style="font-weight:400">(optional)</span></label><textarea id="catN" name="note" rows="2" maxlength="600" placeholder="Other sizes, a matching series, framing…">${esc(e.note || '')}</textarea></div>
       <label class="check"><input type="checkbox" name="commissions"${b.openToCommissions ? ' checked' : ''}> I'm open to commissions for hotels and businesses <span class="small muted">(applies to all your work)</span></label>
+      <label class="check"><input type="checkbox" name="agree" required> When a hotel chooses this piece, I'll answer within a few days, get the work to UAH by the date I give, and not sell it elsewhere while it's held for the hotel (up to 14 days).</label>
       <p class="small muted" role="alert" data-msg></p>
       <button class="btn primary block" type="submit">${e.status === 'included' ? 'Save the changes' : 'Agree and offer it'}</button>
     </form>`, { label: 'Hospitality catalogue' });
@@ -2337,7 +2349,9 @@ async function submitCatalogue(form) {
   const msg = form.querySelector('[data-msg]'); const btn = form.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '';
   try {
     if (form.commissions.checked !== !!b.openToCommissions) { await api('/api/catalogue/commissions', { body: { open: form.commissions.checked } }); b.openToCommissions = form.commissions.checked; }
-    const r = await api(`/api/catalogue/${b.pieceId}/offer`, { body: { original: form.original.checked, prints: form.prints.checked, printPrice: form.printPrice.value, note: form.note.value }, timeout: 90000 });
+    const where = form.querySelector('input[name=where]:checked');
+    const r = await api(`/api/catalogue/${b.pieceId}/offer`, { body: { original: form.original.checked, prints: form.prints.checked, printPrice: form.printPrice.value, note: form.note.value,
+      where: where ? where.value : 'artist', readyToHang: form.readyToHang.checked, dispatchDays: form.dispatchDays.value, agree: form.agree.checked }, timeout: 90000 });
     b.catalogue = r.catalogue; if (r.index) b.index = r.index;
     closeSheet(); toast(r.catalogue.status === 'included' ? 'Saved.' : 'Offered. UAH will look at it soon.'); drawBuyerDetails();
   } catch (e) { msg.textContent = e.message; btn.disabled = false; }
@@ -2399,6 +2413,8 @@ async function screenCatalogueAdmin(query, seq) {
       ${x.tags ? `<p class="small" style="margin:0">${esc(['subject', 'style', 'mood', 'suits'].flatMap(k => x.tags[k] || []).join(' · '))}</p>` : ''}
       ${x.summary ? `<p class="bd-sum">${esc(x.summary)}</p>` : ''}
       ${x.note ? `<p class="small muted" style="margin:0">Artist's note: ${esc(x.note)}</p>` : ''}
+      ${x.original && !x.originalSold ? `<p class="small" style="margin:0">${x.lodge === 'held' ? 'The original is at the gallery.' : x.lodge === 'sending' ? '<b>On its way to the gallery.</b>' : `The original is with the artist: to UAH within ${x.dispatchDays / 7} week${x.dispatchDays === 7 ? '' : 's'} of an order.`} ${x.readyToHang ? 'Framed, ready to hang.' : 'Needs framing.'}
+        ${x.lodge === 'held' ? `<button class="link-btn small" data-act="cat-lodge" data-id="${x.id}" data-v="0">Back with the artist</button>` : `<button class="link-btn small" data-act="cat-lodge" data-id="${x.id}" data-v="1">Received at UAH</button>`}</p>` : ''}
       ${x.status === 'offered' ? `<div class="btn-row"><button class="btn primary small" data-act="cat-include" data-id="${x.id}">${icon('check')}Include</button>
         <button class="btn outline small" data-act="cat-decline" data-id="${x.id}">Decline</button></div>
         <form class="section" data-form="cat-decline" data-id="${x.id}" hidden><div class="field"><label for="cd${x.id}">A short note for the artist <span style="font-weight:400">(optional)</span></label><textarea id="cd${x.id}" name="note" rows="2" maxlength="300"></textarea></div>
@@ -2421,6 +2437,36 @@ async function screenCatalogueAdmin(query, seq) {
         <p class="small muted" style="margin:0">First Walls → New Light at the first placement, automatically. Landmark at ${ar.rules.landmark} points with at least one placement, when you confirm it. Placements and commissions 3 points; sales 1 point per £${ar.rules.salePounds}.</p>
         ${ar.artists.length ? ar.artists.map(artistCard).join('') : '<p class="small muted">No artists yet.</p>'}</section>
     </div>`, { nav: 'studio', title: 'Hospitality catalogue' });
+}
+
+// ---------- Hotel requests, for artists ----------
+async function screenHotelRequests(query, seq) {
+  if (!loggedIn()) return go('/login');
+  loading('portfolio');
+  const r = await api('/api/hotel-requests');
+  if (seq !== renderSeq) return;
+  const dnice = (d) => new Date(d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const item = (i) => `<article class="card pad shop-req">
+      <div class="shop-req-top">${i.thumb ? `<img src="${esc(i.thumb)}" alt="" loading="lazy">` : ''}
+        <div class="grow"><b>${esc(i.title)}</b><span class="small muted">${i.format === 'print' ? `${plural(i.copies, 'print')}: we print and frame them at the gallery from your print file` : 'The original'}</span>
+        <span class="small">${i.status === 'asked' ? `Needed at the gallery by <b>${esc(dnice(i.sendBy))}</b>` : i.status === 'confirmed' ? `You said it will reach the gallery by <b>${esc(dnice(i.readyBy))}</b>. Thank you.` : 'It has arrived at the gallery. Thank you.'}</span></div></div>
+      ${i.status === 'asked' ? `<form class="section" data-form="hr-yes" data-id="${i.id}">
+        <div class="field"><label for="hr${i.id}">${i.format === 'print' ? 'I can send the print file by' : 'It can reach the gallery by'}</label><input id="hr${i.id}" name="readyBy" type="date" value="${esc(String(i.sendBy).slice(0, 10))}" required></div>
+        <div class="field"><label for="hn${i.id}">A note for UAH <span style="font-weight:400">(optional)</span></label><input id="hn${i.id}" name="note" maxlength="400"></div>
+        <div class="btn-row"><button class="btn primary small" type="submit">${icon('check')}Yes, I'll send it</button><button class="btn outline small" type="button" data-act="hr-no">I can't</button></div>
+        ${i.format === 'print' ? '' : `<p class="small muted" style="margin:0">Please don't sell it elsewhere while it's held for the hotel${i.holdUntil ? `, until ${esc(dnice(i.holdUntil))}` : ''}.</p>`}</form>` : ''}
+    </article>`;
+  mount(`<div class="topbar">${backBtn('#/account', 'Back to your account')}<span class="crumb">Hotel requests</span></div>
+    <div class="body">
+      <div class="lesson-hero"><h1>Hotel requests</h1><p class="muted">When a hotel client of UAH chooses your work, it appears here. Send it to the gallery and we'll frame, deliver and hang it with the rest of their order.</p></div>
+      ${r.requests.length ? r.requests.map(item).join('') : '<p class="small muted">Nothing at the moment. Offer pieces to the hospitality catalogue from their page in your portfolio.</p>'}
+      <p class="small muted">UAH, 2–4 Brogden Street, Ulverston, Cumbria LA12 7AH</p>
+    </div>`, { nav: 'portfolio', title: 'Hotel requests' });
+}
+async function submitHotelYes(form) {
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+  try { await api('/api/hotel-requests/' + form.dataset.id, { body: { yes: true, readyBy: form.readyBy.value, note: form.note.value } }); toast('Thank you. We\'ll let the hotel know.'); render(); }
+  catch (e) { toast(e.message); btn.disabled = false; }
 }
 
 // ---------- Community rewards ----------
@@ -2467,9 +2513,21 @@ async function submitRippleSettings(form) {
 async function screenHotelAdmin(query, seq) {
   if (!loggedIn() || !state.me.isAdmin) return go('/account');
   loading('studio');
-  const r = await api('/api/admin/hospitality');
+  const [r, ord] = await Promise.all([api('/api/admin/hospitality'), api('/api/admin/hotel-orders')]);
   if (seq !== renderSeq) return;
   const sy = r.sync || {};
+  const orderFor = (qid) => ord.orders.find(o => o.enquiryId === qid && o.status !== 'cancelled');
+  const ITEM = { ready: 'At the gallery', asked: 'Asked the artist', confirmed: 'Artist confirmed', received: 'Arrived at UAH', declined: 'Artist can\'t send it', manual: 'Arrange by hand' };
+  const dateNice = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+  const order = (o) => `<article class="card pad shop-req">
+      <div class="artist-top"><span class="grow"><b>${esc(o.business)}</b><span class="small muted">${o.route === 'full' ? 'We do it all' : 'Curate it yourself'} · started ${fmtDate(o.createdAt)}</span></span>
+        <span class="tier-tag ${o.allConfirmed ? 't-landmark' : ''}">${o.status === 'delivered' ? 'Delivered' : o.status === 'cancelled' ? 'Cancelled' : o.allConfirmed ? 'All confirmed' : 'Gathering'}</span></div>
+      ${o.estimate && o.status !== 'delivered' && o.status !== 'cancelled' ? `<p class="small" style="margin:0">${o.allConfirmed ? 'You can promise delivery by' : 'Delivery likely by'} <b>${esc(new Date(o.estimate).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }))}</b>.</p>` : ''}
+      <ul class="order-items">${o.items.map(i => `<li><span class="grow"><b>${esc(i.title)}</b> <span class="small muted">${esc(i.artist || '')} · ${i.format === 'print' ? `${plural(i.copies, 'print')}` : 'original'}${i.space ? ` · ${esc(i.space)}` : ''}</span>
+          <span class="small">${esc(ITEM[i.status] || i.status)}${i.readyBy ? `, to UAH by ${esc(dateNice(i.readyBy))}` : i.sendBy && i.status === 'asked' ? `, asked for by ${esc(dateNice(i.sendBy))}` : ''}${i.note ? `. “${esc(i.note)}”` : ''}</span></span>
+          ${o.status === 'gathering' || o.status === 'ready' ? `<span class="btn-row">${i.status !== 'confirmed' && i.status !== 'ready' && i.status !== 'received' ? `<button class="link-btn small" data-act="order-item" data-id="${i.id}" data-v="confirmed">Confirmed</button>` : ''}${i.status !== 'received' && i.status !== 'ready' ? `<button class="link-btn small" data-act="order-item" data-id="${i.id}" data-v="received">Arrived</button>` : ''}${i.status !== 'declined' ? `<button class="link-btn small" data-act="order-item" data-id="${i.id}" data-v="declined">Can't be sent</button>` : ''}</span>` : ''}</li>`).join('')}</ul>
+      ${o.status === 'gathering' || o.status === 'ready' ? `<div class="btn-row"><button class="btn outline small" data-act="order-close" data-id="${o.id}" data-v="delivered">Delivered</button><button class="btn outline small" data-act="order-close" data-id="${o.id}" data-v="cancelled">Cancel the order</button></div>` : ''}
+    </article>`;
   const open = r.enquiries.filter(q => !q.handled), done = r.enquiries.filter(q => q.handled);
   const syncLine = !sy.configured ? 'Not connected yet. On Render, add WP_HOSPITALITY_USER and WP_HOSPITALITY_APP_PASSWORD (an Application Password from Users → Profile in WordPress).'
     : sy.ok === false ? `Last try failed: ${sy.error}` : sy.at ? `Last checked ${fmtDate(sy.at)}: ${sy.count} approved work${sy.count === 1 ? '' : 's'}${sy.added ? `, ${sy.added} new` : ''}. Checks again every hour.` : 'Connected. The first check runs shortly after each restart.';
@@ -2478,9 +2536,10 @@ async function screenHotelAdmin(query, seq) {
         ${q.founding ? `<span class="tier-tag t-landmark">${q.foundingConfirmed ? 'Founding Hotel' : 'Asks about Founding'}</span>` : ''}</div>
       <span class="small">${[q.location, q.spaces, q.timing].filter(Boolean).map(esc).join(' · ')}</span>
       ${q.message ? `<p class="small" style="margin:0;white-space:pre-line">${esc(q.message)}</p>` : ''}
-      ${q.brief && q.brief.length ? `<p class="small" style="margin:0"><b>Proposal from the curation tool:</b> ${q.brief.map(sp => `${esc(sp.name || 'A space')}: ${sp.picks.length ? sp.picks.map(esc).join(', ') : 'no pieces chosen'}`).join('; ')}</p>` : ''}
+      ${q.route ? `<p class="small" style="margin:0"><b>${q.route === 'full' ? 'Wants us to do it all.' : 'Wants to curate and hang it themselves.'}</b></p>` : ''}
+      ${q.brief && q.brief.length ? `<p class="small" style="margin:0"><b>Proposal from the curation tool:</b> ${q.brief.map(sp => `${esc(sp.name || 'A space')}${sp.format === 'prints' ? ` (prints ×${sp.copies})` : ''}: ${sp.picks.length ? sp.picks.map(esc).join(', ') : 'no pieces chosen'}`).join('; ')}</p>` : ''}
       ${q.shortlist.length ? `<div class="hotel-picks">${q.shortlist.map(w => `<span title="${esc(w.title + ', ' + w.artist)}"><img src="${esc(w.thumb)}" alt="">${esc(w.title)}</span>`).join('')}</div>` : ''}
-      <div class="btn-row">${q.handled ? `<button class="btn outline small" data-act="enq-handled" data-id="${q.id}" data-v="0">Move back to open</button>` : `<button class="btn primary small" data-act="enq-handled" data-id="${q.id}" data-v="1">${icon('check')}Replied</button>`}
+      <div class="btn-row">${(q.shortlist.length || (q.brief || []).some(sp => sp.picks.length)) ? (orderFor(q.id) ? '<span class="tag navy">Order started</span>' : `<button class="btn primary small" data-act="order-start" data-id="${q.id}">Start the order</button>`) : ''}${q.handled ? `<button class="btn outline small" data-act="enq-handled" data-id="${q.id}" data-v="0">Move back to open</button>` : `<button class="btn primary small" data-act="enq-handled" data-id="${q.id}" data-v="1">${icon('check')}Replied</button>`}
         ${q.founding ? `<button class="btn outline small" data-act="enq-founding" data-id="${q.id}" data-v="${q.foundingConfirmed ? 0 : 1}">${q.foundingConfirmed ? 'Not a Founding Hotel after all' : 'Confirm Founding Hotel place'}</button>` : ''}</div>
     </article>`;
   const work = (w) => `<article class="card pad shop-req${w.hidden ? ' faded' : ''}">
@@ -2497,6 +2556,9 @@ async function screenHotelAdmin(query, seq) {
       <section class="section"><div class="section-head"><h2 style="font-size:17px">Enquiries (${open.length} open)</h2></div>
         ${open.length ? open.map(enq).join('') : '<p class="small muted">No open enquiries.</p>'}
         ${done.length ? `<details><summary class="small">Replied (${done.length})</summary>${done.map(enq).join('')}</details>` : ''}</section>
+      <section class="section"><div class="section-head"><h2 style="font-size:17px">Orders (${ord.orders.filter(o => o.status === 'gathering' || o.status === 'ready').length} open)</h2></div>
+        <p class="small muted" style="margin:0">Start an order from an enquiry. Artists are asked to get their work to the gallery by a date, and you're told when everything is confirmed.</p>
+        ${ord.orders.length ? ord.orders.map(order).join('') : '<p class="small muted">No orders yet.</p>'}</section>
       <section class="section"><div class="section-head"><h2 style="font-size:17px">Works from the WordPress shop</h2></div>
         <p class="small" style="margin:0">${esc(syncLine)}</p>
         ${sy.configured ? `<div class="btn-row"><button class="btn outline small" data-act="hotel-sync">Check WordPress now</button></div>` : ''}
@@ -2880,6 +2942,11 @@ const ACTIONS = {
   'bd-edit': () => buyerEditSheet(),
   'cat-offer': () => catalogueSheet(),
   'cat-withdraw': (el) => catalogueWithdraw(el),
+  'cat-lodge': (el) => { el.disabled = true; api('/api/admin/catalogue/' + el.dataset.id + '/lodge', { body: { held: el.dataset.v === '1' } }).then(() => { toast(el.dataset.v === '1' ? 'Marked as at the gallery. The artist has been told.' : 'Marked as back with the artist.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
+  'order-start': (el) => { el.disabled = true; el.textContent = 'Starting…'; api('/api/admin/hotel-orders', { body: { enquiryId: Number(el.dataset.id) }, timeout: 60000 }).then(r => { const asked = r.order.items.filter(i => i.status === 'asked').length; toast(asked ? `Order started. ${plural(asked, 'artist request')} sent.` : 'Order started.'); render(); }).catch(e => { toast(e.message); el.disabled = false; el.textContent = 'Start the order'; }); },
+  'order-item': (el) => { el.disabled = true; api('/api/admin/hotel-orders/item/' + el.dataset.id, { body: { status: el.dataset.v } }).then(() => render()).catch(e => { toast(e.message); el.disabled = false; }); },
+  'order-close': (el) => { if (!confirmTwice(el, el.dataset.v === 'cancelled' ? 'Tap again to cancel the order' : 'Tap again: delivered?')) return; api('/api/admin/hotel-orders/' + el.dataset.id, { body: { status: el.dataset.v } }).then(() => { toast(el.dataset.v === 'cancelled' ? 'Order cancelled. Held pieces are released.' : 'Marked as delivered.'); render(); }).catch(e => toast(e.message)); },
+  'hr-no': (el) => { const f = el.closest('form'); if (!confirmTwice(el, 'Tap again: you can\'t send it')) return; api('/api/hotel-requests/' + f.dataset.id, { body: { yes: false, note: f.note.value } }).then(() => { toast('Thanks for letting us know.'); render(); }).catch(e => toast(e.message)); },
   'cat-include': (el) => { el.disabled = true; api('/api/admin/catalogue/' + el.dataset.id, { body: { include: true } }).then(() => { toast('Included.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'cat-sold': (el) => soldSheet(el.dataset.id),
   'community-view': (el) => { if (state.communityView === el.dataset.v) return; state.communityView = el.dataset.v; document.querySelectorAll('[data-act=community-view]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); reloadCommunity(); },
@@ -2934,7 +3001,7 @@ const FORMS = {
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
-  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'ripple-settings': submitRippleSettings, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale,
+  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'ripple-settings': submitRippleSettings, 'hr-yes': submitHotelYes, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale,
   'bd-tags': submitBuyerTags, 'cat-offer': submitCatalogue,
   'cat-decline': (f) => api('/api/admin/catalogue/' + f.dataset.id, { body: { include: false, note: f.note.value } }).then(() => { toast('Declined. The artist has been emailed.'); render(); }).catch(e => toast(e.message)),
   'cat-sold': (f) => { const m = f.querySelector('[data-msg]'); api('/api/admin/catalogue/' + f.dataset.id + '/sold', { body: { client: f.client.value } }).then(r => { closeSheet(); toast(r.shopNote || 'Marked sold, taken off the shop, and counted as a placement.'); render(); }).catch(e => { m.textContent = e.message; }); },

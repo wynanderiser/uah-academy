@@ -206,7 +206,23 @@
   .curate{background:var(--cream);}
   .curate .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;}
   .privacy{font-size:14px;color:var(--ink-soft);display:flex;gap:8px;align-items:center;margin:14px 0 0;}
-  .spaces-list{display:grid;gap:22px;margin-top:40px;}
+  .route-bar{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-top:36px;}
+  .route-bar fieldset{border:0;padding:0;margin:0;min-width:min(520px,100%);}
+  .spaces-list{display:grid;gap:22px;margin-top:24px;}
+  .avail{font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;}
+  .avail::before{content:'';width:8px;height:8px;border-radius:50%;background:#B9A27A;}
+  .avail.now::before{background:#2E7D4F;} .avail.print::before{background:var(--brass);}
+  .ways{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px;}
+  .way{background:#fff;border:1px solid var(--line);padding:32px;display:flex;flex-direction:column;gap:14px;}
+  .way.dark{background:var(--navy);color:var(--cream);border-color:var(--navy);}
+  .way h3{font-size:30px;}
+  .way .tag{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--oxblood);}
+  .way.dark .tag{color:var(--brass-light);}
+  .way ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;}
+  .way p{margin:0;}
+  .way .cost{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-weight:600;}
+  .way.dark .cost{border-top-color:rgba(237,228,211,.2);}
+  @media (max-width:860px){ .ways{grid-template-columns:1fr;} }
   .space{background:#fff;border:1px solid var(--line);padding:26px 28px;display:grid;grid-template-columns:220px 1fr;gap:28px;}
   .space .photo{display:flex;flex-direction:column;gap:10px;}
   .space .drop{position:relative;aspect-ratio:4/3;border:1.5px dashed var(--line);background:var(--paper);display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;color:var(--ink-soft);padding:12px;cursor:pointer;overflow:hidden;}
@@ -318,6 +334,13 @@
         <p class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your photos stay on your device. They're only used to read the room's colours and to show the preview.</p>
       </div>
     </div>
+    <div class="route-bar">
+      <fieldset><legend class="legend">How would you like to work?</legend>
+        <div class="seg" style="margin-top:8px">
+          <label><input type="radio" name="route" value="diy" checked>Curate and hang it yourself</label>
+          <label><input type="radio" name="route" value="full">We do it all</label></div></fieldset>
+      <label class="check" style="margin:0"><input type="checkbox" id="quickOnly"> Only pieces that can reach you within about two weeks</label>
+    </div>
     <div class="spaces-list" id="spacesList"></div>
     <div class="curate-actions">
       <button class="btn btn-ink" type="button" id="curateBtn">Curate my spaces</button>
@@ -374,6 +397,40 @@
   </div>
 </section>
 
+<section class="band" id="ways" aria-labelledby="waysTitle">
+  <div class="wrap">
+    <p class="eyebrow">Two ways to work with us</p>
+    <h2 id="waysTitle">As much or as little help as you like.</h2>
+    <div class="ways">
+      <article class="way">
+        <span class="tag">Curate it yourself</span>
+        <h3>Choose it, hang it, love it.</h3>
+        <p>Use the curation tool to choose your pieces. Everything comes to you from our gallery in one delivery, with one invoice.</p>
+        <ul>
+          <li>Framed and checked in our studio, ready to hang</li>
+          <li>A hanging kit and a simple guide</li>
+          <li>A story card for every piece, for your guests</li>
+          <li>Prints made in Ulverston, and originals held at the gallery, reach you in about a week</li>
+        </ul>
+        <p class="cost">You pay for the art and its framing. No consultancy fees.</p>
+        <a class="btn btn-ink" href="#curate">Start curating</a>
+      </article>
+      <article class="way dark">
+        <span class="tag">We do it all</span>
+        <h3>From first visit to last picture hook.</h3>
+        <p>We visit, curate with you, frame in our own studio and hang everything, with originals from any of our artists.</p>
+        <ul>
+          <li>A curator's visit and a proposal shown on your own walls</li>
+          <li>Commissions for the walls that need something made for them</li>
+          <li>Installation, story cards placed, and help with rotating work</li>
+        </ul>
+        <p class="cost">Quoted for your project.</p>
+        <a class="btn btn-brass" href="#enquire">Talk to us</a>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section class="band cream" id="how" aria-labelledby="howTitle">
   <div class="wrap">
     <p class="eyebrow">How it works</p>
@@ -386,7 +443,7 @@
     </ol>
     <div class="terms">
       <div><h3>Commissions</h3><p><span data-commissions>Several of our artists</span> take commissions. If a wall needs something made for it, we'll brief the right artist and stay with the commission until it's hung.</p></div>
-      <div><h3>Straightforward pricing</h3><p>Each original has one price, set by the artist, wherever it's sold. Framing, hanging and curation are quoted separately, so you can see what everything costs.</p></div>
+      <div><h3>Straightforward pricing</h3><p>Each original has one price, set by the artist, wherever it's sold. If you curate it yourself, you pay for the art and its framing and nothing else. If we do it all, curation and hanging are quoted for your project.</p></div>
     </div>
   </div>
 </section>
@@ -559,6 +616,8 @@
     if (w.offers && w.offers.length) rows.push(['Available as', w.offers.map(function (o) { return o === 'original' ? 'the original' : o === 'prints' ? 'prints, for several rooms' : o; }).join(', ')]);
     if (w.moods && w.moods.length) rows.push(['Mood', w.moods.map(cap).join(', ')]);
     if (w.suits && w.suits.length) rows.push(['Suits', w.suits.map(cap).join(', ')]);
+    if (w.ready && w.ready.original) rows.push(['The original', leadText({ kind: w.ready.original.now ? 'now' : 'artist', days: w.ready.original.days })]);
+    if (w.ready && w.ready.prints) rows.push(['Prints', leadText({ kind: 'print', days: w.ready.prints.days })]);
     if (w.commissions) rows.push(['Commissions', 'This artist takes commissions']);
     if (w.placed) rows.push(['', 'The original now hangs in a hotel']);
     $('dlgBody').innerHTML = '<button class="close" data-close aria-label="Close">×</button>' +
@@ -608,7 +667,7 @@
     btn.disabled = true; btn.textContent = 'Sending…';
     fetch('/api/hospitality/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
       name: f.name.value, business: f.business.value, email: f.email.value, phone: f.phone.value, location: f.location.value, timing: f.timing.value,
-      spaces: spaces, message: f.message.value, founding: f.founding.checked, shortlist: state.list, brief: state.brief || [], website: f.website.value }) })
+      spaces: spaces, message: f.message.value, founding: f.founding.checked, shortlist: state.list, brief: state.brief || [], route: state.route || null, website: f.website.value }) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong.'); return j; }); })
       .then(function () {
         var n = state.list.length;
@@ -629,7 +688,7 @@
   function newSpace(type) {
     cur.seq++;
     var t = TYPES.find(function (x) { return x[0] === type; }) || TYPES[0];
-    return { id: 's' + cur.seq, name: '', type: t[0], wall: 'any', width: '', light: 'natural', approach: 'blend', moods: [], colours: [], photo: null, count: 3 };
+    return { id: 's' + cur.seq, name: '', type: t[0], wall: 'any', width: '', light: 'natural', approach: 'blend', moods: [], colours: [], photo: null, count: 3, format: t[0] === 'bedroom' || t[0] === 'corridor' ? 'prints' : 'any', copies: 1 };
   }
   cur.spaces.push(newSpace('lobby'));
 
@@ -707,6 +766,8 @@
         '<div class="field"><label for="' + sp.id + 'w">The wall</label><select id="' + sp.id + 'w" data-f="wall">' + opt('any', 'Any shape', sp.wall) + opt('wide', 'Wide', sp.wall) + opt('tall', 'Tall', sp.wall) + opt('square', 'Squarish', sp.wall) + '</select></div>' +
         '<div class="field"><label for="' + sp.id + 'x">Wall width in cm <span style="font-weight:400">(optional)</span></label><input id="' + sp.id + 'x" data-f="width" type="number" inputmode="numeric" min="30" max="2000" value="' + esc(sp.width) + '" placeholder="e.g. 240"></div>' +
         '<div class="field"><label for="' + sp.id + 'l">Light</label><select id="' + sp.id + 'l" data-f="light">' + opt('natural', 'Good natural light', sp.light) + opt('bright', 'Bright', sp.light) + opt('low', 'Low or evening light', sp.light) + opt('warm', 'Warm lamps', sp.light) + '</select></div>' +
+        '<div class="field"><label for="' + sp.id + 'f">Originals or prints</label><select id="' + sp.id + 'f" data-f="format">' + opt('any', 'Either', sp.format) + opt('original', 'Originals', sp.format) + opt('prints', 'Prints made in Ulverston', sp.format) + '</select></div>' +
+        (sp.format === 'prints' ? '<div class="field"><label for="' + sp.id + 'k">Copies of each print</label><input id="' + sp.id + 'k" data-f="copies" type="number" inputmode="numeric" min="1" max="200" value="' + sp.copies + '"><span style="font-size:13px;color:var(--ink-soft)">For example, one for each bedroom.</span></div>' : '') +
         '<div class="field"><label for="' + sp.id + 'c">Pieces for this space</label><select id="' + sp.id + 'c" data-f="count">' + [1, 2, 3, 4].map(function (n) { return opt(String(n), String(n), String(sp.count)); }).join('') + '</select></div>' +
         (cur.spaces.length > 1 ? '<div class="space-foot full"><span></span><button class="link" type="button" data-f="remove">Remove this space</button></div>' : '') +
       '</div></article>';
@@ -734,6 +795,8 @@
     }
     if (f === 'approach') sp.approach = el.value;
     else if (f === 'count') sp.count = Number(el.value) || 3;
+    else if (f === 'format') { sp.format = el.value; drawSpaces(); }
+    else if (f === 'copies') sp.copies = Math.max(1, Math.min(200, Math.round(Number(el.value) || 1)));
     else if (f === 'name' || f === 'type' || f === 'wall' || f === 'width' || f === 'light') sp[f] = el.value;
   });
   $('spacesList').addEventListener('input', function (e) { var sp = spaceOf(e.target); if (sp && e.target.getAttribute('data-f') === 'name') sp.name = e.target.value; });
@@ -794,12 +857,28 @@
     if (pal.length && sp.light === 'warm' && warmth(pal[0]) > 0) { score += 0.04; why.push('Warm tones that glow under lamplight'); }
     return { w: w, score: score, why: why.slice(0, 3) };
   }
+  // When a piece could reach the hotel, in the format this space wants.
+  function leadFor(w, sp) {
+    var r = w.ready || {}, o = r.original, p2 = r.prints;
+    if (sp.format === 'original') return o ? { kind: o.now ? 'now' : 'artist', days: o.days, format: 'original' } : null;
+    if (sp.format === 'prints') return p2 ? { kind: 'print', days: p2.days, format: 'print' } : null;
+    var best = null;
+    if (o) best = { kind: o.now ? 'now' : 'artist', days: o.days, format: 'original' };
+    if (p2 && (!best || p2.days < best.days)) best = { kind: 'print', days: p2.days, format: 'print' };
+    return best;
+  }
+  function leadText(l) {
+    if (!l) return '';
+    var wk = l.days <= 10 ? 'about a week' : l.days <= 17 ? 'about two weeks' : 'about ' + Math.round(l.days / 7) + ' weeks';
+    return l.kind === 'now' ? 'At the gallery now: with you in ' + wk : l.kind === 'print' ? 'Print made in Ulverston: ' + wk : 'Sent by the artist to the gallery: ' + wk;
+  }
   function curate() {
+    var quick = $('quickOnly').checked;
     var pool = state.works.filter(function (w) { return !w.placed || (w.offers || []).length; });
     var used = {};
     cur.results = cur.spaces.map(function (sp) {
-      var ranked = pool.map(function (w) { var r = scoreWork(w, sp); if (used[w.key]) r.score -= 0.25; return r; })
-        .sort(function (a, b) { return b.score - a.score; });
+      var ranked = pool.map(function (w) { var l = leadFor(w, sp); if (!l || (quick && l.days > 14)) return null; var r = scoreWork(w, sp); r.lead = l; if (used[w.key]) r.score -= 0.25; if (l.kind === 'now') r.score += 0.04; return r; })
+        .filter(Boolean).sort(function (a, b) { return b.score - a.score; });
       var top = ranked.slice(0, sp.count);
       top.forEach(function (r) { used[r.w.key] = true; });
       return { sp: sp, ranked: ranked.slice(0, sp.count + 3), chosen: top.map(function (r) { return r.w.key; }), showMore: false, note: null };
@@ -812,6 +891,7 @@
     return '<article class="rcard' + (on ? ' chosen' : '') + '">' +
       '<button class="pic" type="button" data-open="' + esc(w.key) + '" aria-label="More about ' + esc(w.title) + '">' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '') + '</button>' +
       '<div class="body"><span class="t">' + esc(w.title) + '</span><span class="a">' + esc(w.artist) + (w.medium ? ' · ' + esc(cap(w.medium)) : '') + (w.tierName ? ' · ' + esc(w.tierName) : '') + '</span>' +
+      (r.lead ? '<span class="avail ' + (r.lead.kind === 'now' ? 'now' : r.lead.kind === 'print' ? 'print' : '') + '">' + esc(leadText(r.lead)) + '</span>' : '') +
       (r.why.length ? '<ul class="why-list">' + r.why.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
       '<div class="row"><button type="button" class="btn ' + (on ? 'btn-ink' : 'btn-outline') + '" data-choose="' + i + '" data-key="' + esc(w.key) + '" aria-pressed="' + on + '">' + (on ? '✓ In my proposal' : 'Add to my proposal') + '</button>' +
       (res.sp.photo && img ? '<button type="button" class="btn btn-outline" data-hang="' + i + '" data-key="' + esc(w.key) + '">See it on my wall</button>' : '') + '</div></div></article>';
@@ -831,10 +911,10 @@
         (sp.colours.length ? '<span class="mini-sw" aria-hidden="true">' + sp.colours.map(function (h) { return '<i style="background:' + h + '"></i>'; }).join('') + '</span>' : '') +
         esc([sp.approach === 'contrast' ? 'To stand out' : 'To blend in'].concat(sp.moods).join(' · ')) + '</span></div>' +
         (res.note ? '<p class="note-curator"><small>Our curator</small>' + esc(res.note) + '</p>' : res.note === null && cur.noteState === 'wait' ? '<p class="note-curator wait">Our curator is writing a note…</p>' : '') +
-        '<div class="rgrid">' + list.map(function (r) { return rcard(r, res, i); }).join('') + '</div>' +
+        (list.length ? '<div class="rgrid">' + list.map(function (r) { return rcard(r, res, i); }).join('') + '</div>' : '<p class="privacy">Nothing in the collection fits this yet' + ($('quickOnly').checked ? ' within two weeks. Try without the two-week limit, or' : '. Try') + ' different choices, or send us the brief and we\'ll curate from work arriving now.</p>') +
         (!res.showMore && res.ranked.length > sp.count ? '<button class="link more-opts" type="button" data-more="' + i + '">Show ' + (res.ranked.length - sp.count) + ' more options</button>' : '') + '</section>';
     }).join('') +
-      '<div class="proposal-bar"><p><b>Your proposal:</b> ' + total + ' piece' + (total === 1 ? '' : 's') + ' across ' + cur.results.length + ' space' + (cur.results.length === 1 ? '' : 's') + '. We\'ll take it from here: framing, hanging and the stories for your guests.</p><button class="btn btn-brass" type="button" data-propose>Send this proposal</button></div>' +
+      '<div class="proposal-bar"><p><b>Your proposal:</b> ' + total + ' piece' + (total === 1 ? '' : 's') + ' across ' + cur.results.length + ' space' + (cur.results.length === 1 ? '' : 's') + '. ' + (route() === 'full' ? 'We\'ll take it from here: a visit, framing, hanging and the stories for your guests.' : 'Everything comes from our gallery in one delivery, framed and ready to hang, with a hanging guide and a story card for each piece.') + '</p><button class="btn btn-brass" type="button" data-propose>Send this proposal</button></div>' +
       (state.works.length < 12 ? '<p class="privacy" style="margin-top:14px">The collection is still growing. Tell us about your spaces and we\'ll also curate from work that isn\'t shown here yet.</p>' : '');
   }
   function askCurator() {
@@ -848,6 +928,8 @@
       .catch(function () {})
       .then(function () { if (cur.results === ask) { cur.noteState = 'done'; drawResults(); } });
   }
+  $('quickOnly').addEventListener('change', function () { if (cur.results) curate(); });
+  document.querySelectorAll('input[name=route]').forEach(function (r) { r.addEventListener('change', function () { if (cur.results) drawResults(); }); });
   $('curateBtn').addEventListener('click', function () {
     if (!state.loaded) { $('results').innerHTML = '<p class="loading">Loading the collection…</p>'; cur.pending = true; return; }
     curate();
@@ -866,6 +948,7 @@
     var h = e.target.closest('[data-hang]'); if (h) { hangOnWall(cur.results[Number(h.getAttribute('data-hang'))].sp, h.getAttribute('data-key')); return; }
     if (e.target.closest('[data-propose]')) propose();
   });
+  function route() { var r = document.querySelector('input[name=route]:checked'); return r ? r.value : 'diy'; }
   function propose() {
     var keys = [];
     (cur.results || []).forEach(function (res) { res.chosen.forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); }); });
@@ -873,8 +956,9 @@
     saveList();
     state.brief = cur.spaces.map(function (sp) {
       var res = (cur.results || []).find(function (r) { return r.sp === sp; });
-      return { name: sp.name || cap(typeLabel(sp.type)), type: typeLabel(sp.type), approach: sp.approach, light: sp.light, wall: sp.wall, width: sp.width, moods: sp.moods, colours: sp.colours, picks: res ? res.chosen : [] };
+      return { name: sp.name || cap(typeLabel(sp.type)), type: typeLabel(sp.type), approach: sp.approach, light: sp.light, wall: sp.wall, width: sp.width, moods: sp.moods, colours: sp.colours, format: sp.format, copies: sp.copies, picks: res ? res.chosen : [] };
     });
+    state.route = route();
     drawList();
     document.querySelectorAll('.work').forEach(function (b) { b.classList.toggle('listed', state.list.indexOf(b.getAttribute('data-key')) > -1); });
     $('enquire').scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -13,6 +13,7 @@ const { registerExpert } = require('./lib/expert');
 const { registerCatalogue } = require('./lib/catalogue');
 const { registerHospitality } = require('./lib/hospitality');
 const { registerRipple } = require('./lib/ripple');
+const { registerHotelOrders } = require('./lib/hotelorders');
 
 // ============ PLANS ============
 // One plan, two ways to pay. Prices live here (in pence), not in the Stripe dashboard, so a
@@ -293,6 +294,7 @@ async function initSchema() {
     await expert.schema();
     await catalogue.schema();
     await hospitality.schema();
+    await hotelOrders.schema();
     console.log('Database schema ready (users, sessions, lessons, conversations, purchases, card orders, portfolios).');
   } catch (err) {
     console.error('Database schema setup failed:', err.message);
@@ -2391,6 +2393,7 @@ const ripple = registerRipple(app, { pool, getSessionUser, notifyAdmin, sendEmai
 const shop = registerShop(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL, storage, catalogue, ripple });
 catalogue.setShop(shop);
 const hospitality = registerHospitality(app, { pool, getSessionUser, notifyAdmin, sendEmail, catalogue, storage, siteUrl: SITE_URL, callClaudeMessages });
+const hotelOrders = registerHotelOrders(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL, hospitality });
 const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan, storage, startConversation, continueConversation, refundConversation,
   outOfConversations, callClaude, callClaudeMessages, allowanceFor, betaOpen, academyFacts: ACADEMY_FACTS });
 const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
