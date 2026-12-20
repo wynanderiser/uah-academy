@@ -153,6 +153,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 const sendHotelPage = (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'hospitality.html'))); };
 app.get('/hospitality', sendHotelPage);
 app.get('/hotels', sendHotelPage);
+app.get('/proposal/:token', (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'proposal.html'))); });
 
 // ============ DATABASE ============
 const pool = new Pool({

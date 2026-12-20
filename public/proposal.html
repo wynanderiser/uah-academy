@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>A proposal from Ulverston Art House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1B2740;--navy-deep:#141D30;--brass:#C9A227;--brass-light:#E0C169;--paper:#F5EFE3;--cream:#EDE4D3;--oxblood:#6B2737;--ink:#14181F;--ink-soft:#4E473E;--line:#D9CFBC;
+    --serif:'Fraunces',Georgia,serif;--sans:'Work Sans','Helvetica Neue',Arial,sans-serif;}
+  *{box-sizing:border-box;} body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px;}
+  header{background:var(--navy-deep);color:var(--cream);}
+  header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:68px;gap:20px;}
+  .wordmark{font-family:var(--serif);font-size:20px;color:var(--cream);text-decoration:none;}
+  .wordmark span{margin-left:10px;padding-left:10px;border-left:1px solid rgba(201,162,39,.5);font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--brass-light);vertical-align:3px;}
+  .cover{background:var(--navy-deep);color:var(--cream);padding:72px 0 80px;background-image:radial-gradient(circle at 80% 10%, rgba(201,162,39,.09), transparent 45%);}
+  .kicker{font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--brass-light);}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,72px);line-height:1.03;margin:14px 0 22px;letter-spacing:-.01em;}
+  .concept{font-family:var(--serif);font-size:21px;line-height:1.6;max-width:66ch;color:rgba(237,228,211,.9);margin:0;}
+  .brief{display:flex;flex-wrap:wrap;gap:28px;margin-top:36px;padding-top:24px;border-top:1px solid rgba(201,162,39,.25);font-size:15px;}
+  .brief div{max-width:300px;} .brief b{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-light);font-weight:600;}
+  main{padding:20px 0 80px;}
+  .space{margin-top:56px;}
+  .space h2{font-family:var(--serif);font-weight:500;font-size:34px;margin:0;}
+  .space h2 small{font:15px var(--sans);color:var(--ink-soft);}
+  .intent{color:var(--ink-soft);margin:6px 0 22px;max-width:70ch;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px;}
+  .piece{background:#fff;border:1px solid var(--line);}
+  .piece .pic{background:#efe8da;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;padding:14px;}
+  .piece .pic img{max-height:100%;width:auto;box-shadow:0 8px 20px rgba(0,0,0,.18);border:6px solid #2a1d12;}
+  .piece .body{padding:16px 18px 20px;}
+  .piece .t{font-family:var(--serif);font-size:21px;line-height:1.2;}
+  .piece .a{font-size:14px;color:var(--ink-soft);margin-top:2px;}
+  .piece .why{margin:10px 0 0;font-size:15px;}
+  .avail{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;margin-top:10px;}
+  .avail::before{content:'';width:8px;height:8px;border-radius:50%;background:#B9A27A;} .avail.now::before{background:#2E7D4F;} .avail.print::before{background:var(--brass);}
+  .seek{border-left:2px solid var(--brass);padding:12px 18px;margin-top:16px;max-width:70ch;background:rgba(201,162,39,.07);}
+  .seek b,.commission b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px;}
+  .seek b{color:#8A6A12;} .seek ul{margin:0;padding-left:18px;}
+  .commission{border:1px dashed var(--oxblood);padding:14px 18px;margin-top:14px;max-width:70ch;} .commission b{color:var(--oxblood);}
+  .close{margin-top:72px;padding:40px;background:var(--navy);color:var(--cream);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;}
+  .close p{margin:0;max-width:60ch;}
+  .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;font:600 15px var(--sans);text-decoration:none;border:0;cursor:pointer;border-radius:2px;}
+  .btn-brass{background:var(--brass);color:var(--ink);} .btn-line{background:transparent;color:var(--cream);border:1.5px solid rgba(237,228,211,.5);}
+  .fine{font-size:13.5px;color:var(--ink-soft);margin-top:18px;}
+  .msg{padding:120px 0;text-align:center;font-family:var(--serif);font-size:22px;}
+  footer{font-size:14px;color:var(--ink-soft);padding:30px 0 50px;}
+  @media print{ header .btn, .close .btn{display:none;} .cover{background:#fff;color:var(--ink);padding:30px 0;} .concept{color:var(--ink);} .kicker,.brief b{color:var(--oxblood);} .piece{break-inside:avoid;} .close{background:#fff;color:var(--ink);border:1px solid var(--line);} }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="wordmark" href="/hospitality">Ulverston Art House<span>Hospitality</span></a><button class="btn btn-line" type="button" onclick="window.print()">Print or save as PDF</button></div></header>
+<div id="page"><p class="msg">Opening the proposal…</p></div>
+<script>
+(function () {
+  'use strict';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var safe = function (u) { return /^(\/api\/hospitality\/image\/\d+\/(thumb|full)|https:\/\/[^\s"'<>]+)$/.test(u || '') ? u : ''; };
+  var cap = function (s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+  var weeks = function (d) { return d <= 10 ? 'about a week' : d <= 17 ? 'about two weeks' : 'about ' + Math.round(d / 7) + ' weeks'; };
+  var token = location.pathname.split('/').pop();
+  function avail(r, fmt) {
+    r = r || {};
+    if (fmt !== 'original' && r.prints && (fmt === 'print' || !r.original)) return '<span class="avail print">Print made in Ulverston: ' + weeks(r.prints.days) + '</span>';
+    if (r.original) return '<span class="avail' + (r.original.now ? ' now' : '') + '">' + (r.original.now ? 'At the gallery now: ' : 'From the artist, via the gallery: ') + weeks(r.original.days) + '</span>';
+    return '';
+  }
+  fetch('/api/hospitality/proposals/' + encodeURIComponent(token)).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); return j; }); })
+    .then(function (p) {
+      document.title = (p.title || 'A proposal') + ' · Ulverston Art House';
+      var b = p.brief || {}, facts = [['The property', b.property], ['Place', b.place], ['The feeling', b.feeling], ['Guests', b.guests]].filter(function (x) { return x[1]; });
+      var date = new Date(p.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('page').innerHTML =
+        '<section class="cover"><div class="wrap"><span class="kicker">A proposal ' + (p.business ? 'for ' + esc(p.business) + ' ' : '') + 'from the curator · ' + esc(date) + '</span>' +
+        '<h1>' + esc(p.title || 'A collection for your spaces') + '</h1>' + (p.concept ? '<p class="concept">' + esc(p.concept) + '</p>' : '') +
+        (facts.length ? '<div class="brief">' + facts.map(function (f) { return '<div><b>' + f[0] + '</b>' + esc(f[1]) + '</div>'; }).join('') + '</div>' : '') + '</div></section>' +
+        '<main><div class="wrap">' + p.spaces.map(function (sp) {
+          return '<section class="space"><h2>' + esc(sp.name) + (sp.format === 'print' && sp.copies > 1 ? ' <small>· prints ×' + sp.copies + '</small>' : '') + '</h2>' + (sp.intent ? '<p class="intent">' + esc(sp.intent) + '</p>' : '') +
+            (sp.picks.length ? '<div class="grid">' + sp.picks.map(function (w) {
+              var img = safe(w.image && w.image.thumb);
+              return '<article class="piece"><div class="pic">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(w.title + ' by ' + w.artist) + '">' : '') + '</div><div class="body"><div class="t">' + esc(w.title) + '</div>' +
+                '<div class="a">' + esc(w.artist) + (w.medium ? ' · ' + esc(cap(w.medium)) : '') + (w.tierName ? ' · ' + esc(w.tierName) : '') + (w.size ? ' · ' + esc(w.size.w + ' × ' + w.size.h + ' cm') : '') + '</div>' +
+                avail(w.ready, sp.format) + (w.why ? '<p class="why">' + esc(w.why) + '</p>' : '') + '</div></article>';
+            }).join('') + '</div>' : '') +
+            (sp.seek && sp.seek.length ? '<div class="seek"><b>' + (sp.picks.length ? 'We would also look for' : 'What we would look for') + '</b><ul>' + sp.seek.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+            (sp.commission ? '<div class="commission"><b>A commission</b>' + esc(sp.commission) + '</div>' : '') + '</section>';
+        }).join('') +
+        '<div class="close"><p>Every piece is by an emerging artist and comes through our gallery on Brogden Street, framed and ready to hang, with a story card for your guests. We\'ll confirm exact prices, framing and dates before anything is agreed.</p><a class="btn btn-brass" href="/hospitality#enquire">Talk to us</a></div>' +
+        '<p class="fine">This proposal was prepared with our curator, an AI trained on our collection and our gallery\'s eye, and is reviewed by the UAH team.</p></div></main>' +
+        '<footer><div class="wrap">Ulverston Art House · 2–4 Brogden Street, Ulverston, Cumbria LA12 7AH · <a href="https://ulverstonarthouse.co.uk/">ulverstonarthouse.co.uk</a></div></footer>';
+    })
+    .catch(function (e) { document.getElementById('page').innerHTML = '<p class="msg">' + esc(e.message || 'This proposal could not be opened.') + '<br><a href="/hospitality" style="font-size:16px">Visit our page for hotels</a></p>'; });
+})();
+</script>
+</body>
+</html>

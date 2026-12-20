@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.24.0';
+const APP_VERSION = '1.24.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2513,7 +2513,7 @@ async function submitRippleSettings(form) {
 async function screenHotelAdmin(query, seq) {
   if (!loggedIn() || !state.me.isAdmin) return go('/account');
   loading('studio');
-  const [r, ord] = await Promise.all([api('/api/admin/hospitality'), api('/api/admin/hotel-orders')]);
+  const [r, ord, cons] = await Promise.all([api('/api/admin/hospitality'), api('/api/admin/hotel-orders'), api('/api/admin/hospitality/consultations')]);
   if (seq !== renderSeq) return;
   const sy = r.sync || {};
   const orderFor = (qid) => ord.orders.find(o => o.enquiryId === qid && o.status !== 'cancelled');
@@ -2557,6 +2557,14 @@ async function screenHotelAdmin(query, seq) {
       <section class="section"><div class="section-head"><h2 style="font-size:17px">Enquiries (${open.length} open)</h2></div>
         ${open.length ? open.map(enq).join('') : '<p class="small muted">No open enquiries.</p>'}
         ${done.length ? `<details><summary class="small">Replied (${done.length})</summary>${done.map(enq).join('')}</details>` : ''}</section>
+      <section class="section"><div class="section-head"><h2 style="font-size:17px">Consultations with the curator</h2></div>
+        <p class="small" style="margin:0">Helpful: <b>${cons.feedback.yes}</b> yes, <b>${cons.feedback.no}</b> not really.${cons.feedback.notes.length ? ` Latest comment: “${esc(cons.feedback.notes[0].note)}”` : ''}</p>
+        <p class="small muted" style="margin:0">Conversations hotels chose to keep: proposal pages they made, and briefs they sent. Read them back to see how the curator is doing.</p>
+        ${cons.items.length ? cons.items.map(c => `<details class="card pad consult-item"><summary><b>${esc(c.business || c.title || 'A consultation')}</b> <span class="small muted">· ${c.kind === 'page' ? `proposal page, viewed ${plural(c.views, 'time')}` : 'sent as an enquiry'} · ${fmtDate(c.at)}${c.helpful === true ? ' · found it helpful' : c.helpful === false ? ' · not helpful' : ''}</span></summary>
+          ${c.title ? `<p class="small" style="margin:8px 0 0"><b>${esc(c.title)}</b>${c.link ? ` · <a href="${esc(c.link)}" target="_blank" rel="noopener">open the page</a>` : ''}</p>` : ''}
+          ${c.feedback ? `<p class="small" style="margin:4px 0 0">Their comment: “${esc(c.feedback)}”</p>` : ''}
+          ${c.brief ? `<p class="small muted" style="margin:6px 0 0">${esc([c.brief.property, c.brief.place, c.brief.feeling].filter(Boolean).join(' · '))}</p>` : ''}
+          <div class="consult-log">${c.transcript.map(m => `<p class="${m.role === 'assistant' ? 'cur' : 'hot'}"><b>${m.role === 'assistant' ? 'Curator' : 'Hotel'}:</b> ${esc(m.content)}</p>`).join('')}</div></details>`).join('') : '<p class="small muted">None yet.</p>'}</section>
       <section class="section"><div class="section-head"><h2 style="font-size:17px">Orders (${ord.orders.filter(o => o.status === 'gathering' || o.status === 'ready').length} open)</h2></div>
         <p class="small muted" style="margin:0">Start an order from an enquiry. Artists are asked to get their work to the gallery by a date, and you're told when everything is confirmed.</p>
         ${ord.orders.length ? ord.orders.map(order).join('') : '<p class="small muted">No orders yet.</p>'}</section>

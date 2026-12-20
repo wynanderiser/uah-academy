@@ -485,3 +485,7 @@ label.check{display:flex;gap:8px;align-items:center;font-size:15px;}
 .order-items li{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
 .order-items .grow{display:flex;flex-direction:column;gap:2px;min-width:200px}
 .count-badge{min-width:24px;height:24px;border-radius:12px;background:var(--brass,#C9A227);color:#14181F;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px;margin-right:6px}
+
+.consult-item summary{cursor:pointer;font-size:14.5px}
+.consult-log{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto;font-size:13.5px}
+.consult-log p{margin:0} .consult-log .cur{font-family:Georgia,serif}

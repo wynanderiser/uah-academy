@@ -214,7 +214,34 @@
   .consult-intro{display:grid;grid-template-columns:1.3fr 1fr;gap:56px;align-items:end;}
   .consult-notes p{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:rgba(237,228,211,.75);margin:0 0 12px;}
   .consult-notes svg{flex:none;margin-top:3px;color:var(--brass-light);}
-  .consult{margin-top:28px;border:1px solid rgba(201,162,39,.35);background:#101827;display:flex;flex-direction:column;}
+  .gathering-note{margin:24px 0 0;padding:14px 18px;border-left:2px solid var(--brass);background:rgba(201,162,39,.08);color:rgba(237,228,211,.9);max-width:80ch;}
+  .consult-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;margin-top:28px;align-items:start;}
+  .consult{border:1px solid rgba(201,162,39,.35);background:#101827;display:flex;flex-direction:column;}
+  .brief{border:1px solid rgba(201,162,39,.25);padding:22px;position:sticky;top:88px;}
+  .brief h3{font-size:22px;color:#fff;margin-bottom:6px;}
+  .brief-empty{font-size:14px;color:rgba(237,228,211,.6);margin:0;}
+  .brief dl{margin:10px 0 0;display:flex;flex-direction:column;gap:12px;}
+  .brief dt{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-light);}
+  .brief dd{margin:2px 0 0;font-size:14.5px;color:rgba(237,228,211,.92);}
+  .brief dd.fresh{animation:glow 1.6s ease-out;}
+  @keyframes glow{from{color:var(--brass-light)}to{color:rgba(237,228,211,.92)}}
+  .brief .sw-row{display:flex;gap:4px;margin-top:4px;} .brief .sw-row i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);}
+  .brief .btn{margin-top:18px;width:100%;}
+  .photo-tools{display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+  .view-toggle{font-size:13px;color:rgba(237,228,211,.7);display:inline-flex;gap:6px;align-items:center;}
+  .view-toggle input{accent-color:var(--brass);}
+  .prop .seek{border-left:2px solid var(--brass);padding:10px 16px;margin-top:12px;max-width:70ch;background:rgba(201,162,39,.06);}
+  .prop .seek b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8A6A12;margin-bottom:4px;}
+  .prop .seek ul{margin:0;padding-left:18px;}
+  .prop .space-block{animation:unfold .7s ease-out both;}
+  @keyframes unfold{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){ .prop .space-block{animation:none;} .brief dd.fresh{animation:none;} }
+  .share-box{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .share-box input{flex:1;min-width:240px;font:14px var(--sans);padding:10px 12px;border:1px solid var(--line);background:#fff;}
+  .helpful{margin-top:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14.5px;color:var(--ink-soft);}
+  .helpful button{font:14px var(--sans);border:1px solid var(--line);background:#fff;padding:6px 14px;cursor:pointer;}
+  .helpful button[aria-pressed="true"]{background:var(--navy);color:var(--cream);border-color:var(--navy);}
+  @media (max-width:980px){ .consult-wrap{grid-template-columns:1fr;} .brief{position:static;order:-1;} }
   .consult-head{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid rgba(201,162,39,.2);}
   .consult-head b{display:block;font-family:var(--serif);font-weight:500;font-size:18px;color:#fff;} .consult-head small{font-size:12.5px;color:rgba(237,228,211,.6);}
   .consult-head .link{margin-left:auto;}
@@ -261,7 +288,7 @@
   .planner[open]{background:var(--cream);color:var(--ink);padding:22px 24px 30px;border:0;}
   .planner[open] summary{color:var(--oxblood);}
   @media (max-width:860px){ .consult-intro{grid-template-columns:1fr;gap:20px;} .talk{max-height:none;} }
-  @media print{ body > *:not(main), main > section:not(#curate), .consult-intro, .route-bar, .consult, .planner, .prop-actions, .site-header, footer, .listbar{display:none!important;} #curate{background:#fff!important;padding:0!important;} .prop{margin:0;border:0;padding:0;} .rcard{break-inside:avoid;} .rcard .row{display:none;} }
+  @media print{ body > *:not(main), main > section:not(#curate), .consult-intro, .route-bar, .consult, .brief, .gathering-note, .helpful, .share-box, .planner, .prop-actions, .site-header, footer, .listbar{display:none!important;} #curate{background:#fff!important;padding:0!important;} .prop{margin:0;border:0;padding:0;} .rcard{break-inside:avoid;} .rcard .row{display:none;} }
   .route-bar{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-top:36px;}
   .route-bar fieldset{border:0;padding:0;margin:0;min-width:min(520px,100%);}
   .spaces-list{display:grid;gap:22px;margin-top:24px;}
@@ -390,7 +417,7 @@
       </div>
       <div class="consult-notes">
         <p><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Our curator is an AI, trained on our collection and our gallery's eye. A member of the UAH team reviews every proposal before anything is agreed.</p>
-        <p><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Photos of your rooms stay on your device. We only read their colours, and use them to show pieces on your walls.</p>
+        <p><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Show the curator a photo of a room and it will look at it to advise you. Photos aren't kept. Prefer not? Switch photo viewing off, and only the colours are read, on your device.</p>
       </div>
     </div>
     <div class="route-bar">
@@ -399,6 +426,8 @@
           <label><input type="radio" name="route" value="diy" checked>Curate and hang it yourself</label>
           <label><input type="radio" name="route" value="full">We do it all</label></div></fieldset>
     </div>
+    <p class="gathering-note" id="gatheringNote" hidden>Our collection is being gathered now. Talk to the curator as fully as you like: your brief goes to our team, and we'll come back to you as the right pieces arrive or are commissioned.</p>
+    <div class="consult-wrap">
     <div class="consult" id="consult">
       <div class="consult-head"><span class="curator-mark" aria-hidden="true">UAH</span><span><b>The curator</b><small>Ulverston Art House · 2–4 Brogden Street</small></span>
         <button class="link light" type="button" id="consultReset" hidden>Start again</button></div>
@@ -409,10 +438,18 @@
         <label for="say" class="sr">Your message to the curator</label>
         <textarea id="say" rows="2" maxlength="1500" placeholder="A Victorian country house hotel near Windermere, 24 bedrooms…"></textarea>
         <div class="composer-row">
-          <label class="photo-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Add a photo of a room</span><input type="file" accept="image/*" id="roomPhoto"></label>
+          <span class="photo-tools"><label class="photo-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span>Show the curator a room</span><input type="file" accept="image/*" id="roomPhoto"></label>
+            <label class="view-toggle"><input type="checkbox" id="letSee" checked> Let the curator look at photos</label></span>
           <button class="btn btn-brass" type="submit" id="sayBtn">Send</button>
         </div>
       </form>
+    </div>
+    <aside class="brief" id="brief" aria-labelledby="briefTitle">
+      <h3 id="briefTitle">Your brief</h3>
+      <p class="brief-empty" id="briefEmpty">As you talk, the curator notes what matters here.</p>
+      <dl id="briefList"></dl>
+      <button class="btn btn-line" type="button" id="briefSend" hidden>Send my brief to UAH</button>
+    </aside>
     </div>
     <div id="proposal" aria-live="polite"></div>
     <details class="planner">
@@ -730,7 +767,7 @@
     $('listbar').classList.toggle('show', n > 0);
     $('listCount').textContent = 'Your shortlist: ' + n + ' piece' + (n === 1 ? '' : 's');
     var p = $('picked');
-    if (!n) { p.hidden = true; p.innerHTML = ''; return; }
+    if (!n) { p.hidden = !(state.consultation && state.consultation.brief); p.innerHTML = p.hidden ? '' : '<b>Your brief from the consultation</b> goes with your enquiry.'; return; }
     p.hidden = false;
     p.innerHTML = (state.brief && state.brief.length ? '<b>Your proposal</b> for ' + state.brief.map(function (b2) { return esc(b2.name); }).join(', ') + ' goes with your enquiry, with these pieces:' : '<b>Your shortlist</b> goes with your enquiry:') + '<ul>' + state.list.map(function (k) { var w = byKey(k); return '<li>' + (safeUrl(w.image.thumb) ? '<img src="' + esc(safeUrl(w.image.thumb)) + '" alt="">' : '') + '<span>' + esc(w.title) + '</span><button type="button" data-unlist="' + esc(k) + '" aria-label="Remove ' + esc(w.title) + '">×</button></li>'; }).join('') + '</ul>';
   }
@@ -1080,9 +1117,9 @@
 
   // ---------------- The consultation ----------------
   // The conversation lives in this browser (and this tab's session); each turn is sent to the curator whole.
-  var con = { messages: [], proposal: null, rooms: [], busy: false, seq: 0 };
-  try { var saved = JSON.parse(sessionStorage.getItem('uah-consult') || 'null'); if (saved && Array.isArray(saved.messages)) { con.messages = saved.messages.slice(-30); con.proposal = saved.proposal || null; } } catch (e) {}
-  function saveCon() { try { sessionStorage.setItem('uah-consult', JSON.stringify({ messages: con.messages, proposal: con.proposal })); } catch (e) {} }
+  var con = { messages: [], proposal: null, rooms: [], busy: false, seq: 0, brief: null, token: null, fresh: {} };
+  try { var saved = JSON.parse(sessionStorage.getItem('uah-consult') || 'null'); if (saved && Array.isArray(saved.messages)) { con.messages = saved.messages.slice(-30); con.proposal = saved.proposal || null; con.brief = saved.brief || null; con.token = saved.token || null; } } catch (e) {}
+  function saveCon() { try { sessionStorage.setItem('uah-consult', JSON.stringify({ messages: con.messages, proposal: con.proposal, brief: con.brief, token: con.token })); } catch (e) {} }
   function greeting() { var h = new Date().getHours(); return h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.'; }
   var OPENING = ' Tell me a little about your building: where it is, who stays or dines there, and the feeling you would like them to carry away with them.';
   var STARTERS = ['A country house hotel in the Lake District', 'A restaurant being refurbished', 'Thirty bedrooms, a lobby and a bar', 'A boutique hotel by the sea'];
@@ -1107,35 +1144,79 @@
     var url = URL.createObjectURL(file), im = new Image();
     im.onload = function () {
       var cols = []; try { cols = photoColours(im); } catch (x) {}
-      con.seq++; var r = { id: 'r' + con.seq, name: 'Room ' + (con.rooms.length + 1), photo: url, colours: cols };
+      con.seq++; var r = { id: 'r' + con.seq, name: 'Room ' + (con.rooms.length + 1), photo: url, colours: cols, pending: $('letSee').checked ? shrink(im) : null, note: '' };
       con.rooms.push(r); drawRooms();
       var inp = document.querySelector('[data-room="' + r.id + '"] input'); if (inp) { inp.focus(); inp.select(); }
-      con.messages.push({ role: 'note', content: 'Photo added. Its colours: ' + (cols.map(colourName).join(', ') || 'not read') + '. Name the room so the curator knows which it is.' }); drawTalk();
+      con.messages.push({ role: 'note', content: r.pending ? 'Photo ready to show the curator. Name the room, add a word about it if you like, and send.' : 'Photo added. Its colours (' + (cols.map(colourName).join(', ') || 'not read') + ') will be shared, not the photo. Name the room so the curator knows which it is.' }); drawTalk();
     };
     im.src = url;
   });
+  // A copy small enough to send: longest side 1024 px, JPEG.
+  function shrink(im) {
+    try {
+      var k = Math.min(1, 1024 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      return cv.toDataURL('image/jpeg', 0.82).split(',')[1];
+    } catch (e) { return null; }
+  }
+  $('letSee').addEventListener('change', function (e) { if (!e.target.checked) con.rooms.forEach(function (r) { r.pending = null; }); });
   $('rooms').addEventListener('input', function (e) { var c = e.target.closest('[data-room]'); if (!c) return; var r = con.rooms.find(function (x) { return x.id === c.getAttribute('data-room'); }); if (r) r.name = e.target.value || r.name; });
   $('rooms').addEventListener('click', function (e) { var b = e.target.closest('[data-unroom]'); if (!b) return; con.rooms = con.rooms.filter(function (x) { if (x.id === b.getAttribute('data-unroom')) { URL.revokeObjectURL(x.photo); return false; } return true; }); drawRooms(); });
   $('starters').addEventListener('click', function (e) { var b = e.target.closest('[data-start]'); if (!b) return; $('say').value = b.getAttribute('data-start') + '. '; $('say').focus(); });
   $('say').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('composer').requestSubmit(); } });
-  $('consultReset').addEventListener('click', function () { con.messages = []; con.proposal = null; saveCon(); drawTalk(); drawProposal(); });
+  $('consultReset').addEventListener('click', function () { con.messages = []; con.proposal = null; con.brief = null; con.token = null; saveCon(); drawTalk(); drawProposal(); drawBrief(); });
   $('composer').addEventListener('submit', function (e) {
     e.preventDefault();
-    var text = $('say').value.trim(); if (!text || con.busy) return;
+    var text = $('say').value.trim(), showing = con.rooms.filter(function (r) { return r.pending; });
+    if ((!text && !showing.length) || con.busy) return;
+    if (!text) text = 'Here is the ' + showing.map(function (r) { return r.name; }).join(' and the ') + '.';
     con.messages.push({ role: 'user', content: text }); $('say').value = ''; con.busy = true; drawTalk();
     var payload = {
       messages: con.messages.filter(function (m) { return m.role !== 'note'; }).map(function (m) { return { role: m.role, content: m.content }; }),
-      rooms: con.rooms.map(function (r) { return { name: r.name, colours: r.colours.map(colourName) }; }), route: route()
+      rooms: con.rooms.map(function (r) { return { name: r.name, colours: r.colours.map(colourName), note: r.note }; }), route: route(),
+      images: showing.slice(0, 3).map(function (r) { return { room: r.name, type: 'image/jpeg', data: r.pending }; })
     };
+    showing.forEach(function (r) { r.pending = null; });
     fetch('/api/hospitality/consult', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'The curator could not answer just now.'); return j; }); })
       .then(function (j) {
         con.messages.push({ role: 'assistant', content: j.reply });
+        if (j.brief) setBrief(j.brief);
+        if (j.gathering) $('gatheringNote').hidden = false;
         if (j.proposal) { con.proposal = j.proposal; drawProposal(); setTimeout(function () { $('proposal').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); }
       })
       .catch(function (err) { con.messages.push({ role: 'note', content: err.message }); })
       .then(function () { con.busy = false; saveCon(); drawTalk(); $('say').focus({ preventScroll: true }); });
   });
+  function setBrief(b) {
+    var old = con.brief || {}, fresh = {};
+    ['property', 'place', 'character', 'guests', 'feeling', 'practical'].forEach(function (k) { if (b[k] && b[k] !== old[k]) fresh[k] = true; });
+    if (JSON.stringify(b.spaces || []) !== JSON.stringify(old.spaces || [])) fresh.spaces = true;
+    if (JSON.stringify(b.rooms || []) !== JSON.stringify(old.rooms || [])) fresh.rooms = true;
+    if (JSON.stringify(b.palette || []) !== JSON.stringify(old.palette || [])) fresh.palette = true;
+    con.brief = b; con.fresh = fresh;
+    (b.rooms || []).forEach(function (rb) { var r = roomFor(rb.name); if (r) r.note = rb.observation; });
+    drawBrief();
+  }
+  function drawBrief() {
+    var b = con.brief, dl = $('briefList'), rows = [];
+    var add = function (k, label, html) { if (html) rows.push('<dt>' + label + '</dt><dd' + (con.fresh[k] ? ' class="fresh"' : '') + '>' + html + '</dd>'); };
+    if (b) {
+      add('property', 'The property', esc(b.property)); add('place', 'Place', esc(b.place)); add('character', 'Character', esc(b.character));
+      add('guests', 'Guests', esc(b.guests)); add('feeling', 'The feeling', esc(b.feeling));
+      add('spaces', 'Spaces', (b.spaces || []).map(function (x) { return esc(x.name) + (x.notes ? ' <span style="opacity:.7">· ' + esc(x.notes) + '</span>' : ''); }).join('<br>'));
+      add('rooms', 'What the curator noticed', (b.rooms || []).map(function (x) { return '<b>' + esc(x.name) + '.</b> ' + esc(x.observation); }).join('<br>'));
+      var swatches = con.rooms.reduce(function (a, r) { return a.concat(r.colours); }, []).slice(0, 10);
+      add('palette', 'Palette', esc((b.palette || []).join(', ')) + (swatches.length ? '<span class="sw-row">' + swatches.map(function (h) { return '<i style="background:' + h + '"></i>'; }).join('') + '</span>' : ''));
+      add('practical', 'Practical', esc(b.practical));
+    }
+    dl.innerHTML = rows.join('');
+    $('briefEmpty').hidden = rows.length > 0;
+    $('briefSend').hidden = !(rows.length && !con.proposal);
+    con.fresh = {};
+  }
+  $('briefSend').addEventListener('click', function () { sendConsultation(); });
   function roomFor(name) {
     var n = String(name || '').toLowerCase();
     return con.rooms.find(function (r) { var m = r.name.toLowerCase(); return m && (n.indexOf(m) > -1 || m.indexOf(n) > -1); }) || null;
@@ -1148,7 +1229,7 @@
       '<h3 class="title" id="propTitle">' + esc(p.title || 'A collection for your spaces') + '</h3>' + (p.concept ? '<p class="concept">' + esc(p.concept) + '</p>' : '') +
       p.spaces.map(function (sp, i) {
         var room = roomFor(sp.name), fmt = sp.format === 'print' ? 'prints' : sp.format === 'original' ? 'original' : 'any';
-        return '<section class="space-block"><h4>' + esc(sp.name) + (sp.format === 'print' && sp.copies > 1 ? ' <span style="font-size:16px;color:var(--ink-soft)">· prints ×' + sp.copies + '</span>' : '') + '</h4>' + (sp.intent ? '<p class="intent">' + esc(sp.intent) + '</p>' : '') +
+        return '<section class="space-block" style="animation-delay:' + (0.25 * i) + 's"><h4>' + esc(sp.name) + (sp.format === 'print' && sp.copies > 1 ? ' <span style="font-size:16px;color:var(--ink-soft)">· prints ×' + sp.copies + '</span>' : '') + '</h4>' + (sp.intent ? '<p class="intent">' + esc(sp.intent) + '</p>' : '') +
           (sp.picks.length ? '<div class="rgrid">' + sp.picks.map(function (pk) {
             var w = byKey(pk.key); if (!w) return ''; pieces++;
             var l = leadFor(w, { format: fmt }) || leadFor(w, { format: 'any' }), img = safeUrl(w.image.thumb);
@@ -1158,9 +1239,12 @@
               (pk.why ? '<p class="why-one">' + esc(pk.why) + '</p>' : '') +
               (room && img ? '<div class="row"><button type="button" class="btn btn-outline" data-hangp="' + i + '" data-key="' + esc(w.key) + '">See it in the ' + esc(room.name) + '</button></div>' : '') + '</div></article>';
           }).join('') + '</div>' : '') +
+          (sp.seek && sp.seek.length ? '<div class="seek"><b>' + (sp.picks.length ? 'We would also look for' : 'What we would look for') + '</b><ul>' + sp.seek.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
           (sp.commission ? '<div class="commission"><b>A commission</b>' + esc(sp.commission) + '</div>' : '') + '</section>';
       }).join('') +
-      '<div class="prop-actions"><button class="btn btn-ink" type="button" data-psend>Send this proposal to UAH</button><button class="btn btn-outline" type="button" data-prefine>Refine it with the curator</button><button class="btn btn-outline" type="button" data-pprint>Print or save as PDF</button></div>' +
+      '<div class="prop-actions"><button class="btn btn-ink" type="button" data-psend>' + (state.works.length < 20 ? 'Submit my brief and proposal' : 'Send this proposal to UAH') + '</button><button class="btn btn-outline" type="button" data-pshare>' + (con.token ? 'Copy the link' : 'Share this proposal') + '</button><button class="btn btn-outline" type="button" data-prefine>Refine it with the curator</button><button class="btn btn-outline" type="button" data-pprint>Print or save as PDF</button></div>' +
+      '<div class="share-box" id="shareBox"' + (con.token ? '' : ' hidden') + '><input readonly id="shareUrl" aria-label="Link to this proposal" value="' + (con.token ? esc(location.origin + '/proposal/' + con.token) : '') + '"><span style="font-size:13.5px;color:var(--ink-soft)">A private page for your owners or directors. Room photos aren\'t included.</span></div>' +
+      '<div class="helpful" id="helpful"><span>Was this consultation helpful?</span><button type="button" data-help="1" aria-pressed="' + (con.helpful === true) + '">Yes</button><button type="button" data-help="0" aria-pressed="' + (con.helpful === false) + '">Not really</button>' + (con.helpful === false ? '<input id="helpNote" maxlength="600" placeholder="What would have made it better?" style="flex:1;min-width:220px;font:14px var(--sans);padding:7px 10px;border:1px solid var(--line)"><button type="button" data-helpnote>Send</button>' : '') + '</div>' +
       '<p class="fine">A member of the UAH team reviews every proposal and comes back to you with exact prices, framing and dates. Nothing is agreed until you say so.</p></article>';
   }
   $('proposal').addEventListener('click', function (e) {
@@ -1169,10 +1253,28 @@
     if (h) { var sp = con.proposal.spaces[Number(h.getAttribute('data-hangp'))], room = roomFor(sp.name); if (room) hangOnWall({ photo: room.photo, name: room.name, type: '' }, h.getAttribute('data-key')); return; }
     if (e.target.closest('[data-prefine]')) { $('say').focus(); $('consult').scrollIntoView({ behavior: 'smooth', block: 'end' }); return; }
     if (e.target.closest('[data-pprint]')) { window.print(); return; }
-    if (e.target.closest('[data-psend]')) sendConsultation();
+    if (e.target.closest('[data-psend]')) { sendConsultation(); return; }
+    if (e.target.closest('[data-pshare]')) { shareProposal(); return; }
+    var hb = e.target.closest('[data-help]');
+    if (hb) { con.helpful = hb.getAttribute('data-help') === '1'; sendFeedback(null); drawProposal(); if (!con.helpful) { var hn = $('helpNote'); if (hn) hn.focus(); } return; }
+    if (e.target.closest('[data-helpnote]')) { var n = $('helpNote'); if (n && n.value.trim()) { sendFeedback(n.value.trim()); $('helpful').innerHTML = '<span>Thank you. That helps us make the curator better.</span>'; } }
   });
+  function sendFeedback(note) {
+    fetch('/api/hospitality/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: con.feedbackId || null, helpful: con.helpful, note: note, token: con.token }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (j && j.id) con.feedbackId = j.id; }).catch(function () {});
+  }
+  function shareProposal() {
+    if (con.token) { var u = $('shareUrl'); u.select(); copyText(u.value); return; }
+    var btn = document.querySelector('[data-pshare]'); btn.disabled = true; btn.textContent = 'Making the page…';
+    fetch('/api/hospitality/proposals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ proposal: con.proposal, brief: con.brief, transcript: con.messages.filter(function (m) { return m.role !== 'note'; }) }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); return j; }); })
+      .then(function (j) { con.token = j.token; saveCon(); drawProposal(); var u = $('shareUrl'); u.focus(); u.select(); copyText(u.value); })
+      .catch(function (err) { btn.disabled = false; btn.textContent = 'Share this proposal'; alertMsg(err.message || 'The page could not be made just now.'); });
+  }
+  function copyText(t) { try { if (navigator.clipboard) navigator.clipboard.writeText(t).catch(function () {}); } catch (e) {} }
+  function alertMsg(t) { con.messages.push({ role: 'note', content: t }); drawTalk(); }
   function sendConsultation() {
-    var p = con.proposal; if (!p) return;
+    var p = con.proposal || { title: '', concept: '', spaces: [] };
     p.spaces.forEach(function (sp) { sp.picks.forEach(function (pk) { if (byKey(pk.key) && state.list.indexOf(pk.key) < 0 && state.list.length < 24) state.list.push(pk.key); }); });
     saveList();
     state.brief = p.spaces.map(function (sp) {
@@ -1181,15 +1283,15 @@
         format: sp.format === 'print' ? 'prints' : sp.format === 'original' ? 'original' : 'any', copies: sp.copies || 1, picks: sp.picks.map(function (pk) { return pk.key; }) };
     });
     state.route = route();
-    state.consultation = { title: p.title, concept: p.concept, transcript: con.messages.filter(function (m) { return m.role !== 'note'; }) };
+    state.consultation = { title: p.title, concept: p.concept, brief: con.brief, token: con.token, transcript: con.messages.filter(function (m) { return m.role !== 'note'; }) };
     drawList();
     $('enquire').scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(function () { $('fName').focus({ preventScroll: true }); }, 600);
   }
-  drawTalk(); drawProposal();
+  drawTalk(); drawProposal(); drawBrief();
 
   fetch('/api/hospitality/showcase').then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-    .then(function (d) { state.works = Array.isArray(d.works) ? d.works : []; state.loaded = true; draw(d); drawProposal(); if (cur.pending) { cur.pending = false; curate(); } })
+    .then(function (d) { state.works = Array.isArray(d.works) ? d.works : []; state.loaded = true; $('gatheringNote').hidden = state.works.length >= 20; draw(d); drawProposal(); if (cur.pending) { cur.pending = false; curate(); } })
     .catch(function () { state.loaded = true; if (cur.pending) { cur.pending = false; curate(); } $('collectionBody').innerHTML = '<p class="loading">The collection couldn\'t be loaded just now. Please try again shortly, or tell us what you\'re looking for below.</p>'; });
 })();
 </script>
