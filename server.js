@@ -12,6 +12,7 @@ const { registerShop } = require('./lib/shop');
 const { registerExpert } = require('./lib/expert');
 const { registerCatalogue } = require('./lib/catalogue');
 const { registerHospitality } = require('./lib/hospitality');
+const { registerRipple } = require('./lib/ripple');
 
 // ============ PLANS ============
 // One plan, two ways to pay. Prices live here (in pence), not in the Stripe dashboard, so a
@@ -287,6 +288,7 @@ async function initSchema() {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS featured_artist BOOLEAN NOT NULL DEFAULT false;`);
     await portfolio.schema();
     await community.schema();
+    await ripple.schema();
     await shop.schema();
     await expert.schema();
     await catalogue.schema();
@@ -2007,6 +2009,7 @@ app.get('/api/auth/me', async (req, res) => {
       loggedIn: true,
       email: user.email,
       isAdmin: !!user.is_admin,
+      communityEmails: user.community_emails !== false,
       plan: {
         active,
         status: user.is_admin ? 'admin' : (user.subscription_status || 'inactive'),
@@ -2384,12 +2387,13 @@ async function sendEmail(to, subject, html) {
   if (!r.ok) throw new Error('Resend ' + r.status);
 }
 const catalogue = registerCatalogue(app, { pool, getSessionUser, storage, callClaudeMessages, notifyAdmin, sendEmail, hasActivePlan });
-const shop = registerShop(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL, storage, catalogue });
+const ripple = registerRipple(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL });
+const shop = registerShop(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL, storage, catalogue, ripple });
 catalogue.setShop(shop);
 const hospitality = registerHospitality(app, { pool, getSessionUser, notifyAdmin, sendEmail, catalogue, storage, siteUrl: SITE_URL });
 const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan, storage, startConversation, continueConversation, refundConversation,
   outOfConversations, callClaude, callClaudeMessages, allowanceFor, betaOpen, academyFacts: ACADEMY_FACTS });
-const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop });
+const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
 
 const PORT = process.env.PORT || 3000;
 initSchema().then(() => {

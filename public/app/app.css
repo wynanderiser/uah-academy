@@ -464,3 +464,11 @@ label.check{display:flex;gap:8px;align-items:center;font-size:15px;}
 .hotel-picks span{display:inline-flex;align-items:center;gap:6px;font-size:12px;border:1px solid var(--line,#ddd);padding:3px 8px 3px 3px;border-radius:4px;max-width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .hotel-picks img{width:28px;height:28px;object-fit:cover;border-radius:2px;flex-shrink:0}
 .shop-req.faded{opacity:.6}
+
+/* community rewards */
+.choice-tag{display:inline-flex;align-items:center;gap:6px;margin:4px 14px 0;font-size:13px;font-weight:600;color:#8A6A12;}
+.choice-tag svg{width:16px;height:16px}
+.tag.brass{background:var(--brass,#C9A227);color:#14181F}
+.note.brass{border-color:var(--brass,#C9A227);background:#FBF5E4}
+.choice-tag.light{color:var(--brass-light,#E0C169);margin:0}
+.note[hidden]{display:none;}

@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.21.0';
+const APP_VERSION = '1.22.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -79,6 +79,7 @@ const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '
 const ICONS = {
   learn: '<path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M18 8h2v12"/>',
   star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z"/>',
+  medal: '<circle cx="12" cy="15" r="5"/><path d="M8.5 11.4 6 3h4l2 5 2-5h4l-2.5 8.4"/><path d="M12 13v4"/>',
   people: '<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M15.5 14.2c2.6-.4 4.8 1.2 5.5 4.3"/>',
   grid: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
   studio: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15h10M7 11h4"/>',
@@ -400,6 +401,7 @@ const ROUTES = [
   [/^\/card-orders$/, screenCardOrders],
   [/^\/catalogue-admin$/, screenCatalogueAdmin],
   [/^\/hotel-admin$/, screenHotelAdmin],
+  [/^\/ripple-admin$/, screenRippleAdmin],
   [/^\/expert$/, screenExpertPick],
   [/^\/expert\/(\d+)$/, (id, q, seq) => screenExpert(Number(id), q, seq)]
 ];
@@ -1364,6 +1366,7 @@ function drawPiece(pf) {
           <span class="small muted" style="flex-shrink:0">${plural(p.versions.length, 'version')}</span></div>` : ''}
         ${p.tutorNote ? `<p class="quote">“${esc(p.tutorNote)}”</p>` : ''}
       </section>` : ''}
+      <div class="note brass" data-buy-nudge hidden></div>
       <section class="list" aria-label="Sharing">
         <div class="toggle-row"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Share in the community</b>
           <span class="small muted" data-community>${p.visibility === 'public' ? 'Shared.' : 'Other members can see it and react, and anyone with its link can view it.'}</span></span>
@@ -1558,6 +1561,7 @@ async function screenAccount(query, seq) {
     } else toast('Payment cancelled. Nothing was charged.');
     if (seq !== renderSeq) return;
   }
+  if (!checkout) { try { await loadMe(); } catch (e) {} if (seq !== renderSeq) return; }
   const me = state.me;
   const a = me.allowance || { left: 0, limit: 10, refreshesOn: null };
   const credits = me.conversationCredits || 0;
@@ -1588,8 +1592,13 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
+      <section class="list" aria-label="Community emails">
+        <div class="toggle-row"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Community emails</b>
+          <span class="small muted">A weekly note when people react to your work, Community choice news, and a note when a piece you said you'd buy goes on sale.</span></span>
+          <label class="switch"><input type="checkbox" data-change="community-emails" ${me.communityEmails !== false ? 'checked' : ''} aria-label="Community emails"><span></span></label></div>
+      </section>
       <section class="list" aria-label="Your work and data">
         <a class="row" href="/api/account/export" download><span class="grow"><span class="title">Download all my work</span><span class="sub">Every picture and version, in one zip file</span></span>${icon('download', 'chev')}</a>
         <button class="row" data-act="help"><span class="grow"><span class="title">Help and contact</span></span>${icon('chev', 'chev')}</button>
@@ -1721,6 +1730,7 @@ function feedCard(p, reactions) {
     <a href="#/c/${p.id}" class="pic"><img src="${esc(p.image.full)}" alt="${esc(p.title)}" loading="lazy"></a>
     <div class="meta"><span class="t">${esc(p.title)}</span>
       <span class="s"><a href="#/artist/${p.artist.id}">${esc(p.artist.name)}</a>${p.medium ? ` · ${esc((MEDIUMS.find(m => m[0] === p.medium) || [0, ''])[1])}` : ''} · ${esc(fmtDate(p.sharedAt, { day: 'numeric', month: 'short' }))}</span></div>
+    ${p.choice ? `<span class="choice-tag">${icon('medal')}<span>Community choice</span></span>` : ''}
     ${p.sale ? `<span class="sale-tag">${icon('tag')}<span>${esc(saleLine(p.sale))}</span></span>` : ''}
     ${p.commentsOpen ? `<a class="crit-tag" href="#/c/${p.id}?comments=1">${icon('chat')}<span>Open to critique${p.commentCount ? ` · ${plural(p.commentCount, 'comment')}` : ''}</span></a>` : ''}
     ${reactRow(p, reactions, false)}
@@ -1754,6 +1764,7 @@ function drawCommunity() {
       <img src="${esc(c.pick.image.full)}" alt="${esc(c.pick.title)}">
       <span class="t">${esc(c.pick.title)} · ${esc(c.pick.artist.name)}</span>
       ${c.pick.pick.note ? `<span class="s">“${esc(c.pick.pick.note)}” Ulverston Art House</span>` : ''}
+      ${c.pick.choice ? `<span class="s choice-tag light">${icon('medal')}<span>Community choice</span></span>` : ''}
       ${c.pick.sale ? `<span class="s sale-tag light">${icon('tag')}<span>${esc(saleLine(c.pick.sale))}</span></span>` : ''}
       ${c.pick.commentsOpen ? `<span class="s crit-tag light">${icon('chat')}<span>Open to critique${c.pick.commentCount ? ` · ${plural(c.pick.commentCount, 'comment')}` : ''}</span></span>` : ''}
     </a>` : '';
@@ -1783,7 +1794,7 @@ async function screenCommunityPiece(id, query, seq) {
   if (seq !== renderSeq) return;
   const p = r.piece;
   state.cpiece = r;
-  mount(`<div class="topbar">${backBtn('#/community', 'Back to the community')}<span class="crumb">Community</span>${p.pick ? '<span class="tag navy">Gallery pick</span>' : ''}</div>
+  mount(`<div class="topbar">${backBtn('#/community', 'Back to the community')}<span class="crumb">Community</span>${p.pick ? '<span class="tag navy">Gallery pick</span>' : ''}${p.choice ? '<span class="tag brass">Community choice</span>' : ''}</div>
     <div class="body">
       <img src="${esc(p.image.full)}" alt="${esc(p.title)}" class="c-full">
       <div class="lesson-hero"><h1>${esc(p.title)}</h1>
@@ -2380,6 +2391,46 @@ async function screenCatalogueAdmin(query, seq) {
     </div>`, { nav: 'studio', title: 'Hospitality catalogue' });
 }
 
+// ---------- Community rewards ----------
+async function screenRippleAdmin(query, seq) {
+  if (!loggedIn() || !state.me.isAdmin) return go('/account');
+  loading('studio');
+  const r = await api('/api/admin/ripple');
+  if (seq !== renderSeq) return;
+  const s = r.settings, lim = r.limits;
+  const num = (k, label, help) => `<div class="field"><label for="rp-${k}">${label}</label><input id="rp-${k}" name="${k}" type="number" inputmode="numeric" min="${lim[k][0]}" max="${lim[k][1]}" value="${s[k]}" required><span class="small muted">${help}</span></div>`;
+  const choice = (c) => `<article class="card pad shop-req">
+      <div class="shop-req-top">${c.thumb ? `<img src="${esc(c.thumb)}" alt="" loading="lazy">` : ''}
+        <div class="grow"><b><a href="#/c/${c.id}">${esc(c.title)}</a></b><span class="small muted">${esc(c.artist || '')} · ${plural(c.count, 'member')} · ${fmtDate(c.at)}</span>
+          <span class="small">${c.screens ? 'On the shop screens' : 'Not on the screens yet'}${c.catalogue === 'included' ? ' · In the hotel collection' : c.catalogue === 'offered' ? ' · Offered to the hotel collection' : ''}</span></div></div>
+      <div class="btn-row">${c.screens ? `<button class="btn outline small" data-act="choice-screens" data-id="${c.id}" data-v="0">Off the screens</button>` : `<button class="btn primary small" data-act="choice-screens" data-id="${c.id}" data-v="1">On the screens now</button>`}</div>
+    </article>`;
+  mount(`<div class="topbar">${backBtn('#/account', 'Back to your account')}<span class="crumb">Community rewards</span></div>
+    <div class="body">
+      <div class="lesson-hero"><h1>Community rewards</h1><p class="muted">What comes back to artists from the community. Change the numbers as it grows.</p></div>
+      <form class="section card pad" data-form="ripple-settings">
+        <h2 style="font-size:17px;margin:0">The numbers</h2>
+        ${num('choice_min', 'Community choice', "Different members who said I'd hang this, I'd buy this or This really moved me.")}
+        ${num('buy_nudge_min', "Nudge to price it", "Members saying I'd buy this before an artist with no price is nudged to set one.")}
+        ${num('digest_min', 'Weekly note', 'Reactions and comments in a week before an artist gets the Monday note.')}
+        <label class="check"><input type="checkbox" name="digest_on" ${s.digest_on ? 'checked' : ''}> Send the weekly note on Monday mornings</label>
+        <p class="small muted" style="margin:0">Lowering a number checks every shared piece again straight away, so new Community choices may be announced at once.</p>
+        <button class="btn primary" type="submit">Save</button>
+      </form>
+      <section class="section"><div class="section-head"><h2 style="font-size:17px">Community choices (${r.choices.length})</h2></div>
+        <p class="small muted" style="margin:0">Consider each for the shop screens and the hotel collection. Marking one as on the screens tells the artist.</p>
+        ${r.choices.length ? r.choices.map(choice).join('') : '<p class="small muted">None yet.</p>'}</section>
+      <section class="section"><div class="section-head"><h2 style="font-size:17px">The weekly note</h2></div>
+        <p class="small" style="margin:0">${r.lastRun ? `Last sent ${fmtDate(r.lastRun.at)} to ${plural(r.lastRun.sent || 0, 'artist')}.` : 'Not sent yet. It goes out on Monday mornings.'}</p>
+        <div class="btn-row"><button class="btn outline small" data-act="weekly-preview">Send me a preview</button><button class="btn outline small" data-act="weekly-send">Send to everyone now</button></div></section>
+    </div>`, { nav: 'studio', title: 'Community rewards' });
+}
+async function submitRippleSettings(form) {
+  const body = { choice_min: form.choice_min.value, buy_nudge_min: form.buy_nudge_min.value, digest_min: form.digest_min.value, digest_on: form.digest_on.checked ? 1 : 0 };
+  await api('/api/admin/ripple/settings', { body, timeout: 120000 });
+  toast('Saved.'); render();
+}
+
 // ---------- The page for hotels ----------
 async function screenHotelAdmin(query, seq) {
   if (!loggedIn() || !state.me.isAdmin) return go('/account');
@@ -2701,12 +2752,19 @@ async function drawMyCommunity(p) {
   let sub;
   if (m.hidden) sub = 'Ulverston Art House has taken this piece down from the community. Get in touch if you think that\'s a mistake.';
   else if (p.visibility === 'public' && m.inCommunity) sub = total
-    ? `In the community: ${m.reactionTypes.filter(t => m.reactions[t.key]).map(t => `${t.emoji} ${m.reactions[t.key]}`).join('  ')}${m.pick ? ' · Gallery pick' : ''}. <a href="#/c/${p.id}">See it</a>`
+    ? `In the community: ${m.reactionTypes.filter(t => m.reactions[t.key]).map(t => `${t.emoji} ${m.reactions[t.key]}`).join('  ')}${m.pick ? ' · Gallery pick' : ''}${m.choice ? ' · Community choice' : ''}${m.screens ? ', on the screens at UAH' : ''}. <a href="#/c/${p.id}">See it</a>`
     : `In the community, as ${esc(m.artistName)}. <a href="#/c/${p.id}">See it</a>`;
   else if (p.visibility === 'public' && !m.canPost) sub = m.open ? 'Shared. Join to show it in the community.' : 'Shared. It will appear in the community when it opens to every member.';
   else if (p.visibility === 'public' && !m.artistName) sub = 'Shared. Choose your community name to show it there. <button class="link-btn" data-act="artist-name">Choose a name</button>';
   else sub = m.canPost ? 'Other members can see it and react, and anyone with its link can view it.' : m.open ? 'Members can share pieces in the community.' : 'The community opens to every member soon. Shared pieces will appear there then.';
   box.innerHTML = sub;
+  // "I'd buy this" with no price yet: nudge the artist to price it.
+  const nudge = document.querySelector('[data-buy-nudge]');
+  if (nudge) {
+    const buyers = m.reactions.buy || 0, priced = !!m.priced;
+    nudge.hidden = !(m.buyNudge && buyers >= m.buyNudge && !priced && !(p.sale && p.sale.sold));
+    if (!nudge.hidden) nudge.innerHTML = `${icon('tag')}<span><b>${plural(buyers, 'member says', 'members say')} they'd buy this.</b> Set your price below and send it to the UAH shop: they'll get a note when it's there.</span>`;
+  }
   const row = document.querySelector('[data-comments-row]');
   if (row) {
     row.hidden = !(p.visibility === 'public' && (m.inCommunity || m.canPost));
@@ -2791,6 +2849,9 @@ const ACTIONS = {
   'cat-withdraw': (el) => catalogueWithdraw(el),
   'cat-include': (el) => { el.disabled = true; api('/api/admin/catalogue/' + el.dataset.id, { body: { include: true } }).then(() => { toast('Included.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'cat-sold': (el) => soldSheet(el.dataset.id),
+  'choice-screens': (el) => { el.disabled = true; api('/api/admin/ripple/choice/' + el.dataset.id, { body: { screens: el.dataset.v === '1' } }).then(() => { toast(el.dataset.v === '1' ? 'Marked as on the screens. The artist has been told.' : 'Marked as off the screens.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
+  'weekly-preview': (el) => { el.disabled = true; api('/api/admin/ripple/weekly', { body: { preview: true }, timeout: 120000 }).then(r => { toast(r.sent ? 'Preview sent to your email.' : 'Nothing to preview: you need a community name.'); el.disabled = false; }).catch(e => { toast(e.message); el.disabled = false; }); },
+  'weekly-send': (el) => { if (!confirm('Send the weekly note to every artist with activity this week?')) return; el.disabled = true; api('/api/admin/ripple/weekly', { body: { preview: false }, timeout: 120000 }).then(r => { toast(`Sent to ${plural(r.sent, 'artist')}.`); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'hotel-sync': (el) => { el.disabled = true; el.textContent = 'Checking…'; api('/api/admin/hospitality/sync', { body: {}, timeout: 120000 }).then(r => { toast(r.sync.ok ? `${r.sync.count} approved work${r.sync.count === 1 ? '' : 's'} in WordPress.` : (r.sync.error || 'Could not check.')); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'hotel-flag': (el) => { el.disabled = true; api('/api/admin/hospitality/showcase', { body: { key: el.dataset.key, [el.dataset.f]: el.dataset.v === '1' } }).then(() => render()).catch(e => { toast(e.message); el.disabled = false; }); },
   'enq-handled': (el) => { el.disabled = true; api('/api/admin/hospitality/enquiry/' + el.dataset.id, { body: { handled: el.dataset.v === '1' } }).then(() => render()).catch(e => { toast(e.message); el.disabled = false; }); },
@@ -2839,7 +2900,7 @@ const FORMS = {
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
-  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale,
+  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'ripple-settings': submitRippleSettings, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale,
   'bd-tags': submitBuyerTags, 'cat-offer': submitCatalogue,
   'cat-decline': (f) => api('/api/admin/catalogue/' + f.dataset.id, { body: { include: false, note: f.note.value } }).then(() => { toast('Declined. The artist has been emailed.'); render(); }).catch(e => toast(e.message)),
   'cat-sold': (f) => { const m = f.querySelector('[data-msg]'); api('/api/admin/catalogue/' + f.dataset.id + '/sold', { body: { client: f.client.value } }).then(r => { closeSheet(); toast(r.shopNote || 'Marked sold, taken off the shop, and counted as a placement.'); render(); }).catch(e => { m.textContent = e.message; }); },
@@ -2873,6 +2934,12 @@ document.addEventListener('change', async (e) => {
     el.form.title.value = p ? p.title : (opts.title || '');
     if (p && p.medium) el.form.medium.value = p.medium;
     else if (!p && opts.medium) el.form.medium.value = opts.medium;
+    return;
+  }
+  if (el.dataset.change === 'community-emails') {
+    const on = el.checked;
+    try { await api('/api/community/emails', { body: { on } }); state.me.communityEmails = on; toast(on ? 'Community emails on.' : 'Community emails off.'); }
+    catch (e) { el.checked = !on; toast(e.message); }
     return;
   }
   if (el.dataset.change === 'comments') {
