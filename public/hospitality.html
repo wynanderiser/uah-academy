@@ -290,6 +290,11 @@
   @media (max-width:860px){ .consult-intro{grid-template-columns:1fr;gap:20px;} .talk{max-height:none;} }
   @media print{ body > *:not(main), main > section:not(#curate), .consult-intro, .route-bar, .consult, .brief, .gathering-note, .helpful, .share-box, .planner, .prop-actions, .site-header, footer, .listbar{display:none!important;} #curate{background:#fff!important;padding:0!important;} .prop{margin:0;border:0;padding:0;} .rcard{break-inside:avoid;} .rcard .row{display:none;} }
   .route-bar{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-top:36px;}
+  .route-hint{flex:1 1 320px;margin:0;font-size:15.5px;line-height:1.5;color:rgba(237,228,211,.82);max-width:60ch;}
+  .route-hint b{color:#fff;font-weight:600;}
+  .route-hint.flash{animation:hintIn .5s ease;} @keyframes hintIn{from{opacity:.2;transform:translateY(4px);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion: reduce){.route-hint.flash{animation:none;}}
+  .prop-next{margin:22px 0 0;padding:14px 18px;border-left:3px solid var(--brass);background:rgba(201,162,39,.08);font-size:16px;}
   .route-bar fieldset{border:0;padding:0;margin:0;min-width:min(520px,100%);}
   .spaces-list{display:grid;gap:22px;margin-top:24px;}
   .avail{font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center;}
@@ -417,14 +422,15 @@
       </div>
       <div class="consult-notes">
         <p><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Our curator is an AI, trained on our collection and our gallery's eye. A member of the UAH team reviews every proposal before anything is agreed.</p>
-        <p><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Show the curator a photo of a room and it will look at it to advise you. Photos aren't kept. Prefer not? Switch photo viewing off, and only the colours are read, on your device.</p>
+        <p><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Show the curator a photo of a room and it will look at it to advise you. Photos aren't kept. Rather not share the picture? Switch photo viewing off: your own device picks out the room's main colours, its walls and furnishings, and only that list of colours is sent, never the photo.</p>
       </div>
     </div>
     <div class="route-bar">
       <fieldset><legend class="legend">How would you like to work?</legend>
         <div class="seg" style="margin-top:8px">
-          <label><input type="radio" name="route" value="diy" checked>Curate and hang it yourself</label>
-          <label><input type="radio" name="route" value="full">We do it all</label></div></fieldset>
+          <label><input type="radio" name="route" value="diy" checked>Choose and hang it yourself</label>
+          <label><input type="radio" name="route" value="full">Leave it to us</label></div></fieldset>
+      <p class="route-hint" id="routeHint" aria-live="polite"></p>
     </div>
     <p class="gathering-note" id="gatheringNote" hidden>Our collection is being gathered now. Talk to the curator as fully as you like: your brief goes to our team, and we'll come back to you as the right pieces arrive or are commissioned.</p>
     <div class="consult-wrap">
@@ -518,7 +524,7 @@
     <h2 id="waysTitle">As much or as little help as you like.</h2>
     <div class="ways">
       <article class="way">
-        <span class="tag">Curate it yourself</span>
+        <span class="tag">Choose and hang it yourself</span>
         <h3>Choose it, hang it, love it.</h3>
         <p>Use the curation tool to choose your pieces. Everything comes to you from our gallery in one delivery, with one invoice.</p>
         <ul>
@@ -532,7 +538,7 @@
         <a class="btn btn-ink" href="#curate">Talk to our curator</a>
       </article>
       <article class="way dark">
-        <span class="tag">We do it all</span>
+        <span class="tag">Leave it to us</span>
         <h3>From first visit to last picture hook.</h3>
         <p>We visit, curate with you, frame in our own studio and hang everything, with originals from any of our artists.</p>
         <ul>
@@ -559,7 +565,7 @@
     </ol>
     <div class="terms">
       <div><h3>Commissions</h3><p><span data-commissions>Several of our artists</span> take commissions. If a wall needs something made for it, we'll brief the right artist and stay with the commission until it's hung.</p></div>
-      <div><h3>Straightforward pricing</h3><p>Each original has one price, set by the artist, wherever it's sold. If you curate it yourself, you pay for the art and its framing and nothing else. If we do it all, curation and hanging are quoted for your project.</p></div>
+      <div><h3>Straightforward pricing</h3><p>Each original has one price, set by the artist, wherever it's sold. If you choose and hang it yourself, you pay for the art and its framing and nothing else. If you leave it to us, curation and hanging are quoted for your project.</p></div>
     </div>
   </div>
 </section>
@@ -1045,7 +1051,16 @@
       .then(function () { if (cur.results === ask) { cur.noteState = 'done'; drawResults(); } });
   }
   $('quickOnly').addEventListener('change', function () { if (cur.results) curate(); });
-  document.querySelectorAll('input[name=route]').forEach(function (r) { r.addEventListener('change', function () { if (cur.results) drawResults(); }); });
+  var ROUTE_TEXT = {
+    diy: '<b>You choose and hang.</b> The curator helps you pick, and everything arrives from our gallery in one delivery, framed and ready to hang, with a hanging guide. You pay for the art and its framing, nothing more.',
+    full: '<b>We take care of everything.</b> A curator\u2019s visit, commissions where a wall needs one, framing in our studio, and hanging. The curator can suggest commissions as you talk. Quoted for your project.'
+  };
+  function drawRouteHint(flash) {
+    var h = $('routeHint'); if (!h) return;
+    h.innerHTML = ROUTE_TEXT[route()] + (con && con.messages && con.messages.length ? ' <span style="opacity:.75">The curator plans around this from your next message.</span>' : '');
+    if (flash) { h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash'); }
+  }
+  document.querySelectorAll('input[name=route]').forEach(function (r) { r.addEventListener('change', function () { drawRouteHint(true); if (cur.results) drawResults(); if (con && con.proposal) drawProposal(); }); });
   $('curateBtn').addEventListener('click', function () {
     if (!state.loaded) { $('results').innerHTML = '<p class="loading">Loading the collection…</p>'; cur.pending = true; return; }
     curate();
@@ -1118,6 +1133,7 @@
   // ---------------- The consultation ----------------
   // The conversation lives in this browser (and this tab's session); each turn is sent to the curator whole.
   var con = { messages: [], proposal: null, rooms: [], busy: false, seq: 0, brief: null, token: null, fresh: {} };
+  drawRouteHint(false);
   try { var saved = JSON.parse(sessionStorage.getItem('uah-consult') || 'null'); if (saved && Array.isArray(saved.messages)) { con.messages = saved.messages.slice(-30); con.proposal = saved.proposal || null; con.brief = saved.brief || null; con.token = saved.token || null; } } catch (e) {}
   function saveCon() { try { sessionStorage.setItem('uah-consult', JSON.stringify({ messages: con.messages, proposal: con.proposal, brief: con.brief, token: con.token })); } catch (e) {} }
   function greeting() { var h = new Date().getHours(); return h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.'; }
@@ -1131,6 +1147,7 @@
     t.innerHTML = html; t.scrollTop = t.scrollHeight;
     $('starters').innerHTML = con.messages.some(function (m) { return m.role === 'user'; }) ? '' : STARTERS.map(function (x) { return '<button type="button" data-start="' + esc(x) + '">' + esc(x) + '</button>'; }).join('');
     $('consultReset').hidden = !con.messages.length;
+    drawRouteHint(false);
     $('sayBtn').disabled = con.busy;
   }
   function drawRooms() {
@@ -1242,6 +1259,7 @@
           (sp.seek && sp.seek.length ? '<div class="seek"><b>' + (sp.picks.length ? 'We would also look for' : 'What we would look for') + '</b><ul>' + sp.seek.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
           (sp.commission ? '<div class="commission"><b>A commission</b>' + esc(sp.commission) + '</div>' : '') + '</section>';
       }).join('') +
+      '<p class="prop-next">' + (route() === 'full' ? '<b>Next, if you leave it to us:</b> we\u2019ll arrange a visit, confirm the walls and any commissions, then frame and hang everything ourselves.' : '<b>Next, if you choose and hang it yourself:</b> everything comes from our gallery in one delivery, framed and ready to hang, with a hanging guide and a story card for each piece.') + '</p>' +
       '<div class="prop-actions"><button class="btn btn-ink" type="button" data-psend>' + (state.works.length < 20 ? 'Submit my brief and proposal' : 'Send this proposal to UAH') + '</button><button class="btn btn-outline" type="button" data-pshare>' + (con.token ? 'Copy the link' : 'Share this proposal') + '</button><button class="btn btn-outline" type="button" data-prefine>Refine it with the curator</button><button class="btn btn-outline" type="button" data-pprint>Print or save as PDF</button></div>' +
       '<div class="share-box" id="shareBox"' + (con.token ? '' : ' hidden') + '><input readonly id="shareUrl" aria-label="Link to this proposal" value="' + (con.token ? esc(location.origin + '/proposal/' + con.token) : '') + '"><span style="font-size:13.5px;color:var(--ink-soft)">A private page for your owners or directors. Room photos aren\'t included.</span></div>' +
       '<div class="helpful" id="helpful"><span>Was this consultation helpful?</span><button type="button" data-help="1" aria-pressed="' + (con.helpful === true) + '">Yes</button><button type="button" data-help="0" aria-pressed="' + (con.helpful === false) + '">Not really</button>' + (con.helpful === false ? '<input id="helpNote" maxlength="600" placeholder="What would have made it better?" style="flex:1;min-width:220px;font:14px var(--sans);padding:7px 10px;border:1px solid var(--line)"><button type="button" data-helpnote>Send</button>' : '') + '</div>' +

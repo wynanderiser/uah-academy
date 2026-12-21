@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open call: invitations for the __SEASON__ Collection · Ulverston Art House</title>
+<meta name="description" content="Artists and photographers: show us what you're making now. Invitations for the UAH __SEASON__ Collection, the work hotels see first, close __CLOSES_TEXT__.">
+<meta property="og:title" content="Open call: invitations for the __SEASON__ Collection">
+<meta property="og:description" content="Artists and photographers: show us what you're making now. Closes __CLOSES_TEXT__.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="__SITE__/open-call">
+<meta property="og:image" content="__SITE__/img/open-call-square.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1B2740;--navy-deep:#141D30;--brass:#C9A227;--brass-light:#E0C169;--cream:#EDE4D3;--paper:#F5EFE3;--oxblood:#6B2737;--ink:#14181F;--ink-soft:#4E473E;--line:#D9CFBC;
+    --serif:'Fraunces',Georgia,serif;--sans:'Work Sans','Helvetica Neue',Arial,sans-serif;}
+  *{box-sizing:border-box;} html{scroll-behavior:smooth;} @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto;}}
+  body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);}
+  a{color:inherit;} :focus-visible{outline:2px solid var(--brass);outline-offset:3px;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+  h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;text-wrap:balance;}
+  h2{font-size:clamp(30px,4vw,42px);line-height:1.12;max-width:24ch;}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--oxblood);margin:0 0 14px;}
+  .dark .eyebrow{color:var(--brass-light);}
+  .lede{font-size:18px;max-width:60ch;margin:18px 0 0;color:var(--ink-soft);}
+  .dark .lede{color:rgba(237,228,211,.82);}
+  .band{padding:84px 0;} .dark{background:var(--navy-deep);color:var(--cream);} .cream{background:var(--cream);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;font:600 16px var(--sans);border-radius:2px;text-decoration:none;border:1.5px solid transparent;}
+  .btn-brass{background:var(--brass);color:var(--ink);} .btn-brass:hover{background:var(--brass-light);}
+  .btn-line{border-color:rgba(237,228,211,.5);color:var(--cream);} .btn-ink{background:var(--navy);color:var(--cream);} .btn-outline{border-color:var(--navy);color:var(--navy);}
+  header{position:sticky;top:0;z-index:20;background:rgba(20,29,48,.96);border-bottom:1px solid rgba(201,162,39,.25);color:var(--cream);}
+  header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:68px;gap:20px;}
+  .wordmark{font-family:var(--serif);font-size:20px;text-decoration:none;}
+  .wordmark span{margin-left:10px;padding-left:10px;border-left:1px solid rgba(201,162,39,.5);font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--brass-light);vertical-align:3px;}
+  nav .btn{min-height:40px;padding:0 18px;font-size:14px;}
+
+  .hero{padding:76px 0 84px;overflow:hidden;}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;}
+  .hero h1{font-size:clamp(40px,5.4vw,64px);line-height:1.04;} .hero h1 em{color:var(--brass-light);font-style:italic;}
+  .closes{display:inline-flex;align-items:center;gap:12px;margin-top:28px;padding:10px 16px;border:1px solid rgba(201,162,39,.45);font-size:15.5px;}
+  .closes b{color:#fff;font-weight:600;} .closes .left{color:var(--brass-light);font-weight:600;}
+  .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px;}
+  /* the wall of frames */
+  .wall{position:relative;aspect-ratio:1/1;max-width:460px;justify-self:end;width:100%;}
+  .wall .f{position:absolute;border:2px solid rgba(201,162,39,.55);background:rgba(237,228,211,.03);box-shadow:0 18px 40px rgba(0,0,0,.25);overflow:hidden;}
+  .wall .f img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92;}
+  .wall .f.you{border-color:var(--brass);background:rgba(201,162,39,.12);display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--serif);font-size:22px;color:var(--brass-light);font-style:italic;padding:12px;}
+  .wall .f1{left:0;top:6%;width:44%;height:52%;} .wall .f2{left:50%;top:0;width:50%;height:36%;}
+  .wall .f3{left:50%;top:42%;width:24%;height:30%;} .wall .f4{left:78%;top:42%;width:22%;height:30%;}
+  .wall .f5{left:8%;top:64%;width:36%;height:30%;} .wall .f6{left:50%;top:78%;width:50%;height:22%;}
+
+  .who{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:40px;}
+  .who div{border-top:2px solid var(--oxblood);padding-top:14px;} .who b{display:block;font-family:var(--serif);font-weight:500;font-size:21px;margin-bottom:4px;} .who span{color:var(--ink-soft);font-size:15.5px;}
+  .steps{list-style:none;padding:0;margin:44px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:30px;counter-reset:s;}
+  .steps li{counter-increment:s;} .steps li::before{content:counter(s);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--oxblood);color:var(--oxblood);font-family:var(--serif);font-size:20px;margin-bottom:16px;}
+  .steps h3{font-size:22px;margin-bottom:6px;} .steps p{margin:0;color:var(--ink-soft);font-size:16px;}
+  .after{margin-top:34px;padding:18px 22px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--brass);max-width:760px;}
+  .strip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:36px;}
+  .strip figure{margin:0;} .strip img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#e5dccb;}
+  .strip figcaption{font-size:13.5px;margin-top:6px;color:var(--ink-soft);line-height:1.35;} .strip figcaption b{display:block;color:var(--ink);font-weight:500;}
+  .gets{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 48px;margin-top:40px;}
+  .gets h3{font-size:22px;color:#fff;margin-bottom:6px;} .gets p{margin:0;color:rgba(237,228,211,.8);font-size:16px;}
+  .photo{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
+  .photo ul{margin:18px 0 0;padding-left:20px;color:var(--ink-soft);} .photo li{margin:6px 0;}
+  .print{aspect-ratio:4/3;background:linear-gradient(160deg,#2b3a55 0%,#55708f 45%,#c8b58a 46%,#d9c9a3 100%);border:14px solid #fff;box-shadow:0 0 0 1px var(--line),0 22px 44px rgba(20,24,31,.18);position:relative;}
+  .print::after{content:"Giclée, printed in Ulverston";position:absolute;left:0;right:0;bottom:-46px;text-align:center;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
+  .faq{margin-top:30px;max-width:820px;} .faq details{border-bottom:1px solid var(--line);padding:16px 0;} .faq summary{cursor:pointer;font-family:var(--serif);font-size:21px;} .faq p{margin:10px 0 0;color:var(--ink-soft);}
+  .close{padding:72px 0;text-align:center;} .close h2{margin:0 auto;} .close .actions{justify-content:center;}
+  footer{background:var(--navy-deep);color:rgba(237,228,211,.7);font-size:14px;padding:30px 0;} footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  [hidden]{display:none!important;}
+  @media (max-width:900px){ .hero .wrap,.photo{grid-template-columns:1fr;} .wall{justify-self:start;max-width:380px;} .who{grid-template-columns:1fr 1fr;} .steps{grid-template-columns:1fr;} .gets{grid-template-columns:1fr;} .strip{grid-template-columns:repeat(3,1fr);} }
+  @media (max-width:520px){ .who{grid-template-columns:1fr;} .wordmark span{display:none;} }
+</style>
+</head>
+<body data-closes="__CLOSES__" data-season="__SEASON__">
+<header><div class="wrap">
+  <a class="wordmark" href="https://ulverstonarthouse.co.uk/">Ulverston Art House<span>Open call</span></a>
+  <nav aria-label="Main"><a class="btn btn-brass" href="/app/">Get the app</a></nav>
+</div></header>
+<main>
+<section class="band dark hero" aria-labelledby="heroT">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Open call · Artists and photographers</p>
+      <h1 id="heroT" data-open>Invitations for the <em>__SEASON__ Collection.</em></h1>
+      <h1 id="heroClosed" data-closed hidden>The __SEASON__ Collection is <em>closed.</em></h1>
+      <p class="lede" data-open>We're choosing the work that hotels and businesses will see first this __SEASON_LOWER__. Show us what you're making now, whether you've exhibited for years or never shown anyone.</p>
+      <p class="lede" data-closed hidden>Thank you to everyone who sent work. You can still join and share your work now: it will be first in line for our next collection.</p>
+      <p class="closes" data-open><span>Closes <b>__CLOSES_TEXT__</b></span><span class="left" id="daysLeft"></span></p>
+      <div class="actions"><a class="btn btn-brass" href="/app/" data-open>Get the app and submit</a><a class="btn btn-brass" href="/app/" data-closed hidden>Get the app</a><a class="btn btn-line" href="#how">How it works</a></div>
+    </div>
+    <div class="wall" aria-hidden="true" id="wall">
+      <div class="f f1"></div><div class="f f2"></div><div class="f f3"></div><div class="f f4"></div><div class="f f5 you">Your work here</div><div class="f f6"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="whoT">
+  <div class="wrap">
+    <p class="eyebrow">Who it's for</p>
+    <h2 id="whoT">If you make it, we'd like to see it.</h2>
+    <div class="who">
+      <div><b>Painters</b><span>Oil, acrylic, watercolour, pastel, mixed media.</span></div>
+      <div><b>Drawing and illustration</b><span>Graphite, ink, charcoal, coloured pencil.</span></div>
+      <div><b>Printmakers</b><span>Linocut, etching, screen print, monotype.</span></div>
+      <div><b>Photographers</b><span>Landscape, architecture, nature, abstract.</span></div>
+    </div>
+    <p class="lede">Never hung in a hotel? That's exactly who our First Walls programme is for. Hotels choose emerging artists so their guests can say they saw them first.</p>
+  </div>
+</section>
+
+<section class="band cream" id="how" aria-labelledby="howT">
+  <div class="wrap">
+    <p class="eyebrow">How to submit</p>
+    <h2 id="howT">Three steps, all in the app.</h2>
+    <ol class="steps">
+      <li><h3>Get the app</h3><p>It installs from this website with no app store, and it's free during the beta. Sign in with your email.</p></li>
+      <li><h3>Add your current work</h3><p>Photograph each piece and add it to your portfolio. Share it with the community if you like: reactions there help us notice you.</p></li>
+      <li><h3>Offer it to hotels</h3><p>On each piece, under Hotels and businesses, tap Offer it and choose the original, prints, or both. That's your submission.</p></li>
+    </ol>
+    <p class="after">After <b>__CLOSES_TEXT__</b> we look at every piece offered, and invitations to the __SEASON__ Collection go out by <b>__INVITES_TEXT__</b>. There's no fee to submit.</p>
+  </div>
+</section>
+
+<section class="band" id="already" aria-labelledby="alT" hidden>
+  <div class="wrap">
+    <p class="eyebrow">Already in the collection</p>
+    <h2 id="alT">The company you'd keep.</h2>
+    <div class="strip" id="strip"></div>
+  </div>
+</section>
+
+<section class="band dark" aria-labelledby="getT">
+  <div class="wrap">
+    <p class="eyebrow">What an invitation means</p>
+    <h2 id="getT">Your work in front of hotels, with a gallery behind you.</h2>
+    <div class="gets">
+      <div><h3>Seen by hotels</h3><p>Your work joins the collection on our hotel page and in our curator's proposals for real hotels and businesses.</p></div>
+      <div><h3>We do the hard part</h3><p>We find the hotel, gather the work, frame where it's needed and deliver. You send your work to us in Ulverston, and that's it.</p></div>
+      <div><h3>A path upwards</h3><p>From First Walls to New Light to Landmark, as hotels choose your work and your sales grow.</p></div>
+      <div><h3>Still yours to sell</h3><p>You can keep selling anywhere else. Members pay 25% commission on hotel sales, and keep 60% of the fee when a hotel rents a piece.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="phT">
+  <div class="wrap photo">
+    <div>
+      <p class="eyebrow">Photographers</p>
+      <h2 id="phT">Your prints are made here.</h2>
+      <p class="lede">Hotels often want the same image in several rooms. We make giclée prints of your work in our own studio, from A4 to A0, so you don't have to stock or post anything.</p>
+      <ul><li>Offer prints, the original, or both</li><li>Members get 20% off giclée printing of their own work</li><li>Framed in our studio when the hotel wants it framed</li></ul>
+    </div>
+    <div class="print" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="band cream" aria-labelledby="faqT">
+  <div class="wrap">
+    <p class="eyebrow">Questions</p>
+    <h2 id="faqT">Before you send anything.</h2>
+    <div class="faq">
+      <details><summary>Does it cost anything?</summary><p>There's no fee to submit. The app is free during the beta, for the first 50 members, until 31 March 2027; after that, membership is £2.50 a month and you can cancel at any time.</p></details>
+      <details><summary>Do I need to send my work to you now?</summary><p>No. Photographs in the app are all we need. If an original is chosen for a hotel, we'll agree a date for you to send it or bring it in.</p></details>
+      <details><summary>How many pieces can I offer?</summary><p>As many as you like. A few of your strongest, current pieces usually says more than everything at once.</p></details>
+      <details><summary>What if I miss the closing date?</summary><p>Offer your work anyway. It stays in the app and will be first in line for our next collection.</p></details>
+      <details><summary>I'm a beginner. Is it worth it?</summary><p>Yes. We're looking for work with something to say, not a long CV. And if you'd like to grow first, the app's courses and Art Expert are there for you.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close" aria-labelledby="closeT">
+  <div class="wrap">
+    <h2 id="closeT" data-open>Show us what you're making now.</h2>
+    <h2 data-closed hidden>Be first in line for the next collection.</h2>
+    <p class="lede" style="margin-left:auto;margin-right:auto" data-open>Invitations for the __SEASON__ Collection close __CLOSES_TEXT__.</p>
+    <div class="actions"><a class="btn btn-ink" href="/app/">Get the app</a><a class="btn btn-outline" href="/sell">More about selling with UAH</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span>Ulverston Art House · 2–4 Brogden Street, Ulverston, Cumbria LA12 7AH</span><a href="https://ulverstonarthouse.co.uk/">ulverstonarthouse.co.uk</a></div></footer>
+<script>
+(function () {
+  var closes = document.body.getAttribute('data-closes');
+  // Open until the end of the closing day, UK time (close enough: midnight at the end of that date, UTC).
+  var end = new Date(closes + 'T23:59:59Z'), now = new Date(), open = !(now > end);
+  document.querySelectorAll('[data-open]').forEach(function (e) { e.hidden = !open; });
+  document.querySelectorAll('[data-closed]').forEach(function (e) { e.hidden = open; });
+  if (open) {
+    var days = Math.ceil((end - now) / 864e5), el = document.getElementById('daysLeft');
+    el.textContent = days <= 1 ? 'Last day' : days <= 60 ? days + ' days left' : '';
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function safe(u) { return /^(\/api\/|https:\/\/)/.test(String(u || '')) ? u : null; }
+  fetch('/api/hospitality/showcase').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var works = ((d && d.works) || []).filter(function (w) { return w.image && safe(w.image.thumb); });
+    var frames = ['f1', 'f2', 'f3', 'f4', 'f6'];
+    works.slice(0, frames.length).forEach(function (w, i) {
+      var f = document.querySelector('#wall .' + frames[i]), img = new Image();
+      img.alt = ''; img.loading = 'lazy'; img.onerror = function () { img.remove(); }; img.src = safe(w.image.thumb); f.appendChild(img);
+    });
+    if (works.length >= 3) {
+      document.getElementById('strip').innerHTML = works.slice(0, 6).map(function (w) {
+        return '<figure><img src="' + esc(safe(w.image.thumb)) + '" alt="' + esc(w.title + ' by ' + w.artist) + '" loading="lazy" onerror="this.parentNode.remove()"><figcaption><b>' + esc(w.title) + '</b>' + esc(w.artist) + '</figcaption></figure>';
+      }).join('');
+      document.getElementById('already').hidden = false;
+    }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

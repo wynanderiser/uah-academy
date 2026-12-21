@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.25.1';
+const APP_VERSION = '1.26.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -47,7 +47,7 @@ function visibleThemes() {
   const order = GROUPS.map(g => g[0]);
   return list.slice().sort((a, b) => order.indexOf(themeGroup(a)) - order.indexOf(themeGroup(b)));
 }
-const MEDIUMS = [['drawing','Drawing'],['watercolour','Watercolour'],['pastel','Pastel'],['acrylic','Acrylic'],['oil','Oil'],['mixed','Mixed media'],['other','Something else']];
+const MEDIUMS = [['drawing','Drawing'],['watercolour','Watercolour'],['pastel','Pastel'],['acrylic','Acrylic'],['oil','Oil'],['mixed','Mixed media'],['printmaking','Printmaking'],['photography','Photography'],['other','Something else']];
 const MAX_REVISIONS = 3;
 // The pricing guide. Rates are £ per square centimetre of the picture (unframed), by career
 // stage; medium factors scale them (oil sells for roughly 25-30% more than watercolour of
@@ -58,7 +58,7 @@ const PRICE_GUIDE = {
     { key: 'emerging', name: 'Emerging', rate: [0.12, 0.20], who: "You've sold several pieces to people you don't know, shown in a group exhibition, or built a small following." },
     { key: 'established', name: 'Established', rate: [0.25, 0.45], who: 'You sell regularly, take commissions, show with a gallery, or have people waiting for new work.' }
   ],
-  media: { drawing: 0.8, watercolour: 1, pastel: 1, acrylic: 1.15, oil: 1.3, mixed: 1, other: 1 },
+  media: { drawing: 0.8, watercolour: 1, pastel: 1, acrylic: 1.15, oil: 1.3, mixed: 1, printmaking: 0.9, photography: 0.85, other: 1 },
   reference: { w: 30, h: 42, name: 'roughly A3 (30 × 42 cm)' },
   // Giclée prints on Premium Smooth Matte, as charged by UAH. A4 and A0 are the website prices;
   // A3, A2 and A1 are estimates between them: replace them with the real prices.
@@ -2523,7 +2523,7 @@ async function screenHotelAdmin(query, seq) {
   const ITEM = { ready: 'At the gallery', asked: 'Asked the artist', confirmed: 'Artist confirmed', received: 'Arrived at UAH', declined: 'Artist can\'t send it', manual: 'Arrange by hand' };
   const dateNice = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
   const order = (o) => `<article class="card pad shop-req">
-      <div class="artist-top"><span class="grow"><b>${esc(o.business)}</b><span class="small muted">${o.route === 'full' ? 'We do it all' : 'Curate it yourself'} · started ${fmtDate(o.createdAt)}</span></span>
+      <div class="artist-top"><span class="grow"><b>${esc(o.business)}</b><span class="small muted">${o.route === 'full' ? 'Leave it to us' : 'Choose and hang it themselves'} · started ${fmtDate(o.createdAt)}</span></span>
         <span class="tier-tag ${o.allConfirmed ? 't-landmark' : ''}">${o.status === 'delivered' ? 'Delivered' : o.status === 'cancelled' ? 'Cancelled' : o.allConfirmed ? 'All confirmed' : 'Gathering'}</span></div>
       ${o.estimate && o.status !== 'delivered' && o.status !== 'cancelled' ? `<p class="small" style="margin:0">${o.allConfirmed ? 'You can promise delivery by' : 'Delivery likely by'} <b>${esc(new Date(o.estimate).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }))}</b>.</p>` : ''}
       <ul class="order-items">${o.items.map(i => `<li><span class="grow"><b>${esc(i.title)}</b> <span class="small muted">${esc(i.artist || '')} · ${i.format === 'print' ? `${plural(i.copies, 'print')}` : 'original'}${i.space ? ` · ${esc(i.space)}` : ''}</span>
@@ -2540,7 +2540,7 @@ async function screenHotelAdmin(query, seq) {
       <span class="small">${[q.location, q.spaces, q.timing].filter(Boolean).map(esc).join(' · ')}</span>
       ${q.message ? `<p class="small" style="margin:0;white-space:pre-line">${esc(q.message)}</p>` : ''}
       ${q.concept && q.concept.text ? `<p class="small" style="margin:0"><b>Curator's concept${q.concept.title ? `: ${esc(q.concept.title)}` : ''}.</b> ${esc(q.concept.text)} <span class="muted">(${plural(q.concept.messages, 'message')} in the consultation; the full conversation is in the enquiry email)</span></p>` : ''}
-      ${q.route ? `<p class="small" style="margin:0"><b>${q.route === 'full' ? 'Wants us to do it all.' : 'Wants to curate and hang it themselves.'}</b></p>` : ''}
+      ${q.route ? `<p class="small" style="margin:0"><b>${q.route === 'full' ? 'Wants to leave it to us.' : 'Wants to choose and hang it themselves.'}</b></p>` : ''}
       ${q.brief && q.brief.length ? `<p class="small" style="margin:0"><b>Proposal from the curation tool:</b> ${q.brief.map(sp => `${esc(sp.name || 'A space')}${sp.format === 'prints' ? ` (prints ×${sp.copies})` : ''}: ${sp.picks.length ? sp.picks.map(esc).join(', ') : 'no pieces chosen'}`).join('; ')}</p>` : ''}
       ${q.shortlist.length ? `<div class="hotel-picks">${q.shortlist.map(w => `<span title="${esc(w.title + ', ' + w.artist)}"><img src="${esc(w.thumb)}" alt="">${esc(w.title)}</span>`).join('')}</div>` : ''}
       <div class="btn-row">${(q.shortlist.length || (q.brief || []).some(sp => sp.picks.length)) ? (orderFor(q.id) ? '<span class="tag navy">Order started</span>' : `<button class="btn primary small" data-act="order-start" data-id="${q.id}">Start the order</button>`) : ''}${q.handled ? `<button class="btn outline small" data-act="enq-handled" data-id="${q.id}" data-v="0">Move back to open</button>` : `<button class="btn primary small" data-act="enq-handled" data-id="${q.id}" data-v="1">${icon('check')}Replied</button>`}

@@ -156,6 +156,21 @@ app.get('/hotels', sendHotelPage);
 const sendSellPage = (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'sell.html'))); };
 app.get('/sell', sendSellPage);
 app.get('/sell-your-art', sendSellPage);
+// Open call for artists and photographers. The season and closing date are set on Render:
+// OPEN_CALL_NAME (e.g. Spring) and OPEN_CALL_CLOSES (YYYY-MM-DD). Invitations go out two weeks later.
+const sendOpenCall = (req, res) => {
+  const season = /^[A-Za-z ]{2,20}$/.test(process.env.OPEN_CALL_NAME || '') ? process.env.OPEN_CALL_NAME.trim() : 'Spring';
+  const closes = /^\d{4}-\d{2}-\d{2}$/.test(process.env.OPEN_CALL_CLOSES || '') ? process.env.OPEN_CALL_CLOSES : '2027-01-31';
+  const fmt = (d) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(',', '');
+  const c = new Date(closes + 'T12:00:00Z'), inv = new Date(c.getTime() + 14 * 864e5);
+  const site = (process.env.SITE_URL || 'https://academy.ulverstonarthouse.co.uk').replace(/\/$/, '');
+  const html = require('fs').readFileSync(path.join(__dirname, 'public', 'open-call.html'), 'utf8')
+    .replace(/__SEASON_LOWER__/g, season.toLowerCase()).replace(/__SEASON__/g, season)
+    .replace(/__CLOSES_TEXT__/g, fmt(c)).replace(/__INVITES_TEXT__/g, fmt(inv)).replace(/__CLOSES__/g, closes).replace(/__SITE__/g, site);
+  res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=300');
+  res.end(html);
+};
+app.get('/open-call', sendOpenCall);
 app.get('/proposal/:token', (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'proposal.html'))); });
 
 // ============ DATABASE ============
