@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.26.1';
+const APP_VERSION = '1.27.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -47,7 +47,7 @@ function visibleThemes() {
   const order = GROUPS.map(g => g[0]);
   return list.slice().sort((a, b) => order.indexOf(themeGroup(a)) - order.indexOf(themeGroup(b)));
 }
-const MEDIUMS = [['drawing','Drawing'],['watercolour','Watercolour'],['pastel','Pastel'],['acrylic','Acrylic'],['oil','Oil'],['mixed','Mixed media'],['printmaking','Printmaking'],['photography','Photography'],['other','Something else']];
+const MEDIUMS = [['drawing','Drawing'],['watercolour','Watercolour'],['pastel','Pastel'],['acrylic','Acrylic'],['oil','Oil'],['mixed','Mixed media'],['printmaking','Printmaking'],['photography','Photography'],['sculpture','Sculpture'],['ceramics','Ceramics'],['glass','Glass'],['textiles','Textiles'],['wood','Wood'],['other','Something else']];
 const MAX_REVISIONS = 3;
 // The pricing guide. Rates are £ per square centimetre of the picture (unframed), by career
 // stage; medium factors scale them (oil sells for roughly 25-30% more than watercolour of
@@ -58,7 +58,7 @@ const PRICE_GUIDE = {
     { key: 'emerging', name: 'Emerging', rate: [0.12, 0.20], who: "You've sold several pieces to people you don't know, shown in a group exhibition, or built a small following." },
     { key: 'established', name: 'Established', rate: [0.25, 0.45], who: 'You sell regularly, take commissions, show with a gallery, or have people waiting for new work.' }
   ],
-  media: { drawing: 0.8, watercolour: 1, pastel: 1, acrylic: 1.15, oil: 1.3, mixed: 1, printmaking: 0.9, photography: 0.85, other: 1 },
+  media: { drawing: 0.8, watercolour: 1, pastel: 1, acrylic: 1.15, oil: 1.3, mixed: 1, printmaking: 0.9, photography: 0.85, sculpture: 1, ceramics: 1, glass: 1, textiles: 1, wood: 1, other: 1 },
   reference: { w: 30, h: 42, name: 'roughly A3 (30 × 42 cm)' },
   // Giclée prints on Premium Smooth Matte, as charged by UAH. A4 and A0 are the website prices;
   // A3, A2 and A1 are estimates between them: replace them with the real prices.
@@ -71,6 +71,17 @@ const PRICE_GUIDE = {
     editions: [[10, 3], [25, 2], [50, 1.5], [100, 1.25]]
   }
 };
+const THREE_D = ['sculpture', 'ceramics', 'glass', 'textiles', 'wood'];
+const is3D = (m) => THREE_D.includes(m);
+let COUNTIES = null;
+async function loadCounties() { if (!COUNTIES) COUNTIES = (await api('/api/counties')).counties; return COUNTIES; }
+function placeOptions(sel) {
+  return `<option value=""${sel ? '' : ' selected'} disabled>Choose one</option><option value="none"${sel === 'none' ? ' selected' : ''}>Not of a particular place</option>` + countyOptions(sel, true);
+}
+function countyOptions(sel, bare) {
+  const by = {}; for (const c of COUNTIES || []) (by[c.nation] = by[c.nation] || []).push(c);
+  return (bare ? '' : `<option value="">Choose a county</option>`) + ['England', 'Scotland', 'Wales', 'Northern Ireland'].filter(n => by[n]).map(n => `<optgroup label="${n}">${by[n].sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.key}"${c.key === sel ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('');
+}
 const MARKETPLACE_URL = 'https://ulverstonarthouse.co.uk/my-account/';
 
 // ---------- small helpers ----------
@@ -2306,7 +2317,7 @@ async function submitBuyerTags(form) {
 function drawCatalogueRow() {
   const b = state.buyer; const row = document.querySelector('[data-catalogue-row]'); if (!b || !row) return;
   const e = b.catalogue, st = e && e.status;
-  const what = e ? [e.original ? (e.originalSold ? 'the original (sold)' : 'the original') : '', e.prints ? `prints at ${money(e.printPrice)} each` : ''].filter(Boolean).join(' and ') + (e.commission ? `, ${e.commission}% commission` : '')
+  const what = e ? [e.original ? (e.originalSold ? 'the original (sold)' : 'the original') : '', e.prints ? `prints at ${money(e.printPrice)} each` : ''].filter(Boolean).join(' and ') + (e.commission ? `, ${e.commission}% commission` : '') + (e.placeName ? `, of ${e.placeName}` : '')
     + (e.original && !e.originalSold ? (e.lodge === 'held' ? '. The original is at the gallery, ready to go' : e.lodge === 'sending' ? '. We\'re expecting the original at the gallery' : `. You'll send the original within ${e.dispatchDays / 7} week${e.dispatchDays === 7 ? '' : 's'} of an order`) : '') : '';
   let html;
   if (st === 'offered') html = `<div class="shop-state wait">${icon('clock')}<span class="grow"><b>Offered to the hospitality catalogue</b><span class="small muted">UAH will look at it soon: ${esc(what)}.</span></span><button class="link-btn small" data-act="cat-withdraw">Cancel</button></div>`;
@@ -2326,7 +2337,7 @@ function catalogueSheet() {
     <div class="cat-terms"><b>The terms</b>
       <span>Your original has one price everywhere: ${sale.original ? `<b>${money(sale.original)}</b>, ` : ''}the same as on the web shop.</span>
       <span>If it sells through the catalogue, UAH's commission is <b>${b.commission}%</b> of your price${b.commission === b.commissionRates.member ? ' (the members\' rate)' : ` (${b.commissionRates.member}% for Academy members)`}, so you'd receive ${sale.original ? `<b>${money(sale.original * (100 - b.commission) / 100)}</b>` : 'the rest'}. Framing, hanging and curation are charged to the client separately.</span>
-      <span>Prints for hotels are priced by you, per print. Printing, mounting and framing are charged to the hotel, not taken from your price.</span>
+      <span>Prints for hotels are priced by you, per print. We print them here, and the giclée printing comes out of your share at the members' rate (20% off). Mounting and framing go on the hotel's bill.</span>
       <span>If the original sells in one place, it comes off the other.</span>
       <span>Once included, it can appear on UAH's <a href="/hospitality" target="_blank" rel="noopener">page for hotels</a> with your name and its description, never its price. Ask us and we'll keep it off that page.</span>
       <span>Everything for a hotel goes through the gallery: you send the work to UAH, and we check, frame where needed and deliver it with the rest of the hotel's order.</span></div>
@@ -2337,9 +2348,10 @@ function catalogueSheet() {
         <label class="chip-check"><input type="radio" name="where" value="uah"${e.lodge === 'held' || e.lodge === 'sending' ? ' checked' : ''}><span>${e.lodge === 'held' ? 'At UAH (it has arrived)' : 'I\'ll lodge it at UAH'}</span></label></div>
         <span class="small muted">Pieces held at the gallery are shown to hotels as ready now, which makes them an easier choice.</span></fieldset>
       <div class="field" data-orig-only><label for="catD">If it's with you, you can get it to UAH within</label><select id="catD" name="dispatchDays">${[7, 14, 21, 28].map(d => `<option value="${d}"${(e.dispatchDays || 14) === d ? ' selected' : ''}>${d / 7} week${d === 7 ? '' : 's'} of an order being confirmed</option>`).join('')}</select></div>
-      <label class="check" data-orig-only><input type="checkbox" name="readyToHang"${e.readyToHang ? ' checked' : ''}> It's framed and ready to hang (D-rings and cord, a label on the back). <span class="small muted">If not, UAH frames it.</span></label>
-      <label class="check"><input type="checkbox" name="prints"${e.prints ? ' checked' : ''}> Prints, for several rooms <span class="small muted">(we print and frame them here from your print file)</span></label>
-      <div class="field"><label for="catP">Your price for each print (£)</label><input id="catP" name="printPrice" inputmode="numeric" value="${e.printPrice || sale.prints || ''}" placeholder="e.g. 45"><span class="small muted">Hotels often want several copies. We'll agree the sizes and quantities with you.</span></div>
+      <label class="check" data-orig-only><input type="checkbox" name="readyToHang"${e.readyToHang ? ' checked' : ''}> ${is3D(p.medium) ? 'It\'s ready to display, with any fixings, plinth or stand it needs, and a label.' : 'It\'s framed and ready to hang (D-rings and cord, a label on the back). <span class="small muted">If not, UAH frames it.</span>'}</label>
+      <div class="field"><label for="catC">Is it of a particular place?</label><select id="catC" name="place" required>${placeOptions(e.place)}</select><span class="small muted">The county it shows, if it shows one. Hotels love art of their own area. Abstracts, still lifes and most 3D work aren't of a particular place, and suit hotels anywhere.</span></div>
+      ${is3D(p.medium) ? `<p class="small muted" style="margin:0">3D works are offered as the original. Transport and installation are arranged with UAH for each hotel.</p>` : `<label class="check"><input type="checkbox" name="prints"${e.prints ? ' checked' : ''}> Prints, for several rooms <span class="small muted">(we print and frame them here from your print file)</span></label>`}
+      <div class="field"${is3D(p.medium) ? ' hidden' : ''}><label for="catP">Your price for each print (£)</label><input id="catP" name="printPrice" inputmode="numeric" value="${e.printPrice || sale.prints || ''}" placeholder="e.g. 45"><span class="small muted">Hotels often want several copies. We'll agree the sizes and quantities with you.</span></div>
       <div class="field"><label for="catN">Anything UAH should know <span style="font-weight:400">(optional)</span></label><textarea id="catN" name="note" rows="2" maxlength="600" placeholder="Other sizes, a matching series, framing…">${esc(e.note || '')}</textarea></div>
       <label class="check"><input type="checkbox" name="commissions"${b.openToCommissions ? ' checked' : ''}> I'm open to commissions for hotels and businesses <span class="small muted">(applies to all your work)</span></label>
       <label class="check"><input type="checkbox" name="agree" required> When a hotel chooses this piece, I'll answer within a few days, get the work to UAH by the date I give, and not sell it elsewhere while it's held for the hotel (up to 14 days).</label>
@@ -2353,7 +2365,7 @@ async function submitCatalogue(form) {
   try {
     if (form.commissions.checked !== !!b.openToCommissions) { await api('/api/catalogue/commissions', { body: { open: form.commissions.checked } }); b.openToCommissions = form.commissions.checked; }
     const where = form.querySelector('input[name=where]:checked');
-    const r = await api(`/api/catalogue/${b.pieceId}/offer`, { body: { original: form.original.checked, prints: form.prints.checked, printPrice: form.printPrice.value, note: form.note.value,
+    const r = await api(`/api/catalogue/${b.pieceId}/offer`, { body: { original: form.original.checked, prints: !!(form.prints && form.prints.checked), place: form.place.value, printPrice: form.printPrice.value, note: form.note.value,
       where: where ? where.value : 'artist', readyToHang: form.readyToHang.checked, dispatchDays: form.dispatchDays.value, agree: form.agree.checked }, timeout: 90000 });
     b.catalogue = r.catalogue; if (r.index) b.index = r.index;
     closeSheet(); toast(r.catalogue.status === 'included' ? 'Saved.' : 'Offered. UAH will look at it soon.'); drawBuyerDetails();
@@ -2609,8 +2621,9 @@ function shopSendSheet(id) {
     <p class="muted"><b>${esc(p.title)}</b> goes into your store on the UAH shop at <b>${money(p.sale.original)}</b>, with this photo. UAH checks each piece before it goes live.</p>
     <form class="section" data-form="shop-request" data-id="${p.id}">
       <div class="btn-row"><div class="field"><label for="shW">Width (cm)</label><input id="shW" name="w" inputmode="decimal" required value="${esc(String(w))}"></div>
-        <div class="field"><label for="shH">Height (cm)</label><input id="shH" name="h" inputmode="decimal" required value="${esc(String(h))}"></div></div>
-      <label class="check"><input type="checkbox" name="framed"${shop.framed ? ' checked' : ''}> It's framed</label>
+        <div class="field"><label for="shH">Height (cm)</label><input id="shH" name="h" inputmode="decimal" required value="${esc(String(h))}"></div>${is3D(p.medium) ? `
+        <div class="field"><label for="shDp">Depth (cm)</label><input id="shDp" name="depth" inputmode="decimal" required value="${esc(String(shop.depthCm || ''))}"></div>` : ''}</div>
+      ${is3D(p.medium) ? `<p class="small muted" style="margin:0">Your shop shows it as a window to your work: delivery or collection is arranged with UAH for each buyer.</p>` : `<label class="check"><input type="checkbox" name="framed"${shop.framed ? ' checked' : ''}> It's framed</label>`}
       <div class="field"><label for="shD">A few words for buyers <span style="font-weight:400">(optional)</span></label>
         <textarea id="shD" name="description" rows="4" maxlength="1500" placeholder="Where it was painted, what drew you to it, the paper or board…">${esc(shop.description || '')}</textarea></div>
       <div class="note" data-open-shop hidden><span><b>First, your shop.</b> You don't have a shop on the UAH website yet. We'll open one for you now, using your app email, so you only ever sign in once.
@@ -2626,7 +2639,7 @@ async function submitShopRequest(form) {
   try {
     const openBox = form.querySelector('[data-open-shop]');
     if (openBox && !openBox.hidden) { await api('/api/shop/open', { body: { storeName: form.storeName.value } }); openBox.hidden = true; toast('Your shop is open.'); }
-    const r = await api('/api/shop/request/' + form.dataset.id, { body: { widthCm: form.w.value.replace(',', '.'), heightCm: form.h.value.replace(',', '.'), framed: form.framed.checked, description: form.description.value } });
+    const r = await api('/api/shop/request/' + form.dataset.id, { body: { widthCm: form.w.value.replace(',', '.'), heightCm: form.h.value.replace(',', '.'), depthCm: form.depth ? form.depth.value.replace(',', '.') : '', framed: !!(form.framed && form.framed.checked), description: form.description.value } });
     const p = state.piece.data; p.sale = { ...(p.sale || {}), shop: r.shop };
     closeSheet(); toast('Sent. UAH will check it and put it live.');
     drawShopRow(p, true);
@@ -2963,7 +2976,7 @@ const ACTIONS = {
   'card-unsent': (el) => api('/api/admin/card-orders/' + el.dataset.id, { body: { sent: false } }).then(() => render()).catch(e => toast(e.message)),
   'bd-suggest': () => buyerSuggest(),
   'bd-edit': () => buyerEditSheet(),
-  'cat-offer': () => catalogueSheet(),
+  'cat-offer': () => loadCounties().catch(() => {}).then(() => catalogueSheet()),
   'cat-withdraw': (el) => catalogueWithdraw(el),
   'open-shop': () => openSheet(`<div class="head"><h2>Open your UAH shop</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
     <p class="muted">Your own shop on ulverstonarthouse.co.uk, opened with your app email. Price a piece in the app, send it to your shop, and UAH puts it live. If you already have an account on the UAH website with this email, we'll link it instead.</p>
