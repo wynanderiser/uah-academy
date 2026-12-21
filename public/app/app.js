@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.27.0';
+const APP_VERSION = '1.28.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -966,7 +966,7 @@ async function tutorPass(s) {
     await loadMe();
     const r = rewards();
     if (r && r.active && before && r.level !== before) {
-      s.items.push({ t: 'html', html: `<div class="bubble tutor"><div class="fb"><span class="lab good">You're now a ${esc(r.level)}</span><span>Finishing that course takes your framing discount at UAH to ${r.discount}% on your own artwork.</span></div><button class="btn outline small" data-act="framing">See your reward</button></div>` });
+      s.items.push({ t: 'html', html: `<div class="bubble tutor"><div class="fb"><span class="lab good">You're now a ${esc(r.level)}</span><span>Finishing that course takes your framing discount at UAH to ${r.discount}% on your own artwork. Yours to keep while you're a member.</span></div><button class="btn outline small" data-act="framing">See your reward</button></div>` });
     }
     state.pathwayTier = null;
     const cur = lessonBySlug(s.slug);
@@ -1645,18 +1645,25 @@ async function betaAdmin() {
   } catch (e) { toast(e.message); }
 }
 function rewards() { return (state.me && state.me.rewards) || null; }
+const REWARD_LEVELS_FALLBACK = [
+  { name: 'Member', discount: 10, how: 'As a member' },
+  { name: 'Maker', discount: 15, how: 'Finish a course, make your first sale through UAH, or have a piece included in the hotel collection' },
+  { name: 'Artist', discount: 20, how: 'Finish two courses, sell £500 in total through UAH (shop, gallery and hotels), or have a piece placed with a hotel' }
+];
 function rewardsCard() {
   const r = rewards();
   if (!r) return '';
   if (!r.active) return `<a class="dark-card" href="#/plan" style="gap:8px"><span class="eyebrow">Members' reward</span>
     <span class="t">10% off framing your own artwork at UAH</span>
-    <span class="s">${betaOn() ? 'Join the free beta and it starts straight away' : 'Comes with membership'}. Rising to 20% as you finish courses.</span></a>`;
+    <span class="s">${betaOn() ? 'Join the free beta and it starts straight away' : 'Comes with membership'}. Rising to 20% through courses, sales or hotels: whichever suits you.</span></a>`;
   return `<section class="dark-card" aria-label="Your framing reward" style="gap:10px">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="eyebrow">Your reward · ${esc(r.level)}</span><span class="s">No limit</span></div>
     <span class="t" style="font-size:24px">${r.discount}% off framing your own artwork at UAH</span>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--navy-deep);border-radius:10px;padding:10px 14px">
       <span class="s">Member code</span><b style="font-family:var(--sans);font-size:20px;letter-spacing:0.06em;color:var(--brass-light);white-space:nowrap">${esc(r.code)}</b></div>
-    <span class="s">${r.next ? `Finish ${plural(r.next.coursesNeeded, 'more course')}, or be chosen as a featured artist, to become ${esc(r.next.name)}: ${r.next.discount}% off.` : r.featuredArtist ? "You're a featured artist, at the top level. Thank you for being part of it." : "You've reached the top level. Thank you for being part of it."} Show your code at the counter in Ulverston.</span>
+    ${r.next ? `<div class="reward-next"><span class="s"><b>${r.next.discount}% off as ${/^[AEIOU]/.test(r.next.name) ? 'an' : 'a'} ${esc(r.next.name)}</b>: any one of these</span>
+      <ul>${r.next.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ul></div>` : `<span class="s">${r.featuredArtist ? "You're a featured artist, at the top level." : "You've reached the top level, and it's yours to keep while you're a member."} Thank you for being part of it.</span>`}
+    <span class="s">Show your code at the counter in Ulverston.</span>
     <span class="s">Selling through UAH? Members pay ${r.commission || 5}% commission on the marketplace, and get 20% off giclée printing of their own work. Give your code when you register as a seller.</span>
     <button class="btn ghost-light small" data-act="framing">How it works</button>
   </section>`;
@@ -1665,7 +1672,9 @@ function framingSheet(pieceId) {
   const r = rewards();
   openSheet(`<div class="head"><h2>Framing at UAH</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
     <p>${r && r.active ? `As a ${esc(r.level)}, you get <b>${r.discount}% off framing your own artwork</b>, every time, with no limit.` : `Members get <b>10% off framing their own artwork</b>, every time, with no limit.`} Bring your piece into the shop and show your member code at the counter.</p>
-    <div class="list">${(r ? r.levels : [{ name: 'Member', discount: 10, courses: 0 }, { name: 'Maker', discount: 15, courses: 1 }, { name: 'Artist', discount: 20, courses: 2 }]).map(l => `<div class="row"><span class="grow"><span class="title">${esc(l.name)}${r && r.level === l.name && r.active ? ' · you' : ''}</span><span class="sub">${l.courses ? `After finishing ${plural(l.courses, 'course')}${l.courses === 2 ? ', or as a featured artist' : ''}` : 'As a member'}</span></span><span class="end done">${l.discount}%</span></div>`).join('')}</div>
+    <p class="small muted" style="margin:0">It rises by whichever route suits you: courses, selling, or hotels. Once you reach a level, it's yours while you're a member.</p>
+    <div class="list">${(r ? r.levels : REWARD_LEVELS_FALLBACK).map(l => `<div class="row"><span class="grow"><span class="title">${esc(l.name)}${r && r.level === l.name && r.active ? ' · you' : ''}</span><span class="sub">${esc(l.how)}</span></span><span class="end done">${l.discount}%</span></div>`).join('')}</div>
+    ${r && r.active && r.routes ? `<div class="list">${r.routes.map(x => `<div class="row"><span class="grow"><span class="title">${esc(x.label)}</span><span class="sub">${esc(x.progress)}</span></span><span class="end">${[10, 15, 20][x.level]}%</span></div>`).join('')}</div>` : ''}
     <div class="card pad section"><b>Ulverston Art House</b><span class="muted">2–4 Brogden Street, Ulverston, Cumbria LA12 7AH</span></div>
     ${FRAME_STUDIO ? `<a class="btn outline block" href="${FRAME_STUDIO}${pieceId ? '?piece=' + encodeURIComponent(pieceId) : ''}">${pieceId ? 'Plan a frame for this piece' : 'Plan a frame in the Frame Studio'}</a>` : ''}
     ${r && r.active ? '' : `<a class="btn primary block" href="#/plan">${betaOn() ? 'Join the free beta' : 'Join'}</a>`}`, { label: 'Framing at UAH' });
@@ -1687,7 +1696,7 @@ async function submitCodeCheck(form) {
 }
 function codeResultHtml(r) {
   const body = r.active
-    ? `<div class="note" style="background:#E3EEE6">${icon('check')}<span><b>${r.discount}% off framing their own artwork.</b> ${esc(r.level)}${r.featuredArtist ? ' (featured artist)' : ''} · ${esc(r.email)}${r.coursesFinished.length ? ` · finished ${esc(r.coursesFinished.join(', '))}` : ''}<br>Marketplace commission: ${r.commission}% · 20% off giclée printing.</span></div>`
+    ? `<div class="note" style="background:#E3EEE6">${icon('check')}<span><b>${r.discount}% off framing their own artwork.</b> ${esc(r.level)}${r.featuredArtist ? ' (featured artist)' : ''} · ${esc(r.email)}${r.coursesFinished.length ? ` · finished ${esc(r.coursesFinished.join(', '))}` : ''}${r.sold ? ` · £${r.sold} sold through UAH` : ''}<br>Marketplace commission: ${r.commission}% · 20% off giclée printing.</span></div>`
     : `<div class="note">${icon('info')}<span><b>Not a current member</b> (${esc(r.email)}), so no discount right now. Marketplace commission: ${r.commission}%, no printing discount.</span></div>`;
   return body + `<button type="button" class="btn outline small" data-act="toggle-featured" data-code="${esc(r.code)}" data-on="${r.featuredArtist ? '' : '1'}">${r.featuredArtist ? 'Remove featured artist' : 'Make a featured artist'}</button>`;
 }

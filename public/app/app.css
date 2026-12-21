@@ -489,3 +489,8 @@ label.check{display:flex;gap:8px;align-items:center;font-size:15px;}
 .consult-item summary{cursor:pointer;font-size:14.5px}
 .consult-log{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto;font-size:13.5px}
 .consult-log p{margin:0} .consult-log .cur{font-family:Georgia,serif}
+
+.reward-next{display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 14px;}
+.reward-next ul{margin:2px 0 0;padding-left:18px;color:inherit;font-size:14px;line-height:1.45;opacity:.9;}
+.reward-next li{margin:2px 0;}
+.sheet .list,.sheet .card{flex-shrink:0;}

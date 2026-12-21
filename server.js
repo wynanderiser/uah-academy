@@ -306,6 +306,7 @@ async function initSchema() {
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_waitlisted_at TIMESTAMPTZ;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS member_code TEXT UNIQUE;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS featured_artist BOOLEAN NOT NULL DEFAULT false;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS reward_level INTEGER NOT NULL DEFAULT 0;`);   // best framing level reached, kept
     await portfolio.schema();
     await community.schema();
     await ripple.schema();
@@ -1864,11 +1865,14 @@ const COURSES = [
 // Marketplace commission on the main UAH site: members pay less.
 const STANDARD_COMMISSION = 7;
 const MEMBER_COMMISSION = 5;
+// The framing discount rises by whichever route suits the member: courses, selling, or hotels.
+// The best level reached is kept while they're a member.
 const REWARD_LEVELS = [
-  { name: 'Member', discount: 10, courses: 0 },
-  { name: 'Maker', discount: 15, courses: 1 },
-  { name: 'Artist', discount: 20, courses: 2 }
+  { name: 'Member', discount: 10, how: 'As a member' },
+  { name: 'Maker', discount: 15, how: 'Finish a course, make your first sale through UAH, or have a piece included in the hotel collection' },
+  { name: 'Artist', discount: 20, how: 'Finish two courses, sell £500 in total through UAH (shop, gallery and hotels), or have a piece placed with a hotel' }
 ];
+const REWARD_SALES_TOP = 500;
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I, so it's easy to read out
 
 async function memberCode(user) {
@@ -1890,10 +1894,34 @@ async function rewardsFor(user) {
   const passed = (await pool.query(`SELECT lesson_slug FROM lesson_progress WHERE user_id = $1`, [user.id])).rows.map(r => r.lesson_slug);
   const finished = COURSES.filter(c => c.lessons.every(l => passed.includes(l))).map(c => c.name);
   const active = hasActivePlan(user);
-  // Working artists can reach the top level without the courses: UAH chooses featured artists.
+  // Sales and placements through UAH (shop sales are recorded automatically; gallery sales and hotel placements by UAH).
+  let ev = { sales: 0, sold: 0, placements: 0 }, included = false;
+  try {
+    ev = (await pool.query(`SELECT COUNT(*) FILTER (WHERE kind IN ('sale', 'placement'))::int AS sales,
+        COALESCE(SUM(amount) FILTER (WHERE kind IN ('sale', 'placement')), 0)::int AS sold,
+        COUNT(*) FILTER (WHERE kind = 'placement')::int AS placements FROM artist_events WHERE user_id = $1`, [user.id])).rows[0];
+    included = (await pool.query(`SELECT 1 FROM catalogue_entries e JOIN pieces p ON p.id = e.piece_id WHERE p.user_id = $1 AND e.status = 'included' LIMIT 1`, [user.id])).rows.length > 0;
+  } catch (e) { /* the catalogue tables are made later in start-up; nothing to count yet */ }
+  const placed = ev.placements > 0 || ['new_light', 'landmark'].includes(user.hospitality_tier);
+  const n = finished.length, left = Math.max(0, REWARD_SALES_TOP - ev.sold);
+  const routes = [
+    { key: 'courses', label: 'Courses', level: n >= 2 ? 2 : n >= 1 ? 1 : 0,
+      progress: n ? `${n} course${n === 1 ? '' : 's'} finished` : 'No course finished yet',
+      steps: ['Finish a course', n >= 1 ? 'Finish one more course' : 'Finish two courses'] },
+    { key: 'selling', label: 'Selling', level: ev.sold >= REWARD_SALES_TOP ? 2 : ev.sales >= 1 ? 1 : 0,
+      progress: ev.sales ? `£${ev.sold} sold through UAH` : 'No sales through UAH yet',
+      steps: ['Make your first sale through your UAH shop, the gallery or a hotel', ev.sold ? `Sell £${left} more through UAH` : `Sell £${REWARD_SALES_TOP} in total through UAH`] },
+    { key: 'hotels', label: 'Hotels', level: placed ? 2 : included ? 1 : 0,
+      progress: placed ? 'Placed with a hotel' : included ? 'In the hotel collection' : 'Not in the hotel collection yet',
+      steps: ['Have a piece included in the hotel collection', 'Have a piece placed with a hotel'] }
+  ];
   const featured = !!user.featured_artist;
-  const level = featured ? REWARD_LEVELS[REWARD_LEVELS.length - 1] : [...REWARD_LEVELS].reverse().find(l => finished.length >= l.courses);
-  const next = featured ? null : (REWARD_LEVELS.find(l => l.courses > finished.length) || null);
+  const earned = Math.max(featured ? 2 : 0, ...routes.map(r => r.level));
+  let best = Math.max(earned, user.reward_level || 0);
+  if (active && earned > (user.reward_level || 0)) {
+    await pool.query(`UPDATE users SET reward_level = GREATEST(COALESCE(reward_level, 0), $2) WHERE id = $1`, [user.id, earned]);
+  }
+  const level = REWARD_LEVELS[best], nextL = REWARD_LEVELS[best + 1] || null;
   return {
     active,
     featuredArtist: featured,
@@ -1901,7 +1929,9 @@ async function rewardsFor(user) {
     level: level.name, discount: level.discount,
     code: active ? await memberCode(user) : null,
     coursesFinished: finished,
-    next: next ? { name: next.name, discount: next.discount, coursesNeeded: next.courses - finished.length } : null,
+    sold: ev.sold,
+    routes: routes.map(r => ({ key: r.key, label: r.label, level: r.level, progress: r.progress })),
+    next: nextL ? { name: nextL.name, discount: nextL.discount, steps: routes.map(r => r.steps[best]) } : null,
     levels: REWARD_LEVELS
   };
 }
@@ -1976,7 +2006,7 @@ app.post('/api/beta/join', async (req, res) => {
 const memberCodeParam = (raw) => 'UAH-' + String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^UAH/, '');
 async function memberCodeJson(member) {
   const rewards = await rewardsFor(member);
-  return { code: member.member_code, email: member.email, active: rewards.active, level: rewards.level, discount: rewards.active ? rewards.discount : 0, coursesFinished: rewards.coursesFinished, featuredArtist: rewards.featuredArtist, commission: rewards.commission };
+  return { code: member.member_code, email: member.email, active: rewards.active, level: rewards.level, discount: rewards.active ? rewards.discount : 0, coursesFinished: rewards.coursesFinished, sold: rewards.sold, routes: rewards.routes, featuredArtist: rewards.featuredArtist, commission: rewards.commission };
 }
 app.get('/api/admin/member-code/:code', async (req, res) => {
   try {
@@ -2216,7 +2246,7 @@ const ACADEMY_FACTS = `
 - A tutor conversation is one upload of the student's work plus the follow-up that comes with it (asking for more detail, or uploading a revised version). The plan includes 10 a month, refreshing on the 1st; unused ones don't carry over. ${betaOpen() ? 'During the beta, top-ups are not available.' : 'Members can top up 10 more for £2 in the app.'}
 - Every student has a portfolio that keeps their finished pieces, including how each piece developed. Their work is always theirs: they can download all of it at any time, and if they stop paying it stays viewable and downloadable. They can also delete their account and everything in it.
 - Feedback is AI-assisted: the AI looks at the student's actual photo each time and gives critique tuned to the stage of the course. The founder is personally involved at real milestones, not every submission.
-- Members get a discount on framing their own artwork at Ulverston Art House, with no limit: 10% as a member (including free beta members), 15% after finishing one course, 20% after finishing two. They show the member code from the app's Account screen at the shop.
+- Members get a discount on framing their own artwork at Ulverston Art House, with no limit: 10% as a member (including free beta members), rising by whichever route suits them: 15% after finishing one course, making a first sale through UAH, or having a piece included in the hotel collection; 20% after finishing two courses, selling £500 in total through UAH (shop, gallery and hotels together), or having a piece placed with a hotel. A level once reached is kept while they're a member. The app's Account screen shows their level and next steps. They show the member code from the app's Account screen at the shop.
 - Completing the Beginner tier earns a free greetings card of the student's own work, posted by UAH.
 - Optional extras for finished work, all including UK postage: the work printed on a mug for £16, a pack of 10 greetings cards for £17.95, or a framed print for £47.95, framed at Ulverston Art House.
 - The UAH Card Studio (card-studio.html) lets anyone design their own card for any occasion (birthday, thank you, wedding and love, new baby, congratulations, sympathy, get well, Christmas, or any occasion) in the browser, with no account, portrait or landscape: choose a layout, add their own painting or a photo, greetings, decorations and an inside message, see a live preview, and ask the tutor for advice as they go. The finished card can be ordered as a pack of 10 A5 folded cards with envelopes for £17.95 including UK postage (UK delivery only). Orders are open all year; UAH prints them in the Ulverston studio and posts them. There is also a free "Design a Christmas card" side-shoot for getting feedback on a painting before taking it into the studio; it doesn't use up the one free side-shoot.
@@ -2224,7 +2254,7 @@ const ACADEMY_FACTS = `
 - Students keep full copyright of everything they make. Showing work in the community gallery is optional.
 - The Academy leads toward a planned exhibition series called "The Shape of Things to Come", where Advanced students whose work stands out can be selected to show and sell work in a real venue (always their choice; it is not guaranteed to everyone who finishes). The venue isn't finalised yet; UAH is in conversation with venues in Lancaster, Carlisle and at Rheged.
 - Separately, UAH runs a multi-vendor marketplace on the main UAH website where artists can sell their work. Commission is 7%, or 5% for Academy members. From time to time UAH may run a short promotion, such as a week of 0% commission; only mention one if asked, and say to watch the app for them. Members give their member code when they register as a seller. The app has a "Pricing your work" guide (in Studio, and "Price it" on any piece): three career stages (Starting out, Emerging, Established), guide prices by medium for an unframed piece of roughly A3, and a calculator using width x height in cm x a rate per square cm for the stage x a medium factor, plus materials and framing. After working out a price, an artist can save their own asking price for the original and a "prints from" price on a piece, plus an optional link to its listing on the UAH web shop; these show with the piece in the community, with a "Buy on the UAH shop" button when a link is set. A "Sell now" button goes to the UAH web shop seller sign-in. The Art Expert (in the Studio tab, or "Ask the Art Expert" on any portfolio piece) gives honest, experienced feedback on a member's own work at any stage, not tied to a course or level: the artist says what stage it's at and what they'd like looked at, gets a reading of how it reads, what's working and what to change first, can ask follow-up questions, and can show it a newer photo to hear what has moved on. A new look uses one of the ten monthly tutor conversations; questions and comparisons on the same piece within a day are included. Each portfolio piece has "Details for buyers": its colours (measured from the photo), shape, and tags for subject, style, mood and the kinds of space it suits, suggested by AI from the photo and editable by the artist; these describe the piece on the UAH shop. Artists can also offer a piece, as an original and/or as prints, to the UAH hospitality catalogue: a curated collection, separate from the web shop, that UAH draws on to put art together for hotels, restaurants and businesses. UAH decides what is included, and contacts the artist to agree the details before anything is sold. The hotel page offers a private consultation with UAH's curator, an AI trained on the collection: the hotel describes its building in its own words (and can add room photos, which stay on their device), the curator asks a few questions and proposes a collection for their spaces, with commissions where nothing fits; a member of the UAH team reviews every proposal before anything is agreed. There is also a space planner for setting out each room by hand. Hotels can curate and hang it themselves, with everything delivered framed from the gallery and no consultancy fees, or have UAH do it all. Included pieces can be shown, without prices, on UAH's public page for hotels (academy.ulverstonarthouse.co.uk/hospitality), with the artist's name, tier and the piece's description; UAH can hide any piece from that page. An original has one price everywhere (the artist's own price, the same as on the web shop); if it sells through the catalogue UAH's commission is 25% of that price for members and 35% for others, and framing, hanging and curation are charged to the client separately. Prints for hotels are priced per print by the artist. If an original sells in one place it comes off the other; Artists in the catalogue are in one of three tiers for hotels: First Walls (no hotel placement yet), New Light (at least one placement; moved up automatically) and Landmark (10 points with at least one placement, confirmed by UAH). Points: 3 per hotel or business placement, 3 per completed commission for one, and 1 per £500 of sales through UAH, added up over a career; nobody moves down a tier. artists can also say they are open to commissions. Once an original has a price, the artist can tap "Send to the UAH shop" on the piece, give its size in cm, whether it's framed and a few words for buyers; UAH approves it in the app and it goes live in the artist's own store on the UAH shop (their shop account must use the same email as the app). Changing the price in the app changes it on the shop; when it sells it shows as sold in the community. It also prices giclée prints: open editions (print cost x about 3-4 when starting out, 4-6 emerging, 6-8 established) and limited editions (the open edition price x about 4 for a run of 10, 2.5 for 25, 2 for 50, 1.5 for 100). UAH giclée printing on smooth matte paper starts at £8 for A4, up to £58 for A0, with 20% off for members. It is a guide only, a starting point rather than a valuation.
-- For working artists who don't need lessons: membership also gives the framing discount (featured artists, chosen by UAH, get the top 20% level without doing the courses), 20% off giclée fine art printing of their own work (A4 to A0), the chance of being shown on the screens in the Ulverston gallery and in the weekly Gallery pick, and consideration for the planned exhibition series. UAH is inviting a small group of founding artists to be the first in the community. The community (in the app) shows work members have shared, with reactions (I'd hang this, Love the colour, This really moved me, I'd buy this) and a Gallery pick chosen by UAH; founding artists post first, then it opens to every member. An artist can also switch on "Invite comments and critique" for a piece they've shared; then other members can write what they think. Comments only appear where the artist has invited them, the artist can delete any comment on their own work, and anyone can report a comment to UAH.
+- For working artists who don't need lessons: membership also gives the framing discount (it rises through sales or hotel placements as well as courses, so working artists don't need the courses; UAH can also make someone a featured artist at the top 20% level), 20% off giclée fine art printing of their own work (A4 to A0), the chance of being shown on the screens in the Ulverston gallery and in the weekly Gallery pick, and consideration for the planned exhibition series. UAH is inviting a small group of founding artists to be the first in the community. The community (in the app) shows work members have shared, with reactions (I'd hang this, Love the colour, This really moved me, I'd buy this) and a Gallery pick chosen by UAH; founding artists post first, then it opens to every member. An artist can also switch on "Invite comments and critique" for a piece they've shared; then other members can write what they think. Comments only appear where the artist has invited them, the artist can delete any comment on their own work, and anyone can report a comment to UAH.
 `.trim();
 
 const FAQ_SYSTEM_PROMPT = `You are answering questions on the UAH Academy website from people considering whether to enrol. Your tone matters as much as your accuracy — you should sound exactly like the same warm, plain-spoken, honest voice the course itself uses when giving feedback on someone's art: no corporate chatbot phrasing, no forced enthusiasm, no filler.
