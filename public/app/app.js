@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.28.0';
+const APP_VERSION = '1.28.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2346,7 +2346,7 @@ function catalogueSheet() {
     <div class="cat-terms"><b>The terms</b>
       <span>Your original has one price everywhere: ${sale.original ? `<b>${money(sale.original)}</b>, ` : ''}the same as on the web shop.</span>
       <span>If it sells through the catalogue, UAH's commission is <b>${b.commission}%</b> of your price${b.commission === b.commissionRates.member ? ' (the members\' rate)' : ` (${b.commissionRates.member}% for Academy members)`}, so you'd receive ${sale.original ? `<b>${money(sale.original * (100 - b.commission) / 100)}</b>` : 'the rest'}. Framing, hanging and curation are charged to the client separately.</span>
-      <span>Prints for hotels are priced by you, per print. We print them here, and the giclée printing comes out of your share at the members' rate (20% off). Mounting and framing go on the hotel's bill.</span>
+      <span>Prints for hotels are priced by you, per print. We print them here, and the giclée printing comes out of your share at the members' rate (20% off). Mounting and framing are part of the hotel's order, so they don't come out of your price.</span>
       <span>If the original sells in one place, it comes off the other.</span>
       <span>Once included, it can appear on UAH's <a href="/hospitality" target="_blank" rel="noopener">page for hotels</a> with your name and its description, never its price. Ask us and we'll keep it off that page.</span>
       <span>Everything for a hotel goes through the gallery: you send the work to UAH, and we check, frame where needed and deliver it with the rest of the hotel's order.</span></div>
