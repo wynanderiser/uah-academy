@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.28.1';
+const APP_VERSION = '1.28.3';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -1503,10 +1503,11 @@ function screenBeta() {
         <li>${icon('check')}<span><b>Every side-shoot</b>, with new ones as they're added</span></li>
         <li>${icon('check')}<span><b>10 tutor conversations</b> every month</span></li>
         <li>${icon('check')}<span><b>Your portfolio</b>: keep every piece and every version</span></li>
-        <li>${icon('check')}<span><b>10% off framing</b> your own artwork at UAH, rising to 20% as you finish courses</span></li>
+        <li>${icon('check')}<span><b>10% off framing</b> your own artwork at UAH, rising to 20% through courses, sales or hotels</span></li>
         <li>${icon('check')}<span><b>A founder price</b> when we launch: your first year for £${b.founderYearly} instead of £25</span></li>
       </ul>
       <div class="note">${icon('chat')}<span><b>In return, we'll ask what you think</b> now and then. Honest is best: it's how we'll make it better.</span></div>
+      <details class="card pad" style="gap:6px"><summary style="cursor:pointer;font-weight:600">Why £2.50 a month?</summary><p class="small" style="margin:8px 0 0;color:var(--ink-soft)">We've kept membership as close to cost as we can. It covers what it takes to run the app: hosting, the AI behind your tutor, the Art Expert and the curator, and the ongoing work to grow and improve it. UAH earns its living the way a gallery always has, from framing, printing, and a small commission when your work sells. Your success is our success.</p></details>
       <div class="section">${action}</div>
     </div>`, { title: 'Join the free beta' });
 }
@@ -1535,9 +1536,10 @@ function screenPlan() {
         <li>${icon('check')}<span><b>10 tutor conversations</b> every month, and 10 more for £2 whenever you need them</span></li>
         <li>${icon('check')}<span><b>Your portfolio</b>: keep every piece and every version</span></li>
         <li>${icon('check')}<span><b>New medium courses</b> as they arrive, at no extra cost</span></li>
-        <li>${icon('check')}<span><b>10% off framing</b> your own artwork at UAH, rising to 20% as you finish courses</span></li>
+        <li>${icon('check')}<span><b>10% off framing</b> your own artwork at UAH, rising to 20% through courses, sales or hotels</span></li>
       </ul>
       <div class="note">${icon('shield')}<span><b>Your portfolio is always yours.</b> If you stop, your work stays here to view and download.</span></div>
+      <details class="card pad" style="gap:6px"><summary style="cursor:pointer;font-weight:600">Why £2.50 a month?</summary><p class="small" style="margin:8px 0 0;color:var(--ink-soft)">We've kept membership as close to cost as we can. It covers what it takes to run the app: hosting, the AI behind your tutor, the Art Expert and the curator, and the ongoing work to grow and improve it. UAH earns its living the way a gallery always has, from framing, printing, and a small commission when your work sells. Your success is our success.</p></details>
       <form class="section" data-form="plan">
         <fieldset style="border:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><legend class="sr">Choose how to pay</legend>
           <label class="plan-opt"><input type="radio" name="plan" value="yearly"${choice === 'yearly' ? ' checked' : ''}><span class="grow"><b>A whole year</b><span>2 months free · cancel any time</span></span><span class="price">£${prices.yearly}</span></label>
