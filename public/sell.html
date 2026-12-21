@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sell your art with Ulverston Art House</title>
+<meta name="description" content="Your own shop on the UAH website, a real gallery behind you, and a way into hotels. Sell with the UAH app for 5% commission, or just open a shop.">
+<meta property="og:title" content="Sell your art with Ulverston Art House">
+<meta property="og:description" content="Your own shop, a working gallery in Ulverston behind you, and a way into hotels. All from one app.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://academy.ulverstonarthouse.co.uk/sell">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1B2740;--navy-deep:#141D30;--brass:#C9A227;--brass-light:#E0C169;--cream:#EDE4D3;--paper:#F5EFE3;--oxblood:#6B2737;--ink:#14181F;--ink-soft:#4E473E;--line:#D9CFBC;
+    --serif:'Fraunces',Georgia,serif;--sans:'Work Sans','Helvetica Neue',Arial,sans-serif;}
+  *{box-sizing:border-box;} html{scroll-behavior:smooth;} @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto;}}
+  body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);}
+  a{color:inherit;} :focus-visible{outline:2px solid var(--brass);outline-offset:3px;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+  h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;text-wrap:balance;}
+  h2{font-size:clamp(30px,4vw,42px);line-height:1.12;max-width:24ch;}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--oxblood);margin:0 0 14px;}
+  .dark .eyebrow{color:var(--brass-light);}
+  .lede{font-size:18px;max-width:62ch;margin:18px 0 0;color:var(--ink-soft);}
+  .dark .lede{color:rgba(237,228,211,.82);}
+  .band{padding:88px 0;} .dark{background:var(--navy-deep);color:var(--cream);background-image:radial-gradient(circle at 85% 10%, rgba(201,162,39,.08), transparent 45%);} .cream{background:var(--cream);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;font:600 16px var(--sans);border-radius:2px;text-decoration:none;border:1.5px solid transparent;cursor:pointer;}
+  .btn-brass{background:var(--brass);color:var(--ink);} .btn-brass:hover{background:var(--brass-light);}
+  .btn-line{border-color:rgba(237,228,211,.5);color:var(--cream);} .btn-ink{background:var(--navy);color:var(--cream);} .btn-outline{border-color:var(--navy);color:var(--navy);}
+  header{position:sticky;top:0;z-index:20;background:rgba(20,29,48,.96);border-bottom:1px solid rgba(201,162,39,.25);color:var(--cream);}
+  header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:68px;gap:20px;}
+  .wordmark{font-family:var(--serif);font-size:20px;text-decoration:none;}
+  .wordmark span{margin-left:10px;padding-left:10px;border-left:1px solid rgba(201,162,39,.5);font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--brass-light);vertical-align:3px;}
+  nav{display:flex;gap:24px;align-items:center;font-size:15px;} nav a{text-decoration:none;opacity:.85;} nav .btn{min-height:40px;padding:0 18px;font-size:14px;opacity:1;}
+  @media (max-width:820px){ nav a:not(.btn){display:none;} }
+  .hero{padding:84px 0 92px;}
+  .hero h1{font-size:clamp(40px,5.6vw,66px);line-height:1.04;max-width:16ch;} .hero h1 em{color:var(--brass-light);}
+  .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px;}
+  .promise{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px;padding-top:28px;border-top:1px solid rgba(201,162,39,.25);}
+  .promise b{display:block;font-family:var(--serif);font-weight:500;font-size:22px;color:#fff;margin-bottom:4px;} .promise span{color:rgba(237,228,211,.78);font-size:15.5px;}
+  .compare{width:100%;border-collapse:collapse;margin-top:40px;background:#fff;border:1px solid var(--line);font-size:16px;}
+  .compare th,.compare td{padding:14px 18px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  .compare thead th{font-family:var(--serif);font-weight:500;font-size:22px;background:var(--paper);}
+  .compare thead th.rec{background:var(--navy);color:var(--cream);} .compare thead small{display:block;font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--brass-light);}
+  .compare td.rec{background:rgba(201,162,39,.07);font-weight:500;}
+  .compare th[scope=row]{font-weight:500;color:var(--ink-soft);width:40%;}
+  .yes{color:#2E7D4F;font-weight:700;} .no{color:#9a8f80;}
+  .compare-actions{display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin-top:18px;}
+  .steps{list-style:none;padding:0;margin:48px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;counter-reset:s;}
+  .steps li{counter-increment:s;} .steps li::before{content:counter(s);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--oxblood);color:var(--oxblood);font-family:var(--serif);font-size:20px;margin-bottom:16px;}
+  .steps h3{font-size:22px;margin-bottom:6px;} .steps p{margin:0;color:var(--ink-soft);font-size:16px;}
+  .costs{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:44px;}
+  .cost{background:#fff;border:1px solid var(--line);padding:26px 28px;}
+  .cost h3{font-size:22px;margin-bottom:12px;}
+  .cost table{width:100%;border-collapse:collapse;font-size:15.5px;} .cost td{padding:7px 0;border-bottom:1px solid #eee5d6;} .cost td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:12px;}
+  .cost p{margin:12px 0 0;font-size:14.5px;color:var(--ink-soft);}
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);margin-top:44px;border:1px solid rgba(201,162,39,.3);}
+  .tier{padding:28px;} .tier + .tier{border-left:1px solid rgba(201,162,39,.3);}
+  .tier span{font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--brass-light);} .tier h3{font-size:28px;color:#fff;margin:8px 0;} .tier p{margin:0;color:rgba(237,228,211,.8);font-size:15.5px;}
+  .faq{margin-top:36px;max-width:820px;} .faq details{border-bottom:1px solid var(--line);padding:16px 0;} .faq summary{cursor:pointer;font-family:var(--serif);font-size:21px;}
+  .faq p{margin:10px 0 0;color:var(--ink-soft);}
+  .close{padding:72px 0;text-align:center;} .close h2{margin:0 auto;} .close .actions{justify-content:center;}
+  footer{background:var(--navy-deep);color:rgba(237,228,211,.7);font-size:14px;padding:30px 0;} footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  @media (max-width:900px){ .promise,.costs{grid-template-columns:1fr;} .steps{grid-template-columns:1fr 1fr;} .tiers{grid-template-columns:1fr;} .tier + .tier{border-left:0;border-top:1px solid rgba(201,162,39,.3);} }
+  @media (max-width:640px){ .steps{grid-template-columns:1fr;} .compare th,.compare td{padding:10px;font-size:14.5px;} .compare thead th{font-size:17px;} }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="wordmark" href="https://ulverstonarthouse.co.uk/">Ulverston Art House<span>Sell your art</span></a>
+  <nav aria-label="Main"><a href="#choose">Two ways to sell</a><a href="#costs">What it costs</a><a href="#hotels">Hotels</a><a href="#faq">Questions</a><a class="btn btn-brass" href="/app/">Get the app</a></nav>
+</div></header>
+<main>
+<section class="band dark hero" aria-labelledby="heroT">
+  <div class="wrap">
+    <p class="eyebrow">For artists, whatever stage you're at</p>
+    <h1 id="heroT">Your art, from app to <em>high street.</em></h1>
+    <p class="lede">Your own shop on the Ulverston Art House website, a working gallery behind you, and a way into hotels that would otherwise be out of reach. All from one app, with one sign-in.</p>
+    <div class="actions"><a class="btn btn-brass" href="/app/">Get the app: free in the beta</a><a class="btn btn-line" href="#choose">Compare the two ways to sell</a></div>
+    <div class="promise">
+      <div><b>Price it once</b><span>Set your price in the app and send the piece to your shop. We check it and put it live.</span></div>
+      <div><b>A real gallery</b><span>2–4 Brogden Street, Ulverston: framing, giclée printing and people who know your work.</span></div>
+      <div><b>A way into hotels</b><span>Offer pieces to our hotel collection and rise from First Walls to Landmark.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="choose" aria-labelledby="chooseT">
+  <div class="wrap">
+    <p class="eyebrow">Two ways to sell</p>
+    <h2 id="chooseT">Just a shop, or everything that comes with the app.</h2>
+    <p class="lede">Both give you your own shop on ulverstonarthouse.co.uk. The app adds lower commission, hotels, and the tools and community around your work.</p>
+    <div style="overflow-x:auto">
+    <table class="compare">
+      <thead><tr><th scope="col"><span class="sr" style="position:absolute;left:-9999px">Feature</span></th><th scope="col">Just a shop</th><th scope="col" class="rec"><small>Recommended</small>Sell with the app</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Your own shop on the UAH website</th><td><span class="yes">✓</span></td><td class="rec"><span class="yes">✓</span> opened for you from the app</td></tr>
+        <tr><th scope="row">Commission on shop sales</th><td>7%</td><td class="rec">5%</td></tr>
+        <tr><th scope="row">Price a piece once and send it to your shop</th><td><span class="no">–</span> list each piece yourself</td><td class="rec"><span class="yes">✓</span></td></tr>
+        <tr><th scope="row">Our hotel collection: First Walls, New Light, Landmark</th><td><span class="no">–</span></td><td class="rec"><span class="yes">✓</span></td></tr>
+        <tr><th scope="row">Community: share work, get reactions, Community choice, the shop window screens</th><td><span class="no">–</span></td><td class="rec"><span class="yes">✓</span></td></tr>
+        <tr><th scope="row">Art Expert feedback, courses, pricing guide, Card Studio</th><td><span class="no">–</span></td><td class="rec"><span class="yes">✓</span></td></tr>
+        <tr><th scope="row">Members' discounts on framing and giclée printing</th><td><span class="no">–</span></td><td class="rec"><span class="yes">✓</span></td></tr>
+        <tr><th scope="row">Cost</th><td>Free</td><td class="rec">Free in the beta (first 50 members, until 31 March 2027), then £2.50 a month</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="compare-actions"><a class="btn btn-outline" href="https://ulverstonarthouse.co.uk/my-account/">Just open a shop</a><a class="btn btn-ink" href="/app/">Get the app</a></div>
+  </div>
+</section>
+
+<section class="band cream" aria-labelledby="howT">
+  <div class="wrap">
+    <p class="eyebrow">How it works with the app</p>
+    <h2 id="howT">Four steps, one sign-in.</h2>
+    <ol class="steps">
+      <li><h3>Get the app</h3><p>It installs from this website, with no app store. Sign in with your email: no password to remember.</p></li>
+      <li><h3>Open your shop</h3><p>One tap in the app opens your shop on the UAH website, or links the one you already have with the same email.</p></li>
+      <li><h3>Price and send</h3><p>Use the pricing guide, set your price, and send the piece to your shop. We check it and put it live. Change the price in the app and the shop follows.</p></li>
+      <li><h3>Go further</h3><p>Share it with the community, offer it to hotels, sell prints made in Ulverston, or turn it into cards.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="costs" aria-labelledby="costT">
+  <div class="wrap">
+    <p class="eyebrow">What it costs</p>
+    <h2 id="costT">Everything in one place, no surprises.</h2>
+    <div class="costs">
+      <div class="cost"><h3>Selling</h3><table>
+        <tr><td>Shop sales, app members</td><td>5% commission</td></tr>
+        <tr><td>Shop sales, shop only</td><td>7% commission</td></tr>
+        <tr><td>Sales to hotels, app members</td><td>25% commission</td></tr>
+        <tr><td>Sales to hotels, others</td><td>35% commission</td></tr></table>
+        <p>Each original has one price, set by you, wherever it sells. Commission comes out of that price. Hotel sales carry more because we find the hotel, gather the work, frame where needed, and deliver it.</p></div>
+      <div class="cost"><h3>Renting to hotels</h3><table>
+        <tr><td>Your share of the rental fee, app members</td><td>60%</td></tr>
+        <tr><td>Your share, others</td><td>50%</td></tr></table>
+        <p>Hotels can rent work as well as buy it. Your piece earns while it hangs, and comes back to the gallery between placements.</p></div>
+      <div class="cost"><h3>Members' discounts</h3><table>
+        <tr><td>Framing your own artwork</td><td>10% off</td></tr>
+        <tr><td>After finishing one course</td><td>15% off</td></tr>
+        <tr><td>After finishing two</td><td>20% off</td></tr>
+        <tr><td>Giclée printing of your work, A4 to A0</td><td>20% off</td></tr></table>
+        <p>Show your member code from the app at the gallery.</p></div>
+      <div class="cost"><h3>Getting paid</h3><table>
+        <tr><td>Shop sales</td><td>after the buyer has their piece</td></tr>
+        <tr><td>Hotel sales and rentals</td><td>after the hotel pays</td></tr></table>
+        <p>Paid to you by UAH, with each sale and its commission shown clearly.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="hotels" aria-labelledby="hotT">
+  <div class="wrap">
+    <p class="eyebrow">Hotels</p>
+    <h2 id="hotT">A market that used to be out of reach.</h2>
+    <p class="lede">Offer a piece to our hotel collection from the app. Hotels discover it with our curator, and we gather, frame and deliver everything from the gallery, so you only ever send your work to us. Every placement moves you up.</p>
+    <div class="tiers">
+      <div class="tier"><span>Stage one</span><h3>First Walls</h3><p>You've never hung in a hotel. The hotel that chooses you is your first, and that's part of the story they tell.</p></div>
+      <div class="tier"><span>Stage two</span><h3>New Light</h3><p>Your first placement moves you here: proven on hotel walls, still on the way up.</p></div>
+      <div class="tier"><span>Stage three</span><h3>Landmark</h3><p>Placements, commissions and sales add up, and the gallery confirms you as an artist hotels seek out.</p></div>
+    </div>
+    <div class="actions"><a class="btn btn-line" href="/hospitality">See what hotels see</a></div>
+  </div>
+</section>
+
+<section class="band" id="faq" aria-labelledby="faqT">
+  <div class="wrap">
+    <p class="eyebrow">Questions</p>
+    <h2 id="faqT">Before you start.</h2>
+    <div class="faq">
+      <details><summary>Is the app only for beginners?</summary><p>No. The courses are there if you want them, but many members are working artists who use it to sell, reach hotels, get feedback and print and frame for less. You don't have to take a single lesson.</p></details>
+      <details><summary>I already have a shop on the UAH website. Do I start again?</summary><p>No. Sign in to the app with the same email and tap Open your UAH shop: we link your existing shop instead of making a new one. Your listings stay as they are.</p></details>
+      <details><summary>Can I still sell my work elsewhere?</summary><p>Yes. The only exception is a short hold, up to 14 days, when a hotel has chosen an original and we're waiting for you to confirm.</p></details>
+      <details><summary>Do you check what goes on the shop?</summary><p>Yes. Every piece sent from the app is looked at by a person at the gallery before it goes live, so the shop stays a place buyers trust.</p></details>
+      <details><summary>What happens after the free beta?</summary><p>The beta runs until 31 March 2027 for the first 50 members. After that, membership is £2.50 a month and you can cancel at any time. Beta members are offered a founder price.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="close cream" aria-labelledby="closeT">
+  <div class="wrap">
+    <h2 id="closeT">Start with one piece.</h2>
+    <p class="lede" style="margin-left:auto;margin-right:auto">Get the app, open your shop, and send your first piece today.</p>
+    <div class="actions"><a class="btn btn-ink" href="/app/">Get the app</a><a class="btn btn-outline" href="https://ulverstonarthouse.co.uk/my-account/">Just open a shop</a></div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span>Ulverston Art House · 2–4 Brogden Street, Ulverston, Cumbria LA12 7AH</span><a href="https://ulverstonarthouse.co.uk/">ulverstonarthouse.co.uk</a></div></footer>
+</body>
+</html>

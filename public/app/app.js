@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.24.1';
+const APP_VERSION = '1.25.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -1562,8 +1562,8 @@ async function screenAccount(query, seq) {
     } else toast('Payment cancelled. Nothing was charged.');
     if (seq !== renderSeq) return;
   }
-  let hotelAsks = 0;
-  if (!checkout) { try { const [, hr] = await Promise.all([loadMe(), api('/api/hotel-requests')]); hotelAsks = hr.requests.filter(i => i.status === 'asked').length; } catch (e) {} if (seq !== renderSeq) return; }
+  let hotelAsks = 0, shopMe = null;
+  if (!checkout) { try { const [, hr, sm] = await Promise.all([loadMe(), api('/api/hotel-requests'), api('/api/shop/me').catch(() => null)]); hotelAsks = hr.requests.filter(i => i.status === 'asked').length; shopMe = sm; } catch (e) {} if (seq !== renderSeq) return; }
   const me = state.me;
   const a = me.allowance || { left: 0, limit: 10, refreshesOn: null };
   const credits = me.conversationCredits || 0;
@@ -1596,6 +1596,9 @@ async function screenAccount(query, seq) {
       ${me.isAdmin ? '' : rewardsCard()}
       <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
+      ${shopMe && shopMe.on ? `<section class="list" aria-label="Your UAH shop">${shopMe.seller
+        ? `<a class="row" href="${esc(shopMe.storeUrl || MARKETPLACE_URL)}" target="_blank" rel="noopener"><span class="grow"><span class="title">Your UAH shop: ${esc(shopMe.storeName || '')}</span><span class="sub">Linked to this app. Price pieces here and send them to it.</span></span>${icon('chev', 'chev')}</a>`
+        : `<button class="row" type="button" data-act="open-shop"><span class="grow"><span class="title">Open your UAH shop</span><span class="sub">Your own shop on ulverstonarthouse.co.uk, linked to this app: one sign-in for everything.</span></span>${icon('chev', 'chev')}</button>`}</section>` : ''}
       ${hotelAsks ? `<section class="list" aria-label="Hotel requests"><a class="row" href="#/hotel-requests"><span class="grow"><span class="title">Hotel requests</span><span class="sub">${plural(hotelAsks, 'piece')} a hotel has chosen: please answer</span></span><span class="count-badge">${hotelAsks}</span>${icon('chev', 'chev')}</a></section>` : ''}
       <section class="list" aria-label="Community emails">
         <div class="toggle-row"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Community emails</b>
@@ -2605,7 +2608,9 @@ function shopSendSheet(id) {
       <label class="check"><input type="checkbox" name="framed"${shop.framed ? ' checked' : ''}> It's framed</label>
       <div class="field"><label for="shD">A few words for buyers <span style="font-weight:400">(optional)</span></label>
         <textarea id="shD" name="description" rows="4" maxlength="1500" placeholder="Where it was painted, what drew you to it, the paper or board…">${esc(shop.description || '')}</textarea></div>
-      <p class="small muted">Your shop account must use the same email as the app. Commission is taken by the shop when it sells${member() ? ': 5% for members' : ''}.</p>
+      <div class="note" data-open-shop hidden><span><b>First, your shop.</b> You don't have a shop on the UAH website yet. We'll open one for you now, using your app email, so you only ever sign in once.
+        <span class="field" style="display:flex;margin-top:8px"><label for="shN">Shop name</label><input id="shN" name="storeName" maxlength="80" value="${esc((state.me && state.me.artistName) || '')}"></span></span></div>
+      <p class="small muted">Commission is taken when it sells${member() ? ': 5% for members' : ''}.</p>
       <p class="small muted" role="alert" data-msg></p>
       <button class="btn primary block" type="submit">Send for approval</button>
     </form>`, { label: 'Send to the UAH shop' });
@@ -2614,12 +2619,16 @@ async function submitShopRequest(form) {
   const msg = form.querySelector('[data-msg]'); const btn = form.querySelector('button[type=submit]');
   btn.disabled = true; msg.textContent = '';
   try {
+    const openBox = form.querySelector('[data-open-shop]');
+    if (openBox && !openBox.hidden) { await api('/api/shop/open', { body: { storeName: form.storeName.value } }); openBox.hidden = true; toast('Your shop is open.'); }
     const r = await api('/api/shop/request/' + form.dataset.id, { body: { widthCm: form.w.value.replace(',', '.'), heightCm: form.h.value.replace(',', '.'), framed: form.framed.checked, description: form.description.value } });
     const p = state.piece.data; p.sale = { ...(p.sale || {}), shop: r.shop };
     closeSheet(); toast('Sent. UAH will check it and put it live.');
     drawShopRow(p, true);
   } catch (e) {
-    msg.innerHTML = esc(e.message) + (e.data && e.data.needsSeller ? ` <a href="${MARKETPLACE_URL}" target="_blank" rel="noopener">Set up my shop account</a>` : '');
+    if (e.data && e.data.needsSeller) {
+      form.querySelector('[data-open-shop]').hidden = false; btn.textContent = 'Open my shop and send it'; form.storeName.focus();
+    } else msg.textContent = e.message;
     btn.disabled = false;
   }
 }
@@ -2951,6 +2960,10 @@ const ACTIONS = {
   'bd-edit': () => buyerEditSheet(),
   'cat-offer': () => catalogueSheet(),
   'cat-withdraw': (el) => catalogueWithdraw(el),
+  'open-shop': () => openSheet(`<div class="head"><h2>Open your UAH shop</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <p class="muted">Your own shop on ulverstonarthouse.co.uk, opened with your app email. Price a piece in the app, send it to your shop, and UAH puts it live. If you already have an account on the UAH website with this email, we'll link it instead.</p>
+    <form class="section" data-form="open-shop"><div class="field"><label for="osN">Shop name</label><input id="osN" name="storeName" maxlength="80" required value="${esc((state.me && state.me.artistName) || '')}"></div>
+      <p class="small muted" role="alert" data-msg></p><button class="btn primary block" type="submit">Open my shop</button></form>`, { label: 'Open your UAH shop' }),
   'cat-lodge': (el) => { el.disabled = true; api('/api/admin/catalogue/' + el.dataset.id + '/lodge', { body: { held: el.dataset.v === '1' } }).then(() => { toast(el.dataset.v === '1' ? 'Marked as at the gallery. The artist has been told.' : 'Marked as back with the artist.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'order-start': (el) => { el.disabled = true; el.textContent = 'Starting…'; api('/api/admin/hotel-orders', { body: { enquiryId: Number(el.dataset.id) }, timeout: 60000 }).then(r => { const asked = r.order.items.filter(i => i.status === 'asked').length; toast(asked ? `Order started. ${plural(asked, 'artist request')} sent.` : 'Order started.'); render(); }).catch(e => { toast(e.message); el.disabled = false; el.textContent = 'Start the order'; }); },
   'order-item': (el) => { el.disabled = true; api('/api/admin/hotel-orders/item/' + el.dataset.id, { body: { status: el.dataset.v } }).then(() => render()).catch(e => { toast(e.message); el.disabled = false; }); },
@@ -3010,7 +3023,8 @@ const FORMS = {
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
-  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'ripple-settings': submitRippleSettings, 'hr-yes': submitHotelYes, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale,
+  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'ripple-settings': submitRippleSettings, 'hr-yes': submitHotelYes,
+  'open-shop': async (form) => { const msg = form.querySelector('[data-msg]'), btn = form.querySelector('button'); btn.disabled = true; try { const r = await api('/api/shop/open', { body: { storeName: form.storeName.value } }); closeSheet(); toast(r.created ? 'Your shop is open.' : 'Your existing shop account is now linked.'); render(); } catch (e) { msg.textContent = e.message; btn.disabled = false; } }, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale,
   'bd-tags': submitBuyerTags, 'cat-offer': submitCatalogue,
   'cat-decline': (f) => api('/api/admin/catalogue/' + f.dataset.id, { body: { include: false, note: f.note.value } }).then(() => { toast('Declined. The artist has been emailed.'); render(); }).catch(e => toast(e.message)),
   'cat-sold': (f) => { const m = f.querySelector('[data-msg]'); api('/api/admin/catalogue/' + f.dataset.id + '/sold', { body: { client: f.client.value } }).then(r => { closeSheet(); toast(r.shopNote || 'Marked sold, taken off the shop, and counted as a placement.'); render(); }).catch(e => { m.textContent = e.message; }); },

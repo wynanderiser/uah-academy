@@ -153,6 +153,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 const sendHotelPage = (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'hospitality.html'))); };
 app.get('/hospitality', sendHotelPage);
 app.get('/hotels', sendHotelPage);
+const sendSellPage = (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'sell.html'))); };
+app.get('/sell', sendSellPage);
+app.get('/sell-your-art', sendSellPage);
 app.get('/proposal/:token', (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'proposal.html'))); });
 
 // ============ DATABASE ============
@@ -2013,6 +2016,7 @@ app.get('/api/auth/me', async (req, res) => {
       email: user.email,
       isAdmin: !!user.is_admin,
       communityEmails: user.community_emails !== false,
+      artistName: user.artist_name || null,
       plan: {
         active,
         status: user.is_admin ? 'admin' : (user.subscription_status || 'inactive'),
