@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.25.0';
+const APP_VERSION = '1.25.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2575,7 +2575,12 @@ async function screenHotelAdmin(query, seq) {
         <p class="small" style="margin:0">${esc(syncLine)}</p>
         ${sy.configured ? `<div class="btn-row"><button class="btn outline small" data-act="hotel-sync">Check WordPress now</button></div>` : ''}
         ${sy.ok === false && /removing it/.test(sy.error || '') ? `<div class="note small">Many hosts strip the login from requests. Ask your host, or add this line near the top of the <b>.htaccess</b> file in your WordPress folder, above "# BEGIN WordPress":<br><code>SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1</code></div>` : ''}
-        <p class="small muted" style="margin:0">Tick "Approved for hospitality clients" on a product in WordPress and it joins the collection here; untick it and it leaves. Prices and trade prices are never copied.</p></section>
+        <p class="small muted" style="margin:0">The hotel collection is for app members. Works approved in WordPress before that rule stay on the page; newer ones wait below until you let them in, for an artist you've invited for a specific hotel (35% commission, 50% rental share). Untick a work in WordPress and it leaves. Prices and trade prices are never copied.</p>
+        ${(r.waiting || []).length ? `<h3 style="font-size:15px;margin:14px 0 6px">Waiting (${r.waiting.length})</h3>${r.waiting.map(w => `<div class="row" style="align-items:center;gap:10px">
+          ${w.thumb ? `<img src="${esc(w.thumb)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:4px" onerror="this.style.visibility='hidden'">` : ''}
+          <div style="flex:1;min-width:0"><b>${esc(w.title)}</b><div class="small muted">${esc(w.artist)}: not in the app</div></div>
+          <button class="btn outline small" data-act="wp-letin" data-id="${w.wpId}">Let in</button></div>`).join('')}
+          <p class="small muted" style="margin:6px 0 0">Better still, invite the artist to the app with the selling page: academy.ulverstonarthouse.co.uk/sell</p>` : ''}</section>
       <section class="section"><div class="section-head"><h2 style="font-size:17px">On the page (${r.works.filter(w => !w.hidden).length})</h2></div>
         ${r.works.length ? r.works.map(work).join('') : '<p class="small muted">Nothing yet. Include pieces in the catalogue, or approve works in WordPress, and they appear here.</p>'}</section>
     </div>`, { nav: 'studio', title: 'Hotel page' });
@@ -2976,6 +2981,7 @@ const ACTIONS = {
   'weekly-preview': (el) => { el.disabled = true; api('/api/admin/ripple/weekly', { body: { preview: true }, timeout: 120000 }).then(r => { toast(r.sent ? 'Preview sent to your email.' : 'Nothing to preview: you need a community name.'); el.disabled = false; }).catch(e => { toast(e.message); el.disabled = false; }); },
   'weekly-send': (el) => { if (!confirm('Send the weekly note to every artist with activity this week?')) return; el.disabled = true; api('/api/admin/ripple/weekly', { body: { preview: false }, timeout: 120000 }).then(r => { toast(`Sent to ${plural(r.sent, 'artist')}.`); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'hotel-sync': (el) => { el.disabled = true; el.textContent = 'Checking…'; api('/api/admin/hospitality/sync', { body: {}, timeout: 120000 }).then(r => { toast(r.sync.ok ? `${r.sync.count} approved work${r.sync.count === 1 ? '' : 's'} in WordPress.` : (r.sync.error || 'Could not check.')); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
+  'wp-letin': (el) => { el.disabled = true; api('/api/admin/hospitality/wp-work', { body: { wpId: el.dataset.id, letIn: true } }).then(() => { toast('Let in. It\u2019s on the hotel page now.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
   'hotel-flag': (el) => { el.disabled = true; api('/api/admin/hospitality/showcase', { body: { key: el.dataset.key, [el.dataset.f]: el.dataset.v === '1' } }).then(() => render()).catch(e => { toast(e.message); el.disabled = false; }); },
   'enq-handled': (el) => { el.disabled = true; api('/api/admin/hospitality/enquiry/' + el.dataset.id, { body: { handled: el.dataset.v === '1' } }).then(() => render()).catch(e => { toast(e.message); el.disabled = false; }); },
   'enq-founding': (el) => { el.disabled = true; api('/api/admin/hospitality/enquiry/' + el.dataset.id, { body: { foundingConfirmed: el.dataset.v === '1' } }).then(() => { toast(el.dataset.v === '1' ? 'Founding Hotel confirmed. The page shows one place fewer.' : 'Undone.'); render(); }).catch(e => { toast(e.message); el.disabled = false; }); },
