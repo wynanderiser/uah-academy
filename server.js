@@ -9,6 +9,7 @@ const { createStorage } = require('./lib/storage');
 const { registerPortfolio } = require('./lib/portfolio');
 const { registerCommunity } = require('./lib/community');
 const { registerShop } = require('./lib/shop');
+const { registerPrintFiles } = require('./lib/printfiles');
 const { registerExpert } = require('./lib/expert');
 const { registerCatalogue } = require('./lib/catalogue');
 const { registerHospitality } = require('./lib/hospitality');
@@ -311,6 +312,7 @@ async function initSchema() {
     await community.schema();
     await ripple.schema();
     await shop.schema();
+    await printFiles.schema();
     await expert.schema();
     await catalogue.schema();
     await hospitality.schema();
@@ -2440,6 +2442,7 @@ async function sendEmail(to, subject, html) {
 }
 const catalogue = registerCatalogue(app, { pool, getSessionUser, storage, callClaudeMessages, notifyAdmin, sendEmail, hasActivePlan });
 const ripple = registerRipple(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL });
+const printFiles = registerPrintFiles(app, { pool, express, getSessionUser, storage, notifyAdmin, sendEmail, siteUrl: SITE_URL });
 const shop = registerShop(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL, storage, catalogue, ripple });
 catalogue.setShop(shop);
 const hospitality = registerHospitality(app, { pool, getSessionUser, notifyAdmin, sendEmail, catalogue, storage, siteUrl: SITE_URL, callClaudeMessages });

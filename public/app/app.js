@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.28.3';
+const APP_VERSION = '1.29.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -102,6 +102,7 @@ const ICONS = {
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   send: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  upload: '<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/>',
   download: '<path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -413,6 +414,7 @@ const ROUTES = [
   [/^\/catalogue-admin$/, screenCatalogueAdmin],
   [/^\/hotel-admin$/, screenHotelAdmin],
   [/^\/ripple-admin$/, screenRippleAdmin],
+  [/^\/print-files$/, screenPrintFilesAdmin],
   [/^\/hotel-requests$/, screenHotelRequests],
   [/^\/expert$/, screenExpertPick],
   [/^\/expert\/(\d+)$/, (id, q, seq) => screenExpert(Number(id), q, seq)]
@@ -1355,6 +1357,7 @@ async function screenPiece(id, query, seq) {
   state.piece = { id: p.id, data: p, sel: Math.min(keep, p.versions.length - 1) };
   drawPiece(pf);
   drawMyCommunity(p);
+  drawPrintFile(p);
   loadBuyerDetails(p);
 }
 function drawPiece(pf) {
@@ -1397,6 +1400,7 @@ function drawPiece(pf) {
           <a class="btn outline small" href="${MARKETPLACE_URL}" target="_blank" rel="noopener">Sell now</a>
         </div>
         <p class="small muted" style="margin:0">Selling prints too? ${member() ? 'Members get 20% off giclée printing of their own work, from A4 to A0.' : 'UAH prints fine art giclées from A4 to A0.'} <a href="#/pricing?piece=${p.id}&kind=open">Price prints of it</a>.</p>
+      <div data-print-file></div>
       </section>
       <section class="card pad section buyers" aria-labelledby="buyT">
         <h2 id="buyT" style="font-size:19px;margin:0">Details for buyers</h2>
@@ -1607,7 +1611,7 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       ${shopMe && shopMe.on ? `<section class="list" aria-label="Your UAH shop">${shopMe.seller
         ? `<a class="row" href="${esc(shopMe.storeUrl || MARKETPLACE_URL)}" target="_blank" rel="noopener"><span class="grow"><span class="title">Your UAH shop: ${esc(shopMe.storeName || '')}</span><span class="sub">Linked to this app. Price pieces here and send them to it.</span></span>${icon('chev', 'chev')}</a>`
@@ -2609,6 +2613,92 @@ async function screenHotelAdmin(query, seq) {
     </div>`, { nav: 'studio', title: 'Hotel page' });
 }
 
+// ---------- Print files ----------
+// One full-size file per piece, kept private, for prints made at UAH.
+function fmtBytes(n) { return n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? Math.round(n / 1e6) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB'; }
+const capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+function printSizesHtml(d, pieceId, admin) {
+  return `<ul class="pf-sizes">${d.sizes.map(z => {
+    const asked = d.enlarge && d.enlarge.size === z.size && d.enlarge.status === 'requested';
+    const act = z.ok ? '' : asked ? '<span class="pf-act small">Enlargement asked for</span>'
+      : z.canEnlarge ? (admin ? '<span class="pf-act small muted">Could be enlarged</span>' : `<button class="link-btn pf-act" data-act="pf-enlarge" data-piece="${pieceId}" data-size="${esc(z.size)}">Ask us to enlarge it</button>`)
+      : '<span class="pf-act small muted">Too small to enlarge well</span>';
+    return `<li class="${z.ok ? 'ok' : 'soft'}"><span class="pf-size">${esc(z.size)}</span><span class="pf-q"><b>${z.ok ? icon('check') : ''}${esc(capFirst(z.quality))}</b><span class="small muted">${z.ppi} ppi${z.own ? '' : ` · printed ${esc(z.printed)}`}</span></span>${act}</li>`;
+  }).join('')}</ul>`;
+}
+function printFileHtml(p, d) {
+  const pick = (label, cls) => `<label class="btn ${cls} small">${icon('upload')}${label}<input type="file" accept=".tif,.tiff,.jpg,.jpeg,.png,image/tiff,image/jpeg,image/png" data-change="print-file" data-piece="${p.id}" hidden></label>`;
+  const head = `<div class="pf-head"><b>Print file</b><span class="small muted">For prints made at UAH. Kept private: only you and UAH see it, and only UAH can download it.</span></div>`;
+  const prog = `<div class="pf-prog" data-pf-progress hidden><div class="bar"><span></span></div><span class="small" data-pf-text>Uploading…</span></div>`;
+  if (!d.file) return `<div class="pf">${head}
+    ${d.storage === false ? '<p class="small muted" style="margin:0">Print files aren\'t available just yet.</p>' : `${pick('Add the full-size file', 'outline')}
+    <p class="small muted" style="margin:0">A TIFF or top-quality JPEG, as large as you have it, up to 500 MB. We'll show you which sizes it prints well at.</p>`}${prog}</div>`;
+  const f = d.file;
+  return `<div class="pf">${head}
+    <p class="pf-file">${esc(f.name || 'Print file')}<span class="small muted"> · ${f.width.toLocaleString('en-GB')} × ${f.height.toLocaleString('en-GB')} px · ${esc(f.format)} · ${fmtBytes(f.bytes)}${f.byUah ? ' · enlarged by UAH' : ''}</span></p>
+    ${f.cmyk ? `<p class="small" style="margin:0;color:var(--rust)">This file is CMYK. We can print it, but an RGB file (Adobe RGB or sRGB) gives truer colour.</p>` : ''}
+    ${printSizesHtml(d, p.id, false)}
+    <p class="small muted" style="margin:0">Sharp at 240 ppi or more; good from 180; large prints, which are seen from further away, are fine from 150.</p>
+    <div class="btn-row">${pick('Replace', 'outline')}<button class="btn outline small" data-act="pf-remove" data-piece="${p.id}">Remove</button></div>${prog}</div>`;
+}
+async function drawPrintFile(p) {
+  const box = document.querySelector('[data-print-file]'); if (!box || !p) return;
+  let d; try { d = await api(`/api/portfolio/pieces/${p.id}/print-file`); } catch (e) { box.innerHTML = ''; return; }
+  if (!document.body.contains(box)) return;
+  box.innerHTML = printFileHtml(p, d);
+}
+async function uploadPrintFile(input, admin) {
+  const file = input.files && input.files[0]; if (!file) return;
+  const id = input.dataset.piece, base = admin ? `/api/admin/print-files/${id}` : `/api/portfolio/pieces/${id}/print-file`;
+  const box = input.closest('.pf'), prog = box && box.querySelector('[data-pf-progress]'), bar = prog && prog.querySelector('.bar span'), txt = prog && prog.querySelector('[data-pf-text]');
+  if (prog) prog.hidden = false;
+  box && box.querySelectorAll('label.btn, button').forEach(b => { b.style.pointerEvents = 'none'; b.style.opacity = '.5'; });
+  try {
+    const st = await api(base + '/start', { body: { name: file.name, bytes: file.size } });
+    await new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open('PUT', st.uploadUrl);
+      x.setRequestHeader('Content-Type', st.contentType);
+      x.upload.onprogress = (e) => { if (e.lengthComputable && bar) { const pc = Math.round(e.loaded / e.total * 100); bar.style.width = pc + '%'; if (txt) txt.textContent = `Uploading… ${pc}% of ${fmtBytes(file.size)}`; } };
+      x.onload = () => x.status >= 200 && x.status < 300 ? resolve() : reject(new Error(`The upload was refused (${x.status}). Please try again.`));
+      x.onerror = () => reject(new Error('The upload stopped. Please check your connection and try again.'));
+      x.send(file);
+    });
+    if (txt) txt.textContent = 'Checking the file…';
+    await api(base + '/done', { body: {} });
+    toast(admin ? 'Enlarged file uploaded. The artist has been emailed.' : 'Print file added.');
+  } catch (e) { toast(e.message); }
+  if (admin) render(); else drawPrintFile(state.piece && state.piece.data);
+}
+function enlargeSheet(pieceId, size) {
+  api(`/api/portfolio/pieces/${pieceId}/print-file`).then(d => {
+    const z = (d.sizes || []).find(x => x.size === size); if (!z) return;
+    openSheet(`<div class="head"><h2>Enlarge it for ${esc(size)}?</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+      <p style="margin:0">At ${esc(size)} your file comes out at ${z.ppi} ppi, so the print would look soft. We can enlarge it for you with specialist software, which adds pixels so it prints cleanly.</p>
+      <p class="small muted" style="margin:0">It works well up to about twice the size, for most photographs and paintings. It can't add detail that was never captured, so we'll look at the result before printing anything, and tell you honestly if it isn't good enough.</p>
+      <p style="margin:0"><b>${d.enlargePrice ? esc(d.enlargePrice) : 'We\'ll confirm the price with you before we start.'}</b></p>
+      <button class="btn primary block" data-act="pf-enlarge-go" data-piece="${pieceId}" data-size="${esc(size)}">Ask UAH to enlarge it</button>`, { label: 'Enlarge the print file' });
+  }).catch(e => toast(e.message));
+}
+async function screenPrintFilesAdmin() {
+  if (!loggedIn() || !state.me.isAdmin) return go('/account');
+  mount(`<div class="topbar"><a class="icon-btn" href="#/account" aria-label="Back">${icon('back')}</a></div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'Print files' });
+  let d; try { d = await api('/api/admin/print-files'); } catch (e) { return mount(`<div class="body"><p>${esc(e.message)}</p></div>`); }
+  const asked = d.files.filter(f => f.enlarge && f.enlarge.status === 'requested');
+  const card = (f) => `<div class="card pad section pf" style="gap:8px">
+      <div class="pf-head"><b>${esc(f.title || 'Untitled')}</b><span class="small muted">${esc(f.artist)}</span></div>
+      <p class="pf-file">${esc(f.file.name || '')}<span class="small muted"> · ${f.file.width.toLocaleString('en-GB')} × ${f.file.height.toLocaleString('en-GB')} px · ${esc(f.file.format)} · ${fmtBytes(f.file.bytes)}${f.file.cmyk ? ' · CMYK' : ''}</span></p>
+      ${f.enlarge && f.enlarge.status === 'requested' ? `<p class="small" style="margin:0;color:var(--oxblood)"><b>Enlargement asked for: ${esc(f.enlarge.size)}</b>. Download it, enlarge it, then upload the result here. The artist is emailed when you do.</p>` : ''}
+      ${printSizesHtml(f, f.pieceId, true)}
+      <div class="btn-row"><a class="btn primary small" href="/api/admin/print-files/${f.pieceId}/download">${icon('download')}Download</a>
+        ${f.enlarge && f.enlarge.status === 'requested' ? `<label class="btn outline small">${icon('upload')}Upload enlarged file<input type="file" accept=".tif,.tiff,.jpg,.jpeg,.png" data-change="print-file" data-admin="1" data-piece="${f.pieceId}" hidden></label>` : ''}</div>
+      <div class="pf-prog" data-pf-progress hidden><div class="bar"><span></span></div><span class="small" data-pf-text>Uploading…</span></div></div>`;
+  mount(`<div class="topbar"><a class="icon-btn" href="#/account" aria-label="Back">${icon('back')}</a></div>
+    <div class="body"><div class="lesson-hero"><h1>Print files</h1><p class="muted">Members' full-size files for printing. Download links last 15 minutes.</p></div>
+    ${asked.length ? `<h2 style="font-size:17px">Enlargements asked for (${asked.length})</h2>${asked.map(card).join('')}` : ''}
+    <h2 style="font-size:17px">All print files</h2>${d.files.filter(f => !asked.includes(f)).map(card).join('') || '<p class="muted">No print files yet.</p>'}</div>`, { title: 'Print files' });
+}
+
 // ---------- The UAH shop ----------
 function drawShopRow(p, on) {
   const row = document.querySelector('[data-shop-row]'); if (!row) return;
@@ -2953,6 +3043,17 @@ const ACTIONS = {
   't-pass': () => { const s = currentTutorSession(); if (s) tutorPass(s); },
   't-save': () => { const s = currentTutorSession(); if (s) saveFromTutor(s); },
   upload: () => uploadPiece(),
+  'pf-enlarge': (el) => enlargeSheet(el.dataset.piece, el.dataset.size),
+  'pf-enlarge-go': async (el) => {
+    el.disabled = true;
+    try { await api(`/api/portfolio/pieces/${el.dataset.piece}/print-file/enlarge`, { body: { size: el.dataset.size } }); closeSheet(); toast("Asked. We'll be in touch before we start."); drawPrintFile(state.piece.data); }
+    catch (e) { toast(e.message); el.disabled = false; }
+  },
+  'pf-remove': async (el) => {
+    if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again to remove'; return; }
+    try { await api(`/api/portfolio/pieces/${el.dataset.piece}/print-file`, { method: 'DELETE' }); toast('Print file removed.'); drawPrintFile(state.piece.data); }
+    catch (e) { toast(e.message); }
+  },
   filter: (el) => { state.filter = el.dataset.id ? Number(el.dataset.id) === state.filter ? null : Number(el.dataset.id) : null; const y = window.scrollY; render().then(() => window.scrollTo(0, y)); },
   'new-collection': (el) => newCollection(el.dataset.piece),
   'toggle-collection': async (el) => {
@@ -3107,6 +3208,7 @@ document.addEventListener('change', async (e) => {
     } catch (err) { el.checked = !on; toast(err.message); }
     return;
   }
+  if (el.dataset.change === 'print-file') { uploadPrintFile(el, el.dataset.admin === '1'); return; }
   if (el.dataset.change === 'visibility') {
     const on = el.checked;
     const apply = async () => {
