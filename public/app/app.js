@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.29.0';
+const APP_VERSION = '1.30.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -1611,10 +1611,11 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><button class="row" type="button" data-act="admin-bio"><span class="grow"><span class="title">Shop bios</span><span class="sub">Add or change the bio on any artist's shop page</span></span>${icon('chev', 'chev')}</button><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       ${shopMe && shopMe.on ? `<section class="list" aria-label="Your UAH shop">${shopMe.seller
-        ? `<a class="row" href="${esc(shopMe.storeUrl || MARKETPLACE_URL)}" target="_blank" rel="noopener"><span class="grow"><span class="title">Your UAH shop: ${esc(shopMe.storeName || '')}</span><span class="sub">Linked to this app. Price pieces here and send them to it.</span></span>${icon('chev', 'chev')}</a>`
+        ? `<a class="row" href="${esc(shopMe.storeUrl || MARKETPLACE_URL)}" target="_blank" rel="noopener"><span class="grow"><span class="title">Your UAH shop: ${esc(shopMe.storeName || '')}</span><span class="sub">Linked to this app. Price pieces here and send them to it.</span></span>${icon('chev', 'chev')}</a>
+          <button class="row" type="button" data-act="shop-bio"><span class="grow"><span class="title">Your shop bio</span><span class="sub">${shopMe.bio ? esc(shopMe.bio.slice(0, 80)) + (shopMe.bio.length > 80 ? '…' : '') : 'A few lines about you, shown on your shop page'}</span></span>${icon('chev', 'chev')}</button>`
         : `<button class="row" type="button" data-act="open-shop"><span class="grow"><span class="title">Open your UAH shop</span><span class="sub">Your own shop on ulverstonarthouse.co.uk, linked to this app: one sign-in for everything.</span></span>${icon('chev', 'chev')}</button>`}</section>` : ''}
       ${hotelAsks ? `<section class="list" aria-label="Hotel requests"><a class="row" href="#/hotel-requests"><span class="grow"><span class="title">Hotel requests</span><span class="sub">${plural(hotelAsks, 'piece')} a hotel has chosen: please answer</span></span><span class="count-badge">${hotelAsks}</span>${icon('chev', 'chev')}</a></section>` : ''}
       <section class="list" aria-label="Community emails">
@@ -2613,6 +2614,21 @@ async function screenHotelAdmin(query, seq) {
     </div>`, { nav: 'studio', title: 'Hotel page' });
 }
 
+// ---------- Shop bio ----------
+// Members edit their own; UAH (email given) can edit any shop's, e.g. for artists who sell without the app.
+async function bioSheet(adminEmail) {
+  const admin = adminEmail !== null;
+  let bio = '', name = '';
+  if (!admin) { try { const m = await api('/api/shop/me'); bio = m.bio || ''; name = m.storeName || ''; } catch (e) { return toast(e.message); } }
+  openSheet(`<div class="head"><h2>${admin ? 'A shop\'s bio' : 'Your shop bio'}</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
+    <form class="section" data-form="shop-bio"${admin ? ' data-admin="1"' : ''}>
+      ${admin ? `<div class="field"><label for="bioEmail">Email address their shop uses</label><div style="display:flex;gap:8px"><input id="bioEmail" name="email" type="email" required autocomplete="off" style="flex:1"><button class="btn outline small" type="button" data-act="admin-bio-load">Load</button></div></div>` : `<p class="small muted" style="margin:0">Shown on ${name ? esc(name) : 'your shop'}'s page on ulverstonarthouse.co.uk. A few lines about you and your work is plenty.</p>`}
+      <div class="field"><label for="bioText">Bio</label><textarea id="bioText" name="bio" rows="8" maxlength="2000" placeholder="Where you work, what draws you to it, how you make it.">${esc(bio)}</textarea><span class="small muted">Leave a blank line between paragraphs.</span></div>
+      <p class="small" data-msg role="alert" style="margin:0;color:var(--rust)"></p>
+      <button class="btn primary block" type="submit">Save the bio</button>
+    </form>`, { label: admin ? 'A shop\'s bio' : 'Your shop bio' });
+}
+
 // ---------- Print files ----------
 // One full-size file per piece, kept private, for prints made at UAH.
 function fmtBytes(n) { return n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? Math.round(n / 1e6) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB'; }
@@ -3044,6 +3060,11 @@ const ACTIONS = {
   't-save': () => { const s = currentTutorSession(); if (s) saveFromTutor(s); },
   upload: () => uploadPiece(),
   'pf-enlarge': (el) => enlargeSheet(el.dataset.piece, el.dataset.size),
+  'admin-bio-load': async (el) => {
+    const f = el.closest('form'), msg = f.querySelector('[data-msg]'); msg.textContent = '';
+    try { const r = await api('/api/admin/shop/bio?email=' + encodeURIComponent(f.email.value.trim())); f.bio.value = r.bio || ''; msg.style.color = 'var(--green)'; msg.textContent = `Loaded ${r.storeName || 'their shop'}.`; }
+    catch (e) { msg.style.color = 'var(--rust)'; msg.textContent = e.message; }
+  },
   'pf-enlarge-go': async (el) => {
     el.disabled = true;
     try { await api(`/api/portfolio/pieces/${el.dataset.piece}/print-file/enlarge`, { body: { size: el.dataset.size } }); closeSheet(); toast("Asked. We'll be in touch before we start."); drawPrintFile(state.piece.data); }
@@ -3090,6 +3111,8 @@ const ACTIONS = {
   'bd-edit': () => buyerEditSheet(),
   'cat-offer': () => loadCounties().catch(() => {}).then(() => catalogueSheet()),
   'cat-withdraw': (el) => catalogueWithdraw(el),
+  'shop-bio': () => bioSheet(null),
+  'admin-bio': () => bioSheet(''),
   'open-shop': () => openSheet(`<div class="head"><h2>Open your UAH shop</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>
     <p class="muted">Your own shop on ulverstonarthouse.co.uk, opened with your app email. Price a piece in the app, send it to your shop, and UAH puts it live. If you already have an account on the UAH website with this email, we'll link it instead.</p>
     <form class="section" data-form="open-shop"><div class="field"><label for="osN">Shop name</label><input id="osN" name="storeName" maxlength="80" required value="${esc((state.me && state.me.artistName) || '')}"></div>
@@ -3155,6 +3178,15 @@ const FORMS = {
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
   'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'ripple-settings': submitRippleSettings, 'hr-yes': submitHotelYes,
+  'shop-bio': async (form) => {
+    const msg = form.querySelector('[data-msg]'), btn = form.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '';
+    const admin = form.dataset.admin === '1';
+    try {
+      if (admin) await api('/api/admin/shop/bio', { body: { email: form.email.value, bio: form.bio.value } });
+      else await api('/api/shop/bio', { body: { bio: form.bio.value } });
+      closeSheet(); toast(admin ? 'Bio saved on their shop page.' : 'Saved. It shows on your shop page.'); if (!admin) render();
+    } catch (e) { msg.textContent = e.message; btn.disabled = false; }
+  },
   'open-shop': async (form) => { const msg = form.querySelector('[data-msg]'), btn = form.querySelector('button'); btn.disabled = true; try { const r = await api('/api/shop/open', { body: { storeName: form.storeName.value } }); closeSheet(); toast(r.created ? 'Your shop is open.' : 'Your existing shop account is now linked.'); render(); } catch (e) { msg.textContent = e.message; btn.disabled = false; } }, 'code-check': submitCodeCheck, 'artist-name': submitArtistName, report: submitReport, comment: submitComment, 'report-comment': submitReportComment, pick: (f) => adminPiece(f.dataset.id, { pick: true, note: f.note.value }, 'Now the Gallery pick.'), pricing: (f) => updatePrice(f), sale: submitSale,
   'bd-tags': submitBuyerTags, 'cat-offer': submitCatalogue,
   'cat-decline': (f) => api('/api/admin/catalogue/' + f.dataset.id, { body: { include: false, note: f.note.value } }).then(() => { toast('Declined. The artist has been emailed.'); render(); }).catch(e => toast(e.message)),
