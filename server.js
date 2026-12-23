@@ -10,6 +10,8 @@ const { registerPortfolio } = require('./lib/portfolio');
 const { registerCommunity } = require('./lib/community');
 const { registerShop } = require('./lib/shop');
 const { registerPrintFiles } = require('./lib/printfiles');
+const { registerJournal } = require('./lib/journal');
+const regionsLib = require('./lib/regions');
 const { registerExpert } = require('./lib/expert');
 const { registerCatalogue } = require('./lib/catalogue');
 const { registerHospitality } = require('./lib/hospitality');
@@ -311,6 +313,7 @@ async function initSchema() {
     await portfolio.schema();
     await community.schema();
     await ripple.schema();
+    await journal.schema();
     await shop.schema();
     await printFiles.schema();
     await expert.schema();
@@ -2064,6 +2067,7 @@ app.get('/api/auth/me', async (req, res) => {
       isAdmin: !!user.is_admin,
       communityEmails: user.community_emails !== false,
       artistName: user.artist_name || null,
+      journalOk: !!user.journal_ok,
       plan: {
         active,
         status: user.is_admin ? 'admin' : (user.subscription_status || 'inactive'),
@@ -2450,6 +2454,7 @@ const hotelOrders = registerHotelOrders(app, { pool, getSessionUser, notifyAdmin
 const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan, storage, startConversation, continueConversation, refundConversation,
   outOfConversations, callClaude, callClaudeMessages, allowanceFor, betaOpen, academyFacts: ACADEMY_FACTS });
 const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
+const journal = registerJournal(app, { pool, getSessionUser, storage, callClaudeMessages, sendEmail, notifyAdmin, siteUrl: SITE_URL, regions: regionsLib });
 
 const PORT = process.env.PORT || 3000;
 initSchema().then(() => {

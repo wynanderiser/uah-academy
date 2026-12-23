@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.30.0';
+const APP_VERSION = '1.31.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -415,6 +415,7 @@ const ROUTES = [
   [/^\/hotel-admin$/, screenHotelAdmin],
   [/^\/ripple-admin$/, screenRippleAdmin],
   [/^\/print-files$/, screenPrintFilesAdmin],
+  [/^\/journal-admin$/, screenJournalAdmin],
   [/^\/hotel-requests$/, screenHotelRequests],
   [/^\/expert$/, screenExpertPick],
   [/^\/expert\/(\d+)$/, (id, q, seq) => screenExpert(Number(id), q, seq)]
@@ -1374,7 +1375,7 @@ function drawPiece(pf) {
       ${v ? `<img class="piece-img" src="${esc(v.full)}" alt="${esc(p.title)}${p.versions.length > 1 ? `, version ${sel + 1} of ${p.versions.length}` : ''}">` : ''}
       <div class="lesson-hero"><h1>${esc(p.title)}</h1>
         <span class="small muted">${esc([mediumName, source, fmtDate(p.createdAt)].filter(Boolean).join(' · '))}</span></div>
-      ${v ? `<a class="expert-cta" href="#/expert/${p.id}">${EXPERT_ICON}<span class="grow"><b>Ask the Art Expert</b><span>Honest, experienced feedback on this piece, at any stage</span></span>${icon('chev').replace('<svg', '<svg style="width:18px;height:18px;flex-shrink:0"')}</a>` : ''}
+      ${v ? `<a class="expert-cta" href="#/expert/${p.id}">${EXPERT_ICON}<span class="grow"><b>Ask Umber, THE Art Expert</b><span>Honest, experienced feedback on this piece, at any stage</span></span>${icon('chev').replace('<svg', '<svg style="width:18px;height:18px;flex-shrink:0"')}</a>` : ''}
       ${p.versions.length > 1 || p.tutorNote ? `<section class="card pad section" aria-label="How it developed">
         <span class="eyebrow">${p.versions.length > 1 ? 'How it developed' : 'From your tutor'}</span>
         ${p.versions.length > 1 ? `<div class="versions">${p.versions.map((x, i) => `<button data-act="version" data-i="${i}" aria-pressed="${i === sel}" aria-label="Version ${i + 1}"><img src="${esc(x.thumb)}" alt=""></button>`).join('')}
@@ -1611,7 +1612,7 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><button class="row" type="button" data-act="admin-bio"><span class="grow"><span class="title">Shop bios</span><span class="sub">Add or change the bio on any artist's shop page</span></span>${icon('chev', 'chev')}</button><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/journal-admin"><span class="grow"><span class="title">The journal</span><span class="sub">Sienna and Umber's drafts: edit, publish or discard</span></span>${icon('chev', 'chev')}</a><button class="row" type="button" data-act="admin-bio"><span class="grow"><span class="title">Shop bios</span><span class="sub">Add or change the bio on any artist's shop page</span></span>${icon('chev', 'chev')}</button><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       ${shopMe && shopMe.on ? `<section class="list" aria-label="Your UAH shop">${shopMe.seller
         ? `<a class="row" href="${esc(shopMe.storeUrl || MARKETPLACE_URL)}" target="_blank" rel="noopener"><span class="grow"><span class="title">Your UAH shop: ${esc(shopMe.storeName || '')}</span><span class="sub">Linked to this app. Price pieces here and send them to it.</span></span>${icon('chev', 'chev')}</a>
@@ -1622,6 +1623,11 @@ async function screenAccount(query, seq) {
         <div class="toggle-row"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Community emails</b>
           <span class="small muted">A weekly note when people react to your work, Community choice news, and a note when a piece you said you'd buy goes on sale.</span></span>
           <label class="switch"><input type="checkbox" data-change="community-emails" ${me.communityEmails !== false ? 'checked' : ''} aria-label="Community emails"><span></span></label></div>
+      </section>
+      <section class="list" aria-label="The journal">
+        <div class="toggle-row"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Sienna and Umber may feature my work</b>
+          <span class="small muted">UAH's AI curator and art expert write about pieces you've shared in the community, in our public journal. The gallery approves every post, emails you when one features you, and takes it down if you ask.</span></span>
+          <label class="switch"><input type="checkbox" data-change="journal-ok" ${me.journalOk ? 'checked' : ''} aria-label="Sienna and Umber may feature my work"><span></span></label></div>
       </section>
       <section class="list" aria-label="Your work and data">
         <a class="row" href="/api/account/export" download><span class="grow"><span class="title">Download all my work</span><span class="sub">Every picture and version, in one zip file</span></span>${icon('download', 'chev')}</a>
@@ -2059,7 +2065,7 @@ async function screenExpert(id, query, seq) {
   if (seq !== renderSeq) return;
   state.expert = Object.assign({ id, busy: false, notice: null, fresh: false, stage: null, focus: [], note: '' }, e);
   mount(`<div class="topbar tutor-head">${backBtn('#/piece/' + id, 'Back to the piece')}
-      <div class="who"><b>Art Expert</b><span data-subline>${esc(expertSubline(e))}</span></div>
+      <div class="who"><b>Umber, THE Art Expert</b><span data-subline>${esc(expertSubline(e))}</span></div>
       <button class="icon-btn" data-act="ex-more" aria-label="More options">${icon('more')}</button></div>
     <h1 class="sr">Art Expert: ${esc(e.piece.title)}</h1>
     <div class="thread" data-thread aria-live="polite"></div>
@@ -2614,6 +2620,40 @@ async function screenHotelAdmin(query, seq) {
     </div>`, { nav: 'studio', title: 'Hotel page' });
 }
 
+// ---------- The journal (Sienna and Umber) ----------
+const JR_MARK = {
+  sienna: '<svg width="30" height="30" viewBox="0 0 132 132" aria-hidden="true"><path d="M66 8c26 1 54 18 57 48 3 28-17 60-52 63-33 3-60-20-62-50C7 39 34 7 66 8z" fill="#A9522B"/><text x="62" y="86" text-anchor="middle" font-family="Georgia, serif" font-size="62" font-style="italic" fill="#FFF3E2">S</text></svg>',
+  umber: '<svg width="30" height="30" viewBox="0 0 132 132" aria-hidden="true"><path d="M62 9c30-2 58 20 60 52 2 30-22 58-55 59-32 1-58-22-59-53C7 38 31 11 62 9z" fill="#6A5236"/><text x="60" y="86" text-anchor="middle" font-family="Georgia, serif" font-size="62" font-style="italic" fill="#F3EEE6">U</text></svg>'
+};
+async function screenJournalAdmin() {
+  if (!loggedIn() || !state.me.isAdmin) return go('/account');
+  mount(`<div class="topbar"><a class="icon-btn" href="#/account" aria-label="Back">${icon('back')}</a></div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'The journal' });
+  let d; try { d = await api('/api/admin/journal'); } catch (e) { return mount(`<div class="body"><p>${esc(e.message)}</p></div>`); }
+  const drafts = d.posts.filter(p => p.status === 'draft'), live = d.posts.filter(p => p.status === 'published');
+  const draftCard = (p) => `<form class="card pad section jr" data-form="jr-save" data-id="${p.id}" style="gap:10px">
+      <div style="display:flex;gap:12px">${p.image ? `<img src="${esc(p.image)}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:6px;flex-shrink:0">` : ''}
+        <div style="min-width:0"><span class="small muted">${esc(p.kind)}${p.pieceTitle ? ` · ${esc(p.pieceTitle)}${p.artist ? ', ' + esc(p.artist) : ''}` : ''}</span>
+        <div class="field" style="margin:4px 0 0"><label class="sr" for="jt${p.id}">Title</label><input id="jt${p.id}" name="title" value="${esc(p.title)}" style="font-weight:600"></div></div></div>
+      ${p.paragraphs.map((x, i) => `<div style="display:flex;gap:10px;align-items:flex-start">${JR_MARK[x.who] || ''}<div class="field" style="flex:1;margin:0"><label class="sr" for="jp${p.id}-${i}">${x.who === 'umber' ? 'Umber' : 'Sienna'}</label><textarea id="jp${p.id}-${i}" data-para data-who="${x.who}" rows="5">${esc(x.text)}</textarea></div></div>`).join('')}
+      <div class="field" style="margin:0"><label for="js${p.id}">One line for the journal list</label><input id="js${p.id}" name="summary" value="${esc(p.summary)}"></div>
+      <p class="small" data-msg role="alert" style="margin:0;color:var(--rust)"></p>
+      <div class="btn-row"><button class="btn outline small" type="submit">Save changes</button><button class="btn primary small" type="button" data-act="jr-status" data-action="publish" data-id="${p.id}">Publish</button><button class="btn outline small" type="button" data-act="jr-status" data-action="discard" data-id="${p.id}">Discard</button></div>
+    </form>`;
+  const liveRow = (p) => `<div class="row" style="align-items:center"><span class="grow"><span class="title">${esc(p.title)}</span><span class="sub">${esc(p.kind)} · ${new Date(p.publishedAt).toLocaleDateString('en-GB')}</span></span>
+      <a class="btn outline small" href="${esc(p.url)}" target="_blank" rel="noopener">View</a><button class="btn outline small" data-act="jr-status" data-action="unpublish" data-id="${p.id}">Unpublish</button></div>`;
+  mount(`<div class="topbar"><a class="icon-btn" href="#/account" aria-label="Back">${icon('back')}</a></div>
+    <div class="body"><div class="lesson-hero"><h1>The journal</h1><p class="muted">Sienna and Umber write; you decide. Nothing goes on the public journal until you publish it. ${d.optedIn ? `${plural(d.optedIn, 'member')} ${d.optedIn === 1 ? 'has' : 'have'} said yes to being featured.` : 'No members have said yes to being featured yet.'}</p></div>
+    <section class="card pad section" style="gap:10px"><h2 style="font-size:17px;margin:0">Ask for a draft</h2>
+      ${d.candidates.length ? `<div class="field" style="margin:0"><label for="jrPiece">About which piece?</label><select id="jrPiece"><option value="">Let them choose (newest, not yet featured)</option>${d.candidates.map(c => `<option value="${c.id}">${esc(c.title || 'Untitled')}, ${esc(c.artist)}${c.featured ? ' (featured before)' : ''}</option>`).join('')}</select></div>
+      <div class="btn-row"><button class="btn primary small" data-act="jr-draft" data-voice="sienna">Sienna writes</button><button class="btn primary small" data-act="jr-draft" data-voice="umber">Umber writes</button><button class="btn outline small" data-act="jr-draft" data-voice="both">Both, in conversation</button></div>
+      <p class="small muted" style="margin:0">Sienna's "Discovered this week" is about where a piece would sing; Umber's "Looking closely" is about how it was made.</p>
+      <p class="small muted" data-jr-note style="margin:0"></p>` : '<p class="small muted" style="margin:0">No pieces to write about yet. They choose from work members have shared in the community, and only from members who have switched on "Sienna and Umber may feature my work" in Account.</p>'}
+    </section>
+    ${drafts.length ? `<h2 style="font-size:17px">Drafts (${drafts.length})</h2>${drafts.map(draftCard).join('')}` : ''}
+    <h2 style="font-size:17px">On the journal</h2>${live.length ? `<div class="list">${live.map(liveRow).join('')}</div>` : '<p class="muted">Nothing published yet.</p>'}
+    <p class="small muted"><a href="/journal" target="_blank" rel="noopener">Open the public journal</a></p></div>`, { title: 'The journal' });
+}
+
 // ---------- Shop bio ----------
 // Members edit their own; UAH (email given) can edit any shop's, e.g. for artists who sell without the app.
 async function bioSheet(adminEmail) {
@@ -3060,6 +3100,20 @@ const ACTIONS = {
   't-save': () => { const s = currentTutorSession(); if (s) saveFromTutor(s); },
   upload: () => uploadPiece(),
   'pf-enlarge': (el) => enlargeSheet(el.dataset.piece, el.dataset.size),
+  'jr-draft': async (el) => {
+    const voice = el.dataset.voice, sel = document.getElementById('jrPiece');
+    document.querySelectorAll('[data-act=jr-draft]').forEach(b => { b.disabled = true; });
+    const note = document.querySelector('[data-jr-note]'); if (note) note.textContent = `${voice === 'umber' ? 'Umber is looking closely' : voice === 'both' ? 'Sienna and Umber are talking it over' : 'Sienna is writing'}… this takes about half a minute.`;
+    try { await api('/api/admin/journal/draft', { body: { voice, pieceId: sel && sel.value ? Number(sel.value) : null } }); toast('A new draft is ready.'); render(); }
+    catch (e) { toast(e.message); if (note) note.textContent = ''; document.querySelectorAll('[data-act=jr-draft]').forEach(b => { b.disabled = false; }); }
+  },
+  'jr-status': async (el) => {
+    const a = el.dataset.action;
+    if (a === 'discard' && el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again to discard'; return; }
+    el.disabled = true;
+    try { await api(`/api/admin/journal/${el.dataset.id}/status`, { body: { action: a } }); toast(a === 'publish' ? 'Published. The artist has been emailed.' : a === 'unpublish' ? 'Back to drafts.' : 'Discarded.'); render(); }
+    catch (e) { toast(e.message); el.disabled = false; }
+  },
   'admin-bio-load': async (el) => {
     const f = el.closest('form'), msg = f.querySelector('[data-msg]'); msg.textContent = '';
     try { const r = await api('/api/admin/shop/bio?email=' + encodeURIComponent(f.email.value.trim())); f.bio.value = r.bio || ''; msg.style.color = 'var(--green)'; msg.textContent = `Loaded ${r.storeName || 'their shop'}.`; }
@@ -3178,6 +3232,12 @@ const FORMS = {
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
   'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'ripple-settings': submitRippleSettings, 'hr-yes': submitHotelYes,
+  'jr-save': async (form) => {
+    const msg = form.querySelector('[data-msg]'), btn = form.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '';
+    const paragraphs = [...form.querySelectorAll('[data-para]')].map(t => ({ who: t.dataset.who, text: t.value }));
+    try { await api(`/api/admin/journal/${form.dataset.id}`, { body: { title: form.title.value, summary: form.summary.value, paragraphs } }); toast('Saved.'); btn.disabled = false; }
+    catch (e) { msg.textContent = e.message; btn.disabled = false; }
+  },
   'shop-bio': async (form) => {
     const msg = form.querySelector('[data-msg]'), btn = form.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '';
     const admin = form.dataset.admin === '1';
@@ -3224,6 +3284,12 @@ document.addEventListener('change', async (e) => {
     return;
   }
   if (el.dataset.change === 'community-medium') { state.communityMedium = el.value || null; reloadCommunity(); return; }
+  if (el.dataset.change === 'journal-ok') {
+    const on = el.checked;
+    try { await api('/api/me/journal', { body: { on } }); state.me.journalOk = on; toast(on ? 'Thank you. Sienna and Umber may feature your shared work.' : 'Done. They won\u2019t feature your work.'); }
+    catch (e) { el.checked = !on; toast(e.message); }
+    return;
+  }
   if (el.dataset.change === 'community-emails') {
     const on = el.checked;
     try { await api('/api/community/emails', { body: { on } }); state.me.communityEmails = on; toast(on ? 'Community emails on.' : 'Community emails off.'); }
