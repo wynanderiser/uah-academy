@@ -176,6 +176,35 @@ const sendOpenCall = (req, res) => {
 app.get('/open-call', sendOpenCall);
 // Admin-only preview of the South Lakes Art Collective exhibition, for showing the committee.
 // Lives outside public/ so it is never served to anyone else.
+// Live state for the exhibition preview: likes and red dots shared between phones and the gallery
+// screens. Admin only, kept in memory (it resets when the server restarts); the real exhibition
+// will keep this in the database.
+const previewState = { likes: {}, sold: {}, seq: 0 };
+async function previewAdmin(req, res) {
+  const user = await getSessionUser(req);
+  if (!user || !user.is_admin) { res.status(404).json({ error: 'Not found' }); return null; }
+  return user;
+}
+const previewId = (v) => (typeof v === 'string' && /^\d{1,2}-\d{1,2}$/.test(v)) ? v : null;
+app.get('/api/exhibition-preview/state', async (req, res) => {
+  if (!(await previewAdmin(req, res))) return;
+  res.setHeader('Cache-Control', 'no-store'); res.json(previewState);
+});
+app.post('/api/exhibition-preview/like', express.json(), async (req, res) => {
+  if (!(await previewAdmin(req, res))) return;
+  const id = previewId(req.body && req.body.id); if (!id) return res.status(400).json({ error: 'Which piece?' });
+  previewState.likes[id] = Math.max(0, (previewState.likes[id] || 0) + (req.body.on ? 1 : -1));
+  previewState.seq++; res.json(previewState);
+});
+app.post('/api/exhibition-preview/sold', express.json(), async (req, res) => {
+  if (!(await previewAdmin(req, res))) return;
+  const id = previewId(req.body && req.body.id); if (!id) return res.status(400).json({ error: 'Which piece?' });
+  previewState.sold[id] = true; previewState.seq++; res.json(previewState);
+});
+app.post('/api/exhibition-preview/reset', async (req, res) => {
+  if (!(await previewAdmin(req, res))) return;
+  previewState.likes = {}; previewState.sold = {}; previewState.seq++; res.json(previewState);
+});
 app.get('/exhibition-preview', async (req, res) => {
   try {
     const user = await getSessionUser(req);
