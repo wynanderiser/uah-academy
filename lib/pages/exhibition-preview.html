@@ -215,6 +215,17 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 .promo .linkbtn{color:var(--brass-light)}
 .promo .muted{color:#9EA6B8}
 @media (min-width:700px){.feat-card{top:auto;bottom:calc(16% + 20px);left:calc(8% + min(34%,220px) + 12px);max-width:220px}}
+
+#v-room{position:relative}
+.minimap{position:absolute;left:10px;top:70px;z-index:5;padding:5px;border:0;border-radius:8px;background:rgba(251,248,242,.85);box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;line-height:0}
+.minimap svg{display:block}
+.youdot{position:absolute;width:12px;height:12px;border-radius:50%;background:#2F6FDE;box-shadow:0 0 0 3px rgba(47,111,222,.3);display:inline-block}
+@keyframes youpulse{0%{r:5}50%{r:8}100%{r:5}}
+.you-ring{animation:ringpulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ringpulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.8);opacity:0}}
+.plan-hit{cursor:pointer}
+.plan-hit:hover rect,.plan-hit:focus rect{fill:rgba(47,111,222,.08)}
+@media (prefers-reduced-motion: reduce){.you-ring{animation:none}}
 </style>
 </head>
 <body>
@@ -284,6 +295,7 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 <div style="display:flex;align-items:center;gap:6px;min-width:0"><a class="iconbtn" href="#open" aria-label="Back to the exhibition"><svg><use href="#i-back"/></svg></a><span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span id="roomName">Fell and Water</span> · <span id="wallPos">wall 1 of 5</span></span></div>
 <span id="dotCount" class="dotcount" hidden><span class="rd"></span><span id="dotNum">0</span></span>
 </header>
+<button type="button" class="minimap" id="minimap" aria-label="Map of the exhibition: see where you are"></button>
 <div class="walls" id="walls" aria-label="The exhibition: one wall for each artist, and a doorway between rooms. Swipe to move on."></div>
 <div class="wallnav">
 <button type="button" class="navbtn" data-wall="-1" aria-label="Previous artist"><svg width="20" height="20"><use href="#i-back"/></svg></button>
@@ -324,6 +336,18 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 <div class="lb-top" style="position:relative;z-index:2"><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740;background:rgba(255,255,255,.85);border-radius:50%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="pill" id="owMode" style="min-height:40px"></button></div>
 <div id="owScene" style="flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"></div>
 <div id="owFoot" style="padding:10px 20px 22px;background:#E9E1D3;color:#4E473E"></div>
+</div>
+
+<!-- Map of the exhibition -->
+<div class="overlay" id="plan" hidden role="dialog" aria-modal="true" aria-label="Map of the exhibition" style="background:#F5EFE3;color:var(--ink)">
+<div class="lb-top"><button type="button" class="iconbtn" data-close aria-label="Close the map" style="color:#1B2740"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span style="font-family:Fraunces,serif;font-size:20px;color:var(--navy)">Map of the exhibition</span><span style="width:44px"></span></div>
+<div id="planBody" style="flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:8px 16px"></div>
+<div style="padding:10px 20px 24px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--ink-soft)">
+<span style="display:inline-flex;align-items:center;gap:6px"><span class="youdot" style="position:static"></span>You are here</span>
+<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:4px;background:#1B2740;border-radius:2px"></span>An artist's wall</span>
+<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:#fff;border:2px solid #6B2737;border-radius:50%"></span>3D work</span>
+<span>Tap anywhere on the map to go there.</span>
+</div>
 </div>
 
 <!-- A 3D work, presented -->
@@ -670,11 +694,95 @@ function likeChip(p){
   return '<button type="button" class="likechip" data-like="' + p.id + '" aria-pressed="' + mine + '" aria-label="Like ' + esc(p.t) + ', ' + n + ' likes"><svg><use href="#i-heart"/></svg><span data-like-n="' + p.id + '">' + n + '</span></button>';
 }
 function currentWall(){ return Math.round(walls.scrollLeft / Math.max(1, walls.clientWidth)); }
+// ---- The floor plan: each run of five walls is a gallery; galleries snake through the building room by room.
+var PLAN = null, S = 100, GAP = 34;
+function buildPlan(){
+  var gal = [], cur = null;
+  SLIDES.forEach(function(sl, si){
+    if (!cur) { cur = { room: sl.room, slides: [] }; gal.push(cur); }
+    cur.slides.push(si);
+    if (sl.type === 'door') cur = null;
+  });
+  // lay galleries out: a room runs in a row, the next room comes back underneath it
+  var rowOf = {}, x = 0, dir = 1, lastRoom = -1;
+  gal.forEach(function(g, gi){
+    if (g.room !== lastRoom) { if (lastRoom > -1) { dir = -dir; } rowOf[g.room] = Object.keys(rowOf).length; lastRoom = g.room; g.first = true; }
+    else x += dir * S;
+    g.x = x; g.y = rowOf[g.room] * (S + GAP); g.dir = dir;
+  });
+  var minX = Math.min.apply(null, gal.map(function(g){ return g.x; }));
+  gal.forEach(function(g, gi){
+    g.x -= minX;
+    var next = gal[gi + 1], prev = gal[gi - 1];
+    g.exit = !next ? 'right' : next.y > g.y ? 'bottom' : (next.x > g.x ? 'right' : 'left');
+    g.entry = !prev ? 'left' : prev.y < g.y ? 'top' : (prev.x < g.x ? 'left' : 'right');
+    if (!prev) g.entry = g.dir > 0 ? 'left' : 'right';
+    if (!next) g.exit = g.dir > 0 ? 'right' : 'left';
+  });
+  var marks = {};
+  gal.forEach(function(g){
+    var doors = [g.entry, g.exit], slots = [];
+    var top = doors.indexOf('top') > -1 ? [.22, .78] : [.2, .5, .8], bot = doors.indexOf('bottom') > -1 ? [.22, .78] : [.2, .5, .8];
+    top.forEach(function(f){ slots.push({ x: g.x + f * S, y: g.y + 6, nx: 0, ny: 1, h: true }); });
+    bot.forEach(function(f){ slots.push({ x: g.x + f * S, y: g.y + S - 6, nx: 0, ny: -1, h: true }); });
+    ['left', 'right'].forEach(function(sd){ if (doors.indexOf(sd) < 0) slots.push({ x: g.x + (sd === 'left' ? 6 : S - 6), y: g.y + S / 2, nx: sd === 'left' ? 1 : -1, ny: 0, h: false }); });
+    var w = 0;
+    g.slides.forEach(function(si){
+      var sl = SLIDES[si];
+      if (sl.type === 'wall') { marks[si] = slots[w++] || slots[slots.length - 1]; }
+      else {
+        var e = g.exit, dx = e === 'right' ? S - 14 : e === 'left' ? 14 : S / 2, dy = e === 'bottom' ? S - 14 : S / 2;
+        marks[si] = { x: g.x + dx, y: g.y + dy, nx: 0, ny: 0, door: true };
+      }
+    });
+  });
+  var W = Math.max.apply(null, gal.map(function(g){ return g.x; })) + S, H = Math.max.apply(null, gal.map(function(g){ return g.y; })) + S;
+  PLAN = { gal: gal, marks: marks, W: W, H: H }; return;
+  PLAN = { gal: gal, marks: marks, W: W, H: H };
+}
+function planSVG(si, opts){
+  if (!PLAN) buildPlan();
+  var o = '', P = PLAN, here = P.marks[si] || { x: 0, y: 0, nx: 0, ny: 0 };
+  var pad = 14, vb = opts.room != null ? (function(){ var gs = P.gal.filter(function(g){ return g.room === opts.room; }); var x0 = Math.min.apply(null, gs.map(function(g){ return g.x; })), y0 = gs[0].y, x1 = Math.max.apply(null, gs.map(function(g){ return g.x; })) + S; return [x0 - 8, y0 - 8, x1 - x0 + 16, S + 16]; })() : [-pad - (opts.labels ? 34 : 0), -pad - (opts.labels ? 18 : 0), P.W + 2 * pad + (opts.labels ? 34 : 0), P.H + 2 * pad + (opts.labels ? 18 : 0)];
+  P.gal.forEach(function(g, gi){
+    var R = ROOMS[g.room];
+    o += '<rect x="' + g.x + '" y="' + g.y + '" width="' + S + '" height="' + S + '" fill="' + R.wall[1] + '" stroke="#3A3129" stroke-width="3"/>';
+    // doorway gaps
+    [g.entry, g.exit].forEach(function(d, k){
+      var gx = d === 'left' ? g.x : d === 'right' ? g.x + S : g.x + S / 2, gy = d === 'top' ? g.y : d === 'bottom' ? g.y + S : g.y + S / 2;
+      var horiz = d === 'top' || d === 'bottom';
+      o += '<line x1="' + (horiz ? gx - 12 : gx) + '" y1="' + (horiz ? gy : gy - 12) + '" x2="' + (horiz ? gx + 12 : gx) + '" y2="' + (horiz ? gy : gy + 12) + '" stroke="' + R.wall[1] + '" stroke-width="5"/>';
+    });
+    var nx = P.gal[gi + 1]; if (nx && nx.y > g.y) { var cx = g.x + S / 2; o += '<rect x="' + (cx - 12) + '" y="' + (g.y + S) + '" width="24" height="' + GAP + '" fill="#E4DCCD"/><line x1="' + (cx - 13) + '" y1="' + (g.y + S) + '" x2="' + (cx - 13) + '" y2="' + (g.y + S + GAP) + '" stroke="#3A3129" stroke-width="3"/><line x1="' + (cx + 13) + '" y1="' + (g.y + S) + '" x2="' + (cx + 13) + '" y2="' + (g.y + S + GAP) + '" stroke="#3A3129" stroke-width="3"/>'; }
+    if (gi === 0) o += '<text x="' + (g.x - 4) + '" y="' + (g.y + S / 2 - 16) + '" font-size="9" text-anchor="end" fill="#4E473E" font-family="Work Sans, sans-serif">Way in</text>';
+  });
+  if (opts.labels) ROOMS.forEach(function(r, ri){ var g = P.gal.filter(function(x){ return x.room === ri; }); if (!g.length) return; var x0 = Math.min.apply(null, g.map(function(x){ return x.x; })); var first = g.filter(function(x){ return x.first; })[0] || g[0], lx = ri === 0 ? x0 + 4 : first.x + S / 2 - 20, anchor = ri === 0 ? 'start' : 'end'; o += '<text x="' + lx + '" y="' + (g[0].y - (ri === 0 ? 8 : 12)) + '" text-anchor="' + anchor + '" font-size="11" font-weight="600" fill="#1B2740" font-family="Work Sans, sans-serif">' + esc(r.name) + '</text>'; });
+  Object.keys(P.marks).forEach(function(k){
+    var m = P.marks[k], sl = SLIDES[k];
+    if (m.door) { if (sl.feature && sl.feature.type === 'sculpture') o += '<circle cx="' + m.x + '" cy="' + m.y + '" r="5" fill="#fff" stroke="#6B2737" stroke-width="2"/>'; else if (sl.feature) o += '<rect x="' + (m.x - 5) + '" y="' + (m.y - 4) + '" width="10" height="8" fill="#1B2740"/>'; }
+    else o += m.h ? '<line x1="' + (m.x - 9) + '" y1="' + m.y + '" x2="' + (m.x + 9) + '" y2="' + m.y + '" stroke="#1B2740" stroke-width="4" stroke-linecap="round"/>' : '<line x1="' + m.x + '" y1="' + (m.y - 9) + '" x2="' + m.x + '" y2="' + (m.y + 9) + '" stroke="#1B2740" stroke-width="4" stroke-linecap="round"/>';
+    if (opts.hits) o += '<g class="plan-hit" data-goslide="' + k + '" tabindex="0" role="button" aria-label="' + esc(sl.type === 'door' ? 'Doorway in ' + ROOMS[sl.room].name : ARTISTS[sl.ai].name + ', ' + ROOMS[sl.room].name) + '"><rect x="' + (m.x - 14) + '" y="' + (m.y - 14) + '" width="28" height="28" rx="6" fill="transparent"/></g>';
+  });
+  // you are here: standing a little way back from the wall you're looking at
+  var yx = here.x + here.nx * 16, yy = here.y + here.ny * 16;
+  o += '<circle class="you-ring" cx="' + yx + '" cy="' + yy + '" r="7" fill="#2F6FDE"/><circle cx="' + yx + '" cy="' + yy + '" r="6" fill="#2F6FDE" stroke="#fff" stroke-width="2"/>';
+  return '<svg viewBox="' + vb.join(' ') + '" width="' + opts.w + '" height="' + (opts.w * vb[3] / vb[2]).toFixed(0) + '" role="img" aria-label="' + esc(opts.label || 'Map') + '">' + o + '</svg>';
+}
+function paintMinimap(){
+  var i = currentWall(), sl = SLIDES[i] || SLIDES[0];
+  document.getElementById('minimap').innerHTML = planSVG(i, { w: innerWidth < 600 ? 92 : 130, room: sl.room, label: 'You are in ' + ROOMS[sl.room].name });
+}
+function openPlan(){
+  var i = currentWall(), w = Math.min(innerWidth - 32, 520);
+  document.getElementById('planBody').innerHTML = planSVG(i, { w: w, labels: true, hits: true, label: 'The whole exhibition, with you marked' });
+  show('plan');
+}
 function updateWallPos(){
   var i = currentWall();
   var sl = SLIDES[i] || SLIDES[0], inRoom = SLIDES.filter(function(x){ return x.room === sl.room; });
   var walls_ = inRoom.filter(function(x){ return x.type === 'wall'; }).length, pos = inRoom.indexOf(sl);
   document.getElementById('roomName').textContent = ROOMS[sl.room].name;
+  paintMinimap();
   document.getElementById('wallPos').textContent = sl.type === 'door' ? 'doorway' : 'wall ' + inRoom.slice(0, pos + 1).filter(function(x){ return x.type === 'wall'; }).length + ' of ' + walls_;
   document.getElementById('pips').innerHTML = inRoom.map(function(x, j){ return '<span class="' + (x.type === 'door' ? 'dpip' : '') + (j === pos ? ' on' : '') + '"></span>'; }).join('');
 }
@@ -1006,7 +1114,7 @@ function floatHeart(){
 }
 
 document.addEventListener('click', function(e){
-  var t = e.target.closest('[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
+  var t = e.target.closest('#minimap,[data-goslide],[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
   if (!t) return;
   if (t.dataset.open) return openPiece(t.dataset.open);
   if (t.dataset.like) return toggleLike(t.dataset.like);
@@ -1014,6 +1122,8 @@ document.addEventListener('click', function(e){
   if (t.hasAttribute('data-zoom')) { var w = t.closest('.wall'); w.classList.toggle('zoom'); t.setAttribute('aria-label', w.classList.contains('zoom') ? 'Step back' : 'Look closer'); return; }
   if (t.dataset.wall) return goWall(currentWall() + (+t.dataset.wall), true);
   if (t.dataset.door) return walkThrough(+t.dataset.door);
+  if (t.id === 'minimap') return openPlan();
+  if (t.dataset.goslide) { hide('plan'); return fadeTo(+t.dataset.goslide); }
   if (t.dataset.sculpt) return openSculpture(+t.dataset.sculpt);
   if (t.hasAttribute('data-rooms')) return openRooms();
   if (t.dataset.goroom) { e.preventDefault(); hide('voice'); return fadeTo(firstSlideOfRoom(+t.dataset.goroom)); }
@@ -1032,7 +1142,8 @@ document.addEventListener('click', function(e){
   if (t.hasAttribute('data-reset')) { myLikes = {}; saveMine(); api('reset').then(function(){ location.reload(); }); return; }
 });
 document.getElementById('voice').addEventListener('click', function(e){ if (e.target.id === 'voice') hide('voice'); });
-addEventListener('keydown', function(e){ if (e.key === 'Escape') ['voice', 'sculpt', 'making', 'onwall', 'lightbox'].some(function(id){ if (!document.getElementById(id).hidden) { if (id === 'onwall') stopCamera(); hide(id); return true; } }); });
+document.addEventListener('keydown', function(e){ var g = e.target.closest && e.target.closest('[data-goslide]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); hide('plan'); fadeTo(+g.dataset.goslide); } });
+addEventListener('keydown', function(e){ if (e.key === 'Escape') ['voice', 'plan', 'sculpt', 'making', 'onwall', 'lightbox'].some(function(id){ if (!document.getElementById(id).hidden) { if (id === 'onwall') stopCamera(); hide(id); return true; } }); });
 var builtFor = 0;
 function ensureWalls(){ if (builtFor !== innerWidth + 'x' + innerHeight) { builtFor = innerWidth + 'x' + innerHeight; var i = currentWall(); buildWalls(); goWall(i); } }
 addEventListener('resize', function(){ if (document.getElementById('v-room').classList.contains('on')) ensureWalls(); });
