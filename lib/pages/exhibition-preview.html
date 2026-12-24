@@ -195,6 +195,26 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 .mk-stages{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .mk-stages button{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #5A6580;background:transparent;color:#EDE4D3;font:inherit;font-size:14px;cursor:pointer}
 .mk-stages button[aria-pressed="true"]{background:#F5EFE3;color:#1B2740;border-color:#F5EFE3}
+
+.door .doorway{left:62%;width:min(36%,240px);height:52%}
+.doorsign{top:5%;padding:0 16px;white-space:normal;max-width:100%}
+.doorsign b{font-size:24px}
+.door-acts{position:absolute;left:16px;right:16px;bottom:calc(16% - 56px);display:flex;gap:10px;justify-content:center;z-index:2}
+.door-acts .btn{width:auto;flex:0 1 220px;min-height:48px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.walkthrough{display:none}
+.plinth{position:absolute;left:8%;bottom:16%;width:min(34%,220px);height:62%;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.plinth-spot{position:absolute;left:50%;top:-20%;width:180%;height:110%;transform:translateX(-50%);background:radial-gradient(ellipse 50% 60% at 50% 30%,rgba(255,246,220,.55),rgba(255,246,220,0) 100%);pointer-events:none}
+#scStage svg{display:block}
+.plinth-art{position:relative;max-width:100%;display:flex;justify-content:center}
+.plinth-art svg{max-width:100%;height:auto;max-height:24vh;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.plinth-block{display:block;width:72%;height:34%;background:linear-gradient(90deg,#F6F2EA,#E7E0D3 70%,#D8CFBF);box-shadow:0 10px 18px rgba(0,0,0,.18)}
+.feat-card{position:absolute;left:8%;top:22%;max-width:44%;background:rgba(251,248,242,.92);padding:8px 10px;border-radius:4px;display:flex;flex-direction:column;gap:1px}
+.feat-card b{font-family:Fraunces,serif;font-weight:500;font-size:16px;color:var(--navy);line-height:1.2}
+.promo{position:absolute;left:7%;top:24%;width:min(40%,260px);background:var(--navy);color:var(--cream);padding:16px;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:6px}
+.promo b{font-family:Fraunces,serif;font-weight:500;font-size:22px;color:var(--paper);line-height:1.1}
+.promo .linkbtn{color:var(--brass-light)}
+.promo .muted{color:#9EA6B8}
+@media (min-width:700px){.feat-card{top:auto;bottom:calc(16% + 20px);left:calc(8% + min(34%,220px) + 12px);max-width:220px}}
 </style>
 </head>
 <body>
@@ -304,6 +324,23 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 <div class="lb-top" style="position:relative;z-index:2"><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740;background:rgba(255,255,255,.85);border-radius:50%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="pill" id="owMode" style="min-height:40px"></button></div>
 <div id="owScene" style="flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"></div>
 <div id="owFoot" style="padding:10px 20px 22px;background:#E9E1D3;color:#4E473E"></div>
+</div>
+
+<!-- A 3D work, presented -->
+<div class="overlay" id="sculpt" hidden role="dialog" aria-modal="true" aria-label="A 3D work" style="background:radial-gradient(ellipse at 50% 30%,#2A3248 0,#0E121C 70%)">
+<div class="lb-top"><button type="button" class="iconbtn" data-close aria-label="Back to the doorway" style="color:#EDE4D3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="small" style="color:#C9C2B4">Drag to turn it</span></div>
+<div style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end">
+<div id="scStage" tabindex="0" role="img" aria-label="The piece, turning. Drag, or use the arrow keys, to turn it." style="touch-action:none;cursor:grab;outline-offset:6px"></div>
+<div style="width:min(260px,60%);height:34px;background:linear-gradient(#F3EEE4,#D9D1C2);border-radius:2px;box-shadow:0 18px 30px rgba(0,0,0,.5)"></div>
+</div>
+<div class="lb-label">
+<p id="scTitle" style="font-family:Fraunces,serif;font-style:italic;font-size:22px;color:#F5EFE3"></p>
+<p id="scMaker" style="font-weight:600;margin-top:2px"></p>
+<p id="scMeta" class="small" style="color:#C9C2B4"></p>
+<p id="scIntro" style="margin-top:8px;font-size:15px;line-height:1.5"></p>
+<div class="lb-acts"><button type="button" class="likebtn" id="scLike" aria-pressed="false"><svg width="22" height="22"><use href="#i-heart"/></svg><span id="scLikeN">0</span><span class="sr">likes. Like this piece</span></button><a class="btn solid" href="#piece" style="width:auto;flex:1;min-height:48px;background:#F5EFE3;color:#1B2740;border-color:#F5EFE3">Enquire</a></div>
+<p class="small" style="color:#8E96A8;margin-top:10px">In the finished exhibition the maker adds a turntable of photos or a short video; delivery and installation are arranged with them.</p>
+</div>
 </div>
 
 <!-- How it was made: drag across the finished piece to see the earlier stage underneath -->
@@ -485,9 +522,14 @@ ARTISTS.forEach(function(a){ a.room = 0; });
   { name: 'Placeholder Artist H', from: 'oil painter, Whitehaven', voice: { type: 'video', site: 'Vimeo', len: '1:40' }, kind: 'sea', pals: [['#D9E2E6','#8FA8B5','#3E6377','#1E3442'],['#F0E2C8','#C9A47A','#6B8796','#2B3E4A'],['#E8E3DA','#A9B8BE','#5E7C8A','#24343C']], tags: ['coast','weather','bold'], titles: ['Harbour Wall, Storm Coming','St Bees Head','Boats at Rest'] },
   { name: 'Placeholder Artist I', from: 'ceramic painter, Cartmel', voice: null, kind: 'abstract', pals: [['#F4EEE2','#7A8F5A','#C97B4A','#2F4A3A'],['#F1EADA','#5C7A8C','#D9B77A','#3E4A3A'],['#F6F0E4','#A15C3E','#7F96A6','#2B2621']], tags: ['town','warm','quiet'], titles: ['Priory Gatehouse','Cartmel Square','Sticky Toffee Shop'] },
   { name: 'Placeholder Artist J', from: 'printmaker, Kendal', voice: { type: 'audio', len: '0:51' }, kind: 'abstract', pals: [['#EFE7D6','#1B2740','#C9A227','#7F96A6'],['#F2EADB','#6B2737','#1B2740','#E0C169'],['#EDE5D4','#2F4A3A','#B5523B','#C9C2B4']], tags: ['town','bold'], titles: ['Kendal Castle, Linocut','Stramongate Bridge','Yards and Ginnels'] }
+  ,{ room: 0, name: 'Placeholder Artist K', from: 'oil painter, Hawkshead', voice: { type: 'audio', len: '0:38' }, kind: 'fell', pals: [['#E6E1D6','#9AA39A','#5D6B5E','#7C8F97'],['#EFE6D2','#C2B38F','#6E6A50','#8BA0A8'],['#DDE2E3','#A7B2B5','#56636A','#6E8792']], tags: ['fells','weather','quiet'], titles: ['Tarn Hows, October','Wetherlam from the Old Man','Drunken Duck Lane'] }
+  ,{ room: 0, name: 'Placeholder Artist L', from: 'photographer, Wasdale', voice: { type: 'written' }, kind: 'sea', pals: [['#D8DEE0','#A3AFB3','#5C6E75','#2E3B40'],['#EDE3D0','#C6B79A','#7C7563','#3B3A33'],['#E4E7E6','#B7C1C2','#6F8288','#2F3D42']], tags: ['water','weather','bold'], titles: ['Wastwater Screes','Great Gable, First Snow','Overbeck Bridge'] }
+  ,{ room: 0, name: 'Placeholder Artist M', from: 'watercolourist, Patterdale', voice: null, kind: 'fell', pals: [['#F3F1EA','#CBD3C8','#8FA08C','#A8BCC8'],['#F6F0E2','#D8C9A6','#9AA585','#B6C7D1'],['#F1F2EE','#C9D2CE','#7F928B','#9EB2BD']], tags: ['quiet','water','spring'], titles: ['Ullswater Steamer','Aira Force Path','Glenridding Morning'] }
+  ,{ room: 0, name: 'Placeholder Artist N', from: 'pastel artist, Eskdale', voice: { type: 'audio', len: '0:40' }, kind: 'bold', pals: [['#F3D9A6','#8E5A7A','#3E3555','#E6A15A'],['#F0CFA0','#A35D4E','#4A3F5C','#F2B86B'],['#E9DCC0','#6F7F9A','#36405A','#E8B860']], tags: ['bold','evening','fells'], titles: ['Hardknott Pass, Sunset','Scafell from Boot','Ravenglass Railway, Evening'] }
+  ,{ room: 0, name: 'Placeholder Artist O', from: 'mixed media, Broughton', voice: { type: 'video', site: 'YouTube', len: '3:05' }, kind: 'abstract', pals: [['#EFE8DA','#4F6C78','#B5523B','#C9A227'],['#F2EBDD','#3E4A3A','#7F96A6','#E0B04A'],['#EDE6D8','#6B2737','#5C6B73','#D9B77A']], tags: ['bold','water'], titles: ['Duddon Estuary, Layers','Coniston Copper','Black Combe Weather'] }
 ].forEach(function(a){
   var sizes = [[40, 30], [30, 40], [50, 40]];
-  ARTISTS.push({ name: a.name, from: a.from, voice: a.voice, room: 1, pieces: a.titles.map(function(t, i){
+  ARTISTS.push({ name: a.name, from: a.from, voice: a.voice, room: a.room != null ? a.room : 1, pieces: a.titles.map(function(t, i){
     return { t: t, m: a.kind === 'sea' ? (a.name.indexOf('photographer') > -1 || a.from.indexOf('photographer') > -1 ? 'Giclée photographic print, mounted' : 'Oil on board') : (a.from.indexOf('printmaker') > -1 ? 'Linocut, edition of 30' : 'Acrylic on board'), w: sizes[i][0], h: sizes[i][1], kind: a.kind, pal: a.pals[i], tags: a.tags };
   }) });
 });
@@ -495,12 +537,22 @@ var ROOMS = [
   { name: 'Fell and Water', wall: ['#FBF7EF', '#EFE9DD', '#E4DCCD'], alt: ['#F7F1E6', '#ECE4D5', '#DED4C2'], floor: ['#B9A88E', '#A8977C'], plate: 'rgba(251,248,242,.92)' },
   { name: 'Town and Coast', wall: ['#EEF0EE', '#DCE1E1', '#C9D0D1'], alt: ['#E6E9E6', '#D3D9D9', '#BFC7C8'], floor: ['#6F6B66', '#5E5A55'], plate: 'rgba(246,247,246,.94)' }
 ];
-// The walk: each artist's wall in turn, with a doorway after every room.
-var SLIDES = [];
+// Things that stand in the doorways: a 3D work on a plinth, or a short promotion.
+var FEATURES = [
+  { type: 'sculpture', shape: 'cairn', t: 'Cairn for Wetherlam', maker: 'Placeholder Maker 1', m: 'Slate and bronze', h: 48, w: 22, d: 20, intro: 'Six stones from a fellside wall, balanced on a bronze pin. It turns slowly in the light.', palette: ['#5E6670', '#4B525B', '#6F7782', '#3F454D', '#8A7A5A', '#555D66'] },
+  { type: 'promo', title: 'Fall for a piece?', text: 'We frame in the gallery at 2–4 Brogden Street, so it goes home ready to hang.', cta: 'About framing at UAH', note: '[Offer or detail to confirm]' },
+  { type: 'sculpture', shape: 'vessel', t: 'Tide Line Vessel', maker: 'Placeholder Maker 2', m: 'Stoneware, ash glaze', h: 32, w: 24, d: 24, intro: 'Thrown in Ulverston and glazed with ash from driftwood gathered on Walney.', palette: ['#B9A27C', '#6F8A86', '#E8DCC4', '#3E4A4A'] }
+];
+var SLIDES = [], fi = 0;
 ROOMS.forEach(function(r, ri){
-  ARTISTS.forEach(function(a, ai){ if (a.room === ri) SLIDES.push({ type: 'wall', ai: ai, room: ri }); });
-  SLIDES.push({ type: 'door', room: ri, to: ri + 1 < ROOMS.length ? ri + 1 : null });
+  var mine = []; ARTISTS.forEach(function(a, ai){ if (a.room === ri) mine.push(ai); });
+  mine.forEach(function(ai, j){
+    SLIDES.push({ type: 'wall', ai: ai, room: ri });
+    var last = j === mine.length - 1;
+    if ((j + 1) % 5 === 0 || last) SLIDES.push({ type: 'door', room: ri, last: last, to: last ? (ri + 1 < ROOMS.length ? ri + 1 : null) : ri, feature: FEATURES[fi++ % FEATURES.length] });
+  });
 });
+function firstSlideOfRoom(ri){ for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i].room === ri) return i; return 0; }
 function slideOf(ai){ for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i].type === 'wall' && SLIDES[i].ai === ai) return i; return 0; }
 var SOLD_AT_START = { '2-0': true };
 var PIECES = [];
@@ -566,19 +618,52 @@ function buildWalls(){
   updateWallPos();
 }
 function doorSlide(sl, si, bg, shade, floor){
-  var next = sl.to != null ? ROOMS[sl.to] : null;
+  var next = sl.to != null ? ROOMS[sl.to] : null, sameRoom = !sl.last;
   var beyond = next ? 'radial-gradient(ellipse at 50% 35%,' + next.wall[0] + ' 0,' + next.wall[2] + ' 90%)' : '#1B2740';
-  var count = next ? ARTISTS.filter(function(a){ return a.room === sl.to; }).length : 0;
-  var label = next ? 'Room ' + (sl.to + 1) + ' · ' + next.name : 'Back to the start';
-  return '<div class="wall door" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="Doorway: ' + esc(label) + '">' + shade + floor +
-    '<div class="doorway"><div class="beyond" style="background:' + beyond + '">' + (next ? glimpses(sl.to) : '') + '<span class="beyond-floor" style="background:' + (next ? next.floor[1] : '#141D30') + '"></span></div></div>' +
-    '<div class="doorsign"><span class="small" style="letter-spacing:.1em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + (next ? 'Next room' : 'End of the exhibition') + '</span><b>' + esc(next ? next.name : 'Thank you for visiting') + '</b>' + (next ? '<span class="small muted">' + count + ' artists</span>' : '') + '</div>' +
-    '<button type="button" class="btn solid walkthrough" data-door="' + si + '">' + (next ? 'Walk through' : 'Back to the first room') + '</button></div>';
+  var left = SLIDES.slice(si + 1).filter(function(x){ return x.room === sl.room && x.type === 'wall'; }).length;
+  var heading = sameRoom ? 'More of ' + ROOMS[sl.room].name : next ? 'Next room: ' + next.name : 'End of the exhibition';
+  var sub = sameRoom ? left + ' more artists along here' : next ? ARTISTS.filter(function(a){ return a.room === sl.to; }).length + ' artists' : 'Thank you for visiting';
+  var go = sameRoom ? 'Keep walking' : next ? 'Walk through' : 'Back to the first room';
+  var f = sl.feature, feat = '';
+  if (f && f.type === 'sculpture') feat = '<button type="button" class="plinth" data-sculpt="' + si + '" aria-label="' + esc(f.t + ' by ' + f.maker + '. View the piece') + '"><span class="plinth-spot"></span><span class="plinth-art">' + sculptureSVG(f, 18, 150) + '</span><span class="plinth-block"></span></button>' +
+    '<div class="feat-card"><span class="small" style="letter-spacing:.08em;text-transform:uppercase;color:var(--oxblood);font-weight:600">In the doorway</span><b>' + esc(f.t) + '</b><span class="small muted">' + esc(f.maker) + ' · ' + esc(f.m) + '</span><button type="button" class="linkbtn" data-sculpt="' + si + '">View the piece</button></div>';
+  if (f && f.type === 'promo') feat = '<div class="promo"><b>' + esc(f.title) + '</b><p class="small">' + esc(f.text) + '</p><a class="linkbtn" href="#open">' + esc(f.cta) + '</a><p class="small muted" style="margin-top:4px">' + esc(f.note) + '</p></div>';
+  return '<div class="wall door" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="Doorway: ' + esc(heading) + '">' + shade + floor +
+    '<div class="doorsign"><b>' + esc(heading) + '</b><span class="small muted">' + esc(sub) + '</span></div>' +
+    '<div class="doorway"><div class="beyond" style="background:' + (sameRoom ? 'radial-gradient(ellipse at 50% 35%,' + ROOMS[sl.room].alt[0] + ' 0,' + ROOMS[sl.room].alt[2] + ' 90%)' : beyond) + '">' + (next ? glimpses(sameRoom ? sl.room : sl.to, sameRoom ? si : -1) : '') + '<span class="beyond-floor" style="background:' + (next ? next.floor[1] : '#141D30') + '"></span></div></div>' +
+    feat +
+    '<div class="door-acts"><button type="button" class="btn solid" data-door="' + si + '">' + go + '</button><button type="button" class="btn" data-rooms>Other rooms</button></div></div>';
 }
-function glimpses(ri){
-  // A peek at two real pieces from the next room, seen through the doorway.
-  var a = ARTISTS.filter(function(x){ return x.room === ri; })[0], q = a.pieces;
+function glimpses(ri, fromSlide){
+  // A peek at two real pieces from what lies beyond the doorway.
+  var a = null;
+  if (fromSlide >= 0) { var nx = SLIDES.slice(fromSlide + 1).filter(function(x){ return x.type === 'wall'; })[0]; if (nx) a = ARTISTS[nx.ai]; }
+  if (!a) a = ARTISTS.filter(function(x){ return x.room === ri; })[0];
+  var q = a.pieces;
   return '<span class="glimpse">' + artSVG(q[0], ' ') + '</span><span class="glimpse g2">' + artSVG(q[1], ' ') + '</span>';
+}
+function sculptureSVG(f, angle, size){
+  var W = 200, H = 260, o = '', a = angle * Math.PI / 180;
+  if (f.shape === 'cairn') {
+    var stones = [[96, 34, 0], [86, 30, 1.3], [76, 32, 2.6], [64, 26, 3.9], [52, 24, 5.2], [40, 20, .7]], y = 260, so = '';
+    stones.forEach(function(st, i){
+      var rx = st[0] * (.8 + .2 * Math.abs(Math.cos(a + st[2]))), dx = Math.sin(a + st[2]) * 9, ry = st[1] / 2;
+      var cy = y - ry; y -= st[1] - 3;
+      so += '<ellipse cx="' + (100 + dx).toFixed(1) + '" cy="' + cy.toFixed(1) + '" rx="' + (rx / 2).toFixed(1) + '" ry="' + ry.toFixed(1) + '" fill="' + f.palette[i] + '"/>';
+      so += '<ellipse cx="' + (100 + dx - rx * .12).toFixed(1) + '" cy="' + (cy - ry * .35).toFixed(1) + '" rx="' + (rx / 4).toFixed(1) + '" ry="' + (ry * .35).toFixed(1) + '" fill="#fff" opacity=".13"/>';
+    });
+    o += '<line x1="100" y1="258" x2="100" y2="' + (y - 34).toFixed(0) + '" stroke="#8A7A5A" stroke-width="3"/>' + so;
+  } else {
+    // a thrown vessel: the glaze band slides round as it turns
+    var prof = 'M60 260 C36 220 30 160 54 116 C68 90 76 74 72 56 L128 56 C124 74 132 90 146 116 C170 160 164 220 140 260 Z';
+    o += '<defs><clipPath id="vc' + angle + '"><path d="' + prof + '"/></clipPath><linearGradient id="vs' + angle + '" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs>';
+    o += '<path d="' + prof + '" fill="' + f.palette[0] + '"/>';
+    var g = '<g clip-path="url(#vc' + angle + ')">', off = (angle % 360) / 360 * 120;
+    for (var k = -2; k < 4; k++) { var x = 30 + k * 60 + off; g += '<path d="M' + x + ' 150 C' + (x + 15) + ' 135 ' + (x + 30) + ' 165 ' + (x + 45) + ' 150 C' + (x + 52) + ' 145 ' + (x + 58) + ' 148 ' + (x + 60) + ' 150 L' + (x + 60) + ' 236 L' + x + ' 236 Z" fill="' + f.palette[1] + '"/>'; }
+    g += '<rect x="0" y="52" width="200" height="14" fill="' + f.palette[3] + '" opacity=".5"/><rect x="0" y="40" width="200" height="200" fill="url(#vs' + angle + ')"/></g>';
+    o += g + '<ellipse cx="100" cy="56" rx="28" ry="6" fill="' + f.palette[3] + '"/>';
+  }
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + (size * W / H).toFixed(0) + '" height="' + size + '" aria-hidden="true">' + o + '</svg>';
 }
 function likeChip(p){
   var mine = !!myLikes[p.id], n = likes[p.id] || 0;
@@ -590,13 +675,17 @@ function updateWallPos(){
   var sl = SLIDES[i] || SLIDES[0], inRoom = SLIDES.filter(function(x){ return x.room === sl.room; });
   var walls_ = inRoom.filter(function(x){ return x.type === 'wall'; }).length, pos = inRoom.indexOf(sl);
   document.getElementById('roomName').textContent = ROOMS[sl.room].name;
-  document.getElementById('wallPos').textContent = sl.type === 'door' ? 'doorway' : 'wall ' + (pos + 1) + ' of ' + walls_;
+  document.getElementById('wallPos').textContent = sl.type === 'door' ? 'doorway' : 'wall ' + inRoom.slice(0, pos + 1).filter(function(x){ return x.type === 'wall'; }).length + ' of ' + walls_;
   document.getElementById('pips').innerHTML = inRoom.map(function(x, j){ return '<span class="' + (x.type === 'door' ? 'dpip' : '') + (j === pos ? ' on' : '') + '"></span>'; }).join('');
 }
 function goWall(i, smooth){ i = Math.max(0, Math.min(SLIDES.length - 1, i)); walls.scrollTo({ left: i * walls.clientWidth, behavior: smooth && !reduced() ? 'smooth' : 'auto' }); }
 // Walking through a door: a moment of dark, then the next room.
 function walkThrough(si){
-  var sl = SLIDES[si], target = sl.to != null ? si + 1 : 0, veil = document.getElementById('veil');
+  var sl = SLIDES[si], target = sl.last ? (sl.to != null ? si + 1 : 0) : si + 1;
+  fadeTo(target);
+}
+function fadeTo(target){
+  var veil = document.getElementById('veil');
   if (reduced()) return goWall(target);
   veil.hidden = false; requestAnimationFrame(function(){ veil.classList.add('on'); });
   setTimeout(function(){ goWall(target); veil.classList.remove('on'); setTimeout(function(){ veil.hidden = true; }, 450); }, 450);
@@ -719,6 +808,36 @@ function playMaking(){
   // start from the earlier stage and sweep across to the finished piece
   var t0 = null, dur = 3000; setMaking(0);
   setTimeout(function(){ (function step(t){ if (!t0) t0 = t; var f = Math.min(1, (t - t0) / dur), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; setMaking(100 * e); if (f < 1) mk.anim = requestAnimationFrame(step); })(performance.now()); }, 500);
+}
+// ---- A 3D piece presented on its own: it turns slowly; drag to turn it yourself
+var sc = { f: null, angle: 20, raf: null, drag: null };
+function openSculpture(si){
+  var f = SLIDES[si].feature; sc.f = f; sc.angle = 20;
+  document.getElementById('scTitle').textContent = f.t;
+  document.getElementById('scMaker').textContent = f.maker;
+  document.getElementById('scMeta').textContent = f.m + ' · ' + f.h + ' × ' + f.w + ' × ' + f.d + ' cm (h × w × d)';
+  document.getElementById('scIntro').textContent = f.intro;
+  drawSculpture(); show('sculpt'); spin();
+}
+function drawSculpture(){ var h = Math.min(innerHeight - 380, 420); document.getElementById('scStage').innerHTML = sculptureSVG(sc.f, Math.round(sc.angle), Math.max(180, h)); }
+function spin(){
+  cancelAnimationFrame(sc.raf);
+  if (reduced()) return;
+  var last = performance.now();
+  (function step(t){ if (document.getElementById('sculpt').hidden) return; if (!sc.drag) { sc.angle = (sc.angle + (t - last) * .03) % 360; drawSculpture(); } last = t; sc.raf = requestAnimationFrame(step); })(last);
+}
+(function(){
+  var st = document.getElementById('scStage');
+  st.addEventListener('pointerdown', function(e){ st.setPointerCapture(e.pointerId); sc.drag = { x: e.clientX, a: sc.angle }; });
+  st.addEventListener('pointermove', function(e){ if (!sc.drag) return; sc.angle = (sc.drag.a + (e.clientX - sc.drag.x) * .6 + 360) % 360; drawSculpture(); });
+  st.addEventListener('pointerup', function(){ sc.drag = null; });
+  st.addEventListener('keydown', function(e){ if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { sc.angle = (sc.angle + (e.key === 'ArrowLeft' ? -15 : 15) + 360) % 360; drawSculpture(); e.preventDefault(); } });
+})();
+function openRooms(){
+  document.getElementById('vTitle').textContent = 'Go to another room';
+  document.getElementById('vBody').innerHTML = '<div class="rooms">' + ROOMS.map(function(r, ri){ return '<a href="#room" data-goroom="' + ri + '"><span class="thumb" style="background:linear-gradient(' + r.wall[0] + ' 70%,' + r.floor[0] + ' 70%)" aria-hidden="true"></span><span><b style="display:block;font-size:17px">' + esc(r.name) + '</b><span class="small muted">' + ARTISTS.filter(function(a){ return a.room === ri; }).length + ' artists</span></span></a>'; }).join('') +
+    '<a href="#open"><span class="thumb" style="background:var(--navy)" aria-hidden="true"></span><span><b style="display:block;font-size:17px">Back to the entrance</b><span class="small muted">The welcome, the prize and the launch evening</span></span></a></div><p class="small muted" style="margin-top:10px">This preview has two rooms. The full exhibition would list every room here.</p>';
+  show('voice');
 }
 function openVoice(ai){
   var a = ARTISTS[ai], v = a.voice, body = '';
@@ -887,7 +1006,7 @@ function floatHeart(){
 }
 
 document.addEventListener('click', function(e){
-  var t = e.target.closest('#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
+  var t = e.target.closest('[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
   if (!t) return;
   if (t.dataset.open) return openPiece(t.dataset.open);
   if (t.dataset.like) return toggleLike(t.dataset.like);
@@ -895,6 +1014,10 @@ document.addEventListener('click', function(e){
   if (t.hasAttribute('data-zoom')) { var w = t.closest('.wall'); w.classList.toggle('zoom'); t.setAttribute('aria-label', w.classList.contains('zoom') ? 'Step back' : 'Look closer'); return; }
   if (t.dataset.wall) return goWall(currentWall() + (+t.dataset.wall), true);
   if (t.dataset.door) return walkThrough(+t.dataset.door);
+  if (t.dataset.sculpt) return openSculpture(+t.dataset.sculpt);
+  if (t.hasAttribute('data-rooms')) return openRooms();
+  if (t.dataset.goroom) { e.preventDefault(); hide('voice'); return fadeTo(firstSlideOfRoom(+t.dataset.goroom)); }
+  if (t.id === 'scLike') { t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true'); var n = document.getElementById('scLikeN'); n.textContent = +n.textContent + (t.getAttribute('aria-pressed') === 'true' ? 1 : -1); return; }
   if (t.hasAttribute('data-close')) { var ov = t.closest('.overlay'); if (ov.id === 'onwall') stopCamera(); return hide(ov.id); }
   if (t.dataset.step && lb.p) { var a = ARTISTS[lb.p.ai]; return openPiece(a.pieces[(lb.p.pi + (+t.dataset.step) + 3) % 3].id); }
   if (t.id === 'lbLike' && lb.p) return toggleLike(lb.p.id);
@@ -909,7 +1032,7 @@ document.addEventListener('click', function(e){
   if (t.hasAttribute('data-reset')) { myLikes = {}; saveMine(); api('reset').then(function(){ location.reload(); }); return; }
 });
 document.getElementById('voice').addEventListener('click', function(e){ if (e.target.id === 'voice') hide('voice'); });
-addEventListener('keydown', function(e){ if (e.key === 'Escape') ['voice', 'making', 'onwall', 'lightbox'].some(function(id){ if (!document.getElementById(id).hidden) { if (id === 'onwall') stopCamera(); hide(id); return true; } }); });
+addEventListener('keydown', function(e){ if (e.key === 'Escape') ['voice', 'sculpt', 'making', 'onwall', 'lightbox'].some(function(id){ if (!document.getElementById(id).hidden) { if (id === 'onwall') stopCamera(); hide(id); return true; } }); });
 var builtFor = 0;
 function ensureWalls(){ if (builtFor !== innerWidth + 'x' + innerHeight) { builtFor = innerWidth + 'x' + innerHeight; var i = currentWall(); buildWalls(); goWall(i); } }
 addEventListener('resize', function(){ if (document.getElementById('v-room').classList.contains('on')) ensureWalls(); });
