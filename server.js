@@ -174,6 +174,19 @@ const sendOpenCall = (req, res) => {
   res.end(html);
 };
 app.get('/open-call', sendOpenCall);
+// Admin-only preview of the South Lakes Art Collective exhibition, for showing the committee.
+// Lives outside public/ so it is never served to anyone else.
+app.get('/exhibition-preview', async (req, res) => {
+  try {
+    const user = await getSessionUser(req);
+    if (!user) return res.redirect('/app/#/login');
+    if (!user.is_admin) return res.status(404).send('Not found');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.end(require('fs').readFileSync(path.join(__dirname, 'lib', 'pages', 'exhibition-preview.html')));
+  } catch (e) { console.error('exhibition preview', e); res.status(500).send('Something went wrong.'); }
+});
 app.get('/proposal/:token', (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'proposal.html'))); });
 
 // ============ DATABASE ============

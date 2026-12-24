@@ -119,10 +119,14 @@
   .companion-hex{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);}
 
   .mode-note{font-size:13.5px;color:var(--ink-soft);line-height:1.55;margin-top:20px;padding-top:20px;border-top:1px solid var(--line);}
+  .backlink{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 0 8px;color:var(--ink-soft);font-weight:500;text-decoration:none;font-size:15px;background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
+  .backlink:hover{color:var(--ink);text-decoration:underline}
+  .backlink svg{width:18px;height:18px}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <a class="backlink" id="backLink" href="/app/#/studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Back to Studio</span></a>
   <div class="eyebrow">UAH Academy · Colour Companion</div>
   <h1>Find its colour companions.</h1>
   <p class="lede">Upload your piece and this pulls out its strongest colour, then shows what would sit boldly or harmoniously alongside it — not a generic wheel, your own colour's real companions.</p>
@@ -346,6 +350,21 @@ modeTabs.addEventListener('click', (e) => {
   currentMode = btn.dataset.mode;
   renderCompanions();
 });
+</script>
+<script>
+// Route back: opened in a new tab from a lesson, it closes back to the lesson; from another
+// Academy page it returns there; otherwise (the app, or a link from anywhere) it goes to Studio.
+(function(){
+  var a = document.getElementById('backLink'); if (!a) return;
+  var label = a.querySelector('span');
+  var ref = ''; try { var u = new URL(document.referrer); if (u.origin === location.origin) ref = u.pathname + u.search; } catch(e) {}
+  if (window.opener && !window.opener.closed) {
+    label.textContent = 'Back to the lesson';
+    a.addEventListener('click', function(e){ e.preventDefault(); window.close(); setTimeout(function(){ location.href = '/app/#/studio'; }, 300); });
+  } else if (ref && ref.indexOf('/app') !== 0 && ref.indexOf('/colour-companion') !== 0) {
+    a.href = ref; label.textContent = 'Back';
+  }
+})();
 </script>
 </body>
 </html>
