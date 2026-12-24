@@ -882,6 +882,36 @@ function pickPortfolioPiece(piece) {
 	}).catch(function() { /* offline or not part of the Academy: the upload buttons still work */ });
 })();
 
+// Arriving from the exhibition: the piece the visitor was looking at, at its real size, with the
+// frame they tried already chosen, and a way back to the exhibition.
+(function exhibitionHandoff() {
+	if (!/[?&]from=exhibition/.test(location.search)) return;
+	var h = null;
+	try { h = JSON.parse(sessionStorage.getItem("uah-frame-handoff") || "null"); } catch (e) {}
+	if (!h || !h.src) return;
+	var back = document.querySelector("header a.back");
+	if (back && h.back && h.back.charAt(0) === "/") { back.href = h.back; back.innerHTML = "&larr; Back to the exhibition"; back.setAttribute("aria-label", "Back to the exhibition"); }
+	document.getElementById("artWidth").value = Math.round(h.wmm);
+	document.getElementById("artHeight").value = Math.round(h.hmm);
+	hasManuallySetSize = true;
+	loadArtworkSrc(h.src);
+	function clickWhere(sel, test) {
+		var els = document.querySelectorAll(sel);
+		for (var i = 0; i < els.length; i++) if (test(els[i])) { els[i].click(); return true; }
+		return false;
+	}
+	window.addEventListener("load", function() {
+		setTimeout(function() {
+			var m = catalogue.filter(function(x) { return x.code === h.moulding; })[0];
+			if (!m) return;
+			var sw = COLOUR_SWATCHES[m.colourGroup];
+			if (!sw || !clickWhere("#colourGrid .swatch-btn", function(el) { return el.textContent.trim() === sw.label; })) return;
+			if (!clickWhere("#styleGrid .style-card", function(el) { var n = el.querySelector(".name"), f = el.querySelector(".finish"); return n && f && n.textContent === m.collection && f.textContent === m.colourLabel; })) return;
+			clickWhere("#widthGrid .width-btn", function(el) { return el.textContent.trim() === m.width + " mm"; });
+		}, 60);
+	});
+})();
+
 document.getElementById("artworkInput").addEventListener("change", function(e) {
 	loadArtworkFile(e.target.files[0]);
 	e.target.value = "";

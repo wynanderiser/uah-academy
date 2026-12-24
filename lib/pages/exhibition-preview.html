@@ -7,6 +7,7 @@
 <title>Spring Light · exhibition preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="/frame-studio/exhibition-samples.js" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#1B2740;--navy-deep:#141D30;--paper:#F5EFE3;--cream:#EDE4D3;--ink:#14181F;--ink-soft:#4E473E;--line:#D9CFBC;--brass:#C9A227;--brass-light:#E0C169;--oxblood:#6B2737}
@@ -242,6 +243,16 @@ button.doorway{border:0;cursor:pointer;display:block}
 @media (prefers-reduced-motion: reduce){.beyond::after{animation:none;opacity:.7}.door .doorway{transition:none}}
 
 @media (max-width:699px){.feat-card{top:13%;left:5%;max-width:40%}.promo{left:5%;width:38%;top:14%;padding:12px}.promo b{font-size:19px}}
+
+.chevrons{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 6px;scrollbar-width:thin}
+.chevron{flex:0 0 auto;width:64px;height:64px;padding:0;border:2px solid transparent;border-radius:8px;background:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.chevron[aria-checked="true"]{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy)}
+.chevron .fp{position:absolute;left:6px;top:6px}
+.fp{position:relative}
+.fp .rail{position:absolute;overflow:hidden}
+.fp .rail i{position:absolute;left:0;top:0;background-repeat:no-repeat}
+.fr-art{position:absolute;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.fr-art svg{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -342,6 +353,7 @@ button.doorway{border:0;cursor:pointer;display:block}
 <button type="button" id="lbVote" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><span>People's Prize vote</span></button>
 <button type="button" id="lbWall"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/><rect x="8" y="9" width="8" height="6"/><path d="M5 21h14"/></svg><span>On my wall</span></button>
 <button type="button" id="lbVoice"></button>
+<button type="button" id="lbFrame"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><rect x="7" y="7" width="10" height="10"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4"/></svg><span>Try a frame</span></button>
 <button type="button" id="lbMaking" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg><span>How it was made</span></button>
 </div>
 </div>
@@ -363,6 +375,21 @@ button.doorway{border:0;cursor:pointer;display:block}
 <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:4px;background:#1B2740;border-radius:2px"></span>An artist's wall</span>
 <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:#fff;border:2px solid #6B2737;border-radius:50%"></span>3D work</span>
 <span>Tap anywhere on the map to go there.</span>
+</div>
+</div>
+
+<!-- Try a frame: real mouldings from the Frame Studio, as chevron samples -->
+<div class="overlay" id="framer" hidden role="dialog" aria-modal="true" aria-label="Try a frame" style="background:radial-gradient(ellipse at 50% 35%,#F3EEE4 0,#DDD3C2 80%);color:var(--ink)">
+<div class="lb-top"><button type="button" class="iconbtn" data-close aria-label="Back to the piece" style="color:#1B2740"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span style="font-family:Fraunces,serif;font-size:19px;color:var(--navy)">Try a frame</span><span style="width:44px"></span></div>
+<div id="frStage" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 16px"></div>
+<div style="padding:8px 16px 20px;max-width:720px;width:100%;margin:0 auto">
+<p id="frLabel" style="font-weight:600;font-size:15px"></p>
+<div class="chevrons" id="frChevrons" role="radiogroup" aria-label="Frame samples"></div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+<label style="display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:44px"><input type="checkbox" id="frMount" checked style="width:20px;height:20px"> White mount</label>
+<a class="btn solid" id="frStudio" href="/frame-studio/" style="width:auto;flex:1;min-width:200px;min-height:48px">Open in the Frame Studio</a>
+</div>
+<p class="small muted" style="margin-top:8px">Real mouldings from the gallery's studio. The Frame Studio has the full range, mounts and a price.</p>
 </div>
 </div>
 
@@ -966,6 +993,47 @@ function openRooms(){
     '<a href="#open"><span class="thumb" style="background:var(--navy)" aria-hidden="true"></span><span><b style="display:block;font-size:17px">Back to the entrance</b><span class="small muted">The welcome, the prize and the launch evening</span></span></a></div><p class="small muted" style="margin-top:10px">This preview has two rooms. The full exhibition would list every room here.</p>';
   show('voice');
 }
+// ---- Try a frame: the four rails are cut from a photographed strip of the real moulding and mitred at the corners
+function frameHTML(W, H, B, img){
+  var bg = "background-image:url('" + img + "');";
+  function rail(box, clip, inner){ return '<span class="rail" style="' + box + 'clip-path:polygon(' + clip + ')"><i style="' + bg + inner + '"></i></span>'; }
+  return '<span class="fp" style="display:block;width:' + W + 'px;height:' + H + 'px">' +
+    rail('left:0;top:0;width:' + W + 'px;height:' + B + 'px;', '0 0,' + W + 'px 0,' + (W - B) + 'px ' + B + 'px,' + B + 'px ' + B + 'px', 'width:' + W + 'px;height:' + B + 'px;background-size:100% ' + B + 'px;') +
+    rail('left:0;bottom:0;width:' + W + 'px;height:' + B + 'px;', B + 'px 0,' + (W - B) + 'px 0,' + W + 'px ' + B + 'px,0 ' + B + 'px', 'width:' + W + 'px;height:' + B + 'px;background-size:100% ' + B + 'px;transform:scaleY(-1);') +
+    rail('left:0;top:0;width:' + B + 'px;height:' + H + 'px;', '0 0,' + B + 'px ' + B + 'px,' + B + 'px ' + (H - B) + 'px,0 ' + H + 'px', 'width:' + H + 'px;height:' + B + 'px;background-size:100% ' + B + 'px;transform-origin:0 0;transform:translateY(' + H + 'px) rotate(-90deg);') +
+    rail('right:0;top:0;width:' + B + 'px;height:' + H + 'px;', '0 ' + B + 'px,' + B + 'px 0,' + B + 'px ' + H + 'px,0 ' + (H - B) + 'px', 'width:' + H + 'px;height:' + B + 'px;background-size:100% ' + B + 'px;transform-origin:0 0;transform:translateX(' + B + 'px) rotate(90deg);') +
+    '</span>';
+}
+var fr = { p: null, m: 0 };
+function openFramer(p){
+  if (!window.FRAME_SAMPLES || !FRAME_SAMPLES.length) return;
+  fr.p = p;
+  document.getElementById('frChevrons').innerHTML = FRAME_SAMPLES.map(function(m, i){
+    return '<button type="button" class="chevron" role="radio" data-chev="' + i + '" aria-checked="' + (i === fr.m) + '" aria-label="' + esc(m.label + ', ' + m.collection + ', ' + m.width + ' mm') + '">' + frameHTML(110, 110, 20, m.image) + '</button>';
+  }).join('');
+  show('framer'); drawFramer();
+}
+function drawFramer(){
+  var p = fr.p, m = FRAME_SAMPLES[fr.m], mount = document.getElementById('frMount').checked ? 60 : 0;
+  var wmm = p.w * 10, hmm = p.h * 10, fw = m.width;
+  var tw = wmm + 2 * mount + 2 * fw, th = hmm + 2 * mount + 2 * fw;
+  var st = document.getElementById('frStage'), k = Math.min((st.clientWidth - 24) / tw, (st.clientHeight - 24) / th, 1.2);
+  var W = Math.round(tw * k), H = Math.round(th * k), B = Math.max(4, Math.round(fw * k)), M = Math.round(mount * k);
+  st.innerHTML = '<div style="position:relative;width:' + W + 'px;height:' + H + 'px;background:' + (mount ? '#FBF9F4' : '#ddd') + ';box-shadow:0 14px 30px rgba(40,30,20,.35)">' +
+    '<span class="fr-art" style="left:' + (B + M) + 'px;top:' + (B + M) + 'px;width:' + (W - 2 * B - 2 * M) + 'px;height:' + (H - 2 * B - 2 * M) + 'px">' + artSVG(p) + '</span>' +
+    '<span style="position:absolute;inset:0">' + frameHTML(W, H, B, m.image) + '</span></div>';
+  document.getElementById('frLabel').textContent = p.t + ' in ' + m.label.toLowerCase() + ' (' + m.collection + ', ' + m.width + ' mm)' + (mount ? ', with a white mount' : '');
+  document.querySelectorAll('[data-chev]').forEach(function(b){ b.setAttribute('aria-checked', +b.dataset.chev === fr.m); });
+}
+document.getElementById('frMount').addEventListener('change', function(){ if (fr.p) drawFramer(); });
+function toFrameStudio(){
+  var p = fr.p, m = FRAME_SAMPLES[fr.m];
+  var svg = artSVG(p, p.t).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="' + (p.w * 20) + '" height="' + (p.h * 20) + '" ');
+  try {
+    sessionStorage.setItem('uah-frame-handoff', JSON.stringify({ title: p.t, artist: ARTISTS[p.ai].name, wmm: p.w * 10, hmm: p.h * 10, src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), moulding: m.code, mount: document.getElementById('frMount').checked, back: '/exhibition-preview#p=' + p.id }));
+  } catch (e) {}
+  location.href = '/frame-studio/?from=exhibition';
+}
 function openVoice(ai){
   var a = ARTISTS[ai], v = a.voice, body = '';
   document.getElementById('vTitle').textContent = 'From ' + a.name;
@@ -1133,7 +1201,7 @@ function floatHeart(){
 }
 
 document.addEventListener('click', function(e){
-  var t = e.target.closest('[data-enter],#minimap,[data-goslide],[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
+  var t = e.target.closest('#lbFrame,[data-chev],#frStudio,[data-enter],#minimap,[data-goslide],[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
   if (!t) return;
   if (t.dataset.open) return openPiece(t.dataset.open);
   if (t.dataset.like) return toggleLike(t.dataset.like);
@@ -1155,6 +1223,9 @@ document.addEventListener('click', function(e){
   if (t.id === 'lbWall' && lb.p) return onMyWall(lb.p);
   if (t.id === 'lbVoice' && lb.p) return openVoice(lb.p.ai);
   if (t.id === 'lbMaking' && lb.p) return openMaking(lb.p);
+  if (t.id === 'lbFrame' && lb.p) return openFramer(lb.p);
+  if (t.dataset.chev) { fr.m = +t.dataset.chev; return drawFramer(); }
+  if (t.id === 'frStudio') { e.preventDefault(); return toFrameStudio(); }
   if (t.dataset.stage) { mk.stage = t.dataset.stage; return drawMaking(); }
   if (t.id === 'mkPlay') return playMaking();
   if (t.id === 'owMode') { if (ow.mode === 'camera') { ow.mode = 'room'; drawRoom(''); } else { ow.mode = 'camera'; onMyWall(ow.p); } return; }
@@ -1163,7 +1234,7 @@ document.addEventListener('click', function(e){
 });
 document.getElementById('voice').addEventListener('click', function(e){ if (e.target.id === 'voice') hide('voice'); });
 document.addEventListener('keydown', function(e){ var g = e.target.closest && e.target.closest('[data-goslide]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); hide('plan'); fadeTo(+g.dataset.goslide); } });
-addEventListener('keydown', function(e){ if (e.key === 'Escape') ['voice', 'plan', 'sculpt', 'making', 'onwall', 'lightbox'].some(function(id){ if (!document.getElementById(id).hidden) { if (id === 'onwall') stopCamera(); hide(id); return true; } }); });
+addEventListener('keydown', function(e){ if (e.key === 'Escape') ['voice', 'framer', 'plan', 'sculpt', 'making', 'onwall', 'lightbox'].some(function(id){ if (!document.getElementById(id).hidden) { if (id === 'onwall') stopCamera(); hide(id); return true; } }); });
 var builtFor = 0;
 function ensureWalls(){ if (builtFor !== innerWidth + 'x' + innerHeight) { builtFor = innerWidth + 'x' + innerHeight; var i = currentWall(); buildWalls(); goWall(i); } }
 addEventListener('resize', function(){ if (document.getElementById('v-room').classList.contains('on')) ensureWalls(); });
