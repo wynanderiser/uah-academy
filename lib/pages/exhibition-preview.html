@@ -158,6 +158,43 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 .ow-art{position:absolute;touch-action:none;cursor:grab;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 3px #2B2621;background:#FBF8F2}
 .ow-art svg{display:block;width:100%;height:100%}
 @media (prefers-reduced-motion: reduce){.floatheart{animation:none;display:none}.likechip.bump svg{animation:none}}
+
+.wall{background:none}
+.wall::after{display:none}
+.wall::before{content:"";position:absolute;inset:0;opacity:.35;mix-blend-mode:multiply;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.shade{position:absolute;inset:0;pointer-events:none}
+.floor{position:absolute;left:0;right:0;bottom:0;height:16%;box-shadow:0 -1px 0 rgba(0,0,0,.12);pointer-events:none}
+.floor::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:rgba(0,0,0,.08)}
+.doorway{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);width:min(44%,260px);height:62%;border-radius:999px 999px 0 0;background:#3A3129;padding:10px 10px 0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+.beyond{position:relative;width:100%;height:100%;border-radius:999px 999px 0 0;overflow:hidden;box-shadow:inset 0 18px 30px rgba(0,0,0,.25)}
+.beyond-floor{position:absolute;left:0;right:0;bottom:0;height:22%}
+.glimpse{position:absolute;top:34%;left:22%;width:24%;height:20%;background:#fff;padding:3px;box-shadow:0 0 0 2px #2B2621,0 6px 12px rgba(0,0,0,.2)}
+.glimpse.g2{left:56%;top:30%;width:20%;height:26%}
+.glimpse svg{display:block;width:100%;height:100%}
+.doorsign{position:absolute;left:50%;top:7%;transform:translateX(-50%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
+.doorsign b{font-family:Fraunces,serif;font-weight:500;font-size:26px;color:var(--navy)}
+.walkthrough{position:absolute;left:50%;bottom:calc(16% + 24px);transform:translateX(-50%);width:auto;padding:0 22px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.pips span.dpip{border-radius:2px;width:10px}
+#veil{position:fixed;inset:0;z-index:80;background:#0B0E14;opacity:0;transition:opacity .45s ease;pointer-events:none}
+#veil.on{opacity:1}
+#veil[hidden]{display:none}
+
+.mk-wrap{position:relative;max-width:100%;max-height:100%;background:#FBF8F2;padding:10px;box-shadow:0 0 0 3px #2B2621;touch-action:none;user-select:none}
+.mk-layer{position:relative}
+.mk-layer svg{display:block}
+.mk-before{position:absolute;left:10px;top:10px;clip-path:inset(0 50% 0 0)}
+.mk-handle{position:absolute;top:10px;bottom:10px;left:50%;width:2px;margin-left:-1px;background:#F5EFE3;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+.mk-handle span{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#F5EFE3;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.mk-handle span::before,.mk-handle span::after{content:"";position:absolute;top:50%;margin-top:-6px;border:6px solid transparent}
+.mk-handle span::before{left:6px;border-right-color:#1B2740}
+.mk-handle span::after{right:6px;border-left-color:#1B2740}
+.mk-tag{position:absolute;top:18px;font-size:12px;font-weight:600;background:rgba(20,24,31,.7);color:#F5EFE3;padding:3px 8px;border-radius:4px;pointer-events:none}
+.mk-tag-l{left:18px}.mk-tag-r{right:18px}
+#mkRange{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+#mkRange:focus-visible + *,.mk-wrap:focus-within{outline:2px solid #E0C169;outline-offset:4px}
+.mk-stages{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mk-stages button{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #5A6580;background:transparent;color:#EDE4D3;font:inherit;font-size:14px;cursor:pointer}
+.mk-stages button[aria-pressed="true"]{background:#F5EFE3;color:#1B2740;border-color:#F5EFE3}
 </style>
 </head>
 <body>
@@ -224,10 +261,10 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 <!-- Walk the room: one wall per artist, swipe between them -->
 <section class="view" id="v-room">
 <header class="bar">
-<div style="display:flex;align-items:center;gap:6px;min-width:0"><a class="iconbtn" href="#open" aria-label="Back to the exhibition"><svg><use href="#i-back"/></svg></a><span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Fell and Water · <span id="wallPos">wall 1 of 5</span></span></div>
+<div style="display:flex;align-items:center;gap:6px;min-width:0"><a class="iconbtn" href="#open" aria-label="Back to the exhibition"><svg><use href="#i-back"/></svg></a><span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span id="roomName">Fell and Water</span> · <span id="wallPos">wall 1 of 5</span></span></div>
 <span id="dotCount" class="dotcount" hidden><span class="rd"></span><span id="dotNum">0</span></span>
 </header>
-<div class="walls" id="walls" aria-label="Fell and Water: one wall for each artist. Swipe for the next artist."></div>
+<div class="walls" id="walls" aria-label="The exhibition: one wall for each artist, and a doorway between rooms. Swipe to move on."></div>
 <div class="wallnav">
 <button type="button" class="navbtn" data-wall="-1" aria-label="Previous artist"><svg width="20" height="20"><use href="#i-back"/></svg></button>
 <div class="pips" id="pips" aria-hidden="true"></div>
@@ -257,6 +294,7 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 <button type="button" id="lbVote" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><span>People's Prize vote</span></button>
 <button type="button" id="lbWall"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/><rect x="8" y="9" width="8" height="6"/><path d="M5 21h14"/></svg><span>On my wall</span></button>
 <button type="button" id="lbVoice"></button>
+<button type="button" id="lbMaking" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg><span>How it was made</span></button>
 </div>
 </div>
 </div>
@@ -266,6 +304,29 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 <div class="lb-top" style="position:relative;z-index:2"><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740;background:rgba(255,255,255,.85);border-radius:50%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="pill" id="owMode" style="min-height:40px"></button></div>
 <div id="owScene" style="flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center"></div>
 <div id="owFoot" style="padding:10px 20px 22px;background:#E9E1D3;color:#4E473E"></div>
+</div>
+
+<!-- How it was made: drag across the finished piece to see the earlier stage underneath -->
+<div class="overlay" id="making" hidden role="dialog" aria-modal="true" aria-label="How it was made">
+<div class="lb-top"><button type="button" class="iconbtn" data-close aria-label="Back to the piece" style="color:#EDE4D3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="small" style="color:#C9C2B4">How it was made</span></div>
+<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 16px">
+<div class="mk-wrap" id="mkWrap">
+<div class="mk-layer" id="mkAfter"></div>
+<div class="mk-layer mk-before" id="mkBefore"></div>
+<div class="mk-handle" id="mkHandle" aria-hidden="true"><span></span></div>
+<span class="mk-tag mk-tag-l" id="mkTagL">Sketch</span><span class="mk-tag mk-tag-r">Finished</span>
+<input type="range" id="mkRange" min="0" max="100" value="50" aria-label="Drag to compare the earlier stage with the finished piece">
+</div>
+</div>
+<div class="lb-label">
+<p id="mkTitle" style="font-family:Fraunces,serif;font-style:italic;font-size:20px;color:#F5EFE3"></p>
+<div class="mk-stages" role="group" aria-label="Compare the finished piece with">
+<button type="button" data-stage="sketch" aria-pressed="true">First sketch</button>
+<button type="button" data-stage="wip" aria-pressed="false">Work in progress</button>
+<button type="button" id="mkPlay">Play</button>
+</div>
+<p id="mkNote" class="small" style="color:#C9C2B4;margin-top:10px"></p>
+</div>
 </div>
 
 <!-- Hear from the artist -->
@@ -282,6 +343,7 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 <p id="cdLine" style="font-family:Fraunces,serif;font-size:44px;color:#F5EFE3;line-height:1.1;margin-top:14px">Doors open in</p>
 <p id="cdNum" style="font-family:Fraunces,serif;font-size:120px;color:var(--brass-light);line-height:1"></p>
 </div>
+<div id="veil" hidden></div>
 <div class="toast" id="toast" hidden role="status"><span class="rd"></span><span id="toastText"></span></div>
 
 <!-- Single piece -->
@@ -416,6 +478,30 @@ var ARTISTS = [
       { t: 'Morecambe Bay Tide', m: 'Screen print, edition of 25', w: 50, h: 30, kind: 'sea', pal: ['#E9E0CC','#9FB3B9','#4F6C78','#1F3540'], tags: ['water','weather','bold'] },
       { t: 'Birkrigg Stones', m: 'Linocut, edition of 30', w: 30, h: 30, kind: 'abstract', pal: ['#F3EBDA','#3E4A3A','#8C7A5B','#C9A227'], tags: ['quiet','bold'] } ] }
 ];
+ARTISTS.forEach(function(a){ a.room = 0; });
+[
+  { name: 'Placeholder Artist F', from: 'painter, Barrow', voice: { type: 'written' }, kind: 'abstract', pals: [['#F2E6D0','#B5523B','#2F4A7A','#E0B04A'],['#EDE4D3','#6B2737','#C9A227','#1B2740'],['#F5EFE3','#3F6E8C','#D98E73','#2C2A3A']], tags: ['town','bold','warm'], titles: ['Market Day, Ulverston','Dalton Rooftops','Red Door, King Street'] },
+  { name: 'Placeholder Artist G', from: 'photographer, Grange-over-Sands', voice: { type: 'audio', len: '0:28' }, kind: 'sea', pals: [['#E7DCCB','#B9C6C8','#7E9AA3','#3E5560'],['#F1D9C0','#D7A88A','#8C7A8F','#3D3A4F'],['#E3E6E3','#C2CBCB','#97A6AA','#4D5C61']], tags: ['water','coast','quiet'], titles: ['Promenade, Low Tide','Kent Viaduct, Dusk','Holme Island Haar'] },
+  { name: 'Placeholder Artist H', from: 'oil painter, Whitehaven', voice: { type: 'video', site: 'Vimeo', len: '1:40' }, kind: 'sea', pals: [['#D9E2E6','#8FA8B5','#3E6377','#1E3442'],['#F0E2C8','#C9A47A','#6B8796','#2B3E4A'],['#E8E3DA','#A9B8BE','#5E7C8A','#24343C']], tags: ['coast','weather','bold'], titles: ['Harbour Wall, Storm Coming','St Bees Head','Boats at Rest'] },
+  { name: 'Placeholder Artist I', from: 'ceramic painter, Cartmel', voice: null, kind: 'abstract', pals: [['#F4EEE2','#7A8F5A','#C97B4A','#2F4A3A'],['#F1EADA','#5C7A8C','#D9B77A','#3E4A3A'],['#F6F0E4','#A15C3E','#7F96A6','#2B2621']], tags: ['town','warm','quiet'], titles: ['Priory Gatehouse','Cartmel Square','Sticky Toffee Shop'] },
+  { name: 'Placeholder Artist J', from: 'printmaker, Kendal', voice: { type: 'audio', len: '0:51' }, kind: 'abstract', pals: [['#EFE7D6','#1B2740','#C9A227','#7F96A6'],['#F2EADB','#6B2737','#1B2740','#E0C169'],['#EDE5D4','#2F4A3A','#B5523B','#C9C2B4']], tags: ['town','bold'], titles: ['Kendal Castle, Linocut','Stramongate Bridge','Yards and Ginnels'] }
+].forEach(function(a){
+  var sizes = [[40, 30], [30, 40], [50, 40]];
+  ARTISTS.push({ name: a.name, from: a.from, voice: a.voice, room: 1, pieces: a.titles.map(function(t, i){
+    return { t: t, m: a.kind === 'sea' ? (a.name.indexOf('photographer') > -1 || a.from.indexOf('photographer') > -1 ? 'Giclée photographic print, mounted' : 'Oil on board') : (a.from.indexOf('printmaker') > -1 ? 'Linocut, edition of 30' : 'Acrylic on board'), w: sizes[i][0], h: sizes[i][1], kind: a.kind, pal: a.pals[i], tags: a.tags };
+  }) });
+});
+var ROOMS = [
+  { name: 'Fell and Water', wall: ['#FBF7EF', '#EFE9DD', '#E4DCCD'], alt: ['#F7F1E6', '#ECE4D5', '#DED4C2'], floor: ['#B9A88E', '#A8977C'], plate: 'rgba(251,248,242,.92)' },
+  { name: 'Town and Coast', wall: ['#EEF0EE', '#DCE1E1', '#C9D0D1'], alt: ['#E6E9E6', '#D3D9D9', '#BFC7C8'], floor: ['#6F6B66', '#5E5A55'], plate: 'rgba(246,247,246,.94)' }
+];
+// The walk: each artist's wall in turn, with a doorway after every room.
+var SLIDES = [];
+ROOMS.forEach(function(r, ri){
+  ARTISTS.forEach(function(a, ai){ if (a.room === ri) SLIDES.push({ type: 'wall', ai: ai, room: ri }); });
+  SLIDES.push({ type: 'door', room: ri, to: ri + 1 < ROOMS.length ? ri + 1 : null });
+});
+function slideOf(ai){ for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i].type === 'wall' && SLIDES[i].ai === ai) return i; return 0; }
 var SOLD_AT_START = { '2-0': true };
 var PIECES = [];
 ARTISTS.forEach(function(a, ai){ a.pieces.forEach(function(p, pi){ p.ai = ai; p.pi = pi; p.id = ai + '-' + pi; p.sold = !!SOLD_AT_START[p.id]; PIECES.push(p); }); });
@@ -460,17 +546,39 @@ function buildWalls(){
   var widest = 0, tallest = 0;
   ARTISTS.forEach(function(a){ var w = 0; a.pieces.forEach(function(p){ w += p.w + 16; tallest = Math.max(tallest, p.h); }); widest = Math.max(widest, w); });
   var k = Math.min((vw * .9) / widest, (vh * .55) / tallest, 5);
-  walls.innerHTML = ARTISTS.map(function(a, ai){
+  walls.innerHTML = SLIDES.map(function(sl, si){
+    var R = ROOMS[sl.room], tone = (si % 2) ? R.alt : R.wall;
+    // Each wall is lit a little differently: the spotlight moves, and the shade falls from one side or the other.
+    var lx = [46, 54, 50, 42, 58][si % 5], side = (si % 2) ? 'to left' : 'to right', warmth = [.55, .45, .6, .5, .4][si % 5];
+    var bg = 'background:radial-gradient(ellipse at ' + lx + '% 28%,' + tone[0] + ' 0,' + tone[1] + ' 55%,' + tone[2] + ' 100%);';
+    var shade = '<span class="shade" style="background:linear-gradient(' + side + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span>';
+    var floor = '<span class="floor" style="background:linear-gradient(' + R.floor[0] + ',' + R.floor[1] + ')"></span>';
+    if (sl.type === 'door') return doorSlide(sl, si, bg, shade, floor);
+    var a = ARTISTS[sl.ai], ai = sl.ai;
     var g = a.pieces.map(function(p){
       var mat = Math.max(4, 3 * k);
-      return '<div style="position:relative;margin:0 ' + (8 * k).toFixed(0) + 'px"><span class="spot"></span><button type="button" class="framebtn" data-open="' + p.id + '" aria-label="' + esc(p.t + ', ' + sizeText(p) + (p.sold ? ', sold' : '') + '. Open it full screen') + '" style="width:' + (p.w * k + 2 * mat).toFixed(0) + 'px;height:' + (p.h * k + 2 * mat).toFixed(0) + 'px;padding:' + mat.toFixed(0) + 'px">' + artSVG(p) + (p.sold ? '<span class="reddot" aria-hidden="true"></span>' : '') + '</button>' + likeChip(p) + '</div>';
+      return '<div style="position:relative;margin:0 ' + (8 * k).toFixed(0) + 'px"><span class="spot" style="opacity:' + warmth + '"></span><button type="button" class="framebtn" data-open="' + p.id + '" aria-label="' + esc(p.t + ', ' + sizeText(p) + (p.sold ? ', sold' : '') + '. Open it full screen') + '" style="width:' + (p.w * k + 2 * mat).toFixed(0) + 'px;height:' + (p.h * k + 2 * mat).toFixed(0) + 'px;padding:' + mat.toFixed(0) + 'px">' + artSVG(p) + (p.sold ? '<span class="reddot" aria-hidden="true"></span>' : '') + '</button>' + likeChip(p) + '</div>';
     }).join('');
-    return '<div class="wall" data-wall-i="' + ai + '" role="group" aria-label="' + esc(a.name) + ', 3 pieces"><div class="hang"><div class="group">' + g + '</div></div>' +
-      '<div class="plate"><b>' + esc(a.name) + '</b><span class="small muted">' + esc(a.from) + ' · 3 pieces</span>' + (a.voice ? '<br><button type="button" class="linkbtn" data-voice="' + ai + '">' + voiceIcon(a.voice) + esc(voiceLabel(a.voice)) + '</button>' : '') + '</div>' +
+    return '<div class="wall" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="' + esc(a.name) + ', 3 pieces">' + shade + floor + '<div class="hang"><div class="group">' + g + '</div></div>' +
+      '<div class="plate" style="background:' + R.plate + '"><b>' + esc(a.name) + '</b><span class="small muted">' + esc(a.from) + ' · 3 pieces</span>' + (a.voice ? '<br><button type="button" class="linkbtn" data-voice="' + ai + '">' + voiceIcon(a.voice) + esc(voiceLabel(a.voice)) + '</button>' : '') + '</div>' +
       '<button type="button" class="zoombtn" data-zoom aria-label="Look closer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg></button></div>';
   }).join('');
-  document.getElementById('pips').innerHTML = ARTISTS.map(function(){ return '<span></span>'; }).join('');
   updateWallPos();
+}
+function doorSlide(sl, si, bg, shade, floor){
+  var next = sl.to != null ? ROOMS[sl.to] : null;
+  var beyond = next ? 'radial-gradient(ellipse at 50% 35%,' + next.wall[0] + ' 0,' + next.wall[2] + ' 90%)' : '#1B2740';
+  var count = next ? ARTISTS.filter(function(a){ return a.room === sl.to; }).length : 0;
+  var label = next ? 'Room ' + (sl.to + 1) + ' · ' + next.name : 'Back to the start';
+  return '<div class="wall door" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="Doorway: ' + esc(label) + '">' + shade + floor +
+    '<div class="doorway"><div class="beyond" style="background:' + beyond + '">' + (next ? glimpses(sl.to) : '') + '<span class="beyond-floor" style="background:' + (next ? next.floor[1] : '#141D30') + '"></span></div></div>' +
+    '<div class="doorsign"><span class="small" style="letter-spacing:.1em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + (next ? 'Next room' : 'End of the exhibition') + '</span><b>' + esc(next ? next.name : 'Thank you for visiting') + '</b>' + (next ? '<span class="small muted">' + count + ' artists</span>' : '') + '</div>' +
+    '<button type="button" class="btn solid walkthrough" data-door="' + si + '">' + (next ? 'Walk through' : 'Back to the first room') + '</button></div>';
+}
+function glimpses(ri){
+  // A peek at two real pieces from the next room, seen through the doorway.
+  var a = ARTISTS.filter(function(x){ return x.room === ri; })[0], q = a.pieces;
+  return '<span class="glimpse">' + artSVG(q[0], ' ') + '</span><span class="glimpse g2">' + artSVG(q[1], ' ') + '</span>';
 }
 function likeChip(p){
   var mine = !!myLikes[p.id], n = likes[p.id] || 0;
@@ -479,10 +587,20 @@ function likeChip(p){
 function currentWall(){ return Math.round(walls.scrollLeft / Math.max(1, walls.clientWidth)); }
 function updateWallPos(){
   var i = currentWall();
-  document.getElementById('wallPos').textContent = 'wall ' + (i + 1) + ' of ' + ARTISTS.length;
-  document.querySelectorAll('#pips span').forEach(function(s, j){ s.classList.toggle('on', j === i); });
+  var sl = SLIDES[i] || SLIDES[0], inRoom = SLIDES.filter(function(x){ return x.room === sl.room; });
+  var walls_ = inRoom.filter(function(x){ return x.type === 'wall'; }).length, pos = inRoom.indexOf(sl);
+  document.getElementById('roomName').textContent = ROOMS[sl.room].name;
+  document.getElementById('wallPos').textContent = sl.type === 'door' ? 'doorway' : 'wall ' + (pos + 1) + ' of ' + walls_;
+  document.getElementById('pips').innerHTML = inRoom.map(function(x, j){ return '<span class="' + (x.type === 'door' ? 'dpip' : '') + (j === pos ? ' on' : '') + '"></span>'; }).join('');
 }
-function goWall(i, smooth){ i = Math.max(0, Math.min(ARTISTS.length - 1, i)); walls.scrollTo({ left: i * walls.clientWidth, behavior: smooth && !reduced() ? 'smooth' : 'auto' }); }
+function goWall(i, smooth){ i = Math.max(0, Math.min(SLIDES.length - 1, i)); walls.scrollTo({ left: i * walls.clientWidth, behavior: smooth && !reduced() ? 'smooth' : 'auto' }); }
+// Walking through a door: a moment of dark, then the next room.
+function walkThrough(si){
+  var sl = SLIDES[si], target = sl.to != null ? si + 1 : 0, veil = document.getElementById('veil');
+  if (reduced()) return goWall(target);
+  veil.hidden = false; requestAnimationFrame(function(){ veil.classList.add('on'); });
+  setTimeout(function(){ goWall(target); veil.classList.remove('on'); setTimeout(function(){ veil.hidden = true; }, 450); }, 450);
+}
 function reduced(){ return matchMedia('(prefers-reduced-motion: reduce)').matches; }
 walls.addEventListener('scroll', function(){ clearTimeout(walls._t); walls._t = setTimeout(updateWallPos, 80); });
 
@@ -501,6 +619,7 @@ function openPiece(id){
   document.getElementById('lbBuy').textContent = p.sold ? 'Enquire' : 'Buy';
   var v = document.getElementById('lbVoice'); v.hidden = !a.voice; if (a.voice) v.innerHTML = voiceIcon(a.voice).replace(/width="22" height="22"/, 'width="18" height="18"') + '<span>' + esc(voiceLabel(a.voice)) + '</span>';
   var vb = document.getElementById('lbVote'); vb.setAttribute('aria-pressed', votes[p.id] ? 'true' : 'false'); vb.querySelector('span').textContent = votes[p.id] ? 'Your People\'s Prize vote' : 'People\'s Prize vote';
+  document.getElementById('lbMaking').hidden = !MAKING[p.ai];
   paintLikes(p.id);
   show('lightbox');
   siennaSeen(p);
@@ -557,6 +676,50 @@ document.addEventListener('input', function(e){
   var w = el.offsetWidth * ow.scale / old, h = el.offsetHeight * ow.scale / old;
   el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = (cx - w / 2) + 'px'; el.style.top = (cy - h / 2) + 'px';
 });
+// ---- How it was made (preview stages are drawn from the finished piece; artists will upload their own photos)
+var MAKING = { 0: true, 2: true, 3: true, 5: true, 7: true };
+var mk = { p: null, stage: 'sketch', anim: null };
+function stageSVG(p, stage, attrs){
+  var svg = artSVG(p, ' ').replace('<svg ', '<svg ' + attrs + ' ');
+  var sw = (Math.min(p.w, p.h) * .06).toFixed(1);
+  if (stage === 'sketch') {
+    // pencil lines on paper
+    var first = true;
+    return svg.replace(/fill="(#[0-9A-Fa-f]{6})"( opacity="[^"]*")?/g, function(){ if (first) { first = false; return 'fill="#F3EFE6"'; } return 'fill="none" stroke="#5E5850" stroke-width="' + sw + '" stroke-linejoin="round"'; })
+              .replace(/stroke="#[0-9A-Fa-f]{6}" stroke-width="[^"]*" fill="none" opacity="\.7"/g, 'stroke="#8A847B" stroke-width="' + (sw / 2) + '" fill="none" stroke-dasharray="' + (sw * 4) + ' ' + (sw * 2) + '"');
+  }
+  // work in progress: flat blocks of colour over the drawing, no detail yet
+  return svg.replace(/<path d="M[^"]*" stroke="[^"]*" stroke-width="[^"]*" fill="none" opacity="\.7"\/>/g, '')
+            .replace('</svg>', '<rect width="100%" height="100%" fill="#F3EFE6" opacity=".28"/></svg>')
+            .replace(/opacity="0\.\d+"/g, 'opacity=".55"');
+}
+function openMaking(p){
+  mk.p = p; mk.stage = 'sketch';
+  document.getElementById('mkTitle').textContent = p.t + ' · ' + ARTISTS[p.ai].name;
+  drawMaking(); show('making');
+}
+function drawMaking(){
+  var p = mk.p, fit = Math.min((innerWidth - 52) / p.w, (innerHeight - 300) / p.h), attrs = 'width="' + (p.w * fit).toFixed(0) + '" height="' + (p.h * fit).toFixed(0) + '"';
+  document.getElementById('mkAfter').innerHTML = artSVG(p).replace('<svg ', '<svg ' + attrs + ' ');
+  document.getElementById('mkBefore').innerHTML = stageSVG(p, mk.stage, attrs);
+  document.getElementById('mkTagL').textContent = mk.stage === 'sketch' ? 'Sketch' : 'In progress';
+  document.querySelectorAll('[data-stage]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.stage === mk.stage); });
+  document.getElementById('mkNote').textContent = 'Drag across the picture. ' + (mk.stage === 'sketch' ? 'On the left, the first drawing on the board.' : 'On the left, the painting halfway: colour blocked in, no detail yet.') + ' (Placeholder: artists will add their own photos of each stage.)';
+  setMaking(50);
+}
+function setMaking(v){
+  document.getElementById('mkRange').value = v;
+  document.getElementById('mkBefore').style.clipPath = 'inset(0 ' + (100 - v) + '% 0 0)';
+  document.getElementById('mkHandle').style.left = 'calc(10px + (100% - 20px) * ' + (v / 100) + ')';
+}
+document.getElementById('mkRange').addEventListener('input', function(e){ cancelAnimationFrame(mk.anim); setMaking(+e.target.value); });
+function playMaking(){
+  cancelAnimationFrame(mk.anim);
+  if (reduced()) return setMaking(100);
+  // start from the earlier stage and sweep across to the finished piece
+  var t0 = null, dur = 3000; setMaking(0);
+  setTimeout(function(){ (function step(t){ if (!t0) t0 = t; var f = Math.min(1, (t - t0) / dur), e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; setMaking(100 * e); if (f < 1) mk.anim = requestAnimationFrame(step); })(performance.now()); }, 500);
+}
 function openVoice(ai){
   var a = ARTISTS[ai], v = a.voice, body = '';
   document.getElementById('vTitle').textContent = 'From ' + a.name;
@@ -599,10 +762,10 @@ function siennaSeen(p){
   });
   if (!best) return siennaSay("You've seen everything I'd have pointed you to in this room. Next door, Town and Coast is livelier.", null);
   var shared = best.tags.filter(function(t){ return p.tags.indexOf(t) > -1; })[0];
-  var away = Math.abs(best.ai - p.ai);
-  siennaSay('You stopped at ' + p.t + '. If it was ' + TAGLINE[shared] + ' that held you, look at ' + best.t + ' by ' + ARTISTS[best.ai].name + ', ' + (away === 1 ? 'on the next wall' : away + ' walls along') + '.', best);
+  var away = Math.abs(slideOf(best.ai) - slideOf(p.ai));
+  siennaSay('You stopped at ' + p.t + '. If it was ' + TAGLINE[shared] + ' that held you, look at ' + best.t + ' by ' + ARTISTS[best.ai].name + ', ' + (ARTISTS[best.ai].room !== ARTISTS[p.ai].room ? 'through the door in ' + ROOMS[ARTISTS[best.ai].room].name : away === 1 ? 'on the next wall' : away + ' walls along') + '.', best);
 }
-document.getElementById('siennaGo').addEventListener('click', function(){ if (!tour.next) return; var q = tour.next; hide('lightbox'); goWall(q.ai, true); setTimeout(function(){ openPiece(q.id); }, reduced() ? 0 : 450); });
+document.getElementById('siennaGo').addEventListener('click', function(){ if (!tour.next) return; var q = tour.next; hide('lightbox'); goWall(slideOf(q.ai), true); setTimeout(function(){ openPiece(q.id); }, reduced() ? 0 : 450); });
 document.getElementById('siennaClose').addEventListener('click', function(){ tour.on = false; hide('siennaStrip'); });
 
 // Red dots: a rehearsal of opening night. Doors open after a countdown, then pieces sell one by one.
@@ -630,7 +793,7 @@ function rehearse(){
     setTimeout(function(){
       hide('countdown');
       var queue = PIECES.filter(function(p){ return !p.sold; }).sort(function(){ return Math.random() - .5; }).slice(0, 6), i = 0;
-      var s = setInterval(function(){ if (i >= queue.length) return clearInterval(s); var p = queue[i++]; goWall(p.ai, true); setTimeout(function(){ markSold(p); }, reduced() ? 0 : 500); }, 3500);
+      var s = setInterval(function(){ if (i >= queue.length) return clearInterval(s); var p = queue[i++]; goWall(slideOf(p.ai), true); setTimeout(function(){ markSold(p); }, reduced() ? 0 : 500); }, 3500);
     }, 1400);
   }, 1000);
 }
@@ -694,7 +857,7 @@ function paintScreen(newSlide){
   var p = screenState.p; if (!p) return; var a = ARTISTS[p.ai];
   document.querySelectorAll('.screen').forEach(function(sc){
     var set = function(k, v){ sc.querySelectorAll('[data-scr="' + k + '"]').forEach(function(e){ e.textContent = v; }); };
-    set('artist-from', 'Fell and Water'); set('title', p.t); set('artist', a.name); set('meta', p.m + ' · ' + sizeText(p));
+    set('artist-from', ROOMS[a.room].name); set('title', p.t); set('artist', a.name); set('meta', p.m + ' · ' + sizeText(p));
     set('price', p.sold ? 'Sold' : '£[PRICE]'); set('likes', (likes[p.id] || 0) + (likes[p.id] === 1 ? ' like' : ' likes'));
     if (newSlide) {
       sc.querySelectorAll('[data-scr-art]').forEach(function(f){
@@ -724,25 +887,29 @@ function floatHeart(){
 }
 
 document.addEventListener('click', function(e){
-  var t = e.target.closest('[data-open],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
+  var t = e.target.closest('#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
   if (!t) return;
   if (t.dataset.open) return openPiece(t.dataset.open);
   if (t.dataset.like) return toggleLike(t.dataset.like);
   if (t.dataset.voice) return openVoice(+t.dataset.voice);
   if (t.hasAttribute('data-zoom')) { var w = t.closest('.wall'); w.classList.toggle('zoom'); t.setAttribute('aria-label', w.classList.contains('zoom') ? 'Step back' : 'Look closer'); return; }
   if (t.dataset.wall) return goWall(currentWall() + (+t.dataset.wall), true);
+  if (t.dataset.door) return walkThrough(+t.dataset.door);
   if (t.hasAttribute('data-close')) { var ov = t.closest('.overlay'); if (ov.id === 'onwall') stopCamera(); return hide(ov.id); }
   if (t.dataset.step && lb.p) { var a = ARTISTS[lb.p.ai]; return openPiece(a.pieces[(lb.p.pi + (+t.dataset.step) + 3) % 3].id); }
   if (t.id === 'lbLike' && lb.p) return toggleLike(lb.p.id);
   if (t.id === 'lbVote' && lb.p) { votes[lb.p.id] = !votes[lb.p.id]; t.setAttribute('aria-pressed', votes[lb.p.id] ? 'true' : 'false'); t.querySelector('span').textContent = votes[lb.p.id] ? 'Your People\'s Prize vote' : 'People\'s Prize vote'; return; }
   if (t.id === 'lbWall' && lb.p) return onMyWall(lb.p);
   if (t.id === 'lbVoice' && lb.p) return openVoice(lb.p.ai);
+  if (t.id === 'lbMaking' && lb.p) return openMaking(lb.p);
+  if (t.dataset.stage) { mk.stage = t.dataset.stage; return drawMaking(); }
+  if (t.id === 'mkPlay') return playMaking();
   if (t.id === 'owMode') { if (ow.mode === 'camera') { ow.mode = 'room'; drawRoom(''); } else { ow.mode = 'camera'; onMyWall(ow.p); } return; }
   if (t.hasAttribute('data-rehearse')) { document.querySelector('.preview-chip').removeAttribute('open'); return rehearse(); }
   if (t.hasAttribute('data-reset')) { myLikes = {}; saveMine(); api('reset').then(function(){ location.reload(); }); return; }
 });
 document.getElementById('voice').addEventListener('click', function(e){ if (e.target.id === 'voice') hide('voice'); });
-addEventListener('keydown', function(e){ if (e.key === 'Escape') ['voice', 'onwall', 'lightbox'].some(function(id){ if (!document.getElementById(id).hidden) { if (id === 'onwall') stopCamera(); hide(id); return true; } }); });
+addEventListener('keydown', function(e){ if (e.key === 'Escape') ['voice', 'making', 'onwall', 'lightbox'].some(function(id){ if (!document.getElementById(id).hidden) { if (id === 'onwall') stopCamera(); hide(id); return true; } }); });
 var builtFor = 0;
 function ensureWalls(){ if (builtFor !== innerWidth + 'x' + innerHeight) { builtFor = innerWidth + 'x' + innerHeight; var i = currentWall(); buildWalls(); goWall(i); } }
 addEventListener('resize', function(){ if (document.getElementById('v-room').classList.contains('on')) ensureWalls(); });
@@ -764,7 +931,7 @@ addEventListener('resize', function(){ if (document.getElementById('v-room').cla
     var chip = document.querySelector('.preview-chip');
     chip.removeAttribute('open');
     if (views[key] === 'v-room') { ensureWalls(); if (key === 'tour' && !tour.on) startTour(); }
-    if (deep) { var dp = PIECES.filter(function(x){ return x.id === deep; })[0]; if (dp) { goWall(dp.ai); openPiece(dp.id); } }
+    if (deep) { var dp = PIECES.filter(function(x){ return x.id === deep; })[0]; if (dp) { goWall(slideOf(dp.ai)); openPiece(dp.id); } }
     if (key === 'landscape' || key === 'portrait') { if (!screenState.timer) startScreens(); } else stopScreens();
     fit();
     if (key === 'prize') { var p = document.getElementById('prize-box'); if (p) p.scrollIntoView(); } else window.scrollTo(0, 0);
