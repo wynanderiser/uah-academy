@@ -7,11 +7,12 @@
     "start": "node server.js"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.9.0"
   },
   "dependencies": {
     "express": "^4.19.2",
     "pg": "^8.11.5",
-    "stripe": "^16.9.0"
+    "stripe": "^16.9.0",
+    "sharp": "^0.34.0 || ^0.35.0"
   }
 }

@@ -2781,6 +2781,7 @@ async function screenPostcardsAdmin() {
       ${o.message ? `<span class="small">Message: “${esc(o.message)}”</span>` : ''}
       ${o.error ? `<span class="small" style="color:var(--oxblood)">${esc(o.error)}</span>` : ''}
       ${o.tracking && o.tracking[0] && o.tracking[0].url ? `<a class="small" href="${esc(o.tracking[0].url)}" target="_blank" rel="noopener">Tracking</a>` : ''}
+      ${o.printUrl ? `<a class="small" href="${esc(o.printUrl)}" target="_blank" rel="noopener">See the card's print file (front and back)</a>` : ''}
       ${o.payload ? `<details><summary class="small">What would go to Prodigi</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:240px;overflow:auto">${esc(JSON.stringify(o.payload, null, 2))}</pre></details>` : ''}
       <div class="btn-row">${o.status === 'prepared' && !o.error ? `<button class="btn primary small" data-act="pc-send" data-id="${o.id}">Send to Prodigi for real</button>` : ''}
         ${o.prodigiId ? `<button class="btn outline small" data-act="pc-refresh" data-id="${o.id}">Check progress</button>` : ''}
