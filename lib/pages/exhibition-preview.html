@@ -232,7 +232,13 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 button.doorway{border:0;cursor:pointer;display:block}
 .door .doorway{transition:box-shadow .3s ease,transform .3s ease}
 .door .doorway:hover,.door .doorway:focus-visible{box-shadow:0 0 0 4px rgba(224,193,105,.9),0 0 40px rgba(255,236,190,.8);outline:none}
-.beyond{display:block}
+.beyond{display:block;container-type:inline-size}
+/* The UAH stained-glass fanlight fills the top of every doorway; its arch matches the door's. */
+.fanlight{position:absolute;left:0;top:0;width:100%;height:auto;z-index:2;pointer-events:none;user-select:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.28));opacity:.97}
+.beyond .lintel{top:calc(78.3cqw + 6px);z-index:3;font-size:clamp(12px,1.8vw,17px);padding:3px 10px}
+.beyond .glimpse{top:calc(78.3cqw + 40px)}
+.beyond .glimpse.g2{top:calc(78.3cqw + 34px)}
+@media (min-width:700px){.door .doorway{width:min(28%,210px);height:60%}}
 .beyond::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,rgba(255,244,214,.55),rgba(255,244,214,0) 60%);animation:doorglow 2.8s ease-in-out infinite;pointer-events:none}
 @keyframes doorglow{0%,100%{opacity:.35}50%{opacity:1}}
 .enter-mat{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);white-space:nowrap;background:rgba(27,39,64,.88);color:#F5EFE3;font-weight:600;font-size:13px;padding:6px 12px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -832,7 +838,7 @@ function doorSlide(sl, si, bg, shade, floor){
     '<div class="feat-card"><b>' + esc(f.t) + '</b><span class="small muted">' + esc(f.maker) + ' · ' + esc(f.m) + '</span><button type="button" class="linkbtn" data-sculpt="' + si + '">View the piece</button></div>';
   if (f && f.type === 'promo') feat = '<div class="promo"><b>' + esc(f.title) + '</b><p class="small">' + esc(f.text) + '</p><a class="linkbtn" href="#open">' + esc(f.cta) + '</a><p class="small muted" style="margin-top:4px">' + esc(f.note) + '</p></div>';
   return '<div class="wall door" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="A doorway to ' + esc(backToStart ? 'the first room' : R.name) + '">' + shade + floor +
-    '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(backToStart ? 'the first room, ' : '') + esc(R.name) + ', ' + count + ' artists"><span class="beyond" style="background:' + beyond + '"><span class="lintel">' + esc(backToStart ? 'Back to the start' : R.name) + '</span>' + glimpses(ri, -1) + '<span class="beyond-floor" style="background:' + R.floor[1] + '"></span><span class="enter-mat">Tap to enter</span></span></button>' +
+    '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(backToStart ? 'the first room, ' : '') + esc(R.name) + ', ' + count + ' artists"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(backToStart ? 'Back to the start' : R.name) + '</span>' + glimpses(ri, -1) + '<span class="beyond-floor" style="background:' + R.floor[1] + '"></span><span class="enter-mat">Tap to enter</span></span></button>' +
     feat +
     (backToStart ? '<button type="button" class="cont-hint" data-mylist>' + BOOKMARK + ' See the pieces that caught your eye</button>' : '') +
     '</div>';
