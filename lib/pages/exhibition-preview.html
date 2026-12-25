@@ -253,6 +253,30 @@ button.doorway{border:0;cursor:pointer;display:block}
 .fp .rail i{position:absolute;left:0;top:0;background-repeat:no-repeat}
 .fr-art{position:absolute;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
 .fr-art svg{display:block;width:100%;height:100%}
+
+.listbtn{position:relative;color:var(--cream)}
+.listn{position:absolute;right:2px;top:4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--brass-light);color:var(--navy);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.listn[hidden]{display:none}
+#lbSave[aria-pressed="true"]{background:#E0C169;border-color:#E0C169;color:#1B2740}
+#lbSave[aria-pressed="true"] path{fill:currentColor}
+.li{display:flex;gap:14px;align-items:center;background:#fff;border-radius:10px;padding:10px;margin-top:10px}
+.li-art{width:72px;height:72px;flex:0 0 auto;background:#FBF8F2;padding:4px;box-shadow:0 0 0 2px #2B2621;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}
+.li-art svg{max-width:100%;max-height:100%}
+.mailrow{display:flex;gap:8px}
+.mailrow input,.field{flex:1;min-height:48px;border:1.5px solid var(--line);border-radius:8px;padding:0 14px;font:inherit;font-size:16px;background:#fff;width:100%;box-sizing:border-box}
+.friends-chip{display:flex;align-items:center;background:none;border:0;cursor:pointer;padding:0 6px;min-height:44px}
+.friends-chip[hidden]{display:none}
+.fdot{width:26px;height:26px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--navy);margin-left:-6px}
+.nudge{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;width:min(420px,calc(100vw - 24px));box-sizing:border-box;background:#fff;color:var(--ink);border-radius:14px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.35);border-top:5px solid #2F6FDE}
+.nudge[hidden]{display:none}
+.nudge.pop{animation:nudgein .45s ease-out}
+@keyframes nudgein{from{transform:translate(-50%,40px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.nudge-art{width:64px;height:64px;flex:0 0 auto;background:#FBF8F2;padding:3px;box-shadow:0 0 0 2px #2B2621;display:flex;align-items:center;justify-content:center}
+.nudge-art svg{max-width:100%;max-height:100%}
+.who{display:flex;align-items:center;gap:12px;background:#fff;border-radius:10px;padding:10px 12px}
+.who .fdot{margin:0;box-shadow:none;width:34px;height:34px;font-size:14px}
+button.cont-hint{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600;color:var(--navy);left:16px;right:auto}
+@media (prefers-reduced-motion: reduce){.nudge.pop{animation:none}}
 </style>
 </head>
 <body>
@@ -284,6 +308,7 @@ button.doorway{border:0;cursor:pointer;display:block}
 <p class="muted">Work by members of the South Lakes Art Collective: painters, printmakers, photographers and makers from across the Lakes. Browse four rooms, vote for your favourite, and buy direct from the artists.</p>
 <div class="choice">
 <a class="lead" href="#tour"><span class="disc" style="background:#8A3518;color:#F5BE45;font-family:Fraunces,serif;font-style:italic;font-size:20px;font-weight:600;width:40px;height:40px" aria-hidden="true">S</span><span><b style="display:block">Walk with Sienna</b><span class="small muted">She follows what catches your eye and suggests what to see next</span></span></a>
+<a href="#reception"><span class="disc" style="background:#2F6FDE;color:#fff;width:40px;height:40px" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5"/></svg></span><span><b style="display:block">Visit with friends</b><span class="small muted">Meet in reception, wander at your own pace, call each other over</span></span></a>
 <a href="#room"><span class="disc" style="background:var(--navy);color:var(--paper);width:40px;height:40px" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V6l8-3 8 3v14M9 20v-6h6v6"/></svg></span><span><b style="display:block">Explore on your own</b><span class="small muted">Walk the walls, one artist at a time</span></span></a>
 <a href="#prize" style="min-height:52px;justify-content:center;font-weight:600;color:var(--navy)"><svg width="18" height="18"><use href="#i-heart"/></svg>Vote in the People's Prize</a>
 </div>
@@ -320,7 +345,7 @@ button.doorway{border:0;cursor:pointer;display:block}
 <section class="view" id="v-room">
 <header class="bar">
 <div style="display:flex;align-items:center;gap:6px;min-width:0"><a class="iconbtn" href="#open" aria-label="Back to the exhibition"><svg><use href="#i-back"/></svg></a><span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span id="roomName">Fell and Water</span> · <span id="wallPos">wall 1 of 5</span></span></div>
-<span id="dotCount" class="dotcount" hidden><span class="rd"></span><span id="dotNum">0</span></span>
+<span style="display:flex;align-items:center;gap:2px"><span id="dotCount" class="dotcount" hidden><span class="rd"></span><span id="dotNum">0</span></span><button type="button" class="friends-chip" id="friendsChip" hidden aria-label="Your friends: see them on the map"></button><button type="button" class="iconbtn listbtn" id="listBtn" aria-label="My list"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span id="listN" class="listn" hidden>0</span></button></span>
 </header>
 <button type="button" class="minimap" id="minimap" aria-label="Map of the exhibition: see where you are"></button>
 <div class="walls" id="walls" aria-label="The exhibition: one wall for each artist, and a doorway between rooms. Swipe to move on."></div>
@@ -347,12 +372,14 @@ button.doorway{border:0;cursor:pointer;display:block}
 </div>
 <div class="lb-acts">
 <button type="button" class="likebtn" id="lbLike" aria-pressed="false"><svg width="22" height="22"><use href="#i-heart"/></svg><span id="lbLikeN">0</span><span class="sr">likes. Like this piece</span></button>
+<button type="button" class="roundbtn" id="lbSave" aria-pressed="false" aria-label="Save to my list"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
 <a class="btn solid" id="lbBuy" href="#piece" style="width:auto;flex:1;min-height:48px;background:#F5EFE3;color:#1B2740;border-color:#F5EFE3">Buy</a>
 </div>
 <div class="lb-more">
 <button type="button" id="lbVote" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><span>People's Prize vote</span></button>
 <button type="button" id="lbWall"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/><rect x="8" y="9" width="8" height="6"/><path d="M5 21h14"/></svg><span>On my wall</span></button>
 <button type="button" id="lbVoice"></button>
+<button type="button" id="lbShow" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg><span>Come and look at this…</span></button>
 <button type="button" id="lbFrame"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><rect x="7" y="7" width="10" height="10"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4"/></svg><span>Try a frame</span></button>
 <button type="button" id="lbMaking" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg><span>How it was made</span></button>
 </div>
@@ -376,6 +403,27 @@ button.doorway{border:0;cursor:pointer;display:block}
 <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:#fff;border:2px solid #6B2737;border-radius:50%"></span>3D work</span>
 <span>Tap anywhere on the map to go there.</span>
 </div>
+</div>
+
+<!-- My list -->
+<div class="overlay" id="mylist" hidden role="dialog" aria-modal="true" aria-label="My list" style="background:#F5EFE3;color:var(--ink)">
+<div class="lb-top"><button type="button" class="iconbtn" data-close aria-label="Close my list" style="color:#1B2740"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span style="font-family:Fraunces,serif;font-size:20px;color:var(--navy)">Pieces that caught your eye</span><span style="width:44px"></span></div>
+<div style="flex:1;min-height:0;overflow:auto;padding:4px 20px">
+<div class="col" id="listBody"></div>
+</div>
+<div class="col" style="padding:12px 20px 22px;width:100%">
+<form id="listMail" class="mailrow"><label class="sr" for="listEmail">Your email address</label><input type="email" id="listEmail" placeholder="Your email address" autocomplete="email" required><button type="submit" class="btn solid" style="width:auto;padding:0 18px">Email it to me</button></form>
+<p class="small muted" id="listNote" style="margin-top:8px">Your list is kept on this phone, so it's here when you come back.</p>
+</div>
+</div>
+
+<!-- A friend calls you over -->
+<div class="nudge" id="nudge" hidden role="alertdialog" aria-live="assertive" aria-label="A friend wants you to see something">
+<div style="display:flex;gap:12px;align-items:center">
+<div id="nudgeArt" class="nudge-art"></div>
+<div style="min-width:0;flex:1"><p id="nudgeWho" style="font-weight:600"></p><p id="nudgeWhat" class="small muted"></p></div>
+</div>
+<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn solid" id="nudgeGo" style="min-height:44px">Go and look</button><button type="button" class="btn" id="nudgeLater" style="min-height:44px">Save for later</button></div>
 </div>
 
 <!-- Try a frame: real mouldings from the Frame Studio, as chevron samples -->
@@ -449,6 +497,31 @@ button.doorway{border:0;cursor:pointer;display:block}
 </div>
 <div id="veil" hidden></div>
 <div class="toast" id="toast" hidden role="status"><span class="rd"></span><span id="toastText"></span></div>
+
+<!-- Reception: meet your friends here -->
+<section class="view" id="v-reception">
+<header class="bar"><div style="display:flex;align-items:center;gap:6px"><a class="iconbtn" href="#open" aria-label="Back to the exhibition"><svg><use href="#i-back"/></svg></a><span style="font-size:14px;font-weight:500">Spring Light · Reception</span></div></header>
+<div class="col pad" style="padding-top:28px;padding-bottom:40px">
+<h1 style="font-size:40px">Visit with friends</h1>
+<p class="muted" style="margin-top:10px">Meet here, then wander at your own pace. You'll see each other on the map, and you can call a friend over when something catches your eye.</p>
+<div id="recStart" class="stack" style="margin-top:22px">
+<label for="recName" style="font-weight:600">Your first name</label>
+<input id="recName" class="field" maxlength="24" autocomplete="given-name" placeholder="So your friends know it's you">
+<button type="button" class="btn solid" id="recCreate">Start a visit</button>
+<p class="small muted" style="text-align:center;margin:6px 0">or</p>
+<label for="recCode" style="font-weight:600">Joining a friend? Enter their code</label>
+<div style="display:flex;gap:8px"><input id="recCode" class="field" maxlength="4" autocapitalize="characters" placeholder="e.g. BKTR" style="text-transform:uppercase;letter-spacing:.2em;flex:1"><button type="button" class="btn" id="recJoin" style="width:auto;padding:0 20px">Join</button></div>
+<p id="recErr" class="small" style="color:#B3261E" role="alert"></p>
+</div>
+<div id="recIn" hidden style="margin-top:22px">
+<div class="card" style="padding:18px;text-align:center"><p class="small muted">Your visit code</p><p id="recShowCode" style="font-family:Fraunces,serif;font-size:48px;letter-spacing:.18em;color:var(--navy)"></p><button type="button" class="linkbtn" id="recCopy">Copy a link to send your friends</button></div>
+<h2 style="font-size:22px;margin:22px 0 10px">In reception</h2>
+<div id="recWho" class="stack"></div>
+<a class="btn solid" href="#room" style="margin-top:22px">Go in</a>
+<button type="button" class="linkbtn" id="recLeave" style="margin-top:12px">Leave the group</button>
+</div>
+</div>
+</section>
 
 <!-- Single piece -->
 <section class="view" id="v-piece">
@@ -548,6 +621,7 @@ button.doorway{border:0;cursor:pointer;display:block}
 <a href="/app/#/me">Back to the app</a>
 </nav>
 <button type="button" class="chipbtn" data-rehearse>Rehearse opening night</button>
+<button type="button" class="chipbtn" id="pretendBtn" style="border-color:#2F6FDE;color:#2F6FDE">Bring a pretend friend</button>
 <button type="button" class="chipbtn" data-reset style="border-color:var(--line);color:var(--ink-soft)">Clear likes and red dots</button>
 <p class="small muted" style="margin-top:6px">Artwork, names and prices are placeholders.</p>
 </details>
@@ -702,6 +776,7 @@ function doorSlide(sl, si, bg, shade, floor){
   return '<div class="wall door" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="A doorway to ' + esc(backToStart ? 'the first room' : R.name) + '">' + shade + floor +
     '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(backToStart ? 'the first room, ' : '') + esc(R.name) + ', ' + count + ' artists"><span class="beyond" style="background:' + beyond + '"><span class="lintel">' + esc(backToStart ? 'Back to the start' : R.name) + '</span>' + glimpses(ri, -1) + '<span class="beyond-floor" style="background:' + R.floor[1] + '"></span><span class="enter-mat">Tap to enter</span></span></button>' +
     feat +
+    (backToStart ? '<button type="button" class="cont-hint" data-mylist>' + BOOKMARK + ' See the pieces that caught your eye</button>' : '') +
     (cont ? '<p class="cont-hint">' + esc(cont) + ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></p>' : '') + '</div>';
 }
 function glimpses(ri, fromSlide){
@@ -809,6 +884,12 @@ function planSVG(si, opts){
     else o += m.h ? '<line x1="' + (m.x - 9) + '" y1="' + m.y + '" x2="' + (m.x + 9) + '" y2="' + m.y + '" stroke="#1B2740" stroke-width="4" stroke-linecap="round"/>' : '<line x1="' + m.x + '" y1="' + (m.y - 9) + '" x2="' + m.x + '" y2="' + (m.y + 9) + '" stroke="#1B2740" stroke-width="4" stroke-linecap="round"/>';
     if (opts.hits) o += '<g class="plan-hit" data-goslide="' + k + '" tabindex="0" role="button" aria-label="' + esc(sl.type === 'door' ? 'Doorway in ' + ROOMS[sl.room].name : ARTISTS[sl.ai].name + ', ' + ROOMS[sl.room].name) + '"><rect x="' + (m.x - 14) + '" y="' + (m.y - 14) + '" width="28" height="28" rx="6" fill="transparent"/></g>';
   });
+  // friends: a coloured dot with their initial where each one is standing
+  others().forEach(function(f, n){
+    var fm = P.marks[f.slide]; if (!fm) return;
+    var fx = fm.x + fm.nx * 16 + (n % 2 ? 8 : -8), fy = fm.y + fm.ny * 16 + (n % 2 ? -6 : 6);
+    o += '<g' + (opts.hits ? ' class="plan-hit" data-goslide="' + f.slide + '" tabindex="0" role="button" aria-label="' + esc('Go to ' + f.name) + '"' : '') + '><circle cx="' + fx + '" cy="' + fy + '" r="8" fill="' + f.colour + '" stroke="#fff" stroke-width="2"/><text x="' + fx + '" y="' + (fy + 3.5) + '" font-size="9" font-weight="700" text-anchor="middle" fill="#fff" font-family="Work Sans, sans-serif">' + initial(f.name) + '</text></g>';
+  });
   // you are here: standing a little way back from the wall you're looking at
   var yx = here.x + here.nx * 16, yy = here.y + here.ny * 16;
   o += '<circle class="you-ring" cx="' + yx + '" cy="' + yy + '" r="7" fill="#2F6FDE"/><circle cx="' + yx + '" cy="' + yy + '" r="6" fill="#2F6FDE" stroke="#fff" stroke-width="2"/>';
@@ -864,6 +945,8 @@ function openPiece(id){
   var vb = document.getElementById('lbVote'); vb.setAttribute('aria-pressed', votes[p.id] ? 'true' : 'false'); vb.querySelector('span').textContent = votes[p.id] ? 'Your People\'s Prize vote' : 'People\'s Prize vote';
   document.getElementById('lbMaking').hidden = !MAKING[p.ai];
   paintLikes(p.id);
+  document.getElementById('lbSave').setAttribute('aria-pressed', inList(p.id));
+  document.getElementById('lbShow').hidden = !others().length;
   show('lightbox');
   siennaSeen(p);
 }
@@ -1200,6 +1283,172 @@ function floatHeart(){
   });
 }
 
+// ---------- My list: pieces that caught your eye, kept on this phone and emailed on request ----------
+var BOOKMARK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+var myList = [];
+try { myList = JSON.parse(localStorage.getItem('slac-list') || '[]') || []; } catch (e) { myList = []; }
+function saveList(){ try { localStorage.setItem('slac-list', JSON.stringify(myList)); } catch (e) {} paintListCount(); }
+function inList(id){ return myList.indexOf(id) > -1; }
+function toggleList(id, force){
+  var on = force != null ? force : !inList(id);
+  myList = myList.filter(function(x){ return x !== id; }); if (on) myList.push(id);
+  saveList();
+  if (lb.p && lb.p.id === id) document.getElementById('lbSave').setAttribute('aria-pressed', on);
+  if (on) { document.getElementById('toastText').textContent = 'Saved to your list'; show('toast'); clearTimeout(markSold._t); markSold._t = setTimeout(function(){ hide('toast'); }, 1800); }
+}
+function paintListCount(){ var n = document.getElementById('listN'); n.textContent = myList.length; n.hidden = !myList.length; }
+function pieceById(id){ return PIECES.filter(function(x){ return x.id === id; })[0]; }
+function openList(){
+  var items = myList.map(pieceById).filter(Boolean);
+  document.getElementById('listBody').innerHTML = items.length ? items.map(function(p){
+    var a = ARTISTS[p.ai];
+    return '<div class="li"><button type="button" class="li-art" data-golist="' + p.id + '" aria-label="See ' + esc(p.t) + ' again">' + artSVG(p, ' ') + '</button><div style="flex:1;min-width:0"><p style="font-family:Fraunces,serif;font-style:italic;font-size:17px">' + esc(p.t) + '</p><p class="small" style="font-weight:600">' + esc(a.name) + '</p><p class="small muted">' + esc(p.m + ' · ' + sizeText(p)) + ' · ' + (p.sold ? 'Sold' : '£[PRICE]') + '</p></div><button type="button" class="iconbtn" data-unlist="' + p.id + '" aria-label="Remove ' + esc(p.t) + ' from my list" style="color:#4E473E"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  }).join('') : '<p class="muted" style="padding:30px 0;text-align:center">Nothing saved yet. Tap the bookmark when a piece catches your eye.</p>';
+  document.getElementById('listMail').hidden = !items.length;
+  document.getElementById('listNote').textContent = 'Your list is kept on this phone, so it\'s here when you come back.';
+  show('mylist');
+}
+document.getElementById('listMail').addEventListener('submit', function(e){
+  e.preventDefault();
+  var email = document.getElementById('listEmail').value.trim(), note = document.getElementById('listNote');
+  var items = myList.map(pieceById).filter(Boolean).map(function(p){ return { title: p.t, artist: ARTISTS[p.ai].name, meta: p.m + ' · ' + sizeText(p), price: p.sold ? 'Sold' : '£[PRICE]', link: '/exhibition-preview#p=' + p.id }; });
+  note.textContent = 'Sending…';
+  fetch('/api/exhibition-preview/email-list', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, items: items }) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(x){ note.textContent = x.ok ? 'Sent to ' + email + '. Each piece has a link back to it.' : (x.j.error || 'That didn\'t send. Try again in a moment.'); })
+    .catch(function(){ note.textContent = 'That didn\'t send. Try again in a moment.'; });
+});
+
+// ---------- Visiting with friends ----------
+var G = null; // { code, me, members:[], slide, piece }
+try { G = JSON.parse(sessionStorage.getItem('slac-group') || 'null'); } catch (e) { G = null; }
+var pretend = null; // a made-up friend for showing the idea with one phone
+function keepGroup(){ try { if (G) sessionStorage.setItem('slac-group', JSON.stringify({ code: G.code, me: G.me, myName: G.myName })); else sessionStorage.removeItem('slac-group'); } catch (e) {} }
+function others(){ if (!G) return []; var o = (G.members || []).filter(function(m){ return m.id !== G.me; }); if (pretend) o = o.concat([pretend]); return o; }
+function initial(n){ return esc((n || '?').charAt(0).toUpperCase()); }
+function groupCall(what, body){
+  return fetch('/api/exhibition-preview/group/' + what, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); });
+}
+function startOrJoin(kind){
+  var name = document.getElementById('recName').value.trim(), err = document.getElementById('recErr');
+  var code = document.getElementById('recCode').value.trim().toUpperCase();
+  if (!name) { err.textContent = 'Add your first name first, so your friends know it\'s you.'; document.getElementById('recName').focus(); return; }
+  if (kind === 'join' && code.length !== 4) { err.textContent = 'The code is four letters.'; return; }
+  err.textContent = '';
+  groupCall(kind === 'join' ? 'join' : 'create', { name: name, code: code }).then(function(x){
+    if (!x.ok) { err.textContent = x.j.error || 'That didn\'t work. Try again.'; return; }
+    G = { code: x.j.code, me: x.j.me, myName: name, members: x.j.members }; keepGroup(); paintReception(); paintFriends();
+  }).catch(function(){ err.textContent = 'That didn\'t work. Try again.'; });
+}
+function paintReception(){
+  var inG = !!G;
+  document.getElementById('recStart').hidden = inG; document.getElementById('recIn').hidden = !inG;
+  if (!inG) return;
+  document.getElementById('recShowCode').textContent = G.code;
+  var all = (G.members || []).concat(pretend ? [pretend] : []);
+  document.getElementById('recWho').innerHTML = all.map(function(m){
+    var where = m.id === G.me ? 'You' : m.slide < 0 ? 'In reception' : 'Walking: ' + ROOMS[(SLIDES[m.slide] || SLIDES[0]).room].name;
+    return '<div class="who"><span class="fdot" style="background:' + m.colour + '">' + initial(m.name) + '</span><span style="flex:1"><b>' + esc(m.name) + '</b><br><span class="small muted">' + where + '</span></span></div>';
+  }).join('');
+}
+function paintFriends(){
+  var o = others(), chip = document.getElementById('friendsChip');
+  chip.hidden = !o.length;
+  chip.innerHTML = o.slice(0, 4).map(function(m){ return '<span class="fdot" style="background:' + m.colour + '">' + initial(m.name) + '</span>'; }).join('');
+  chip.setAttribute('aria-label', 'Your friends: ' + o.map(function(m){ return m.name; }).join(', ') + '. See them on the map');
+  document.getElementById('lbShow').hidden = !o.length;
+  if (document.getElementById('v-room').classList.contains('on')) paintMinimap();
+  if (!document.getElementById('plan').hidden) openPlan();
+  if (document.getElementById('v-reception').classList.contains('on')) paintReception();
+}
+function groupTick(){
+  if (!G) return;
+  var i = document.getElementById('v-room').classList.contains('on') ? currentWall() : -1;
+  groupCall('ping', { code: G.code, id: G.me, slide: i, piece: lb.p && !document.getElementById('lightbox').hidden ? lb.p.id : null }).then(function(x){
+    if (!x.ok) { if (x.j && x.j.error === 'gone') { G = null; keepGroup(); paintFriends(); } return; }
+    G.members = x.j.members; paintFriends();
+    (x.j.nudges || []).forEach(function(n){ showNudge(n.fromName, n.colour, n.piece); });
+  }).catch(function(){});
+}
+setInterval(groupTick, 2000);
+function friendPicker(){
+  var o = others(); if (!lb.p || !o.length) return;
+  document.getElementById('vTitle').textContent = 'Call a friend over to see this';
+  document.getElementById('vBody').innerHTML = '<div class="stack">' + o.map(function(m){
+    var where = m.slide < 0 ? 'in reception' : 'in ' + ROOMS[(SLIDES[m.slide] || SLIDES[0]).room].name;
+    return '<button type="button" class="who" data-nudge="' + esc(m.id) + '" style="width:100%;border:1.5px solid var(--line);cursor:pointer;font:inherit;text-align:left"><span class="fdot" style="background:' + m.colour + '">' + initial(m.name) + '</span><span style="flex:1"><b>' + esc(m.name) + '</b><br><span class="small muted">' + where + '</span></span><span class="small" style="font-weight:600;color:var(--navy)">Send</span></button>';
+  }).join('') + '</div>';
+  show('voice');
+}
+function sendNudge(to){
+  var p = lb.p; if (!p) return; hide('voice');
+  var name = (others().filter(function(m){ return m.id === to; })[0] || {}).name || 'your friend';
+  document.getElementById('toastText').textContent = 'Sent to ' + name + ': come and look at this';
+  show('toast'); clearTimeout(markSold._t); markSold._t = setTimeout(function(){ hide('toast'); }, 2400);
+  if (pretend && to === pretend.id) { setTimeout(function(){ pretend.slide = slideOf(p.ai); paintFriends(); document.getElementById('toastText').textContent = pretend.name + ' is on the way over'; show('toast'); markSold._t = setTimeout(function(){ hide('toast'); }, 2400); }, 2500); return; }
+  groupCall('nudge', { code: G.code, id: G.me, to: to, piece: p.id });
+}
+var nudgeFor = null;
+function showNudge(fromName, colour, pieceId){
+  var p = pieceById(pieceId); if (!p) return;
+  nudgeFor = p;
+  var box = document.getElementById('nudge'); box.style.borderTopColor = colour;
+  document.getElementById('nudgeArt').innerHTML = artSVG(p, ' ');
+  document.getElementById('nudgeWho').textContent = fromName + ': "Come and look at this"';
+  document.getElementById('nudgeWhat').textContent = p.t + ' by ' + ARTISTS[p.ai].name + ', ' + ROOMS[ARTISTS[p.ai].room].name;
+  box.hidden = false; box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+}
+document.getElementById('nudgeGo').addEventListener('click', function(){
+  var p = nudgeFor; hide('nudge'); if (!p) return;
+  ['voice', 'framer', 'plan', 'sculpt', 'making', 'onwall', 'lightbox', 'mylist'].forEach(hide);
+  if (!document.getElementById('v-room').classList.contains('on')) location.hash = '#room';
+  setTimeout(function(){ fadeTo(slideOf(p.ai)); setTimeout(function(){ openPiece(p.id); }, reduced() ? 0 : 900); }, 60);
+});
+document.getElementById('nudgeLater').addEventListener('click', function(){ hide('nudge'); if (nudgeFor) toggleList(nudgeFor.id, true); });
+
+// A pretend friend, so the idea can be shown with one phone: they wander, then call you over.
+function togglePretend(){
+  if (pretend) { clearInterval(pretend.t); pretend = null; paintFriends(); return; }
+  if (!G) { G = { code: '----', me: 'me', myName: 'You', members: [{ id: 'me', name: 'You', colour: '#2F6FDE', slide: -1 }], local: true }; }
+  pretend = { id: 'pretend', name: 'Sam', colour: '#D9480F', slide: 0, n: 0 };
+  pretend.t = setInterval(function(){
+    pretend.n++;
+    var walls_ = SLIDES.map(function(s, i){ return i; }).filter(function(i){ return SLIDES[i].type === 'wall'; });
+    if (pretend.n % 2 === 0) pretend.slide = walls_[(walls_.indexOf(pretend.slide) + 1 + walls_.length) % walls_.length] || walls_[0];
+    paintFriends();
+    if (pretend.n === 5) {
+      var near = lb.p ? PIECES.filter(function(q){ return q.ai !== lb.p.ai && q.tags.some(function(t){ return lb.p.tags.indexOf(t) > -1; }); }) : [];
+      var pick = near.length ? near[0] : PIECES[Math.floor(Math.random() * PIECES.length)];
+      pretend.slide = slideOf(pick.ai); paintFriends();
+      showNudge(pretend.name, pretend.colour, pick.id);
+    }
+  }, 3000);
+  paintFriends();
+  document.querySelector('.preview-chip').removeAttribute('open');
+}
+var _origGroupCall = groupCall;
+groupCall = function(what, body){ if (G && G.local) return Promise.resolve({ ok: true, j: { members: G.members, nudges: [] } }); return _origGroupCall(what, body); };
+
+document.addEventListener('click', function(e){
+  var t = e.target.closest('#lbSave,#listBtn,[data-mylist],[data-golist],[data-unlist],#recCreate,#recJoin,#recCopy,#recLeave,#friendsChip,#lbShow,[data-nudge],#pretendBtn');
+  if (!t) return;
+  if (t.id === 'lbSave' && lb.p) return toggleList(lb.p.id);
+  if (t.id === 'listBtn' || t.hasAttribute('data-mylist')) return openList();
+  if (t.dataset.golist) { var p = pieceById(t.dataset.golist); hide('mylist'); if (!document.getElementById('v-room').classList.contains('on')) location.hash = '#room'; setTimeout(function(){ goWall(slideOf(p.ai)); openPiece(p.id); }, 60); return; }
+  if (t.dataset.unlist) { toggleList(t.dataset.unlist, false); return openList(); }
+  if (t.id === 'recCreate') return startOrJoin('create');
+  if (t.id === 'recJoin') return startOrJoin('join');
+  if (t.id === 'recCopy') { var link = location.origin + '/exhibition-preview#join=' + G.code; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function(){ t.textContent = 'Link copied. Send it to your friends'; }, function(){ t.textContent = link; }); return; }
+  if (t.id === 'recLeave') { G = null; if (pretend) togglePretend(); keepGroup(); paintReception(); paintFriends(); return; }
+  if (t.id === 'friendsChip') return openPlan();
+  if (t.id === 'lbShow') return friendPicker();
+  if (t.dataset.nudge) return sendNudge(t.dataset.nudge);
+  if (t.id === 'pretendBtn') { togglePretend(); t.textContent = pretend ? 'Send the pretend friend home' : 'Bring a pretend friend'; return; }
+});
+paintListCount();
+if (G) setTimeout(groupTick, 300);
+
 document.addEventListener('click', function(e){
   var t = e.target.closest('#lbFrame,[data-chev],#frStudio,[data-enter],#minimap,[data-goslide],[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
   if (!t) return;
@@ -1234,14 +1483,14 @@ document.addEventListener('click', function(e){
 });
 document.getElementById('voice').addEventListener('click', function(e){ if (e.target.id === 'voice') hide('voice'); });
 document.addEventListener('keydown', function(e){ var g = e.target.closest && e.target.closest('[data-goslide]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); hide('plan'); fadeTo(+g.dataset.goslide); } });
-addEventListener('keydown', function(e){ if (e.key === 'Escape') ['voice', 'framer', 'plan', 'sculpt', 'making', 'onwall', 'lightbox'].some(function(id){ if (!document.getElementById(id).hidden) { if (id === 'onwall') stopCamera(); hide(id); return true; } }); });
+addEventListener('keydown', function(e){ if (e.key === 'Escape') ['voice', 'mylist', 'framer', 'plan', 'sculpt', 'making', 'onwall', 'lightbox'].some(function(id){ if (!document.getElementById(id).hidden) { if (id === 'onwall') stopCamera(); hide(id); return true; } }); });
 var builtFor = 0;
 function ensureWalls(){ if (builtFor !== innerWidth + 'x' + innerHeight) { builtFor = innerWidth + 'x' + innerHeight; var i = currentWall(); buildWalls(); goWall(i); } }
 addEventListener('resize', function(){ if (document.getElementById('v-room').classList.contains('on')) ensureWalls(); });
 </script>
 <script>
 (function(){
-  var views = { open: 'v-open', room: 'v-room', tour: 'v-room', piece: 'v-piece', shop: 'v-shop', landscape: 'v-landscape', portrait: 'v-portrait', prize: 'v-open' };
+  var views = { reception: 'v-reception', open: 'v-open', room: 'v-room', tour: 'v-room', piece: 'v-piece', shop: 'v-shop', landscape: 'v-landscape', portrait: 'v-portrait', prize: 'v-open' };
   function fit(){
     document.querySelectorAll('.screen.on .stage').forEach(function(s){
       var k = Math.min(innerWidth / +s.dataset.w, innerHeight / +s.dataset.h);
@@ -1251,6 +1500,8 @@ addEventListener('resize', function(){ if (document.getElementById('v-room').cla
   function show(){
     var key = (location.hash || '#open').slice(1), deep = null;
     if (key.indexOf('p=') === 0) { deep = key.slice(2); key = 'room'; }  // a QR code from a gallery screen
+    if (key.indexOf('join=') === 0) { document.getElementById('recCode').value = key.slice(5).toUpperCase(); key = 'reception'; }
+    if (key === 'reception') paintReception();
     if (!views[key]) key = 'open';
     document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('on', v.id === views[key]); });
     var chip = document.querySelector('.preview-chip');

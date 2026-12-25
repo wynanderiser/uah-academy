@@ -201,6 +201,74 @@ app.post('/api/exhibition-preview/sold', express.json(), async (req, res) => {
   const id = previewId(req.body && req.body.id); if (!id) return res.status(400).json({ error: 'Which piece?' });
   previewState.sold[id] = true; previewState.seq++; res.json(previewState);
 });
+// "My list": the pieces that caught a visitor's eye, emailed to them at the end of their visit.
+const escHtml = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+app.post('/api/exhibition-preview/email-list', express.json({ limit: '64kb' }), async (req, res) => {
+  if (!(await previewAdmin(req, res))) return;
+  const email = String((req.body && req.body.email) || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return res.status(400).json({ error: 'That email address doesn\'t look right.' });
+  const items = Array.isArray(req.body.items) ? req.body.items.slice(0, 60) : [];
+  if (!items.length) return res.status(400).json({ error: 'Your list is empty.' });
+  const rows = items.map((it) => {
+    const link = (typeof it.link === 'string' && it.link.charAt(0) === '/') ? SITE_URL + it.link : SITE_URL + '/exhibition-preview';
+    return `<tr><td style="padding:10px 0;border-bottom:1px solid #E5DED0"><div style="font-family:Georgia,serif;font-style:italic;font-size:17px;color:#1B2740">${escHtml(it.title)}</div><div style="font-size:14px;color:#14181F">${escHtml(it.artist)}</div><div style="font-size:13px;color:#4E473E">${escHtml(it.meta)}${it.price ? ' · ' + escHtml(it.price) : ''}</div><a href="${escHtml(link)}" style="font-size:14px;color:#6B2737">See it again</a></td></tr>`;
+  }).join('');
+  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#14181F"><p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#6B2737;font-weight:bold">Spring Light · South Lakes Art Collective with Ulverston Art House</p><h1 style="font-family:Georgia,serif;font-weight:normal;color:#1B2740">The pieces that caught your eye</h1><table style="width:100%;border-collapse:collapse">${rows}</table><p style="font-size:13px;color:#4E473E;margin-top:20px">Ulverston Art House, 2–4 Brogden Street, Ulverston LA12 7AH</p></div>`;
+  try { await sendEmail(email, 'Your list from Spring Light', html); res.json({ ok: true }); }
+  catch (e) { console.error('email list', e); res.status(502).json({ error: 'The email couldn\'t be sent just now.' }); }
+});
+
+// Visiting with friends: a small group with a code, where everyone can see where the others are
+// and send each other a "come and look at this". Preview only: kept in memory, cleared on restart.
+const previewGroups = new Map();
+const GROUP_COLOURS = ['#2F6FDE', '#D9480F', '#2B8A3E', '#9C36B5', '#C2255C', '#E67700', '#0B7285', '#5F3DC4'];
+const groupCode = () => { const a = 'BCDFGHJKMNPQRSTVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; };
+const cleanName = (v) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24);
+function groupView(g, id) {
+  const now = Date.now();
+  const members = [...g.members.values()].map((m) => ({ id: m.id, name: m.name, colour: m.colour, slide: m.slide, piece: m.piece, here: now - m.seen < 15000 }));
+  const nudges = g.nudges.filter((n) => n.to === id && !n.seen);
+  nudges.forEach((n) => { n.seen = true; });
+  return { code: g.code, members, nudges };
+}
+app.post('/api/exhibition-preview/group/create', express.json(), async (req, res) => {
+  if (!(await previewAdmin(req, res))) return;
+  const name = cleanName(req.body && req.body.name); if (!name) return res.status(400).json({ error: 'What should your friends call you?' });
+  if (previewGroups.size > 200) { const oldest = [...previewGroups.keys()].slice(0, 50); oldest.forEach((k) => previewGroups.delete(k)); }
+  let code; do { code = groupCode(); } while (previewGroups.has(code));
+  const id = require('crypto').randomBytes(6).toString('hex');
+  const g = { code, members: new Map(), nudges: [] };
+  g.members.set(id, { id, name, colour: GROUP_COLOURS[0], slide: -1, piece: null, seen: Date.now() });
+  previewGroups.set(code, g);
+  res.json(Object.assign({ me: id }, groupView(g, id)));
+});
+app.post('/api/exhibition-preview/group/join', express.json(), async (req, res) => {
+  if (!(await previewAdmin(req, res))) return;
+  const code = String((req.body && req.body.code) || '').toUpperCase().replace(/[^A-Z]/g, '');
+  const g = previewGroups.get(code); if (!g) return res.status(404).json({ error: 'No visit with that code. Check it with your friend.' });
+  const name = cleanName(req.body.name); if (!name) return res.status(400).json({ error: 'What should your friends call you?' });
+  if (g.members.size >= 8) return res.status(400).json({ error: 'That visit is full (8 people).' });
+  const id = require('crypto').randomBytes(6).toString('hex');
+  g.members.set(id, { id, name, colour: GROUP_COLOURS[g.members.size % GROUP_COLOURS.length], slide: -1, piece: null, seen: Date.now() });
+  res.json(Object.assign({ me: id }, groupView(g, id)));
+});
+app.post('/api/exhibition-preview/group/ping', express.json(), async (req, res) => {
+  if (!(await previewAdmin(req, res))) return;
+  const g = previewGroups.get(String((req.body && req.body.code) || '')); const m = g && g.members.get(String(req.body.id || ''));
+  if (!m) return res.status(404).json({ error: 'gone' });
+  if (Number.isInteger(req.body.slide) && req.body.slide >= -1 && req.body.slide < 1000) m.slide = req.body.slide;
+  m.piece = previewId(req.body.piece); m.seen = Date.now();
+  res.json(groupView(g, m.id));
+});
+app.post('/api/exhibition-preview/group/nudge', express.json(), async (req, res) => {
+  if (!(await previewAdmin(req, res))) return;
+  const g = previewGroups.get(String((req.body && req.body.code) || '')); const from = g && g.members.get(String(req.body.id || ''));
+  const to = g && g.members.get(String(req.body.to || '')); const piece = previewId(req.body.piece);
+  if (!from || !to || !piece) return res.status(400).json({ error: 'Couldn\'t send that.' });
+  g.nudges.push({ to: to.id, from: from.id, fromName: from.name, colour: from.colour, piece, at: Date.now(), seen: false });
+  if (g.nudges.length > 200) g.nudges.splice(0, g.nudges.length - 200);
+  res.json({ ok: true });
+});
 app.post('/api/exhibition-preview/reset', async (req, res) => {
   if (!(await previewAdmin(req, res))) return;
   previewState.likes = {}; previewState.sold = {}; previewState.seq++; res.json(previewState);
