@@ -84,7 +84,6 @@ footer.ai{border-top:1px solid var(--line);padding:20px;font-size:12px;color:var
 .wall{flex:0 0 100%;scroll-snap-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#FBF7EF 0,#EFE9DD 55%,#E4DCCD 100%)}
 .wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(#B9A88E,#A8977C);box-shadow:0 -1px 0 #9C8B70}
 .hang{position:absolute;inset:0;transition:transform .45s ease;transform-origin:50% 42%}
-.wall.zoom .hang{transform:scale(1.9)}
 .group{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:flex;align-items:center}
 .framebtn{position:relative;padding:0;border:0;background:#fff;cursor:pointer;box-shadow:0 8px 18px rgba(40,30,20,.28),0 0 0 3px #2B2621;flex:0 0 auto}
 .framebtn svg{display:block;width:100%;height:100%}
@@ -96,7 +95,6 @@ footer.ai{border-top:1px solid var(--line);padding:20px;font-size:12px;color:var
 .plate{position:absolute;left:20px;bottom:calc(16% + 16px);max-width:calc(100% - 100px);background:rgba(251,248,242,.92);padding:10px 14px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 .plate b{display:block;font-family:Fraunces,serif;font-weight:500;font-size:20px;color:var(--navy)}
 .linkbtn{background:none;border:0;padding:0;margin-top:4px;min-height:36px;font:inherit;font-weight:600;font-size:14px;color:var(--navy);cursor:pointer;text-decoration:underline;display:inline-flex;align-items:center;gap:6px}
-.zoombtn{position:absolute;right:16px;bottom:calc(16% + 16px);width:48px;height:48px;border-radius:50%;border:0;background:var(--navy);color:var(--paper);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .wallnav{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:#E4DCCD}
 .navbtn{width:48px;height:48px;border:0;background:none;color:var(--navy);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pips{display:flex;gap:8px}
@@ -111,7 +109,7 @@ footer.ai{border-top:1px solid var(--line);padding:20px;font-size:12px;color:var
 button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 .overlay[hidden]{display:none}
 .lb-top{display:flex;align-items:center;justify-content:space-between;padding:6px 8px}
-.lb-art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 4px}
+.lb-art{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 4px;overflow:hidden}
 .lb-frame{position:relative;max-width:100%;max-height:100%;background:#FBF8F2;padding:10px;box-shadow:0 0 0 3px #2B2621}
 .lb-frame svg{display:block}
 .lb-frame .reddot{right:-20px;bottom:-20px;width:18px;height:18px}
@@ -209,13 +207,16 @@ button.iconbtn{background:none;border:0;cursor:pointer;padding:0}
 .plinth-art{position:relative;max-width:100%;display:flex;justify-content:center}
 .plinth-art svg{max-width:100%;height:auto;max-height:24vh;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
 .plinth-block{display:block;width:72%;height:34%;background:linear-gradient(90deg,#F6F2EA,#E7E0D3 70%,#D8CFBF);box-shadow:0 10px 18px rgba(0,0,0,.18)}
-.feat-card{position:absolute;left:8%;top:22%;max-width:44%;background:rgba(251,248,242,.92);padding:8px 10px;border-radius:4px;display:flex;flex-direction:column;gap:1px}
-.feat-card b{font-family:Fraunces,serif;font-weight:500;font-size:16px;color:var(--navy);line-height:1.2}
+.feat-card{position:absolute;left:8%;top:22%;max-width:44%;background:rgba(251,248,242,.92);padding:6px 8px;border-radius:4px;display:flex;flex-direction:column;gap:0;font-size:12px}
+.feat-card .small{font-size:11px}
+.feat-card .linkbtn{font-size:12px}
+@media (max-width:699px) and (max-height:720px){.feat-card .small{display:none}}
+.feat-card b{font-family:Fraunces,serif;font-weight:500;font-size:14px;color:var(--navy);line-height:1.2}
 .promo{position:absolute;left:7%;top:24%;width:min(40%,260px);background:var(--navy);color:var(--cream);padding:16px;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:6px}
 .promo b{font-family:Fraunces,serif;font-weight:500;font-size:22px;color:var(--paper);line-height:1.1}
 .promo .linkbtn{color:var(--brass-light)}
 .promo .muted{color:#9EA6B8}
-@media (min-width:700px){.feat-card{top:auto;bottom:calc(16% + 20px);left:calc(8% + min(34%,220px) + 12px);max-width:220px}}
+@media (min-width:700px){.feat-card{top:auto;bottom:calc(16% + 20px);left:calc(8% + min(34%,220px) + 12px);max-width:190px}}
 
 #v-room{position:relative}
 .minimap{position:absolute;left:10px;top:70px;z-index:5;padding:5px;border:0;border-radius:8px;background:rgba(251,248,242,.85);box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;line-height:0}
@@ -242,7 +243,7 @@ button.doorway{border:0;cursor:pointer;display:block}
 .door-acts{display:none}
 @media (prefers-reduced-motion: reduce){.beyond::after{animation:none;opacity:.7}.door .doorway{transition:none}}
 
-@media (max-width:699px){.feat-card{top:13%;left:5%;max-width:40%}.promo{left:5%;width:38%;top:14%;padding:12px}.promo b{font-size:19px}}
+@media (max-width:699px){.feat-card{top:var(--top-clear,13%);left:5%;max-width:34%}.promo{left:5%;width:38%;top:var(--top-clear,14%);padding:12px}.promo b{font-size:19px}}
 
 .chevrons{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 6px;scrollbar-width:thin}
 .chevron{flex:0 0 auto;width:64px;height:64px;padding:0;border:2px solid transparent;border-radius:8px;background:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.12)}
@@ -303,7 +304,9 @@ button.cont-hint{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight
 @keyframes rainrun{from{background-position:0 0,0 0}to{background-position:-30px 400px,0 53px}}
 .sky-sign{position:absolute;left:10px;z-index:5;border:0;border-radius:8px;padding:4px 7px;background:rgba(251,248,242,.85);box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;font:inherit}
 .sky-sign[hidden]{display:none}
-.sky-sign .sky-line{margin-top:0}
+.sky-sign{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;max-width:150px}
+.sky-badge-k{font-size:8.5px;line-height:1.25;letter-spacing:.06em;text-transform:uppercase;color:#7A6F60;font-weight:600}
+.sky-sign .sky-line{margin-top:0;font-size:11px}
 .sky-card-now{display:flex;align-items:center;gap:12px;margin-top:6px}
 .sky-card-now svg{width:34px;height:34px}
 .sky-card p+p{margin-top:8px}
@@ -813,7 +816,7 @@ function buildWalls(){
     }).join('');
     return '<div class="wall" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="' + esc(a.name) + ', 3 pieces">' + shade + floor + '<div class="hang"><div class="group">' + g + '</div></div>' +
       '<div class="plate" style="background:' + R.plate + '"><b>' + esc(a.name) + '</b><span class="small muted">' + esc(a.from) + ' · 3 pieces</span>' + (a.voice ? '<br><button type="button" class="linkbtn" data-voice="' + ai + '">' + voiceIcon(a.voice) + esc(voiceLabel(a.voice)) + '</button>' : '') + '</div>' +
-      '<button type="button" class="zoombtn" data-zoom aria-label="Look closer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M10 7v6M7 10h6"/></svg></button></div>';
+      '</div>';
   }).join('');
   updateWallPos();
 }
@@ -826,17 +829,15 @@ function doorSlide(sl, si, bg, shade, floor){
   var ri = doorRoom(sl), R = ROOMS[ri], backToStart = sl.last && sl.to == null;
   var beyond = 'radial-gradient(ellipse at 50% 35%,' + R.wall[0] + ' 0,' + R.wall[2] + ' 90%)';
   var count = ARTISTS.filter(function(a){ return a.room === ri; }).length;
-  var nextHere = SLIDES[si + 1] && SLIDES[si + 1].room === sl.room;
-  var cont = backToStart ? '' : nextHere ? 'Keep swiping to continue ' + ROOMS[sl.room].name : 'Keep swiping to continue into ' + ROOMS[SLIDES[si + 1].room].name;
   var f = sl.feature, feat = '';
   if (f && f.type === 'sculpture') feat = '<button type="button" class="plinth" data-sculpt="' + si + '" aria-label="' + esc(f.t + ' by ' + f.maker + '. View the piece') + '"><span class="plinth-spot"></span><span class="plinth-art">' + sculptureSVG(f, 18, 150) + '</span><span class="plinth-block"></span></button>' +
-    '<div class="feat-card"><span class="small" style="letter-spacing:.08em;text-transform:uppercase;color:var(--oxblood);font-weight:600">In the doorway</span><b>' + esc(f.t) + '</b><span class="small muted">' + esc(f.maker) + ' · ' + esc(f.m) + '</span><button type="button" class="linkbtn" data-sculpt="' + si + '">View the piece</button></div>';
+    '<div class="feat-card"><b>' + esc(f.t) + '</b><span class="small muted">' + esc(f.maker) + ' · ' + esc(f.m) + '</span><button type="button" class="linkbtn" data-sculpt="' + si + '">View the piece</button></div>';
   if (f && f.type === 'promo') feat = '<div class="promo"><b>' + esc(f.title) + '</b><p class="small">' + esc(f.text) + '</p><a class="linkbtn" href="#open">' + esc(f.cta) + '</a><p class="small muted" style="margin-top:4px">' + esc(f.note) + '</p></div>';
   return '<div class="wall door" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="A doorway to ' + esc(backToStart ? 'the first room' : R.name) + '">' + shade + floor +
     '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(backToStart ? 'the first room, ' : '') + esc(R.name) + ', ' + count + ' artists"><span class="beyond" style="background:' + beyond + '"><span class="lintel">' + esc(backToStart ? 'Back to the start' : R.name) + '</span>' + glimpses(ri, -1) + '<span class="beyond-floor" style="background:' + R.floor[1] + '"></span><span class="enter-mat">Tap to enter</span></span></button>' +
     feat +
     (backToStart ? '<button type="button" class="cont-hint" data-mylist>' + BOOKMARK + ' See the pieces that caught your eye</button>' : '') +
-    (cont ? '<p class="cont-hint">' + esc(cont) + ' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></p>' : '') + '</div>';
+    '</div>';
 }
 function glimpses(ri, fromSlide){
   // A peek at two real pieces from what lies beyond the doorway.
@@ -994,8 +995,7 @@ var lb = { p: null }, votes = {};
 function openPiece(id){
   var p = PIECES.filter(function(x){ return x.id === id; })[0]; if (!p) return;
   lb.p = p; var a = ARTISTS[p.ai];
-  var fit = Math.min((innerWidth - 110) / p.w, (innerHeight - 340) / p.h);
-  document.getElementById('lbArt').innerHTML = artSVG(p).replace('<svg ', '<svg width="' + (p.w * fit).toFixed(0) + '" height="' + (p.h * fit).toFixed(0) + '" ') + (p.sold ? '<span class="reddot" aria-hidden="true"></span>' : '');
+  document.getElementById('lbArt').innerHTML = '';
   document.getElementById('lbTitle').textContent = p.t;
   document.getElementById('lbArtist').textContent = a.name;
   document.getElementById('lbMeta').textContent = p.m + ' · ' + sizeText(p);
@@ -1011,8 +1011,20 @@ function openPiece(id){
   document.getElementById('lbSave').setAttribute('aria-pressed', inList(p.id));
   document.getElementById('lbShow').hidden = !others().length;
   show('lightbox');
+  drawLbArt();
   siennaSeen(p);
 }
+function drawLbArt(){
+  // Fit the piece into the space the label and buttons leave, whatever its shape.
+  var p = lb.p; if (!p) return;
+  var box = document.querySelector('#lightbox .lb-art'), el = document.getElementById('lbArt');
+  el.innerHTML = '';
+  var steps = 0; box.querySelectorAll('.lb-step').forEach(function(b){ steps += b.offsetWidth + 4; });
+  var availW = box.clientWidth - steps - 8 - 26, availH = box.clientHeight - 16 - 26;
+  var fit = Math.max(0, Math.min(availW / p.w, availH / p.h));
+  el.innerHTML = artSVG(p).replace('<svg ', '<svg width="' + (p.w * fit).toFixed(0) + '" height="' + (p.h * fit).toFixed(0) + '" ') + (p.sold ? '<span class="reddot" aria-hidden="true"></span>' : '');
+}
+addEventListener('resize', function(){ if (!document.getElementById('lightbox').hidden) drawLbArt(); });
 function show(id){ document.getElementById(id).hidden = false; }
 function hide(id){ document.getElementById(id).hidden = true; }
 
@@ -1598,12 +1610,20 @@ function skyLine(){
   var t = SKY.temp != null ? ' ' + SKY.temp + '°' : '';
   return '<span class="sky-line">' + skyIcon() + '<span>Ulverston' + t + '</span></span>';
 }
+function skyBadge(){
+  if (!SKY.phase) return '';
+  var t = SKY.temp != null ? ' ' + SKY.temp + '°C' : '';
+  return '<span class="sky-badge-k">Ambience enhanced by live Ulverston weather</span><span class="sky-line">' + skyIcon() + '<span>Ulverston' + t + '</span></span>';
+}
 function paintSkySign(){
   var b = document.getElementById('skySign'), m = document.getElementById('minimap');
   if (!b) return;
   if (!SKY.phase) { b.hidden = true; return; }
-  b.innerHTML = skyLine(); b.hidden = false;
+  b.innerHTML = skyBadge(); b.hidden = false;
   b.style.top = (m.offsetTop + m.offsetHeight + 6) + 'px';
+  // on small screens, doorway cards sit just below the badge rather than under it
+  var w = document.getElementById('walls');
+  if (w) w.style.setProperty('--top-clear', Math.round(b.getBoundingClientRect().bottom - w.getBoundingClientRect().top + 10) + 'px');
 }
 function compass(az){ return ['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(((az % 360) + 360) % 360 / 45) % 8]; }
 function hhmm(iso){ if (!iso) return ''; var d = new Date(iso); return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }); }
@@ -1654,12 +1674,11 @@ loadSky();
 
 
 document.addEventListener('click', function(e){
-  var t = e.target.closest('#skySign,#lbRepro,#lbBuy,[data-rpfriend],[data-rpadd],#lbFrame,[data-chev],#frStudio,[data-enter],#minimap,[data-goslide],[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
+  var t = e.target.closest('#skySign,#lbRepro,#lbBuy,[data-rpfriend],[data-rpadd],#lbFrame,[data-chev],#frStudio,[data-enter],#minimap,[data-goslide],[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
   if (!t) return;
   if (t.dataset.open) return openPiece(t.dataset.open);
   if (t.dataset.like) return toggleLike(t.dataset.like);
   if (t.dataset.voice) return openVoice(+t.dataset.voice);
-  if (t.hasAttribute('data-zoom')) { var w = t.closest('.wall'); w.classList.toggle('zoom'); t.setAttribute('aria-label', w.classList.contains('zoom') ? 'Step back' : 'Look closer'); return; }
   if (t.dataset.wall) return goWall(currentWall() + (+t.dataset.wall), true);
   if (t.dataset.door) return walkThrough(+t.dataset.door);
   if (t.dataset.enter) return fadeTo(firstSlideOfRoom(doorRoom(SLIDES[+t.dataset.enter])));
