@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.33.0';
+const APP_VERSION = '1.34.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -416,6 +416,7 @@ const ROUTES = [
   [/^\/ripple-admin$/, screenRippleAdmin],
   [/^\/print-files$/, screenPrintFilesAdmin],
   [/^\/postcards$/, screenPostcardsAdmin],
+  [/^\/preview-invites$/, screenPreviewInvites],
   [/^\/journal-admin$/, screenJournalAdmin],
   [/^\/hotel-requests$/, screenHotelRequests],
   [/^\/expert$/, screenExpertPick],
@@ -1613,7 +1614,7 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="/exhibition-preview"><span class="grow"><span class="title">Exhibition preview</span><span class="sub">South Lakes Art Collective: the page and gallery screens, for showing the committee</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/journal-admin"><span class="grow"><span class="title">The journal</span><span class="sub">Sienna and Umber's drafts: edit, publish or discard</span></span>${icon('chev', 'chev')}</a><button class="row" type="button" data-act="admin-bio"><span class="grow"><span class="title">Shop bios</span><span class="sub">Add or change the bio on any artist's shop page</span></span>${icon('chev', 'chev')}</button><a class="row" href="#/postcards"><span class="grow"><span class="title">Postcards</span><span class="sub">Prodigi: settings, test orders and every postcard sold</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="/exhibition-preview"><span class="grow"><span class="title">Exhibition preview</span><span class="sub">South Lakes Art Collective: the page and gallery screens, for showing the committee</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/preview-invites"><span class="grow"><span class="title">Share the preview</span><span class="sub">Email someone a private link to the exhibition preview</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/journal-admin"><span class="grow"><span class="title">The journal</span><span class="sub">Sienna and Umber's drafts: edit, publish or discard</span></span>${icon('chev', 'chev')}</a><button class="row" type="button" data-act="admin-bio"><span class="grow"><span class="title">Shop bios</span><span class="sub">Add or change the bio on any artist's shop page</span></span>${icon('chev', 'chev')}</button><a class="row" href="#/postcards"><span class="grow"><span class="title">Postcards</span><span class="sub">Prodigi: settings, test orders and every postcard sold</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       ${shopMe && shopMe.on ? `<section class="list" aria-label="Your UAH shop">${shopMe.seller
         ? `<a class="row" href="${esc(shopMe.storeUrl || MARKETPLACE_URL)}" target="_blank" rel="noopener"><span class="grow"><span class="title">Your UAH shop: ${esc(shopMe.storeName || '')}</span><span class="sub">Linked to this app. Price pieces here and send them to it.</span></span>${icon('chev', 'chev')}</a>
@@ -2766,6 +2767,31 @@ async function screenPrintFilesAdmin() {
 
 // ---------- Postcards, printed and posted by Prodigi (UAH's side) ----------
 const PC_STATUS = { prepared: 'Ready to check', submitted: 'Sent to Prodigi', in_production: 'Being printed', shipped: 'Posted', failed: 'Problem', cancelled: 'Cancelled', pending: 'Not paid yet' };
+async function screenPreviewInvites() {
+  if (!loggedIn() || !state.me.isAdmin) return go('/account');
+  mount(`<div class="topbar"><a class="icon-btn" href="#/account" aria-label="Back">${icon('back')}</a></div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'Share the preview' });
+  let d; try { d = await api('/api/admin/preview-invites'); } catch (e) { return mount(`<div class="body"><p>${esc(e.message)}</p></div>`); }
+  const when = (t) => t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const day = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const live = (i) => i.status === 'opened' || i.status === 'not opened yet';
+  const row = (i) => `<div class="card pad section" style="gap:4px">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(i.name)}</b><span class="small" style="font-weight:600;${live(i) ? '' : 'color:var(--ink-soft)'}">${esc(i.status.charAt(0).toUpperCase() + i.status.slice(1))}</span></div>
+      <span class="small muted">${esc(i.email)} · ${i.emailed_at ? 'emailed' : 'not emailed'} ${esc(day(i.created_at))} · ${i.status === 'cancelled' ? 'cancelled ' + esc(day(i.revoked_at)) : (i.status === 'expired' ? 'ended ' : 'works until ') + esc(day(i.expires_at))}</span>
+      ${i.first_used_at ? `<span class="small">First opened ${esc(when(i.first_used_at))} · last seen ${esc(when(i.last_used_at))} · ${i.uses} visit${i.uses === 1 ? '' : 's'}</span>` : ''}
+      ${live(i) ? `<div class="btn-row"><button class="btn outline small" data-act="pi-cancel" data-id="${i.id}">Switch off this link</button></div>` : ''}</div>`;
+  mount(`<div class="topbar"><a class="icon-btn" href="#/account" aria-label="Back">${icon('back')}</a></div>
+    <div class="body"><div class="lesson-hero"><h1>Share the preview</h1><p class="muted">Send someone a private link to the exhibition preview. They need no account, they see the rooms as a visitor would, and the Preview menu's controls stay with you.</p></div>
+    <form class="card pad section" data-form="pi-new" style="gap:8px"><b>Invite someone</b>
+      <input class="input" name="name" placeholder="Their name" autocomplete="off" required maxlength="60">
+      <input class="input" name="email" type="email" placeholder="Their email address" autocomplete="off" required maxlength="200">
+      <textarea class="input" name="note" rows="3" maxlength="600" placeholder="A note from you (optional), shown in the email"></textarea>
+      <label class="small" style="display:flex;gap:8px;align-items:center">Link works for <select class="input" name="days" style="width:auto"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select></label>
+      <input class="input" name="from" value="${esc((state.me && state.me.artistName) || '')}" placeholder="Your name, as it appears in the email" maxlength="60">
+      <button class="btn primary small" type="submit">Email the link</button><div class="small" data-msg style="word-break:break-all"></div></form>
+    <h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">Links sent</h2>
+    ${d.invites.length ? d.invites.map(row).join('') : '<p class="small muted">None yet.</p>'}
+    <p class="small muted" style="margin-top:14px">Guests can like pieces, save their list and try frames. Their likes show alongside yours in the preview. Every link stops working on its end date, or as soon as you switch it off.</p></div>`, { title: 'Share the preview' });
+}
 async function screenPostcardsAdmin() {
   if (!loggedIn() || !state.me.isAdmin) return go('/account');
   mount(`<div class="topbar"><a class="icon-btn" href="#/account" aria-label="Back">${icon('back')}</a></div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'Postcards' });
@@ -3139,6 +3165,12 @@ const ACTIONS = {
     try { await api(`/api/admin/postcards/${el.dataset.id}/send`, { body: { confirm: true } }); toast('Sent to Prodigi.'); screenPostcardsAdmin(); }
     catch (e) { toast(e.message); el.disabled = false; }
   },
+  'pi-cancel': async (el) => {
+    if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again: the link will stop working'; return; }
+    el.disabled = true;
+    try { await api(`/api/admin/preview-invites/${el.dataset.id}/cancel`, { body: {} }); toast('Link switched off.'); screenPreviewInvites(); }
+    catch (e) { toast(e.message); el.disabled = false; }
+  },
   'pc-refresh': async (el) => { el.disabled = true; try { await api(`/api/admin/postcards/${el.dataset.id}/refresh`, { body: {} }); screenPostcardsAdmin(); } catch (e) { toast(e.message); el.disabled = false; } },
   'pc-cancel': async (el) => {
     if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again to cancel'; return; }
@@ -3302,6 +3334,15 @@ const FORMS = {
       msg.textContent = `${p.description || p.sku}\nPrint areas: ${areas}\nShips to the UK: ${p.shipsToGB ? 'yes' : 'no'}\nOne to a UK address: ${cost}`;
     } catch (e) { msg.textContent = e.message; }
     btn.disabled = false;
+  },
+  'pi-new': async (form) => {
+    const msg = form.querySelector('[data-msg]'), btn = form.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '';
+    try {
+      const r = await api('/api/admin/preview-invites', { body: { name: form.name.value, email: form.email.value, note: form.note.value, days: form.days.value, from: form.from.value } });
+      if (r.emailed) { toast('Sent to ' + r.invite.email + '.'); return screenPreviewInvites(); }
+      msg.innerHTML = `${esc(r.emailError || 'The link was made.')}<br><b>Copy this link now</b> (it is shown only once):<br><a href="${esc(r.link)}">${esc(r.link)}</a>`;
+      btn.disabled = false;
+    } catch (e) { msg.textContent = e.message; btn.disabled = false; }
   },
   'pc-test': async (form) => {
     const msg = form.querySelector('[data-msg]'), btn = form.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '';

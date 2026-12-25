@@ -660,7 +660,7 @@ button.cont-hint{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight
 
 <details class="preview-chip">
 <summary>Preview</summary>
-<p class="small muted" style="margin-top:4px">Only your admin account can see this.</p>
+<p class="small muted" style="margin-top:4px" id="chipWho">Only your admin account can see this.</p>
 <nav aria-label="Preview views">
 <a href="#open">1. Opening</a>
 <a href="#room">2. Walk the room</a>
@@ -668,17 +668,24 @@ button.cont-hint{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight
 <a href="#shop">4. Artist's shop, with the route back</a>
 <a href="#landscape">5. Gallery screen, landscape</a>
 <a href="#portrait">6. Gallery screen, portrait</a>
-<a href="/app/#/me">Back to the app</a>
+<a href="/app/#/me" data-admin-only>Back to the app</a>
 </nav>
-<button type="button" class="chipbtn" data-rehearse>Rehearse opening night</button>
-<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:8px">Sky <select id="skyPick" style="flex:1;font:inherit;font-size:13px;min-height:36px"><option value="">Ulverston, live</option><option value="clear-morning">Clear morning</option><option value="clear-midday">Bright midday</option><option value="golden">Golden evening</option><option value="partly">Sun and cloud</option><option value="overcast">Overcast</option><option value="rain">Rain</option><option value="fog">Mist</option><option value="snow">Snow</option><option value="night">Night</option></select></label>
-<button type="button" class="chipbtn" id="pretendBtn" style="border-color:#2F6FDE;color:#2F6FDE">Bring a pretend friend</button>
-<button type="button" class="chipbtn" data-reset style="border-color:var(--line);color:var(--ink-soft)">Clear likes and red dots</button>
+<button type="button" class="chipbtn" data-rehearse data-admin-only>Rehearse opening night</button>
+<label class="small" data-admin-only style="display:flex;gap:6px;align-items:center;margin-top:8px">Sky <select id="skyPick" style="flex:1;font:inherit;font-size:13px;min-height:36px"><option value="">Ulverston, live</option><option value="clear-morning">Clear morning</option><option value="clear-midday">Bright midday</option><option value="golden">Golden evening</option><option value="partly">Sun and cloud</option><option value="overcast">Overcast</option><option value="rain">Rain</option><option value="fog">Mist</option><option value="snow">Snow</option><option value="night">Night</option></select></label>
+<button type="button" class="chipbtn" data-admin-only id="pretendBtn" style="border-color:#2F6FDE;color:#2F6FDE">Bring a pretend friend</button>
+<button type="button" class="chipbtn" data-admin-only data-reset style="border-color:var(--line);color:var(--ink-soft)">Clear likes and red dots</button>
 <p class="small muted" style="margin-top:6px">Artwork, names and prices are placeholders.</p>
 </details>
 
 <style>.qr{background:#fff;border-radius:10px;position:relative}.qr::before,.qr::after{content:"";position:absolute;width:28%;height:28%;border:12px solid #14181F;top:10%;left:10%;box-sizing:border-box}.qr::after{left:auto;right:10%}</style>
 <script>
+// A guest who opened an emailed preview link: the same exhibition, without UAH's preview controls.
+(function(){
+  var g = window.PREVIEW_GUEST; if (!g) return;
+  document.querySelectorAll('[data-admin-only]').forEach(function(el){ el.remove(); });
+  var chip = document.querySelector('.preview-chip summary'); if (chip) chip.textContent = 'Explore';
+  var who = document.getElementById('chipWho'); if (who) who.textContent = 'A private preview for ' + g.name + '. Jump to any part:';
+})();
 // ---------- Walk the room (preview data: every artist, title and price is a placeholder) ----------
 var ARTISTS = [
   { name: 'Placeholder Artist A', from: 'oil painter, Coniston', voice: { type: 'audio', len: '0:32' },
@@ -1666,7 +1673,7 @@ function loadSky(){
     applySky();
   }).catch(function(){});
 }
-document.getElementById('skyPick').addEventListener('change', function(e){
+if (document.getElementById('skyPick')) document.getElementById('skyPick').addEventListener('change', function(e){
   var p = SKY_PRESETS[e.target.value];
   if (!p) { SKY.live = true; loadSky(); return; }
   SKY.live = false; SKY.source = null;

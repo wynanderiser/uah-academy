@@ -11,7 +11,8 @@ const { registerCommunity } = require('./lib/community');
 const { registerShop } = require('./lib/shop');
 const { registerPrintFiles } = require('./lib/printfiles');
 const { registerPostcards } = require('./lib/postcards');
-const { registerSky } = require('./lib/sky');
+const { registerSky } = require('./lib/sky')
+const { registerPreviewInvites } = require('./lib/preview-invites');
 const { registerJournal } = require('./lib/journal');
 const regionsLib = require('./lib/regions');
 const { registerExpert } = require('./lib/expert');
@@ -186,7 +187,14 @@ app.get('/open-call', sendOpenCall);
 // screens. Admin only, kept in memory (it resets when the server restarts); the real exhibition
 // will keep this in the database.
 const previewState = { likes: {}, sold: {}, seq: 0 };
+// UAH's admin account, or a guest who opened an emailed preview link (lib/preview-invites.js).
 async function previewAdmin(req, res) {
+  const viewer = await previewInvites.previewViewer(req);
+  if (!viewer) { res.status(404).json({ error: 'Not found' }); return null; }
+  return viewer;
+}
+// Only UAH's admin account: marking red dots and clearing the preview.
+async function previewOwner(req, res) {
   const user = await getSessionUser(req);
   if (!user || !user.is_admin) { res.status(404).json({ error: 'Not found' }); return null; }
   return user;
@@ -203,7 +211,7 @@ app.post('/api/exhibition-preview/like', express.json(), async (req, res) => {
   previewState.seq++; res.json(previewState);
 });
 app.post('/api/exhibition-preview/sold', express.json(), async (req, res) => {
-  if (!(await previewAdmin(req, res))) return;
+  if (!(await previewOwner(req, res))) return;
   const id = previewId(req.body && req.body.id); if (!id) return res.status(400).json({ error: 'Which piece?' });
   previewState.sold[id] = true; previewState.seq++; res.json(previewState);
 });
@@ -276,18 +284,31 @@ app.post('/api/exhibition-preview/group/nudge', express.json(), async (req, res)
   res.json({ ok: true });
 });
 app.post('/api/exhibition-preview/reset', async (req, res) => {
-  if (!(await previewAdmin(req, res))) return;
+  if (!(await previewOwner(req, res))) return;
   previewState.likes = {}; previewState.sold = {}; previewState.seq++; res.json(previewState);
 });
 app.get('/exhibition-preview', async (req, res) => {
   try {
-    const user = await getSessionUser(req);
-    if (!user) return res.redirect('/app/#/login');
-    if (!user.is_admin) return res.status(404).send('Not found');
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.end(require('fs').readFileSync(path.join(__dirname, 'lib', 'pages', 'exhibition-preview.html')));
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    if (req.query.invite) {
+      if (await previewInvites.claim(req, res)) return;
+      const u = await getSessionUser(req);
+      if (!u || !u.is_admin) return previewInvites.linkEnded(res);
+      return res.redirect('/exhibition-preview');
+    }
+    const viewer = await previewInvites.previewViewer(req);
+    if (!viewer) {
+      if (/(?:^|;\s*)uah_preview=/.test(req.headers.cookie || '')) return previewInvites.linkEnded(res);
+      const user = await getSessionUser(req);
+      if (!user) return res.redirect('/app/#/login');
+      return res.status(404).send('Not found');
+    }
+    let html = require('fs').readFileSync(path.join(__dirname, 'lib', 'pages', 'exhibition-preview.html'), 'utf8');
+    if (viewer.guest) html = html.replace('<head>', '<head><script>window.PREVIEW_GUEST=' + JSON.stringify({ name: viewer.guest.name }).replace(/</g, '\\u003c') + ';</script>');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end(html);
   } catch (e) { console.error('exhibition preview', e); res.status(500).send('Something went wrong.'); }
 });
 app.get('/proposal/:token', (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'proposal.html'))); });
@@ -433,6 +454,7 @@ async function initSchema() {
     await shop.schema();
     await printFiles.schema();
     await postcards.schema();
+    await previewInvites.schema();
     await expert.schema();
     await catalogue.schema();
     await hospitality.schema();
@@ -2573,6 +2595,7 @@ const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan, storag
 const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
 registerSky(app);
 const postcards = registerPostcards(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail, notifyAdmin, siteUrl: SITE_URL });
+const previewInvites = registerPreviewInvites(app, { pool, express, getSessionUser, sendEmail, siteUrl: SITE_URL });
 const journal = registerJournal(app, { pool, getSessionUser, storage, callClaudeMessages, sendEmail, notifyAdmin, siteUrl: SITE_URL, regions: regionsLib });
 
 const PORT = process.env.PORT || 3000;
