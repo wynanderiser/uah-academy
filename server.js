@@ -11,6 +11,7 @@ const { registerCommunity } = require('./lib/community');
 const { registerShop } = require('./lib/shop');
 const { registerPrintFiles } = require('./lib/printfiles');
 const { registerPostcards } = require('./lib/postcards');
+const { registerSky } = require('./lib/sky');
 const { registerJournal } = require('./lib/journal');
 const regionsLib = require('./lib/regions');
 const { registerExpert } = require('./lib/expert');
@@ -2570,6 +2571,7 @@ const hotelOrders = registerHotelOrders(app, { pool, getSessionUser, notifyAdmin
 const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan, storage, startConversation, continueConversation, refundConversation,
   outOfConversations, callClaude, callClaudeMessages, allowanceFor, betaOpen, academyFacts: ACADEMY_FACTS });
 const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
+registerSky(app);
 const postcards = registerPostcards(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail, notifyAdmin, siteUrl: SITE_URL });
 const journal = registerJournal(app, { pool, getSessionUser, storage, callClaudeMessages, sendEmail, notifyAdmin, siteUrl: SITE_URL, regions: regionsLib });
 

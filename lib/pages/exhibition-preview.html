@@ -291,6 +291,19 @@ button.cont-hint{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight
 .ed{font-size:12px;color:#6B2737;font-weight:600}
 
 .sheet{max-height:88vh;max-height:88dvh;overflow-y:auto;box-sizing:border-box}
+
+/* Lit by Ulverston's sky: layers over each wall, driven by variables set from the real sky */
+.spot{opacity:calc(var(--w,.5) * var(--spot-k,1));background:radial-gradient(ellipse at 50% 100%,rgba(var(--spot-rgb,255,246,220),.55),rgba(var(--spot-rgb,255,246,220),0) 65%)}
+.sky-tint,.sky-beam,.sky-rain{position:absolute;inset:0;pointer-events:none;transition:opacity 2.5s ease,background 2.5s ease}
+.sky-tint{background:var(--sky-tint,transparent);mix-blend-mode:multiply}
+.sky-beam{opacity:1;background:linear-gradient(var(--beam-angle,115deg),rgba(var(--shadow-rgb,90,80,70),var(--shadow-a,0)) 0 var(--beam-a,18%),rgba(var(--beam-rgb,255,225,170),var(--beam-tint,0)) var(--beam-b,30%),rgba(var(--beam-rgb,255,225,170),var(--beam-tint,0)) var(--beam-c,48%),rgba(var(--shadow-rgb,90,80,70),var(--shadow-a,0)) var(--beam-d,62%));mix-blend-mode:multiply;filter:blur(14px)}
+.sky-beam.drift{animation:beamdrift 18s ease-in-out infinite}
+@keyframes beamdrift{0%,100%{opacity:1}35%{opacity:.3}60%{opacity:.85}}
+.sky-rain{opacity:var(--rain-o,0);background-image:repeating-linear-gradient(100deg,rgba(40,50,70,0) 0 22px,rgba(40,50,70,.22) 22px 24px,rgba(40,50,70,0) 24px 61px),radial-gradient(circle at 30% 40%,rgba(40,50,70,.18) 0 2px,transparent 3px);background-size:220px 400px,47px 53px;background-size:220px 400px;animation:rainrun 3.2s linear infinite;mix-blend-mode:multiply;filter:blur(1.2px)}
+@keyframes rainrun{from{background-position:0 0,0 0}to{background-position:-30px 400px,0 53px}}
+.sky-line{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:10px;line-height:1.2;color:#4E473E;font-weight:600;white-space:nowrap}
+.sky-line svg{flex:0 0 auto}
+@media (prefers-reduced-motion: reduce){.sky-rain,.sky-beam.drift{animation:none}.sky-tint,.sky-beam,.sky-rain{transition:none}}
 </style>
 </head>
 <body>
@@ -636,6 +649,7 @@ button.cont-hint{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight
 <a href="/app/#/me">Back to the app</a>
 </nav>
 <button type="button" class="chipbtn" data-rehearse>Rehearse opening night</button>
+<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:8px">Sky <select id="skyPick" style="flex:1;font:inherit;font-size:13px;min-height:36px"><option value="">Ulverston, live</option><option value="clear-morning">Clear morning</option><option value="clear-midday">Bright midday</option><option value="golden">Golden evening</option><option value="partly">Sun and cloud</option><option value="overcast">Overcast</option><option value="rain">Rain</option><option value="fog">Mist</option><option value="snow">Snow</option><option value="night">Night</option></select></label>
 <button type="button" class="chipbtn" id="pretendBtn" style="border-color:#2F6FDE;color:#2F6FDE">Bring a pretend friend</button>
 <button type="button" class="chipbtn" data-reset style="border-color:var(--line);color:var(--ink-soft)">Clear likes and red dots</button>
 <p class="small muted" style="margin-top:6px">Artwork, names and prices are placeholders.</p>
@@ -774,13 +788,13 @@ function buildWalls(){
     // Each wall is lit a little differently: the spotlight moves, and the shade falls from one side or the other.
     var lx = [46, 54, 50, 42, 58][si % 5], side = (si % 2) ? 'to left' : 'to right', warmth = [.55, .45, .6, .5, .4][si % 5];
     var bg = 'background:radial-gradient(ellipse at ' + lx + '% 28%,' + tone[0] + ' 0,' + tone[1] + ' 55%,' + tone[2] + ' 100%);';
-    var shade = '<span class="shade" style="background:linear-gradient(' + side + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span>';
+    var shade = '<span class="shade" style="background:linear-gradient(' + side + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span><span class="sky-rain" aria-hidden="true"></span>';
     var floor = '<span class="floor" style="background:linear-gradient(' + R.floor[0] + ',' + R.floor[1] + ')"></span>';
     if (sl.type === 'door') return doorSlide(sl, si, bg, shade, floor);
     var a = ARTISTS[sl.ai], ai = sl.ai;
     var g = a.pieces.map(function(p){
       var mat = Math.max(4, 3 * k);
-      return '<div style="position:relative;margin:0 ' + (8 * k).toFixed(0) + 'px"><span class="spot" style="opacity:' + warmth + '"></span><button type="button" class="framebtn" data-open="' + p.id + '" aria-label="' + esc(p.t + ', ' + sizeText(p) + (p.sold ? ', sold' : '') + '. Open it full screen') + '" style="width:' + (p.w * k + 2 * mat).toFixed(0) + 'px;height:' + (p.h * k + 2 * mat).toFixed(0) + 'px;padding:' + mat.toFixed(0) + 'px">' + artSVG(p) + (p.sold ? '<span class="reddot" aria-hidden="true"></span>' : '') + '</button>' + likeChip(p) + '</div>';
+      return '<div style="position:relative;margin:0 ' + (8 * k).toFixed(0) + 'px"><span class="spot" style="--w:' + warmth + '"></span><button type="button" class="framebtn" data-open="' + p.id + '" aria-label="' + esc(p.t + ', ' + sizeText(p) + (p.sold ? ', sold' : '') + '. Open it full screen') + '" style="width:' + (p.w * k + 2 * mat).toFixed(0) + 'px;height:' + (p.h * k + 2 * mat).toFixed(0) + 'px;padding:' + mat.toFixed(0) + 'px">' + artSVG(p) + (p.sold ? '<span class="reddot" aria-hidden="true"></span>' : '') + '</button>' + likeChip(p) + '</div>';
     }).join('');
     return '<div class="wall" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="' + esc(a.name) + ', 3 pieces">' + shade + floor + '<div class="hang"><div class="group">' + g + '</div></div>' +
       '<div class="plate" style="background:' + R.plate + '"><b>' + esc(a.name) + '</b><span class="small muted">' + esc(a.from) + ' · 3 pieces</span>' + (a.voice ? '<br><button type="button" class="linkbtn" data-voice="' + ai + '">' + voiceIcon(a.voice) + esc(voiceLabel(a.voice)) + '</button>' : '') + '</div>' +
@@ -927,11 +941,11 @@ function planSVG(si, opts){
 }
 function paintMinimap(){
   var i = currentWall(), sl = SLIDES[i] || SLIDES[0];
-  document.getElementById('minimap').innerHTML = planSVG(i, { w: innerWidth < 600 ? 92 : 130, room: sl.room, label: 'You are in ' + ROOMS[sl.room].name });
+  document.getElementById('minimap').innerHTML = planSVG(i, { w: innerWidth < 600 ? 92 : 130, room: sl.room, label: 'You are in ' + ROOMS[sl.room].name }) + skyLine();
 }
 function openPlan(){
   var i = currentWall(), w = Math.min(innerWidth - 32, 520);
-  document.getElementById('planBody').innerHTML = planSVG(i, { w: w, labels: true, hits: true, label: 'The whole exhibition, with you marked' });
+  document.getElementById('planBody').innerHTML = planSVG(i, { w: w, labels: true, hits: true, label: 'The whole exhibition, with you marked' }) + (SKY.words || SKY.phase ? '<p class="small muted" style="position:absolute;left:20px;right:20px;bottom:76px;text-align:center">' + esc(skySentence()) + '</p>' : '');
   show('plan');
 }
 function updateWallPos(){
@@ -941,6 +955,7 @@ function updateWallPos(){
   document.getElementById('roomName').textContent = ROOMS[sl.room].name;
   paintMinimap();
   document.getElementById('wallPos').textContent = sl.type === 'door' ? 'doorway' : 'wall ' + inRoom.slice(0, pos + 1).filter(function(x){ return x.type === 'wall'; }).length + ' of ' + walls_;
+  setTimeout(applySky, 0);
   document.getElementById('pips').innerHTML = inRoom.map(function(x, j){ return '<span class="' + (x.type === 'door' ? 'dpip' : '') + (j === pos ? ' on' : '') + '"></span>'; }).join('');
 }
 function goWall(i, smooth){ i = Math.max(0, Math.min(SLIDES.length - 1, i)); walls.scrollTo({ left: i * walls.clientWidth, behavior: smooth && !reduced() ? 'smooth' : 'auto' }); }
@@ -1494,6 +1509,101 @@ document.addEventListener('click', function(e){
 });
 paintListCount();
 if (G) setTimeout(groupTick, 300);
+
+// ---------- Lit by Ulverston's sky ----------
+// The rooms take their light from the real sky over the gallery: the sun's height and side (morning
+// light from the left, evening from the right, warm and low at golden hour) and the Met Office's
+// weather (clear, cloud, rain, mist, snow). The artworks themselves are never tinted: only the room.
+var SKY = { elevation: 20, azimuth: 180, kind: null, words: null, temp: null, phase: null, live: true };
+var SKY_PRESETS = {
+  'clear-morning': { elevation: 14, azimuth: 120, kind: 'clear', words: 'clear sky', temp: 6 },
+  'clear-midday': { elevation: 45, azimuth: 180, kind: 'clear', words: 'clear sky', temp: 14 },
+  golden: { elevation: 4, azimuth: 250, kind: 'clear', words: 'clear sky', temp: 11 },
+  partly: { elevation: 28, azimuth: 200, kind: 'partly', words: 'sun and cloud', temp: 10 },
+  overcast: { elevation: 22, azimuth: 190, kind: 'overcast', words: 'overcast', temp: 8 },
+  rain: { elevation: 18, azimuth: 210, kind: 'rain', words: 'light rain', temp: 7 },
+  fog: { elevation: 8, azimuth: 140, kind: 'fog', words: 'mist', temp: 4 },
+  snow: { elevation: 12, azimuth: 170, kind: 'snow', words: 'snow', temp: -1 },
+  night: { elevation: -20, azimuth: 330, kind: 'clear', words: 'clear night', temp: 2 }
+};
+function phaseOf(el){ return el < -6 ? 'night' : el < 0 ? 'dusk' : el < 8 ? 'golden' : el < 22 ? 'low' : 'high'; }
+function applySky(){
+  var w = document.getElementById('walls'); if (!w) return;
+  var el = SKY.elevation, k = SKY.kind || 'cloudy', ph = phaseOf(el), st = w.style;
+  SKY.phase = ph;
+  var cloudy = { clear: 0, partly: .35, cloudy: .7, overcast: 1, fog: 1, rain: .9, heavy: 1, snow: .85, thunder: 1 }[k];
+  if (cloudy == null) cloudy = .6;
+  // tint: the colour of the room's light, laid over the wall (never over the art)
+  var tint = 'transparent', spotK = 1, spotRgb = '255,246,220', rainO = 0;
+  // sun patch: a lit shape where daylight falls, with the rest of the wall a little in shadow
+  var shadowA = 0, beamTint = 0, beamRgb = '255,225,170', shadowRgb = '90,80,70';
+  if (ph === 'night') { tint = 'rgba(30,40,72,.50)'; spotK = 1.7; spotRgb = '255,222,160'; if (k === 'clear') { shadowA = .10; shadowRgb = '40,45,70'; beamRgb = '200,210,240'; beamTint = .02; } }
+  else if (ph === 'dusk') { tint = 'rgba(96,74,112,.30)'; spotK = 1.5; spotRgb = '255,222,160'; }
+  else {
+    var sun = 1 - cloudy;
+    shadowA = sun * (ph === 'golden' ? .30 : ph === 'low' ? .24 : .16);
+    beamTint = sun * (ph === 'golden' ? .30 : ph === 'low' ? .12 : .04);
+    beamRgb = ph === 'golden' ? '255,176,96' : ph === 'low' ? '255,222,170' : '255,246,225';
+    if (ph === 'golden') tint = 'rgba(255,186,120,' + (.14 * sun + .04) + ')';
+    spotK = .5 + cloudy * .7;
+    if (k === 'cloudy') tint = 'rgba(125,135,148,.14)';
+    if (k === 'overcast' || k === 'heavy' || k === 'thunder') tint = 'rgba(112,124,138,.24)';
+    if (k === 'rain') tint = 'rgba(105,122,140,.22)';
+    if (k === 'fog') tint = 'rgba(190,196,202,.30)';
+    if (k === 'snow') { tint = 'rgba(176,198,232,.24)'; spotK = .7; }
+  }
+  if (k === 'rain' || k === 'heavy' || k === 'thunder') rainO = ph === 'night' ? .4 : k === 'rain' ? .65 : .9;
+  // the sun's side and height: low morning sun from the left, low evening sun from the right,
+  // a steeper, narrower patch around midday
+  var fromLeft = SKY.azimuth < 180, steep = Math.min(1, Math.max(0, (el - 5) / 40));
+  var ang = fromLeft ? (110 + steep * 50) : (250 - steep * 50);
+  var width = 26 - steep * 12, start = fromLeft ? 8 + steep * 18 : 40 - steep * 6;
+  st.setProperty('--sky-tint', tint);
+  st.setProperty('--shadow-a', shadowA.toFixed(3)); st.setProperty('--shadow-rgb', shadowRgb);
+  st.setProperty('--beam-tint', beamTint.toFixed(3)); st.setProperty('--beam-rgb', beamRgb);
+  st.setProperty('--beam-angle', ang.toFixed(0) + 'deg');
+  st.setProperty('--beam-a', start.toFixed(0) + '%'); st.setProperty('--beam-b', (start + 6).toFixed(0) + '%');
+  st.setProperty('--beam-c', (start + 6 + width).toFixed(0) + '%'); st.setProperty('--beam-d', (start + 12 + width).toFixed(0) + '%');
+  st.setProperty('--spot-k', spotK.toFixed(2)); st.setProperty('--spot-rgb', spotRgb);
+  st.setProperty('--rain-o', rainO.toFixed(2));
+  w.querySelectorAll('.sky-beam').forEach(function(b){ b.classList.toggle('drift', k === 'partly'); });
+  if (document.getElementById('v-room').classList.contains('on')) paintMinimap();
+}
+function skyIcon(){
+  var k = SKY.kind, ph = SKY.phase;
+  if (ph === 'night' || ph === 'dusk') return '<svg width="12" height="12" viewBox="0 0 24 24" fill="#4E473E" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  if (k === 'clear') return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C98A1B" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#E0B04A"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>';
+  if (k === 'rain' || k === 'heavy' || k === 'thunder') return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4E6C8A" stroke-width="2.2" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 8a3.5 3.5 0 0 1 0 7z" fill="#C9D3DC"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>';
+  if (k === 'snow') return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5E7C9A" stroke-width="2.2" aria-hidden="true"><path d="M12 3v18M4 7.5l16 9M4 16.5l16-9"/></svg>';
+  return '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17a4 4 0 0 1 .5-8A5.5 5.5 0 0 1 18 10a3.5 3.5 0 0 1 0 7z" fill="#B9C1C8"/></svg>';
+}
+function skyLine(){
+  if (!SKY.phase) return '';
+  var t = SKY.temp != null ? ' ' + SKY.temp + '°' : '';
+  return '<span class="sky-line">' + skyIcon() + '<span>Ulverston' + t + '</span></span>';
+}
+function skySentence(){
+  var words = SKY.words ? SKY.words : ({ night: 'after dark', dusk: 'dusk', golden: 'low sun', low: 'daylight', high: 'daylight' })[SKY.phase];
+  return 'The light in these rooms follows the sky over Ulverston' + (SKY.live ? ' right now' : '') + ': ' + words + (SKY.temp != null ? ', ' + SKY.temp + '°C' : '') + '.' + (SKY.source ? ' Weather from the ' + SKY.source + '.' : '');
+}
+function loadSky(){
+  if (!SKY.live) return;
+  fetch('/api/sky', { credentials: 'same-origin' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if (!j || !SKY.live) return;
+    SKY.elevation = j.elevation; SKY.azimuth = j.azimuth; SKY.kind = j.kind; SKY.words = j.words; SKY.temp = j.temp; SKY.source = j.source;
+    applySky();
+  }).catch(function(){});
+}
+document.getElementById('skyPick').addEventListener('change', function(e){
+  var p = SKY_PRESETS[e.target.value];
+  if (!p) { SKY.live = true; loadSky(); return; }
+  SKY.live = false; SKY.source = null;
+  Object.keys(p).forEach(function(k){ SKY[k] = p[k]; });
+  applySky();
+});
+setInterval(loadSky, 10 * 60 * 1000);
+loadSky();
+
 
 document.addEventListener('click', function(e){
   var t = e.target.closest('#lbRepro,#lbBuy,[data-rpfriend],[data-rpadd],#lbFrame,[data-chev],#frStudio,[data-enter],#minimap,[data-goslide],[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
