@@ -749,8 +749,8 @@ ARTISTS.forEach(function(a){ a.room = 0; });
   }) });
 });
 var ROOMS = [
-  { name: 'Fell and Water', wall: ['#FBF7EF', '#EFE9DD', '#E4DCCD'], alt: ['#F7F1E6', '#ECE4D5', '#DED4C2'], floor: ['#B9A88E', '#A8977C'], plate: 'rgba(251,248,242,.92)' },
-  { name: 'Town and Coast', wall: ['#EEF0EE', '#DCE1E1', '#C9D0D1'], alt: ['#E6E9E6', '#D3D9D9', '#BFC7C8'], floor: ['#6F6B66', '#5E5A55'], plate: 'rgba(246,247,246,.94)' }
+  { name: 'Fell and Water', wall: ['#FBF7EF', '#EFE9DD', '#E4DCCD'], alt: ['#F7F1E6', '#ECE4D5', '#DED4C2'], floor: ['#B9A88E', '#A8977C'], oak: '/exhibition/oak-floor.webp', plate: 'rgba(251,248,242,.92)' },
+  { name: 'Town and Coast', wall: ['#EEF0EE', '#DCE1E1', '#C9D0D1'], alt: ['#E6E9E6', '#D3D9D9', '#BFC7C8'], floor: ['#6F6B66', '#5E5A55'], oak: '/exhibition/oak-floor-smoked.webp', plate: 'rgba(246,247,246,.94)' }
 ];
 // Things that stand in the doorways: a 3D work on a plinth, or a short promotion.
 var FEATURES = [
@@ -823,6 +823,10 @@ function voiceLabel(v){ return !v ? '' : v.type === 'audio' ? 'Listen to the art
 
 // One relative scale for the whole room, so a small print looks small beside a big canvas.
 var walls = document.getElementById('walls');
+function floorBg(R){
+  // An oak plank floor in perspective, with the room's old flat colour underneath while it loads.
+  return R.oak ? 'background:' + R.floor[1] + ' url(' + R.oak + ') center bottom / cover no-repeat' : 'background:linear-gradient(' + R.floor[0] + ',' + R.floor[1] + ')';
+}
 function buildWalls(){
   var vw = walls.clientWidth || innerWidth, vh = walls.clientHeight || (innerHeight - 160);
   var widest = 0, tallest = 0;
@@ -834,7 +838,7 @@ function buildWalls(){
     var lx = [46, 54, 50, 42, 58][si % 5], side = (si % 2) ? 'to left' : 'to right', warmth = [.55, .45, .6, .5, .4][si % 5];
     var bg = 'background:radial-gradient(ellipse at ' + lx + '% 28%,' + tone[0] + ' 0,' + tone[1] + ' 55%,' + tone[2] + ' 100%);';
     var shade = '<span class="shade" style="background:linear-gradient(' + side + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>';
-    var floor = '<span class="floor" style="background:linear-gradient(' + R.floor[0] + ',' + R.floor[1] + ')"></span>';
+    var floor = '<span class="floor" style="' + floorBg(R) + '"></span>';
     if (sl.type === 'door') return doorSlide(sl, si, bg, shade, floor);
     if (sl.type === 'entrance') return entranceSlide(sl, si, bg, shade, floor);
     var a = ARTISTS[sl.ai], ai = sl.ai;
@@ -869,7 +873,7 @@ function entranceSlide(sl, si, bg, shade, floor){
       (guest ? '<span class="poster-g">A private preview for ' + esc(guest) + '</span>' : '') +
       '<span class="poster-f">South Lakes Art Collective<br>with Ulverston Art House</span>' +
     '</div>' +
-    '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(R.name) + ', the first room"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(R.name) + '</span>' + glimpses(0, si) + '<span class="beyond-floor" style="background:' + R.floor[1] + '"></span><span class="enter-mat">Tap to enter</span></span></button></div>';
+    '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(R.name) + ', the first room"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(R.name) + '</span>' + glimpses(0, si) + '<span class="beyond-floor" style="' + floorBg(R) + ';background-size:auto 100%"></span><span class="enter-mat">Tap to enter</span></span></button></div>';
 }
 function doorSlide(sl, si, bg, shade, floor){
   var ri = doorRoom(sl), R = ROOMS[ri], backToStart = sl.last && sl.to == null;
@@ -880,7 +884,7 @@ function doorSlide(sl, si, bg, shade, floor){
     '<div class="feat-card"><b>' + esc(f.t) + '</b><span class="small muted">' + esc(f.maker) + ' · ' + esc(f.m) + '</span><button type="button" class="linkbtn" data-sculpt="' + si + '">View the piece</button></div>';
   if (f && f.type === 'promo') feat = '<div class="promo"><b>' + esc(f.title) + '</b><p class="small">' + esc(f.text) + '</p><a class="linkbtn" href="#open">' + esc(f.cta) + '</a><p class="small muted" style="margin-top:4px">' + esc(f.note) + '</p></div>';
   return '<div class="wall door" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="A doorway to ' + esc(backToStart ? 'the first room' : R.name) + '">' + shade + floor +
-    '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(backToStart ? 'the first room, ' : '') + esc(R.name) + ', ' + count + ' artists"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(backToStart ? 'Back to the start' : R.name) + '</span>' + glimpses(ri, -1) + '<span class="beyond-floor" style="background:' + R.floor[1] + '"></span><span class="enter-mat">Tap to enter</span></span></button>' +
+    '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(backToStart ? 'the first room, ' : '') + esc(R.name) + ', ' + count + ' artists"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(backToStart ? 'Back to the start' : R.name) + '</span>' + glimpses(ri, -1) + '<span class="beyond-floor" style="' + floorBg(R) + ';background-size:auto 100%"></span><span class="enter-mat">Tap to enter</span></span></button>' +
     feat +
     (backToStart ? '<button type="button" class="cont-hint" data-mylist>' + BOOKMARK + ' See the pieces that caught your eye</button>' : '') +
     '</div>';
