@@ -10,6 +10,7 @@ const { registerPortfolio } = require('./lib/portfolio');
 const { registerCommunity } = require('./lib/community');
 const { registerShop } = require('./lib/shop');
 const { registerPrintFiles } = require('./lib/printfiles');
+const { registerPostcards } = require('./lib/postcards');
 const { registerJournal } = require('./lib/journal');
 const regionsLib = require('./lib/regions');
 const { registerExpert } = require('./lib/expert');
@@ -73,6 +74,10 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
       const session = event.data.object;
       if (session.metadata && session.metadata.cardOrderId) {
         if (session.payment_status === 'paid') await fulfilCardOrder(session);
+        return res.json({ received: true });
+      }
+      if (session.metadata && session.metadata.postcardOrderId) {
+        if (session.payment_status === 'paid') await postcards.onPaid(session);
         return res.json({ received: true });
       }
       const userId = parseInt(session.client_reference_id, 10);
@@ -426,6 +431,7 @@ async function initSchema() {
     await journal.schema();
     await shop.schema();
     await printFiles.schema();
+    await postcards.schema();
     await expert.schema();
     await catalogue.schema();
     await hospitality.schema();
@@ -2564,6 +2570,7 @@ const hotelOrders = registerHotelOrders(app, { pool, getSessionUser, notifyAdmin
 const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan, storage, startConversation, continueConversation, refundConversation,
   outOfConversations, callClaude, callClaudeMessages, allowanceFor, betaOpen, academyFacts: ACADEMY_FACTS });
 const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
+const postcards = registerPostcards(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail, notifyAdmin, siteUrl: SITE_URL });
 const journal = registerJournal(app, { pool, getSessionUser, storage, callClaudeMessages, sendEmail, notifyAdmin, siteUrl: SITE_URL, regions: regionsLib });
 
 const PORT = process.env.PORT || 3000;

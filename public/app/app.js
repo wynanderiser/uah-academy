@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.32.0';
+const APP_VERSION = '1.33.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -415,6 +415,7 @@ const ROUTES = [
   [/^\/hotel-admin$/, screenHotelAdmin],
   [/^\/ripple-admin$/, screenRippleAdmin],
   [/^\/print-files$/, screenPrintFilesAdmin],
+  [/^\/postcards$/, screenPostcardsAdmin],
   [/^\/journal-admin$/, screenJournalAdmin],
   [/^\/hotel-requests$/, screenHotelRequests],
   [/^\/expert$/, screenExpertPick],
@@ -1612,7 +1613,7 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="/exhibition-preview"><span class="grow"><span class="title">Exhibition preview</span><span class="sub">South Lakes Art Collective: the page and gallery screens, for showing the committee</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/journal-admin"><span class="grow"><span class="title">The journal</span><span class="sub">Sienna and Umber's drafts: edit, publish or discard</span></span>${icon('chev', 'chev')}</a><button class="row" type="button" data-act="admin-bio"><span class="grow"><span class="title">Shop bios</span><span class="sub">Add or change the bio on any artist's shop page</span></span>${icon('chev', 'chev')}</button><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="/exhibition-preview"><span class="grow"><span class="title">Exhibition preview</span><span class="sub">South Lakes Art Collective: the page and gallery screens, for showing the committee</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/journal-admin"><span class="grow"><span class="title">The journal</span><span class="sub">Sienna and Umber's drafts: edit, publish or discard</span></span>${icon('chev', 'chev')}</a><button class="row" type="button" data-act="admin-bio"><span class="grow"><span class="title">Shop bios</span><span class="sub">Add or change the bio on any artist's shop page</span></span>${icon('chev', 'chev')}</button><a class="row" href="#/postcards"><span class="grow"><span class="title">Postcards</span><span class="sub">Prodigi: settings, test orders and every postcard sold</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       ${shopMe && shopMe.on ? `<section class="list" aria-label="Your UAH shop">${shopMe.seller
         ? `<a class="row" href="${esc(shopMe.storeUrl || MARKETPLACE_URL)}" target="_blank" rel="noopener"><span class="grow"><span class="title">Your UAH shop: ${esc(shopMe.storeName || '')}</span><span class="sub">Linked to this app. Price pieces here and send them to it.</span></span>${icon('chev', 'chev')}</a>
@@ -2695,13 +2696,21 @@ function printFileHtml(p, d) {
     ${f.cmyk ? `<p class="small" style="margin:0;color:var(--rust)">This file is CMYK. We can print it, but an RGB file (Adobe RGB or sRGB) gives truer colour.</p>` : ''}
     ${printSizesHtml(d, p.id, false)}
     <p class="small muted" style="margin:0">Sharp at 240 ppi or more; good from 180; large prints, which are seen from further away, are fine from 150.</p>
-    <div class="btn-row">${pick('Replace', 'outline')}<button class="btn outline small" data-act="pf-remove" data-piece="${p.id}">Remove</button></div>${prog}</div>`;
+    <div class="btn-row">${pick('Replace', 'outline')}<button class="btn outline small" data-act="pf-remove" data-piece="${p.id}">Remove</button></div>${prog}
+    <div data-postcards></div></div>`;
+}
+function postcardsHtml(p, d) {
+  return `<div class="toggle-row" style="padding:10px 0 0;border-top:1px solid var(--line)"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Offer postcards of this piece</b>
+      <span class="small muted">${d.ok ? `Visitors can buy a postcard for ${esc(d.price)}, printed and posted for you. You earn ${esc(d.royalty)} on each one.${d.on && !d.public ? ' Share the piece in the community so people can find it.' : ''}${d.on && d.live ? ` <a href="${esc(d.link)}" target="_blank" rel="noopener">See its postcard page</a>` : ''}` : esc(d.reason || '')}</span></span>
+      <label class="switch"><input type="checkbox" data-change="postcards" data-piece="${p.id}" ${d.on ? 'checked' : ''} ${d.ok ? '' : 'disabled'} aria-label="Offer postcards of this piece"><span></span></label></div>`;
 }
 async function drawPrintFile(p) {
   const box = document.querySelector('[data-print-file]'); if (!box || !p) return;
   let d; try { d = await api(`/api/portfolio/pieces/${p.id}/print-file`); } catch (e) { box.innerHTML = ''; return; }
   if (!document.body.contains(box)) return;
   box.innerHTML = printFileHtml(p, d);
+  const pc = box.querySelector('[data-postcards]');
+  if (pc) { try { const q = await api(`/api/portfolio/pieces/${p.id}/postcards`); pc.innerHTML = postcardsHtml(p, q); } catch (e) { pc.innerHTML = ''; } }
 }
 async function uploadPrintFile(input, admin) {
   const file = input.files && input.files[0]; if (!file) return;
@@ -2753,6 +2762,48 @@ async function screenPrintFilesAdmin() {
     <div class="body"><div class="lesson-hero"><h1>Print files</h1><p class="muted">Members' full-size files for printing. Download links last 15 minutes.</p></div>
     ${asked.length ? `<h2 style="font-size:17px">Enlargements asked for (${asked.length})</h2>${asked.map(card).join('')}` : ''}
     <h2 style="font-size:17px">All print files</h2>${d.files.filter(f => !asked.includes(f)).map(card).join('') || '<p class="muted">No print files yet.</p>'}</div>`, { title: 'Print files' });
+}
+
+// ---------- Postcards, printed and posted by Prodigi (UAH's side) ----------
+const PC_STATUS = { prepared: 'Ready to check', submitted: 'Sent to Prodigi', in_production: 'Being printed', shipped: 'Posted', failed: 'Problem', cancelled: 'Cancelled', pending: 'Not paid yet' };
+async function screenPostcardsAdmin() {
+  if (!loggedIn() || !state.me.isAdmin) return go('/account');
+  mount(`<div class="topbar"><a class="icon-btn" href="#/account" aria-label="Back">${icon('back')}</a></div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'Postcards' });
+  let d; try { d = await api('/api/admin/postcards'); } catch (e) { return mount(`<div class="body"><p>${esc(e.message)}</p></div>`); }
+  state.pcAdmin = d;
+  const st = d.settings;
+  const tick = (ok, yes, no) => `<li>${ok ? '✓' : '✗'} ${ok ? yes : no}</li>`;
+  const addr = (r) => r ? esc([r.name, r.line1, r.line2, r.town, r.postcode].filter(Boolean).join(', ')) : '';
+  const order = (o) => `<div class="card pad section" style="gap:6px">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.title)}</b><span class="small" style="font-weight:600">${esc(PC_STATUS[o.status] || o.status)}${o.test ? ' · test' : ''}</span></div>
+      <span class="small muted">${esc(o.artist)} · ${o.copies} × postcard · ${esc(o.amount)} · artist earns ${esc(o.royalty)}</span>
+      <span class="small">${o.gift ? 'Gift to: ' : 'To: '}${addr(o.recipient)}${o.buyer ? ` · buyer ${esc(o.buyer)}` : ''}</span>
+      ${o.message ? `<span class="small">Message: “${esc(o.message)}”</span>` : ''}
+      ${o.error ? `<span class="small" style="color:var(--oxblood)">${esc(o.error)}</span>` : ''}
+      ${o.tracking && o.tracking[0] && o.tracking[0].url ? `<a class="small" href="${esc(o.tracking[0].url)}" target="_blank" rel="noopener">Tracking</a>` : ''}
+      ${o.payload ? `<details><summary class="small">What would go to Prodigi</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:240px;overflow:auto">${esc(JSON.stringify(o.payload, null, 2))}</pre></details>` : ''}
+      <div class="btn-row">${o.status === 'prepared' && !o.error ? `<button class="btn primary small" data-act="pc-send" data-id="${o.id}">Send to Prodigi for real</button>` : ''}
+        ${o.prodigiId ? `<button class="btn outline small" data-act="pc-refresh" data-id="${o.id}">Check progress</button>` : ''}
+        ${!o.prodigiId && o.status !== 'cancelled' ? `<button class="btn outline small" data-act="pc-cancel" data-id="${o.id}">Cancel</button>` : ''}</div></div>`;
+  mount(`<div class="topbar"><a class="icon-btn" href="#/account" aria-label="Back">${icon('back')}</a></div>
+    <div class="body"><div class="lesson-hero"><h1>Postcards</h1><p class="muted">Postcards of members' pieces, printed and posted by Prodigi.</p></div>
+    <div class="card pad section"><b>Settings</b><ul class="small" style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px">
+      ${tick(st.keySet, `Prodigi key is set (${esc(st.keyKind)})`, 'Add PRODIGI_API_KEY in Render')}
+      ${tick(!!st.sku, `Product: ${esc(st.sku || '')}`, 'Add PRODIGI_POSTCARD_SKU in Render')}
+      <li>${st.live ? '<b>Live</b>: paid orders go straight to Prodigi.' : '<b>Test mode</b>: orders stop before Prodigi, and only admin accounts can buy. Set PRODIGI_MODE=live when you\'re happy.'}</li>
+      <li>${esc(st.price)} each · artist earns ${esc(st.royalty)} · ${esc(st.shipping)} postage</li></ul></div>
+    <form class="card pad section" data-form="pc-product" style="gap:8px"><b>Check a product with Prodigi</b><span class="small muted">Shows what Prodigi needs for it and what it costs to a UK address. Nothing is ordered.</span>
+      <input class="input" name="sku" value="${esc(st.sku || '')}" placeholder="Product code, e.g. from Prodigi's dashboard" autocapitalize="characters">
+      <button class="btn outline small" type="submit">Check it</button><div class="small" data-msg style="white-space:pre-wrap"></div></form>
+    <form class="card pad section" data-form="pc-test" style="gap:8px"><b>Make a test order</b><span class="small muted">Prepared exactly like a real order, then stopped, so you can check it. No payment is taken and nothing is printed unless you press "Send to Prodigi for real".</span>
+      <select class="input" name="pieceId">${d.pieces.map(p => `<option value="${p.id}">${esc(p.title || 'Untitled')}, ${esc(p.artist)}</option>`).join('') || '<option value="">No pieces offer postcards yet</option>'}</select>
+      <input class="input" name="name" placeholder="Name" autocomplete="name"><input class="input" name="line1" placeholder="Address line 1" autocomplete="address-line1"><input class="input" name="line2" placeholder="Address line 2 (optional)" autocomplete="address-line2">
+      <input class="input" name="town" placeholder="Town" autocomplete="address-level2"><input class="input" name="postcode" placeholder="Postcode" autocomplete="postal-code">
+      <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="gift"> It's a gift, with a message</label><textarea class="input" name="message" rows="2" maxlength="300" placeholder="Message (for a gift)"></textarea>
+      <button class="btn primary small" type="submit">Prepare a test order</button><div class="small" data-msg></div></form>
+    <h2 style="font-size:17px">Pieces offering postcards (${d.pieces.length})</h2>
+    ${d.pieces.map(p => `<p class="small" style="margin:0">${esc(p.title || 'Untitled')}, ${esc(p.artist)}${p.public ? ` · <a href="${esc(p.link)}" target="_blank" rel="noopener">postcard page</a>` : ' · not shared in the community yet'}</p>`).join('') || '<p class="muted small">None yet. Artists switch it on under a piece\'s print file.</p>'}
+    <h2 style="font-size:17px">Orders</h2>${d.orders.map(order).join('') || '<p class="muted">No orders yet.</p>'}</div>`, { title: 'Postcards' });
 }
 
 // ---------- The UAH shop ----------
@@ -3081,6 +3132,17 @@ function screenStudio() {
 
 // ---------- events ----------
 const ACTIONS = {
+  'pc-send': async (el) => {
+    if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again: it will be printed, posted and charged'; return; }
+    el.disabled = true;
+    try { await api(`/api/admin/postcards/${el.dataset.id}/send`, { body: { confirm: true } }); toast('Sent to Prodigi.'); screenPostcardsAdmin(); }
+    catch (e) { toast(e.message); el.disabled = false; }
+  },
+  'pc-refresh': async (el) => { el.disabled = true; try { await api(`/api/admin/postcards/${el.dataset.id}/refresh`, { body: {} }); screenPostcardsAdmin(); } catch (e) { toast(e.message); el.disabled = false; } },
+  'pc-cancel': async (el) => {
+    if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again to cancel'; return; }
+    try { await api(`/api/admin/postcards/${el.dataset.id}/cancel`, { body: {} }); screenPostcardsAdmin(); } catch (e) { toast(e.message); }
+  },
   'close-sheet': () => closeSheet(),
   reload: () => location.reload(),
   install: () => doInstall(),
@@ -3228,6 +3290,25 @@ document.addEventListener('click', (e) => {
   fn(el, e);
 });
 const FORMS = {
+  'pc-product': async (form) => {
+    const msg = form.querySelector('[data-msg]'), btn = form.querySelector('button'); btn.disabled = true; msg.textContent = 'Asking Prodigi…';
+    try {
+      const sku = form.sku.value.trim();
+      const p = await api('/api/admin/postcards/product', { body: { sku } });
+      let q = null; try { q = (await api('/api/admin/postcards/quote', { body: { sku } })).quote; } catch (e) { q = { error: e.message }; }
+      const areas = p.printAreas ? Object.entries(p.printAreas).map(([k, v]) => `${k}: ${v.horizontalResolution} × ${v.verticalResolution} px`).join(', ') : 'not given';
+      const cost = q && q.total ? `${q.total.amount} ${q.total.currency} in all (printing ${q.items ? q.items.amount : '?'}, postage ${q.shipping ? q.shipping.amount : '?'})` : (q && q.error ? q.error : 'no quote');
+      msg.textContent = `${p.description || p.sku}\nPrint areas: ${areas}\nShips to the UK: ${p.shipsToGB ? 'yes' : 'no'}\nOne to a UK address: ${cost}`;
+    } catch (e) { msg.textContent = e.message; }
+    btn.disabled = false;
+  },
+  'pc-test': async (form) => {
+    const msg = form.querySelector('[data-msg]'), btn = form.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '';
+    try {
+      const r = await api('/api/admin/postcards/test', { body: { pieceId: form.pieceId.value, name: form.name.value, line1: form.line1.value, line2: form.line2.value, town: form.town.value, postcode: form.postcode.value, gift: form.gift.checked, message: form.message.value } });
+      toast(r.error ? 'Prepared, with a problem to fix: ' + r.error : 'Test order prepared. Check it below.'); screenPostcardsAdmin();
+    } catch (e) { msg.textContent = e.message; btn.disabled = false; }
+  },
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
@@ -3307,6 +3388,11 @@ document.addEventListener('change', async (e) => {
     return;
   }
   if (el.dataset.change === 'print-file') { uploadPrintFile(el, el.dataset.admin === '1'); return; }
+  if (el.dataset.change === 'postcards') {
+    try { const q = await api(`/api/portfolio/pieces/${el.dataset.piece}/postcards`, { body: { on: el.checked } }); toast(q.on ? `Postcards switched on. You earn ${q.royalty} on each one.` : 'Postcards switched off.'); const box = el.closest('[data-postcards]'); if (box && state.piece) box.innerHTML = postcardsHtml(state.piece.data, q); }
+    catch (e) { el.checked = !el.checked; toast(e.message); }
+    return;
+  }
   if (el.dataset.change === 'visibility') {
     const on = el.checked;
     const apply = async () => {

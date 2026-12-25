@@ -512,3 +512,4 @@ label.check{display:flex;gap:8px;align-items:center;font-size:15px;}
 .pf-prog .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;}
 .pf-prog .bar span{display:block;height:100%;width:0;background:var(--navy);transition:width .2s;}
 .pf-prog[hidden]{display:none;}
+.input{min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;width:100%;box-sizing:border-box;}
