@@ -233,6 +233,22 @@ button.doorway{border:0;cursor:pointer;display:block}
 .door .doorway{transition:box-shadow .3s ease,transform .3s ease}
 .door .doorway:hover,.door .doorway:focus-visible{box-shadow:0 0 0 4px rgba(224,193,105,.9),0 0 40px rgba(255,236,190,.8);outline:none}
 .beyond{display:block;container-type:inline-size}
+/* The entrance: welcome poster on the wall beside the first doorway */
+.entrance .doorway{left:68%}
+.poster{position:absolute;left:6%;top:calc(var(--top-clear,13%) + 4px);bottom:calc(16% + 18px);width:min(38%,300px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;overflow:hidden;
+  background:#F7F1E6;color:#14181F;padding:16px 14px 14px;border:6px solid #2B2621;outline:1px solid rgba(255,255,255,.35);box-shadow:0 10px 24px rgba(0,0,0,.28),0 2px 4px rgba(0,0,0,.2)}
+.poster-sky{display:block;height:38px;margin:-16px -14px 6px;background:linear-gradient(180deg,#E7C46E 0,#EBD49A 45%,#9FB6C8 100%);position:relative}
+.poster-sky::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;background:#38506A;clip-path:polygon(0 100%,0 55%,14% 20%,26% 60%,40% 10%,58% 65%,72% 30%,86% 62%,100% 35%,100% 100%)}
+.poster-k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--oxblood);font-weight:700}
+.poster-t{font-family:Fraunces,serif;font-size:clamp(24px,3.2vw,40px);line-height:1;color:var(--navy);margin-top:-2px}
+.poster-d{font-size:12px;font-weight:600}
+.poster-r{display:block;width:34px;height:2px;background:#B08A3E;margin:2px 0}
+.poster-p{font-size:12px;line-height:1.4;color:#3F3A33}
+.poster-g{font-size:11px;font-style:italic;color:var(--oxblood)}
+.poster-f{margin-top:auto;font-size:9.5px;line-height:1.35;letter-spacing:.06em;text-transform:uppercase;color:#4E473E;font-weight:600}
+@media (max-width:699px){.poster{left:5%;width:40%;padding:12px 10px 10px;gap:4px;border-width:4px}.poster-sky{height:26px;margin:-12px -10px 4px}.poster-sky::after{height:12px}.poster-t{font-size:22px}.poster-p{font-size:10.5px}.poster-d{font-size:11px}.entrance .doorway{left:70%;width:min(40%,240px)}}
+@media (max-width:699px) and (max-height:720px){.poster-x,.poster-sky,.poster-f{display:none}.poster{padding-top:10px}}
+@media (min-width:700px){.poster{left:max(6%,calc(50% - 420px));width:min(32%,300px);padding:22px 20px 18px}.poster-sky{height:64px;margin:-22px -20px 10px}.poster-sky::after{height:28px}.poster-p{font-size:13.5px}.poster-d{font-size:14px}.entrance .doorway{left:62%}}
 /* The UAH stained-glass fanlight fills the top of every doorway; its arch matches the door's. */
 .fanlight{position:absolute;left:0;top:0;width:100%;height:auto;z-index:2;pointer-events:none;user-select:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.28));opacity:.97}
 .beyond .lintel{top:calc(78.3cqw + 6px);z-index:3;font-size:clamp(12px,1.8vw,17px);padding:3px 10px}
@@ -742,7 +758,7 @@ var FEATURES = [
   { type: 'promo', title: 'Fall for a piece?', text: 'We frame in the gallery at 2–4 Brogden Street, so it goes home ready to hang.', cta: 'About framing at UAH', note: '[Offer or detail to confirm]' },
   { type: 'sculpture', shape: 'vessel', t: 'Tide Line Vessel', maker: 'Placeholder Maker 2', m: 'Stoneware, ash glaze', h: 32, w: 24, d: 24, intro: 'Thrown in Ulverston and glazed with ash from driftwood gathered on Walney.', palette: ['#B9A27C', '#6F8A86', '#E8DCC4', '#3E4A4A'] }
 ];
-var SLIDES = [], fi = 0;
+var SLIDES = [{ type: 'entrance', room: 0 }], fi = 0;
 ROOMS.forEach(function(r, ri){
   var mine = []; ARTISTS.forEach(function(a, ai){ if (a.room === ri) mine.push(ai); });
   mine.forEach(function(ai, j){
@@ -820,6 +836,7 @@ function buildWalls(){
     var shade = '<span class="shade" style="background:linear-gradient(' + side + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>';
     var floor = '<span class="floor" style="background:linear-gradient(' + R.floor[0] + ',' + R.floor[1] + ')"></span>';
     if (sl.type === 'door') return doorSlide(sl, si, bg, shade, floor);
+    if (sl.type === 'entrance') return entranceSlide(sl, si, bg, shade, floor);
     var a = ARTISTS[sl.ai], ai = sl.ai;
     var g = a.pieces.map(function(p){
       var mat = Math.max(4, 3 * k);
@@ -835,6 +852,24 @@ function doorRoom(sl){
   // Where the door leads: the next room along (or back to the first when there is no next room).
   if (sl.last) return sl.to != null ? sl.to : 0;
   return (sl.room + 1) % ROOMS.length;
+}
+function entranceSlide(sl, si, bg, shade, floor){
+  // The way in: the first room's doorway, with the exhibition's welcome poster on the wall beside it.
+  var R = ROOMS[0], beyond = 'radial-gradient(ellipse at 50% 35%,' + R.wall[0] + ' 0,' + R.wall[2] + ' 90%)';
+  var guest = window.PREVIEW_GUEST && window.PREVIEW_GUEST.name;
+  return '<div class="wall door entrance" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="The entrance to Spring Light">' + shade + floor +
+    '<div class="poster" role="img" aria-label="Welcome to Spring Light, an online exhibition by the South Lakes Art Collective with Ulverston Art House, 12 March to 11 April 2027">' +
+      '<span class="poster-sky" aria-hidden="true"></span>' +
+      '<span class="poster-k">Welcome to</span>' +
+      '<span class="poster-t">Spring Light</span>' +
+      '<span class="poster-d">12 March – 11 April 2027</span>' +
+      '<span class="poster-r"></span>' +
+      '<span class="poster-p">Work by members of the South Lakes Art Collective: painters, printmakers, photographers and makers from across the Lakes.</span>' +
+      '<span class="poster-p poster-x">Four rooms to wander. Like what moves you, vote for your favourite, and buy direct from the artists.</span>' +
+      (guest ? '<span class="poster-g">A private preview for ' + esc(guest) + '</span>' : '') +
+      '<span class="poster-f">South Lakes Art Collective<br>with Ulverston Art House</span>' +
+    '</div>' +
+    '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(R.name) + ', the first room"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(R.name) + '</span>' + glimpses(0, si) + '<span class="beyond-floor" style="background:' + R.floor[1] + '"></span><span class="enter-mat">Tap to enter</span></span></button></div>';
 }
 function doorSlide(sl, si, bg, shade, floor){
   var ri = doorRoom(sl), R = ROOMS[ri], backToStart = sl.last && sl.to == null;
@@ -922,6 +957,7 @@ function buildPlan(){
     g.slides.forEach(function(si){
       var sl = SLIDES[si];
       if (sl.type === 'wall') { marks[si] = slots[w++] || slots[slots.length - 1]; }
+      else if (sl.type === 'entrance') { var en = g.entry; marks[si] = { x: g.x + (en === 'right' ? S - 14 : 14), y: g.y + S / 2, nx: 0, ny: 0, door: true, entrance: true }; }
       else {
         var e = g.exit, dx = e === 'right' ? S - 14 : e === 'left' ? 14 : S / 2, dy = e === 'bottom' ? S - 14 : S / 2;
         marks[si] = { x: g.x + dx, y: g.y + dy, nx: 0, ny: 0, door: true };
@@ -953,7 +989,7 @@ function planSVG(si, opts){
     var m = P.marks[k], sl = SLIDES[k];
     if (m.door) { if (sl.feature && sl.feature.type === 'sculpture') o += '<circle cx="' + m.x + '" cy="' + m.y + '" r="5" fill="#fff" stroke="#6B2737" stroke-width="2"/>'; else if (sl.feature) o += '<rect x="' + (m.x - 5) + '" y="' + (m.y - 4) + '" width="10" height="8" fill="#1B2740"/>'; }
     else o += m.h ? '<line x1="' + (m.x - 9) + '" y1="' + m.y + '" x2="' + (m.x + 9) + '" y2="' + m.y + '" stroke="#1B2740" stroke-width="4" stroke-linecap="round"/>' : '<line x1="' + m.x + '" y1="' + (m.y - 9) + '" x2="' + m.x + '" y2="' + (m.y + 9) + '" stroke="#1B2740" stroke-width="4" stroke-linecap="round"/>';
-    if (opts.hits) o += '<g class="plan-hit" data-goslide="' + k + '" tabindex="0" role="button" aria-label="' + esc(sl.type === 'door' ? 'Doorway in ' + ROOMS[sl.room].name : ARTISTS[sl.ai].name + ', ' + ROOMS[sl.room].name) + '"><rect x="' + (m.x - 14) + '" y="' + (m.y - 14) + '" width="28" height="28" rx="6" fill="transparent"/></g>';
+    if (opts.hits) o += '<g class="plan-hit" data-goslide="' + k + '" tabindex="0" role="button" aria-label="' + esc(sl.type === 'entrance' ? 'The entrance' : sl.type === 'door' ? 'Doorway in ' + ROOMS[sl.room].name : ARTISTS[sl.ai].name + ', ' + ROOMS[sl.room].name) + '"><rect x="' + (m.x - 14) + '" y="' + (m.y - 14) + '" width="28" height="28" rx="6" fill="transparent"/></g>';
   });
   // friends: a coloured dot with their initial where each one is standing
   others().forEach(function(f, n){
@@ -982,9 +1018,9 @@ function updateWallPos(){
   var walls_ = inRoom.filter(function(x){ return x.type === 'wall'; }).length, pos = inRoom.indexOf(sl);
   document.getElementById('roomName').textContent = ROOMS[sl.room].name;
   paintMinimap();
-  document.getElementById('wallPos').textContent = sl.type === 'door' ? 'doorway' : 'wall ' + inRoom.slice(0, pos + 1).filter(function(x){ return x.type === 'wall'; }).length + ' of ' + walls_;
+  document.getElementById('wallPos').textContent = sl.type === 'entrance' ? 'the entrance' : sl.type === 'door' ? 'doorway' : 'wall ' + inRoom.slice(0, pos + 1).filter(function(x){ return x.type === 'wall'; }).length + ' of ' + walls_;
   setTimeout(applySky, 0);
-  document.getElementById('pips').innerHTML = inRoom.map(function(x, j){ return '<span class="' + (x.type === 'door' ? 'dpip' : '') + (j === pos ? ' on' : '') + '"></span>'; }).join('');
+  document.getElementById('pips').innerHTML = inRoom.map(function(x, j){ return '<span class="' + (x.type !== 'wall' ? 'dpip' : '') + (j === pos ? ' on' : '') + '"></span>'; }).join('');
 }
 function goWall(i, smooth){ i = Math.max(0, Math.min(SLIDES.length - 1, i)); walls.scrollTo({ left: i * walls.clientWidth, behavior: smooth && !reduced() ? 'smooth' : 'auto' }); }
 // Walking through a door: a moment of dark, then the next room.
@@ -1692,7 +1728,7 @@ document.addEventListener('click', function(e){
   if (t.dataset.voice) return openVoice(+t.dataset.voice);
   if (t.dataset.wall) return goWall(currentWall() + (+t.dataset.wall), true);
   if (t.dataset.door) return walkThrough(+t.dataset.door);
-  if (t.dataset.enter) return fadeTo(firstSlideOfRoom(doorRoom(SLIDES[+t.dataset.enter])));
+  if (t.dataset.enter) { var es = SLIDES[+t.dataset.enter]; return fadeTo(es.type === 'entrance' ? +t.dataset.enter + 1 : firstSlideOfRoom(doorRoom(es))); }
   if (t.id === 'minimap') return openPlan();
   if (t.id === 'skySign') return openSkyCard();
   if (t.dataset.goslide) { hide('plan'); return fadeTo(+t.dataset.goslide); }
