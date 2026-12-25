@@ -277,6 +277,20 @@ button.doorway{border:0;cursor:pointer;display:block}
 .who .fdot{margin:0;box-shadow:none;width:34px;height:34px;font-size:14px}
 button.cont-hint{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600;color:var(--navy);left:16px;right:auto}
 @media (prefers-reduced-motion: reduce){.nudge.pop{animation:none}}
+
+.rp-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #EEE7DA}
+.rp-row:first-of-type{border-top:0}
+.rp-row b{display:block}
+.rp-add{width:auto;min-height:44px;padding:0 14px;font-size:14px;flex:0 0 auto}
+.pc-wrap{display:flex;gap:10px;margin:6px 0 4px}
+.pc{flex:1;aspect-ratio:3/2;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);border-radius:3px;overflow:hidden;position:relative}
+.pc svg{width:100%;height:100%;display:block}
+.pc-back{padding:8px;font-size:9px;line-height:1.35;color:#4E473E;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pc-back .stamp{position:absolute;right:8px;top:8px;width:22px;height:26px;border:1.5px dashed #B9A88E}
+.pc-back .lines i{display:block;border-bottom:1px solid #D9CFBC;height:12px}
+.ed{font-size:12px;color:#6B2737;font-weight:600}
+
+.sheet{max-height:88vh;max-height:88dvh;overflow-y:auto;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -379,6 +393,7 @@ button.cont-hint{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight
 <button type="button" id="lbVote" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><span>People's Prize vote</span></button>
 <button type="button" id="lbWall"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/><rect x="8" y="9" width="8" height="6"/><path d="M5 21h14"/></svg><span>On my wall</span></button>
 <button type="button" id="lbVoice"></button>
+<button type="button" id="lbRepro" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="12" rx="1"/><path d="M7 3h14v12"/></svg><span>Postcards and prints from £4.95</span></button>
 <button type="button" id="lbShow" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg><span>Come and look at this…</span></button>
 <button type="button" id="lbFrame"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><rect x="7" y="7" width="10" height="10"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4"/></svg><span>Try a frame</span></button>
 <button type="button" id="lbMaking" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg><span>How it was made</span></button>
@@ -695,7 +710,22 @@ ROOMS.forEach(function(r, ri){
 });
 function firstSlideOfRoom(ri){ for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i].room === ri) return i; return 0; }
 function slideOf(ai){ for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i].type === 'wall' && SLIDES[i].ai === ai) return i; return 0; }
-var SOLD_AT_START = { '2-0': true };
+// Postcards and prints: offered only where the artist has said yes and their print file is good enough.
+// Postcard price is UAH's (printed and posted by Prodigi); print prices are set by the artist.
+var POSTCARD_PRICE = '£4.95';
+var REPRO = {
+  0: { sizes: ['A4', 'A3'], edition: 'open' },
+  1: { sizes: ['A4', 'A3', 'A2'], edition: 'limited', of: 50, sold: 12 },
+  2: { sizes: ['A4', 'A3'], edition: 'limited', of: 25, sold: 7 },
+  3: { sizes: ['A4'], edition: 'open' },
+  5: { sizes: ['A4', 'A3'], edition: 'open' },
+  6: { sizes: ['A4', 'A3', 'A2'], edition: 'open' },
+  7: { sizes: ['A4', 'A3'], edition: 'limited', of: 30, sold: 3 },
+  9: { sizes: ['A4', 'A3'], edition: 'open' },
+  10: { sizes: ['A4', 'A3', 'A2'], edition: 'limited', of: 50, sold: 20 },
+  12: { sizes: ['A4', 'A3'], edition: 'open' }
+};
+var SOLD_AT_START = { '2-0': true, '1-1': true };
 var PIECES = [];
 ARTISTS.forEach(function(a, ai){ a.pieces.forEach(function(p, pi){ p.ai = ai; p.pi = pi; p.id = ai + '-' + pi; p.sold = !!SOLD_AT_START[p.id]; PIECES.push(p); }); });
 
@@ -940,7 +970,9 @@ function openPiece(id){
   document.getElementById('lbMeta').textContent = p.m + ' · ' + sizeText(p);
   document.getElementById('lbPrice').innerHTML = p.sold ? '<span style="display:inline-flex;align-items:center;gap:6px"><span class="rd"></span>Sold</span>' : '£[PRICE]';
   document.getElementById('lbCount').textContent = (p.pi + 1) + ' of 3 · ' + a.name;
-  document.getElementById('lbBuy').textContent = p.sold ? 'Enquire' : 'Buy';
+  var rp = REPRO[p.ai];
+  document.getElementById('lbBuy').textContent = p.sold ? (rp ? 'Postcards and prints' : 'Enquire') : 'Buy';
+  document.getElementById('lbRepro').hidden = !rp || p.sold;
   var v = document.getElementById('lbVoice'); v.hidden = !a.voice; if (a.voice) v.innerHTML = voiceIcon(a.voice).replace(/width="22" height="22"/, 'width="18" height="18"') + '<span>' + esc(voiceLabel(a.voice)) + '</span>';
   var vb = document.getElementById('lbVote'); vb.setAttribute('aria-pressed', votes[p.id] ? 'true' : 'false'); vb.querySelector('span').textContent = votes[p.id] ? 'Your People\'s Prize vote' : 'People\'s Prize vote';
   document.getElementById('lbMaking').hidden = !MAKING[p.ai];
@@ -1117,6 +1149,20 @@ function toFrameStudio(){
   } catch (e) {}
   location.href = '/frame-studio/?from=exhibition';
 }
+// ---- Postcards and prints of a piece
+function openRepro(p){
+  var a = ARTISTS[p.ai], rp = REPRO[p.ai]; if (!rp) return;
+  document.getElementById('vTitle').textContent = p.sold ? 'This original has sold, but you can still buy' : 'Postcards and prints of this piece';
+  var back = '<div class="pc pc-back"><div><b style="font-family:Fraunces,serif;font-style:italic;font-size:11px;color:#1B2740">' + esc(p.t) + '</b><br>' + esc(a.name) + '<br>' + esc(p.m) + '<br><br>Spring Light · South Lakes Art Collective with Ulverston Art House</div><div class="lines"><span class="stamp"></span><br><br><i></i><i></i><i></i><i></i></div></div>';
+  var ed = rp.edition === 'limited' ? '<span class="ed">Limited edition of ' + rp.of + ' · ' + (rp.of - rp.sold) + ' left</span>' : '<span class="small muted">Open edition</span>';
+  var rows = '<div class="rp-row"><div style="flex:1"><b>Postcard</b><span class="small muted">6 × 4 in, posted first class</span></div><b style="flex:0 0 auto">' + POSTCARD_PRICE + '</b><button type="button" class="btn solid rp-add" data-rpadd="Postcard">Add</button></div>' +
+    '<div class="rp-row"><div style="flex:1"><b>Send the postcard to a friend</b><span class="small muted">Add your message; we post it to them for you</span></div><b style="flex:0 0 auto">' + POSTCARD_PRICE + '</b><button type="button" class="btn rp-add" data-rpfriend>Write it</button></div>' +
+    '<div id="rpFriend" hidden style="padding:0 0 12px"><label class="sr" for="rpMsg">Your message</label><textarea id="rpMsg" class="field" rows="3" maxlength="300" placeholder="Your message, printed on the back" style="padding:10px 14px;min-height:80px"></textarea><button type="button" class="btn solid" data-rpadd="Postcard sent to a friend" style="margin-top:8px;min-height:44px">Add, with your message</button></div>' +
+    rp.sizes.map(function(sz){ return '<div class="rp-row"><div style="flex:1"><b>Giclée print, ' + sz + '</b><span class="small muted">Smooth matte fine art paper, printed in Ulverston</span><br>' + ed + '</div><b style="flex:0 0 auto">£[price]</b><button type="button" class="btn solid rp-add" data-rpadd="Giclée print ' + sz + '">Add</button></div>'; }).join('');
+  document.getElementById('vBody').innerHTML = '<div class="pc-wrap"><div class="pc">' + artSVG(p, ' ').replace('preserveAspectRatio="xMidYMid meet"', 'preserveAspectRatio="xMidYMid slice"') + '</div>' + back + '</div><p class="small muted" style="text-align:center">Front and back of the postcard</p>' + rows +
+    '<p class="small muted" style="margin-top:10px">' + esc(a.name) + ' earns from every postcard and print. Print prices are set by the artist.</p>';
+  show('voice');
+}
 function openVoice(ai){
   var a = ARTISTS[ai], v = a.voice, body = '';
   document.getElementById('vTitle').textContent = 'From ' + a.name;
@@ -1255,7 +1301,7 @@ function paintScreen(newSlide){
   document.querySelectorAll('.screen').forEach(function(sc){
     var set = function(k, v){ sc.querySelectorAll('[data-scr="' + k + '"]').forEach(function(e){ e.textContent = v; }); };
     set('artist-from', ROOMS[a.room].name); set('title', p.t); set('artist', a.name); set('meta', p.m + ' · ' + sizeText(p));
-    set('price', p.sold ? 'Sold' : '£[PRICE]'); set('likes', (likes[p.id] || 0) + (likes[p.id] === 1 ? ' like' : ' likes'));
+    set('price', p.sold ? (REPRO[p.ai] ? 'Sold · postcards and prints available' : 'Sold') : '£[PRICE]'); set('likes', (likes[p.id] || 0) + (likes[p.id] === 1 ? ' like' : ' likes'));
     if (newSlide) {
       sc.querySelectorAll('[data-scr-art]').forEach(function(f){
         var k = Math.min(+f.dataset.maxW / p.w, +f.dataset.maxH / p.h);
@@ -1450,7 +1496,7 @@ paintListCount();
 if (G) setTimeout(groupTick, 300);
 
 document.addEventListener('click', function(e){
-  var t = e.target.closest('#lbFrame,[data-chev],#frStudio,[data-enter],#minimap,[data-goslide],[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
+  var t = e.target.closest('#lbRepro,#lbBuy,[data-rpfriend],[data-rpadd],#lbFrame,[data-chev],#frStudio,[data-enter],#minimap,[data-goslide],[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-zoom],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
   if (!t) return;
   if (t.dataset.open) return openPiece(t.dataset.open);
   if (t.dataset.like) return toggleLike(t.dataset.like);
@@ -1473,6 +1519,9 @@ document.addEventListener('click', function(e){
   if (t.id === 'lbVoice' && lb.p) return openVoice(lb.p.ai);
   if (t.id === 'lbMaking' && lb.p) return openMaking(lb.p);
   if (t.id === 'lbFrame' && lb.p) return openFramer(lb.p);
+  if ((t.id === 'lbRepro' || (t.id === 'lbBuy' && lb.p.sold && REPRO[lb.p.ai])) && lb.p) { e.preventDefault(); return openRepro(lb.p); }
+  if (t.hasAttribute('data-rpfriend')) { var fbox = document.getElementById('rpFriend'); fbox.hidden = !fbox.hidden; if (!fbox.hidden) document.getElementById('rpMsg').focus(); return; }
+  if (t.dataset.rpadd) { hide('voice'); document.getElementById('toastText').textContent = t.dataset.rpadd + ' added to your basket (preview)'; show('toast'); clearTimeout(markSold._t); markSold._t = setTimeout(function(){ hide('toast'); }, 2400); return; }
   if (t.dataset.chev) { fr.m = +t.dataset.chev; return drawFramer(); }
   if (t.id === 'frStudio') { e.preventDefault(); return toFrameStudio(); }
   if (t.dataset.stage) { mk.stage = t.dataset.stage; return drawMaking(); }
