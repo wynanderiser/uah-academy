@@ -246,6 +246,11 @@ button.doorway{border:0;cursor:pointer;display:block}
 .sw-far{opacity:.85}
 @media (prefers-reduced-motion: reduce){.sw-scene{transition:none}}
 /* A private door, its keypad, and the room behind it */
+.pr-cover{display:block;margin:-16px -14px 8px;background:#2B2621;aspect-ratio:4/3;overflow:hidden}
+.pr-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.pr-ded{font-family:Fraunces,serif;font-style:italic}
+@media (max-width:699px){.pr-cover{margin:-12px -10px 6px}.pr-poster .poster-d{font-size:10.5px}}
+@media (min-width:700px){.pr-cover{margin:-22px -20px 12px}}
 .pd-door{position:absolute;left:50%;transform:translateX(-50%);bottom:16%;width:min(26%,230px);height:62%;padding:0;border:0;background:#3A3129;border-radius:999px 999px 0 0;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden;container-type:inline-size}
 .pd-arch{display:block;position:relative;height:calc(78.3cqw - 6px);margin:8px 8px 0;border-radius:999px 999px 0 0;overflow:hidden;background:#EFE9DD}
 .pd-arch .fanlight{position:absolute;left:0;top:0;width:100%;height:auto}
@@ -1016,36 +1021,73 @@ function tryCode(){
     }).catch(function(){ paintKeypad('Couldn’t reach the gallery. Try again.'); });
 }
 // ---- the private room: its own walls, lit by the same sky
-var PR_WALLS = [['#F6EFE4', '#ECE2D2', '#DFD2BD'], ['#F2ECE6', '#E7DED5', '#D9CEC2']];
+var PR_SEASON = {
+  Winter: { wall: [['#EEF1F4', '#E1E6EC', '#CFD7E0'], ['#ECEFF3', '#DEE3E9', '#CBD3DC']], beyond: ['#EEF1F4', '#CFD7E0'] },
+  Spring: { wall: [['#F1F4EA', '#E5EBDA', '#D3DCC4'], ['#EFF2E8', '#E2E8D6', '#CFD8BF']], beyond: ['#F1F4EA', '#D3DCC4'] },
+  Summer: { wall: [['#F8F1E3', '#EFE4CE', '#E2D2B3'], ['#F6EEDF', '#ECE0C8', '#DECDAD']], beyond: ['#F8F1E3', '#E2D2B3'] },
+  Autumn: { wall: [['#F4EBE4', '#EADBCE', '#DCC6B4'], ['#F2E8E0', '#E6D6C8', '#D7C0AD']], beyond: ['#F4EBE4', '#DCC6B4'] }
+};
+// Something for amusement in each doorway, as the seasons turn.
+var PR_FEATURES = {
+  Winter: { t: 'Snowman, thawing', m: 'Snow, coal and a carrot. Temporary.', svg: '<svg viewBox="0 0 120 150" width="150" height="188" aria-hidden="true"><ellipse cx="60" cy="142" rx="44" ry="6" fill="#BFD3E4" opacity=".8"/><ellipse cx="60" cy="116" rx="33" ry="27" fill="#FDFEFF" stroke="#C9D6E2" stroke-width="1.2"/><circle cx="61" cy="74" r="21" fill="#FDFEFF" stroke="#C9D6E2" stroke-width="1.2"/><circle cx="60" cy="42" r="15" fill="#FDFEFF" stroke="#C9D6E2" stroke-width="1.2"/><path d="M45 31 H75 L72 27 H48Z M50 27 V14 H70 V27Z" fill="#23262E" transform="rotate(-8 60 28)"/><circle cx="54.5" cy="40" r="1.8" fill="#23262E"/><circle cx="65" cy="39" r="1.8" fill="#23262E"/><path d="M60 44 L76 47 L60 47.5Z" fill="#E8792B"/><path d="M44 55 C52 59 70 59 78 54 L79 60 C70 64 52 64 43 61Z" fill="#B23A3A"/><path d="M70 60 L74 78 L68 79 L66 62Z" fill="#B23A3A"/><path d="M41 72 L18 58 M24 62 L20 54 M80 70 L102 60 M96 62 L101 55" stroke="#6B4A2E" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="61" cy="70" r="1.8" fill="#23262E"/><circle cx="61" cy="80" r="1.8" fill="#23262E"/><path d="M100 140 C100 128 101 120 104 114" stroke="#4E8A3E" stroke-width="1.6" fill="none"/><path d="M104 114 C100 114 98 118 99 122 C101 120 103 119 104 114 C106 119 108 120 110 122 C110 118 108 114 104 114Z" fill="#FFFFFF" stroke="#B9C6CF" stroke-width=".6"/><path d="M101 136 C97 132 96 128 97 124 C100 128 101 131 101 136Z" fill="#4E8A3E"/></svg>' },
+  Spring: { t: 'Nest', m: 'Twigs, moss and patience. Work in progress.', svg: '<svg viewBox="0 0 120 120" width="160" height="160" aria-hidden="true"><ellipse cx="60" cy="96" rx="40" ry="8" fill="rgba(0,0,0,.12)"/><path d="M18 74 C20 98 100 98 102 74 C90 82 30 82 18 74Z" fill="#8A6440"/><path d="M18 74 C30 66 90 66 102 74 C90 82 30 82 18 74Z" fill="#5E4128"/><ellipse cx="48" cy="72" rx="9" ry="7" fill="#9FD3E0"/><ellipse cx="61" cy="70" rx="9" ry="7" fill="#B2DCE7"/><ellipse cx="73" cy="73" rx="8.5" ry="6.6" fill="#9FD3E0"/><path d="M20 78 L46 92 M30 86 L60 80 M62 92 L96 78 M80 88 L52 84 M24 74 L44 70 M78 70 L100 76" stroke="#6E4F31" stroke-width="1.4" fill="none"/><path d="M22 80 C40 90 82 90 98 80" stroke="#A67C51" stroke-width="1.2" fill="none"/><ellipse cx="88" cy="54" rx="12" ry="10" fill="#7A5638"/><path d="M80 56 C80 50 86 48 92 52 C94 58 88 64 82 62Z" fill="#D9612C"/><circle cx="94" cy="48" r="6.5" fill="#7A5638"/><circle cx="96" cy="47" r="1.3" fill="#111"/><path d="M100 48 L106 49.5 L100 51Z" fill="#E3A33B"/><path d="M76 56 L64 60 L78 61Z" fill="#5E4128"/><path d="M86 64 L84 70 M90 64 L90 70" stroke="#3A2A1C" stroke-width="1.2"/></svg>' },
+  Summer: { t: 'Sandcastle', m: 'Sand and sea water. Until high tide.', svg: '<svg viewBox="0 0 130 120" width="170" height="157" aria-hidden="true"><ellipse cx="62" cy="110" rx="56" ry="7" fill="rgba(0,0,0,.12)"/><path d="M14 108 L22 70 L102 70 L110 108Z" fill="#E2C48C"/><path d="M26 70 V40 H32 V34 H37 V40 H42 V34 H47 V40 H52 V70Z" fill="#E8CD97"/><path d="M72 70 V40 H78 V34 H83 V40 H88 V34 H93 V40 H98 V70Z" fill="#E8CD97"/><path d="M48 70 V22 H54 V16 H59 V22 H64 V16 H69 V22 H76 V70Z" fill="#EDD5A3"/><path d="M58 70 V58 C58 52 66 52 66 58 V70Z" fill="#B99761"/><path d="M62 16 V2" stroke="#6B4A2E" stroke-width="1.4"/><path d="M62 2 L76 6 L62 10Z" fill="#C8453A"/><path d="M112 108 L108 84 H126 L122 108Z" fill="#D9443A"/><path d="M108 84 C110 76 124 76 126 84" stroke="#D9443A" stroke-width="2" fill="none"/><path d="M12 108 L4 76" stroke="#3F7CB7" stroke-width="2.4"/><path d="M1 68 H9 L8 80 H2Z" fill="#3F7CB7"/><path d="M84 106 C86 100 94 100 96 106Z" fill="#F4D7C2" stroke="#D4A78A" stroke-width=".8"/></svg>' },
+  Autumn: { t: 'Autumn Leaves, raked', m: 'After October. Leaves on loan from Ford Park.', svg: '<svg viewBox="0 0 130 120" width="170" height="157" aria-hidden="true"><ellipse cx="60" cy="110" rx="54" ry="6" fill="rgba(0,0,0,.12)"/><path d="M8 108 C14 80 40 64 60 64 C84 64 104 80 112 108Z" fill="#B8572B"/><g><path d="M20 98 l8 -6 l6 6 l-7 5Z" fill="#E3A33B"/><path d="M38 86 l9 -5 l4 8 l-9 4Z" fill="#D9612C"/><path d="M58 74 l8 -2 l2 8 l-8 2Z" fill="#E8C14A"/><path d="M74 84 l9 -1 l1 9 l-9 1Z" fill="#9E3B22"/><path d="M90 96 l8 -4 l4 7 l-8 4Z" fill="#E3A33B"/><path d="M50 98 l7 -5 l6 6 l-7 5Z" fill="#E8C14A"/><path d="M66 100 l9 -3 l3 8 l-9 3Z" fill="#D9612C"/><path d="M30 104 l7 -2 l2 6 l-7 2Z" fill="#9E3B22"/><path d="M80 70 l6 -1 l1 6 l-6 1Z" fill="#E3A33B"/></g><path d="M100 8 L116 108" stroke="#8A6440" stroke-width="3" stroke-linecap="round"/><path d="M106 4 L94 16 L88 13 L86 20 L92 22 L100 12Z" fill="none"/><path d="M90 12 H112" stroke="#5A5A5E" stroke-width="3" stroke-linecap="round"/><path d="M92 12 V22 M97 12 V22 M102 12 V22 M107 12 V22 M111 12 V21" stroke="#5A5A5E" stroke-width="1.6" stroke-linecap="round"/><path d="M118 98 l7 -3 l3 6 l-7 3Z" fill="#D9612C"/></svg>' }
+};
 function enterPrivateRoom(room){
   PRIVATE.room = room;
   var oak = 'background:#A8977C url(/exhibition/oak-floor.webp) center bottom / cover no-repeat';
   var shade = function(si){ return '<span class="shade" style="background:linear-gradient(' + (si % 2 ? 'to left' : 'to right') + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>'; };
-  var bg = function(si){ var t = PR_WALLS[si % 2], lx = [46, 54, 50, 42, 58][si % 5]; return 'background:radial-gradient(ellipse at ' + lx + '% 28%,' + t[0] + ' 0,' + t[1] + ' 55%,' + t[2] + ' 100%)'; };
-  var slides = [];
-  slides.push('<div class="wall" style="' + bg(0) + '" role="group" aria-label="Welcome">' + shade(0) + '<span class="floor" style="' + oak + '"></span>' +
-    '<div class="pr-welcome"><span class="poster-k">Welcome to</span><span class="pr-t">' + esc(room.title) + '</span>' +
-    (room.subtitle ? '<span class="pr-s">' + esc(room.subtitle) + '</span>' : '') + '<span class="poster-r"></span>' +
-    (room.dedication ? '<span class="pr-d">' + esc(room.dedication) + '</span>' : '') + '</div></div>');
-  room.pieces.forEach(function(p, i){
-    var si = i + 1, ar = p.w / p.h;
-    slides.push('<div class="wall" style="' + bg(si) + '" role="group" aria-label="' + esc(p.month + ': ' + p.title) + '">' + shade(si) + '<span class="floor" style="' + oak + '"></span>' +
-      '<div class="pr-hang"><span class="spot" style="--w:.55"></span><button type="button" class="pr-frame" data-pr="' + i + '" style="--ar:' + ar.toFixed(4) + '" aria-label="' + esc(p.title + ', ' + p.month + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title + ', by ' + room.artist) + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '" draggable="false"></button></div>' +
-      '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(p.month) + '</span><b>' + esc(p.title) + '</b><span class="small muted">' + esc(room.artist) + '</span></div></div>');
+  var bg = function(season, si){ var t = (PR_SEASON[season] || PR_SEASON.Winter).wall[si % 2], lx = [46, 54, 50, 42, 58][si % 5]; return 'background:radial-gradient(ellipse at ' + lx + '% 28%,' + t[0] + ' 0,' + t[1] + ' 55%,' + t[2] + ' 100%)'; };
+  var WIN = '<span class="sky-window" aria-hidden="true"><span class="sw-glass"></span><span class="sw-bars"></span><span class="sw-sill"></span></span>';
+  var names = (room.rooms && room.rooms.length ? room.rooms.map(function(r){ return r.name; }) : ['Winter', 'Spring', 'Summer', 'Autumn']);
+  var inRoom = function(n){ return room.pieces.filter(function(p){ return p.room === n; }); };
+  var cover = room.pieces.filter(function(p){ return p.key === room.cover; })[0] || room.pieces[0];
+  var slides = [], labels = [];
+  function doorway(si, season, next, isExit){
+    var B = (PR_SEASON[next] || PR_SEASON[season] || PR_SEASON.Winter).beyond, look = isExit ? [] : inRoom(next).slice(0, 2);
+    var beyond = 'radial-gradient(ellipse at 50% 35%,' + B[0] + ' 0,' + B[1] + ' 90%)';
+    var g = look.map(function(p, j){ return '<span class="glimpse' + (j ? ' g2' : '') + '"><img src="' + esc(p.img) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>'; }).join('');
+    return WIN + '<button type="button" class="doorway" ' + (isExit ? 'data-pr-leave' : 'data-prgo="1"') + ' aria-label="' + esc(isExit ? 'Leave the room, back to the shop' : 'Enter ' + next) + '"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(isExit ? 'Thank you' : next) + '</span>' + g + '<span class="beyond-floor" style="' + oak + ';background-size:auto 100%"></span><span class="enter-mat">' + (isExit ? 'Back to the shop' : 'Tap to enter') + '</span></span></button>';
+  }
+  function feature(season){
+    var f = PR_FEATURES[season]; if (!f) return '';
+    return '<div class="plinth" role="img" aria-label="' + esc(f.t + '. ' + f.m) + '"><span class="plinth-spot"></span><span class="plinth-art">' + f.svg + '</span><span class="plinth-block"></span></div>' +
+      '<div class="feat-card"><b>' + esc(f.t) + '</b><span class="small muted">' + esc(f.m) + '</span></div>';
+  }
+  // The way in: the dedication poster, with the cover painting on it, beside the door into the first season
+  slides.push('<div class="wall door entrance" style="' + bg(names[0], 0) + '" role="group" aria-label="Welcome to ' + esc(room.title) + '">' + shade(0) + '<span class="floor" style="' + oak + '"></span>' +
+    '<div class="poster pr-poster" role="img" aria-label="' + esc(room.title + '. ' + (room.dedication || '')) + '"><span class="pr-cover"><img src="' + esc(cover.img) + '" alt=""></span>' +
+    '<span class="poster-k">Welcome to</span><span class="poster-t">' + esc(room.title) + '</span>' + (room.subtitle ? '<span class="poster-d">' + esc(room.subtitle) + '</span>' : '') + '<span class="poster-r"></span>' +
+    (room.dedication ? '<span class="poster-p pr-ded">' + esc(room.dedication) + '</span>' : '') + '<span class="poster-f">Ulverston Art House</span></div>' +
+    doorway(0, names[0], names[0], false) + '</div>');
+  labels.push('welcome');
+  names.forEach(function(n, ri){
+    var ps = inRoom(n);
+    ps.forEach(function(p, j){
+      var si = slides.length, ar = p.w / p.h;
+      slides.push('<div class="wall" style="' + bg(n, si) + '" role="group" aria-label="' + esc(n + ', ' + p.month + ': ' + p.title) + '">' + shade(si) + '<span class="floor" style="' + oak + '"></span>' +
+        '<div class="pr-hang"><span class="spot" style="--w:.55"></span><button type="button" class="pr-frame" data-pr="' + room.pieces.indexOf(p) + '" style="--ar:' + ar.toFixed(4) + '" aria-label="' + esc(p.title + ', ' + p.month + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title + ', by ' + room.artist) + '" loading="' + (si < 3 ? 'eager' : 'lazy') + '" draggable="false"></button></div>' +
+        '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(p.month) + '</span><b>' + esc(p.title) + '</b><span class="small muted">' + esc(room.artist) + '</span></div></div>');
+      labels.push(n + ' · ' + (j + 1) + ' of ' + ps.length);
+    });
+    var last = ri === names.length - 1, next = names[ri + 1], si2 = slides.length;
+    slides.push('<div class="wall door" style="' + bg(n, si2) + '" role="group" aria-label="' + esc(last ? 'The way out' : 'A doorway to ' + next) + '">' + shade(si2) + '<span class="floor" style="' + oak + '"></span>' +
+      doorway(si2, n, next, last) + feature(n) + '</div>');
+    labels.push(last ? 'the way out' : 'doorway to ' + next);
   });
-  slides.push('<div class="wall" style="' + bg(1) + '" role="group" aria-label="The way out">' + shade(1) + '<span class="floor" style="' + oak + '"></span>' +
-    '<div class="pr-welcome pr-end"><span class="pr-t" style="font-size:clamp(22px,3vw,34px)">Thank you for visiting</span><button type="button" class="btn" data-pr-leave>Back to the shop</button></div></div>');
+  PRIVATE.labels = labels;
   var pw = document.getElementById('pwalls');
   pw.innerHTML = slides.join('');
   document.getElementById('prTitle').textContent = room.title;
   show('proom'); document.body.classList.add('pr-open');
-  pw.scrollLeft = 0; prPos(); applySky();
+  pw.scrollLeft = 0; prPos(); applySky(); paintSkyWindows();
   setTimeout(function(){ pw.focus(); }, 50);
 }
 function prPos(){
-  var pw = document.getElementById('pwalls'), n = pw.children.length, i = Math.round(pw.scrollLeft / Math.max(1, pw.clientWidth));
-  var room = PRIVATE.room; if (!room) return;
-  document.getElementById('prPos').textContent = i === 0 ? 'welcome' : i > room.pieces.length ? 'the way out' : i + ' of ' + room.pieces.length;
+  var pw = document.getElementById('pwalls'), i = Math.round(pw.scrollLeft / Math.max(1, pw.clientWidth));
+  if (!PRIVATE.room || !PRIVATE.labels) return;
+  document.getElementById('prPos').textContent = PRIVATE.labels[Math.max(0, Math.min(PRIVATE.labels.length - 1, i))];
 }
 function prGo(d){ var pw = document.getElementById('pwalls'); var i = Math.round(pw.scrollLeft / pw.clientWidth) + d; i = Math.max(0, Math.min(pw.children.length - 1, i)); pw.scrollTo({ left: i * pw.clientWidth, behavior: reduced() ? 'auto' : 'smooth' }); }
 function leavePrivateRoom(){ hide('proom'); hide('plb'); document.body.classList.remove('pr-open'); goWall(SLIDES.findIndex(function(x){ return x.type === 'shop'; })); }
@@ -2217,7 +2259,7 @@ addEventListener('keydown', function(e){
   if (!document.getElementById('keypad').hidden) {
     if (/^[0-9]$/.test(e.key)) { keypadPress(e.key); e.preventDefault(); return; }
     if (e.key === 'Backspace') { keypadPress('clear'); e.preventDefault(); return; }
-    if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button'))) { keypadPress('open'); e.preventDefault(); return; }
+    if (e.key === 'Enter') { keypadPress('open'); e.preventDefault(); return; }
     if (e.key === 'Escape') { hide('keypad'); return; }
   }
   if (!document.getElementById('proom').hidden) {

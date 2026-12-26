@@ -5,7 +5,7 @@
  "artist": "Suki",
  "code": "123",
  "title": "A year of Suki’s art",
- "subtitle": "Thirteen paintings from the 2027 calendar",
+ "subtitle": "Thirteen paintings from the 2027 calendar, in four seasons",
  "dedication": "Hung together in a room of their own, with love and thanks from Ulverston Art House.",
  "pieces": [
   {
@@ -13,91 +13,119 @@
    "title": "Kodshells Kaleidoscope",
    "month": "The cover",
    "w": 733,
-   "h": 561
-  },
-  {
-   "key": "january",
-   "title": "Ice Falls",
-   "month": "January",
-   "w": 801,
-   "h": 503
-  },
-  {
-   "key": "february",
-   "title": "Scudding Sky",
-   "month": "February",
-   "w": 1404,
-   "h": 881
-  },
-  {
-   "key": "march",
-   "title": "Ice Partners",
-   "month": "March",
-   "w": 877,
-   "h": 1188
-  },
-  {
-   "key": "april",
-   "title": "Trellis",
-   "month": "April",
-   "w": 1188,
-   "h": 873
-  },
-  {
-   "key": "may",
-   "title": "Beach Jewels",
-   "month": "May",
-   "w": 872,
-   "h": 1186
-  },
-  {
-   "key": "june",
-   "title": "Calm",
-   "month": "June",
-   "w": 1242,
-   "h": 831
-  },
-  {
-   "key": "july",
-   "title": "Calm",
-   "month": "July",
-   "w": 929,
-   "h": 1085
-  },
-  {
-   "key": "august",
-   "title": "Tidal Waters",
-   "month": "August",
-   "w": 1311,
-   "h": 864
-  },
-  {
-   "key": "september",
-   "title": "The Boathouse",
-   "month": "September",
-   "w": 965,
-   "h": 1246
-  },
-  {
-   "key": "october",
-   "title": "Autumn Leaves",
-   "month": "October",
-   "w": 1338,
-   "h": 875
-  },
-  {
-   "key": "november",
-   "title": "They Keep Moving The Goalposts",
-   "month": "November",
-   "w": 932,
-   "h": 1249
+   "h": 561,
+   "room": "Winter"
   },
   {
    "key": "december",
    "title": "Resting in Red",
    "month": "December",
    "w": 1304,
-   "h": 869
+   "h": 869,
+   "room": "Winter"
+  },
+  {
+   "key": "january",
+   "title": "Ice Falls",
+   "month": "January",
+   "w": 801,
+   "h": 503,
+   "room": "Winter"
+  },
+  {
+   "key": "february",
+   "title": "Scudding Sky",
+   "month": "February",
+   "w": 1404,
+   "h": 881,
+   "room": "Winter"
+  },
+  {
+   "key": "march",
+   "title": "Ice Partners",
+   "month": "March",
+   "w": 877,
+   "h": 1188,
+   "room": "Spring"
+  },
+  {
+   "key": "april",
+   "title": "Trellis",
+   "month": "April",
+   "w": 1188,
+   "h": 873,
+   "room": "Spring"
+  },
+  {
+   "key": "may",
+   "title": "Beach Jewels",
+   "month": "May",
+   "w": 872,
+   "h": 1186,
+   "room": "Spring"
+  },
+  {
+   "key": "june",
+   "title": "Calm",
+   "month": "June",
+   "w": 1242,
+   "h": 831,
+   "room": "Summer"
+  },
+  {
+   "key": "july",
+   "title": "Calm",
+   "month": "July",
+   "w": 929,
+   "h": 1085,
+   "room": "Summer"
+  },
+  {
+   "key": "august",
+   "title": "Tidal Waters",
+   "month": "August",
+   "w": 1311,
+   "h": 864,
+   "room": "Summer"
+  },
+  {
+   "key": "september",
+   "title": "The Boathouse",
+   "month": "September",
+   "w": 965,
+   "h": 1246,
+   "room": "Autumn"
+  },
+  {
+   "key": "october",
+   "title": "Autumn Leaves",
+   "month": "October",
+   "w": 1338,
+   "h": 875,
+   "room": "Autumn"
+  },
+  {
+   "key": "november",
+   "title": "They Keep Moving The Goalposts",
+   "month": "November",
+   "w": 932,
+   "h": 1249,
+   "room": "Autumn"
+  }
+ ],
+ "cover": "cover",
+ "rooms": [
+  {
+   "name": "Winter"
+  },
+  {
+   "name": "Spring"
+  },
+  {
+   "name": "Summer"
+  },
+  {
+   "name": "Autumn"
   }
  ]
 }
