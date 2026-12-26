@@ -12,7 +12,8 @@ const { registerShop } = require('./lib/shop');
 const { registerPrintFiles } = require('./lib/printfiles');
 const { registerPostcards } = require('./lib/postcards');
 const { registerSky } = require('./lib/sky')
-const { registerPreviewInvites } = require('./lib/preview-invites');
+const { registerPreviewInvites } = require('./lib/preview-invites')
+const { registerPrivateRooms } = require('./lib/private-rooms');
 const { registerJournal } = require('./lib/journal');
 const regionsLib = require('./lib/regions');
 const { registerExpert } = require('./lib/expert');
@@ -2615,6 +2616,7 @@ const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, 
 registerSky(app);
 const postcards = registerPostcards(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail, notifyAdmin, siteUrl: SITE_URL });
 const previewInvites = registerPreviewInvites(app, { pool, express, getSessionUser, sendEmail, siteUrl: SITE_URL });
+registerPrivateRooms(app, { express, previewViewer: (req) => previewInvites.previewViewer(req) });
 const journal = registerJournal(app, { pool, getSessionUser, storage, callClaudeMessages, sendEmail, notifyAdmin, siteUrl: SITE_URL, regions: regionsLib });
 
 const PORT = process.env.PORT || 3000;

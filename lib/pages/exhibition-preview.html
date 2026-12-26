@@ -245,6 +245,47 @@ button.doorway{border:0;cursor:pointer;display:block}
 .sw-cloud{position:absolute;left:0;top:0;background-repeat:repeat-x;will-change:transform;pointer-events:none}
 .sw-far{opacity:.85}
 @media (prefers-reduced-motion: reduce){.sw-scene{transition:none}}
+/* A private door, its keypad, and the room behind it */
+.pd-door{position:absolute;left:50%;transform:translateX(-50%);bottom:16%;width:min(26%,230px);height:62%;padding:0;border:0;background:#3A3129;border-radius:999px 999px 0 0;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden;container-type:inline-size}
+.pd-arch{display:block;position:relative;height:calc(78.3cqw - 6px);margin:8px 8px 0;border-radius:999px 999px 0 0;overflow:hidden;background:#EFE9DD}
+.pd-arch .fanlight{position:absolute;left:0;top:0;width:100%;height:auto}
+.pd-leaf{flex:1;margin:6px 8px 0;background:linear-gradient(90deg,#5E1F2B,#6B2737 50%,#5A1D28);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1.4fr;gap:9%;padding:12% 11%;position:relative;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.pd-panel{border:2px solid rgba(0,0,0,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.07)}
+.pd-knob{position:absolute;right:12%;top:52%;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#F3D98A,#B08A3E 60%,#7A5C22)}
+.pd-door:focus-visible{outline:3px solid var(--navy);outline-offset:4px}
+.pd-plaque{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16% + 62% + 14px);background:linear-gradient(#E8CF86,#B9923F);color:#2B1E08;font-family:Fraunces,serif;font-size:clamp(13px,1.6vw,17px);padding:6px 14px;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.25);white-space:nowrap}
+.pd-keys{position:absolute;left:calc(50% + min(13%,115px) + 14px);bottom:calc(16% + 62% * .45);width:34px;padding:5px;background:#2A2A2E;border-radius:4px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.pd-keys span{height:6px;background:#9A9AA2;border-radius:1px}
+.kp-dots{display:flex;justify-content:center;gap:12px;margin:18px 0 6px;min-height:16px}
+.kp-dots span{width:14px;height:14px;border-radius:50%;border:2px solid #1B2740;box-sizing:border-box}
+.kp-dots span.on{background:#1B2740}
+.kp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:8px auto 4px}
+.kp-grid button{height:56px;border-radius:14px;border:1px solid #D6CDBE;background:#FBF8F2;font:600 22px/1 'Work Sans',sans-serif;color:#1B2740;cursor:pointer}
+.kp-grid button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.kp-grid .kp-open{background:#1B2740;color:#F5EFE3;font-size:16px;border-color:#1B2740}
+.kp.shake{animation:kpshake .4s}
+@keyframes kpshake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@media (prefers-reduced-motion: reduce){.kp.shake{animation:none}}
+.proom{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#EFE9DD}
+.proom[hidden]{display:none}
+.proom .walls:focus{outline:none}
+.pr-hang{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(70%,calc(52vh * var(--arw,1.4)))}
+.pr-frame{display:block;position:relative;margin:0 auto;padding:clamp(10px,2.2vw,24px);border:0;background:#FBF8F2;cursor:zoom-in;box-shadow:0 10px 24px rgba(40,30,20,.3),0 0 0 5px #2B2621;max-width:100%;max-height:56vh;aspect-ratio:var(--ar);height:auto;width:auto;box-sizing:border-box}
+.pr-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.pr-plate{display:flex;flex-direction:column;gap:2px}
+.pr-welcome{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(78%,460px);background:#F7F1E6;border:6px solid #2B2621;box-shadow:0 10px 24px rgba(0,0,0,.25);padding:clamp(18px,3vw,32px);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;text-align:left}
+.pr-t{font-family:Fraunces,serif;font-size:clamp(28px,4vw,44px);line-height:1.05;color:var(--navy)}
+.pr-s{font-size:14px;font-weight:600}
+.pr-d{font-family:Fraunces,serif;font-style:italic;font-size:clamp(15px,1.8vw,18px);line-height:1.45;color:#3F3A33}
+.pr-end{align-items:flex-start}
+.plb{position:absolute;inset:0;z-index:5;background:rgba(14,18,26,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:56px 16px 24px;box-sizing:border-box}
+.plb[hidden]{display:none}
+.plb-x{position:absolute;right:10px;top:10px}
+.plb-art{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.plb-art img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.plb-cap{display:flex;flex-direction:column;align-items:center;gap:2px;color:#F5EFE3;text-align:center}
+.plb-cap b{font-family:Fraunces,serif;font-weight:500;font-size:22px}
+@media (max-width:699px){.pd-door{width:44%;height:56%}.pd-plaque{bottom:calc(16% + 56% + 12px)}.pd-keys{left:calc(50% + 22% + 10px);bottom:calc(16% + 56% * .45)}.pr-hang{top:37%;width:84%}.pr-frame{max-height:43vh}.pr-plate{left:50%;transform:translateX(-50%);max-width:84%;width:max-content;text-align:center;align-items:center}}
 /* The shop: Ulverston Art House on Brogden Street */
 .shopfront{position:absolute;left:50%;transform:translateX(-50%);top:9%;bottom:16%;width:min(60%,780px);display:flex;flex-direction:column;background:#2F3A2F;padding:10px 10px 0;box-sizing:border-box;border-radius:2px 2px 0 0;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .sf-glass{position:relative;flex:1;overflow:hidden;background:#9DB8D2}
@@ -568,6 +609,40 @@ button.cont-hint{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight
 </div>
 </div>
 
+<!-- A private door's keypad -->
+<div class="overlay sheet-wrap" id="keypad" hidden role="dialog" aria-modal="true" aria-labelledby="kpTitle">
+<div class="sheet kp">
+<div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow" style="margin:0" id="kpTitle">A private room</p><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p style="margin:6px 0 0;font-family:Fraunces,serif;font-size:22px">Enter the code to open the door</p>
+<div class="kp-dots" id="kpDots" aria-hidden="true"></div>
+<p class="small" id="kpMsg" role="status" aria-live="polite" style="min-height:18px;color:var(--oxblood);text-align:center;margin:0"></p>
+<div class="kp-grid">
+<button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+<button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+<button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+<button type="button" data-key="clear" aria-label="Delete the last number">⌫</button><button type="button" data-key="0">0</button><button type="button" data-key="open" class="kp-open">Open</button>
+</div>
+</div>
+</div>
+
+<!-- A private room -->
+<div class="proom" id="proom" hidden role="dialog" aria-modal="true" aria-labelledby="prTitle">
+<header class="bar">
+<div style="display:flex;align-items:center;gap:6px;min-width:0"><button type="button" class="iconbtn" data-pr-leave aria-label="Back to the shop"><svg><use href="#i-back"/></svg></button><span style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span id="prTitle"></span> · <span id="prPos"></span></span></div>
+</header>
+<div class="walls" id="pwalls" tabindex="0" aria-label="A private room. Swipe to move from painting to painting."></div>
+<div class="wallnav">
+<button type="button" class="navbtn" data-prgo="-1" aria-label="Previous painting"><svg width="20" height="20"><use href="#i-back"/></svg></button>
+<span class="small muted">Ulverston Art House</span>
+<button type="button" class="navbtn" data-prgo="1" aria-label="Next painting"><svg width="20" height="20" style="transform:scaleX(-1)"><use href="#i-back"/></svg></button>
+</div>
+<div class="plb" id="plb" hidden role="dialog" aria-modal="true" aria-labelledby="plbTitle">
+<button type="button" class="iconbtn plb-x" data-plb-close aria-label="Close" style="color:#F5EFE3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="plb-art"><img id="plbImg" alt=""></div>
+<div class="plb-cap"><b id="plbTitle"></b><span id="plbMeta" class="small"></span></div>
+</div>
+</div>
+
 <!-- The sky over Ulverston -->
 <div class="overlay sheet-wrap" id="skycard" hidden role="dialog" aria-modal="true" aria-label="The sky over Ulverston">
 <div class="sheet sky-card">
@@ -788,7 +863,7 @@ var FEATURES = [
   { type: 'sculpture', shape: 'vessel', t: 'Tide Line Vessel', maker: 'Placeholder Maker 2', m: 'Stoneware, ash glaze', h: 32, w: 24, d: 24, intro: 'Thrown in Ulverston and glazed with ash from driftwood gathered on Walney.', palette: ['#B9A27C', '#6F8A86', '#E8DCC4', '#3E4A4A'] }
 ];
 // Ulverston Art House's own shop sits to the left of the entrance; visitors arrive at the entrance.
-var SLIDES = [{ type: 'shop', room: 0 }, { type: 'entrance', room: 0 }], fi = 0, ENTRANCE = 1;
+var SLIDES = [{ type: 'private', room: 0, rid: 'suki' }, { type: 'shop', room: 0 }, { type: 'entrance', room: 0 }], fi = 0, ENTRANCE = 2;
 ROOMS.forEach(function(r, ri){
   var mine = []; ARTISTS.forEach(function(a, ai){ if (a.room === ri) mine.push(ai); });
   mine.forEach(function(ai, j){
@@ -797,7 +872,7 @@ ROOMS.forEach(function(r, ri){
     if ((j + 1) % 5 === 0 || last) SLIDES.push({ type: 'door', room: ri, last: last, to: last ? (ri + 1 < ROOMS.length ? ri + 1 : null) : ri, feature: FEATURES[fi++ % FEATURES.length] });
   });
 });
-function firstSlideOfRoom(ri){ for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i].room === ri && SLIDES[i].type !== 'shop') return i; return ENTRANCE; }
+function firstSlideOfRoom(ri){ for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i].room === ri && SLIDES[i].type !== 'shop' && SLIDES[i].type !== 'private') return i; return ENTRANCE; }
 function slideOf(ai){ for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i].type === 'wall' && SLIDES[i].ai === ai) return i; return 0; }
 // Postcards and prints: offered only where the artist has said yes and their print file is good enough.
 // Postcard price is UAH's (printed and posted by Prodigi); print prices are set by the artist.
@@ -872,6 +947,7 @@ function buildWalls(){
     if (sl.type === 'door') return doorSlide(sl, si, bg, shade, floor);
     if (sl.type === 'entrance') return entranceSlide(sl, si, bg, shade, floor);
     if (sl.type === 'shop') return shopSlide(sl, si, shade, floor);
+    if (sl.type === 'private') return privateDoorSlide(sl, si, shade);
     var a = ARTISTS[sl.ai], ai = sl.ai;
     var g = a.pieces.map(function(p){
       var mat = Math.max(4, 3 * k);
@@ -887,6 +963,99 @@ function doorRoom(sl){
   // Where the door leads: the next room along (or back to the first when there is no next room).
   if (sl.last) return sl.to != null ? sl.to : 0;
   return (sl.room + 1) % ROOMS.length;
+}
+var PRIVATE = { list: {}, room: null };
+function privateDoorName(sl){ var r = PRIVATE.list[sl.rid]; return r ? r.door : 'A private room'; }
+function privateDoorSlide(sl, si, shade){
+  // A closed, painted door with a brass plaque, beside the shop. It opens with a code.
+  var oak = 'background:#A8977C url(/exhibition/oak-floor.webp) center bottom / cover no-repeat';
+  return '<div class="wall pdoor" style="background:linear-gradient(180deg,#F1EBE0 0,#E6DECF 100%)" data-slide="' + si + '" role="group" aria-label="' + esc(privateDoorName(sl)) + '">' + shade +
+    '<span class="floor" style="' + oak + '"></span>' +
+    '<button type="button" class="pd-door" data-private="' + esc(sl.rid) + '" aria-label="' + esc(privateDoorName(sl)) + ': enter the code to open it">' +
+      '<span class="pd-arch"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"></span>' +
+      '<span class="pd-leaf"><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-knob"></span></span>' +
+    '</button>' +
+    '<span class="pd-plaque" data-plaque="' + esc(sl.rid) + '">' + esc(privateDoorName(sl)) + '</span>' +
+    '<span class="pd-keys" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>' +
+    '</div>';
+}
+function loadPrivateRooms(){
+  fetch('/api/exhibition-preview/private-rooms').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if (!j) return;
+    (j.rooms || []).forEach(function(r){ PRIVATE.list[r.id] = r; });
+    document.querySelectorAll('[data-plaque]').forEach(function(el){ var r = PRIVATE.list[el.dataset.plaque]; if (r) el.textContent = r.door; });
+    document.querySelectorAll('[data-private]').forEach(function(el){ var r = PRIVATE.list[el.dataset.private]; if (r) el.setAttribute('aria-label', r.door + ': enter the code to open it'); });
+  }).catch(function(){});
+}
+// ---- the keypad
+var KP = { rid: null, code: '' };
+function openKeypad(rid){
+  KP.rid = rid; KP.code = ''; paintKeypad('');
+  document.getElementById('kpTitle').textContent = privateDoorName({ rid: rid });
+  show('keypad');
+  setTimeout(function(){ var b = document.querySelector('#keypad [data-key="1"]'); if (b) b.focus(); }, 30);
+}
+function paintKeypad(msg){
+  document.getElementById('kpDots').innerHTML = KP.code.length ? KP.code.split('').map(function(){ return '<span class="on"></span>'; }).join('') : '<span></span><span></span><span></span>';
+  document.getElementById('kpMsg').textContent = msg || '';
+}
+function keypadPress(k){
+  if (k === 'clear') KP.code = KP.code.slice(0, -1);
+  else if (k === 'open') return tryCode();
+  else if (KP.code.length < 8) KP.code += k;
+  paintKeypad('');
+}
+function tryCode(){
+  if (!KP.code) return paintKeypad('Enter the code first.');
+  var rid = KP.rid;
+  fetch('/api/exhibition-preview/private-rooms/' + encodeURIComponent(rid) + '/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: KP.code }) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(x){
+      if (!x.ok) { KP.code = ''; paintKeypad(x.j.error || 'That isn’t the code.'); var pad = document.querySelector('#keypad .kp'); pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); return; }
+      hide('keypad'); enterPrivateRoom(x.j);
+    }).catch(function(){ paintKeypad('Couldn’t reach the gallery. Try again.'); });
+}
+// ---- the private room: its own walls, lit by the same sky
+var PR_WALLS = [['#F6EFE4', '#ECE2D2', '#DFD2BD'], ['#F2ECE6', '#E7DED5', '#D9CEC2']];
+function enterPrivateRoom(room){
+  PRIVATE.room = room;
+  var oak = 'background:#A8977C url(/exhibition/oak-floor.webp) center bottom / cover no-repeat';
+  var shade = function(si){ return '<span class="shade" style="background:linear-gradient(' + (si % 2 ? 'to left' : 'to right') + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>'; };
+  var bg = function(si){ var t = PR_WALLS[si % 2], lx = [46, 54, 50, 42, 58][si % 5]; return 'background:radial-gradient(ellipse at ' + lx + '% 28%,' + t[0] + ' 0,' + t[1] + ' 55%,' + t[2] + ' 100%)'; };
+  var slides = [];
+  slides.push('<div class="wall" style="' + bg(0) + '" role="group" aria-label="Welcome">' + shade(0) + '<span class="floor" style="' + oak + '"></span>' +
+    '<div class="pr-welcome"><span class="poster-k">Welcome to</span><span class="pr-t">' + esc(room.title) + '</span>' +
+    (room.subtitle ? '<span class="pr-s">' + esc(room.subtitle) + '</span>' : '') + '<span class="poster-r"></span>' +
+    (room.dedication ? '<span class="pr-d">' + esc(room.dedication) + '</span>' : '') + '</div></div>');
+  room.pieces.forEach(function(p, i){
+    var si = i + 1, ar = p.w / p.h;
+    slides.push('<div class="wall" style="' + bg(si) + '" role="group" aria-label="' + esc(p.month + ': ' + p.title) + '">' + shade(si) + '<span class="floor" style="' + oak + '"></span>' +
+      '<div class="pr-hang"><span class="spot" style="--w:.55"></span><button type="button" class="pr-frame" data-pr="' + i + '" style="--ar:' + ar.toFixed(4) + '" aria-label="' + esc(p.title + ', ' + p.month + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title + ', by ' + room.artist) + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '" draggable="false"></button></div>' +
+      '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(p.month) + '</span><b>' + esc(p.title) + '</b><span class="small muted">' + esc(room.artist) + '</span></div></div>');
+  });
+  slides.push('<div class="wall" style="' + bg(1) + '" role="group" aria-label="The way out">' + shade(1) + '<span class="floor" style="' + oak + '"></span>' +
+    '<div class="pr-welcome pr-end"><span class="pr-t" style="font-size:clamp(22px,3vw,34px)">Thank you for visiting</span><button type="button" class="btn" data-pr-leave>Back to the shop</button></div></div>');
+  var pw = document.getElementById('pwalls');
+  pw.innerHTML = slides.join('');
+  document.getElementById('prTitle').textContent = room.title;
+  show('proom'); document.body.classList.add('pr-open');
+  pw.scrollLeft = 0; prPos(); applySky();
+  setTimeout(function(){ pw.focus(); }, 50);
+}
+function prPos(){
+  var pw = document.getElementById('pwalls'), n = pw.children.length, i = Math.round(pw.scrollLeft / Math.max(1, pw.clientWidth));
+  var room = PRIVATE.room; if (!room) return;
+  document.getElementById('prPos').textContent = i === 0 ? 'welcome' : i > room.pieces.length ? 'the way out' : i + ' of ' + room.pieces.length;
+}
+function prGo(d){ var pw = document.getElementById('pwalls'); var i = Math.round(pw.scrollLeft / pw.clientWidth) + d; i = Math.max(0, Math.min(pw.children.length - 1, i)); pw.scrollTo({ left: i * pw.clientWidth, behavior: reduced() ? 'auto' : 'smooth' }); }
+function leavePrivateRoom(){ hide('proom'); hide('plb'); document.body.classList.remove('pr-open'); goWall(SLIDES.findIndex(function(x){ return x.type === 'shop'; })); }
+function openPrBig(i){
+  var room = PRIVATE.room, p = room.pieces[i]; if (!p) return;
+  PRIVATE.big = i;
+  document.getElementById('plbImg').src = p.big; document.getElementById('plbImg').alt = p.title + ', by ' + room.artist;
+  document.getElementById('plbTitle').textContent = p.title;
+  document.getElementById('plbMeta').textContent = p.month + ' · ' + room.artist;
+  show('plb');
 }
 function shopSlide(sl, si, shade, floor){
   // Inside Ulverston Art House on Brogden Street, looking out of the shop window at the street,
@@ -1012,6 +1181,7 @@ function buildPlan(){
       var sl = SLIDES[si];
       if (sl.type === 'wall') { marks[si] = slots[w++] || slots[slots.length - 1]; }
       else if (sl.type === 'shop') { var es = g.entry; marks[si] = { x: g.x + (es === 'right' ? S + 8 : -8), y: g.y + S / 2, nx: 0, ny: 0, door: true, shop: true }; }
+      else if (sl.type === 'private') { var ep = g.entry; marks[si] = { x: g.x + (ep === 'right' ? S + 22 : -22), y: g.y + S / 2, nx: 0, ny: 0, door: true, shop: true }; }
       else if (sl.type === 'entrance') { var en = g.entry; marks[si] = { x: g.x + (en === 'right' ? S - 14 : 14), y: g.y + S / 2, nx: 0, ny: 0, door: true, entrance: true }; }
       else {
         var e = g.exit, dx = e === 'right' ? S - 14 : e === 'left' ? 14 : S / 2, dy = e === 'bottom' ? S - 14 : S / 2;
@@ -1044,7 +1214,7 @@ function planSVG(si, opts){
     var m = P.marks[k], sl = SLIDES[k];
     if (m.door) { if (sl.feature && sl.feature.type === 'sculpture') o += '<circle cx="' + m.x + '" cy="' + m.y + '" r="5" fill="#fff" stroke="#6B2737" stroke-width="2"/>'; else if (sl.feature) o += '<rect x="' + (m.x - 5) + '" y="' + (m.y - 4) + '" width="10" height="8" fill="#1B2740"/>'; }
     else o += m.h ? '<line x1="' + (m.x - 9) + '" y1="' + m.y + '" x2="' + (m.x + 9) + '" y2="' + m.y + '" stroke="#1B2740" stroke-width="4" stroke-linecap="round"/>' : '<line x1="' + m.x + '" y1="' + (m.y - 9) + '" x2="' + m.x + '" y2="' + (m.y + 9) + '" stroke="#1B2740" stroke-width="4" stroke-linecap="round"/>';
-    if (opts.hits) o += '<g class="plan-hit" data-goslide="' + k + '" tabindex="0" role="button" aria-label="' + esc(sl.type === 'shop' ? 'Ulverston Art House, the shop' : sl.type === 'entrance' ? 'The entrance' : sl.type === 'door' ? 'Doorway in ' + ROOMS[sl.room].name : ARTISTS[sl.ai].name + ', ' + ROOMS[sl.room].name) + '"><rect x="' + (m.x - 14) + '" y="' + (m.y - 14) + '" width="28" height="28" rx="6" fill="transparent"/></g>';
+    if (opts.hits) o += '<g class="plan-hit" data-goslide="' + k + '" tabindex="0" role="button" aria-label="' + esc(sl.type === 'private' ? privateDoorName(sl) : sl.type === 'shop' ? 'Ulverston Art House, the shop' : sl.type === 'entrance' ? 'The entrance' : sl.type === 'door' ? 'Doorway in ' + ROOMS[sl.room].name : ARTISTS[sl.ai].name + ', ' + ROOMS[sl.room].name) + '"><rect x="' + (m.x - 14) + '" y="' + (m.y - 14) + '" width="28" height="28" rx="6" fill="transparent"/></g>';
   });
   // friends: a coloured dot with their initial where each one is standing
   others().forEach(function(f, n){
@@ -1098,9 +1268,9 @@ function updateWallPos(){
   var i = currentWall();
   var sl = SLIDES[i] || SLIDES[0], inRoom = SLIDES.filter(function(x){ return x.room === sl.room; });
   var walls_ = inRoom.filter(function(x){ return x.type === 'wall'; }).length, pos = inRoom.indexOf(sl);
-  document.getElementById('roomName').textContent = sl.type === 'shop' ? 'Ulverston Art House' : ROOMS[sl.room].name;
+  document.getElementById('roomName').textContent = sl.type === 'shop' || sl.type === 'private' ? 'Ulverston Art House' : ROOMS[sl.room].name;
   paintMinimap();
-  document.getElementById('wallPos').textContent = sl.type === 'shop' ? 'the shop' : sl.type === 'entrance' ? 'the entrance' : sl.type === 'door' ? 'doorway' : 'wall ' + inRoom.slice(0, pos + 1).filter(function(x){ return x.type === 'wall'; }).length + ' of ' + walls_;
+  document.getElementById('wallPos').textContent = sl.type === 'private' ? 'a private door' : sl.type === 'shop' ? 'the shop' : sl.type === 'entrance' ? 'the entrance' : sl.type === 'door' ? 'doorway' : 'wall ' + inRoom.slice(0, pos + 1).filter(function(x){ return x.type === 'wall'; }).length + ' of ' + walls_;
   setTimeout(applySky, 0);
   presenceTick();
   document.getElementById('pips').innerHTML = inRoom.map(function(x, j){ return '<span class="' + (x.type !== 'wall' ? 'dpip' : '') + (j === pos ? ' on' : '') + '"></span>'; }).join('');
@@ -1910,6 +2080,8 @@ function applySky(){
   st.setProperty('--spot-k', spotK.toFixed(2)); st.setProperty('--spot-rgb', spotRgb);
   st.setProperty('--rain-o', rainO.toFixed(2));
   w.querySelectorAll('.sky-beam').forEach(function(b){ b.classList.toggle('drift', k === 'partly'); });
+  var pw = document.getElementById('pwalls');
+  if (pw) { for (var vi = 0; vi < st.length; vi++) { var nm = st[vi]; if (nm.indexOf('--') === 0) pw.style.setProperty(nm, st.getPropertyValue(nm)); } pw.querySelectorAll('.sky-beam').forEach(function(b){ b.classList.toggle('drift', k === 'partly'); }); }
   if (document.getElementById('v-room').classList.contains('on')) paintMinimap();
   paintSkyWindows();
 }
@@ -1994,16 +2166,24 @@ if (document.getElementById('skyPick')) document.getElementById('skyPick').addEv
 });
 setInterval(loadSky, 10 * 60 * 1000);
 loadSky();
+loadPrivateRooms();
+document.getElementById('pwalls').addEventListener('scroll', function(){ clearTimeout(PRIVATE.t); PRIVATE.t = setTimeout(prPos, 80); });
+document.getElementById('plb').addEventListener('click', function(e){ if (e.target.closest('[data-plb-close]') || e.target === this) hide('plb'); });
 
 
 document.addEventListener('click', function(e){
-  var t = e.target.closest('#skySign,#lbRepro,#lbBuy,[data-rpfriend],[data-rpadd],#lbFrame,[data-chev],#frStudio,[data-enter],#minimap,[data-goslide],[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
+  var t = e.target.closest('[data-private],[data-key],[data-pr-leave],[data-pr],[data-prgo],#skySign,#lbRepro,#lbBuy,[data-rpfriend],[data-rpadd],#lbFrame,[data-chev],#frStudio,[data-enter],#minimap,[data-goslide],[data-sculpt],[data-rooms],[data-goroom],#scLike,#lbMaking,#mkPlay,[data-stage],[data-open],[data-door],[data-like],[data-voice],[data-wall],[data-close],[data-step],#lbLike,#lbVote,#lbWall,#lbVoice,#owMode,[data-rehearse],[data-reset]');
   if (!t) return;
   if (t.dataset.open) return openPiece(t.dataset.open);
   if (t.dataset.like) return toggleLike(t.dataset.like);
   if (t.dataset.voice) return openVoice(+t.dataset.voice);
   if (t.dataset.wall) return goWall(currentWall() + (+t.dataset.wall), true);
   if (t.dataset.door) return walkThrough(+t.dataset.door);
+  if (t.dataset.private) return openKeypad(t.dataset.private);
+  if (t.dataset.key) return keypadPress(t.dataset.key);
+  if (t.hasAttribute('data-pr-leave')) return leavePrivateRoom();
+  if (t.dataset.pr) return openPrBig(+t.dataset.pr);
+  if (t.dataset.prgo) return prGo(+t.dataset.prgo);
   if (t.dataset.enter) { var es = SLIDES[+t.dataset.enter]; return fadeTo(es.type === 'entrance' ? +t.dataset.enter + 1 : firstSlideOfRoom(doorRoom(es))); }
   if (t.id === 'minimap') return openPlan();
   if (t.id === 'skySign') return openSkyCard();
@@ -2033,6 +2213,18 @@ document.addEventListener('click', function(e){
 });
 document.getElementById('voice').addEventListener('click', function(e){ if (e.target.id === 'voice') hide('voice'); });
 document.addEventListener('keydown', function(e){ var g = e.target.closest && e.target.closest('[data-goslide]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); hide('plan'); fadeTo(+g.dataset.goslide); } });
+addEventListener('keydown', function(e){
+  if (!document.getElementById('keypad').hidden) {
+    if (/^[0-9]$/.test(e.key)) { keypadPress(e.key); e.preventDefault(); return; }
+    if (e.key === 'Backspace') { keypadPress('clear'); e.preventDefault(); return; }
+    if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button'))) { keypadPress('open'); e.preventDefault(); return; }
+    if (e.key === 'Escape') { hide('keypad'); return; }
+  }
+  if (!document.getElementById('proom').hidden) {
+    if (e.key === 'Escape') { if (!document.getElementById('plb').hidden) hide('plb'); else leavePrivateRoom(); e.preventDefault(); return; }
+    if (document.getElementById('plb').hidden && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { prGo(e.key === 'ArrowRight' ? 1 : -1); e.preventDefault(); return; }
+  }
+});
 addEventListener('keydown', function(e){ if (e.key === 'Escape') ['voice', 'mylist', 'framer', 'plan', 'sculpt', 'making', 'onwall', 'lightbox'].some(function(id){ if (!document.getElementById(id).hidden) { if (id === 'onwall') stopCamera(); hide(id); return true; } }); });
 var builtFor = 0;
 function ensureWalls(){ if (builtFor !== innerWidth + 'x' + innerHeight) { builtFor = innerWidth + 'x' + innerHeight; var i = currentWall(); buildWalls(); goWall(i); } }
