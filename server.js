@@ -13,7 +13,8 @@ const { registerPrintFiles } = require('./lib/printfiles');
 const { registerPostcards } = require('./lib/postcards');
 const { registerSky } = require('./lib/sky')
 const { registerPreviewInvites } = require('./lib/preview-invites')
-const { registerPrivateRooms } = require('./lib/private-rooms');
+const { registerPrivateRooms } = require('./lib/private-rooms')
+const { registerCelebrations } = require('./lib/celebrations');
 const { registerJournal } = require('./lib/journal');
 const regionsLib = require('./lib/regions');
 const { registerExpert } = require('./lib/expert');
@@ -81,6 +82,10 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
       }
       if (session.metadata && session.metadata.postcardOrderId) {
         if (session.payment_status === 'paid') await postcards.onPaid(session);
+        return res.json({ received: true });
+      }
+      if (session.metadata && session.metadata.celebrationId) {
+        if (session.payment_status === 'paid') await celebrations.onPaid(session);
         return res.json({ received: true });
       }
       const userId = parseInt(session.client_reference_id, 10);
@@ -475,6 +480,7 @@ async function initSchema() {
     await printFiles.schema();
     await postcards.schema();
     await previewInvites.schema();
+    await celebrations.schema();
     await expert.schema();
     await catalogue.schema();
     await hospitality.schema();
@@ -2615,6 +2621,7 @@ const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan, storag
 const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
 registerSky(app);
 const postcards = registerPostcards(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail, notifyAdmin, siteUrl: SITE_URL });
+const celebrations = registerCelebrations(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail, notifyAdmin, siteUrl: SITE_URL });
 const previewInvites = registerPreviewInvites(app, { pool, express, getSessionUser, sendEmail, siteUrl: SITE_URL });
 registerPrivateRooms(app, { express, previewViewer: (req) => previewInvites.previewViewer(req) });
 const journal = registerJournal(app, { pool, getSessionUser, storage, callClaudeMessages, sendEmail, notifyAdmin, siteUrl: SITE_URL, regions: regionsLib });

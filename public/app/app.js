@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.34.0';
+const APP_VERSION = '1.35.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -417,6 +417,10 @@ const ROUTES = [
   [/^\/print-files$/, screenPrintFilesAdmin],
   [/^\/postcards$/, screenPostcardsAdmin],
   [/^\/preview-invites$/, screenPreviewInvites],
+  [/^\/celebrate$/, screenCelebrate],
+  [/^\/celebrate-new$/, screenCelebrateNew],
+  [/^\/celebrate\/(\d+)$/, screenCelebrateEdit],
+  [/^\/celebrations-admin$/, screenCelebrationsAdmin],
   [/^\/journal-admin$/, screenJournalAdmin],
   [/^\/hotel-requests$/, screenHotelRequests],
   [/^\/expert$/, screenExpertPick],
@@ -1614,12 +1618,13 @@ async function screenAccount(query, seq) {
       <div style="display:flex;align-items:center;gap:14px"><span class="avatar" aria-hidden="true">${esc((me.email || '?')[0])}</span>
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
-      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="/exhibition-preview"><span class="grow"><span class="title">Exhibition preview</span><span class="sub">South Lakes Art Collective: the page and gallery screens, for showing the committee</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/preview-invites"><span class="grow"><span class="title">Share the preview</span><span class="sub">Email someone a private link to the exhibition preview</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/journal-admin"><span class="grow"><span class="title">The journal</span><span class="sub">Sienna and Umber's drafts: edit, publish or discard</span></span>${icon('chev', 'chev')}</a><button class="row" type="button" data-act="admin-bio"><span class="grow"><span class="title">Shop bios</span><span class="sub">Add or change the bio on any artist's shop page</span></span>${icon('chev', 'chev')}</button><a class="row" href="#/postcards"><span class="grow"><span class="title">Postcards</span><span class="sub">Prodigi: settings, test orders and every postcard sold</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
+      <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="/exhibition-preview"><span class="grow"><span class="title">Exhibition preview</span><span class="sub">South Lakes Art Collective: the page and gallery screens, for showing the committee</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/celebrations-admin"><span class="grow"><span class="title">Celebration galleries</span><span class="sub">Galleries customers have ordered: finish, open and send</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/preview-invites"><span class="grow"><span class="title">Share the preview</span><span class="sub">Email someone a private link to the exhibition preview</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/journal-admin"><span class="grow"><span class="title">The journal</span><span class="sub">Sienna and Umber's drafts: edit, publish or discard</span></span>${icon('chev', 'chev')}</a><button class="row" type="button" data-act="admin-bio"><span class="grow"><span class="title">Shop bios</span><span class="sub">Add or change the bio on any artist's shop page</span></span>${icon('chev', 'chev')}</button><a class="row" href="#/postcards"><span class="grow"><span class="title">Postcards</span><span class="sub">Prodigi: settings, test orders and every postcard sold</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
       ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       ${shopMe && shopMe.on ? `<section class="list" aria-label="Your UAH shop">${shopMe.seller
         ? `<a class="row" href="${esc(shopMe.storeUrl || MARKETPLACE_URL)}" target="_blank" rel="noopener"><span class="grow"><span class="title">Your UAH shop: ${esc(shopMe.storeName || '')}</span><span class="sub">Linked to this app. Price pieces here and send them to it.</span></span>${icon('chev', 'chev')}</a>
           <button class="row" type="button" data-act="shop-bio"><span class="grow"><span class="title">Your shop bio</span><span class="sub">${shopMe.bio ? esc(shopMe.bio.slice(0, 80)) + (shopMe.bio.length > 80 ? '…' : '') : 'A few lines about you, shown on your shop page'}</span></span>${icon('chev', 'chev')}</button>`
         : `<button class="row" type="button" data-act="open-shop"><span class="grow"><span class="title">Open your UAH shop</span><span class="sub">Your own shop on ulverstonarthouse.co.uk, linked to this app: one sign-in for everything.</span></span>${icon('chev', 'chev')}</button>`}</section>` : ''}
+      <section class="list" aria-label="Celebration galleries"><a class="row" href="#/celebrate"><span class="grow"><span class="title">Celebration galleries</span><span class="sub">A private online gallery made for someone special</span></span>${icon('chev', 'chev')}</a></section>
       ${hotelAsks ? `<section class="list" aria-label="Hotel requests"><a class="row" href="#/hotel-requests"><span class="grow"><span class="title">Hotel requests</span><span class="sub">${plural(hotelAsks, 'piece')} a hotel has chosen: please answer</span></span><span class="count-badge">${hotelAsks}</span>${icon('chev', 'chev')}</a></section>` : ''}
       <section class="list" aria-label="Community emails">
         <div class="toggle-row"><span style="display:flex;flex-direction:column"><b style="font-size:15px">Community emails</b>
@@ -2767,6 +2772,158 @@ async function screenPrintFilesAdmin() {
 
 // ---------- Postcards, printed and posted by Prodigi (UAH's side) ----------
 const PC_STATUS = { prepared: 'Ready to check', submitted: 'Sent to Prodigi', in_production: 'Being printed', shipped: 'Posted', failed: 'Problem', cancelled: 'Cancelled', pending: 'Not paid yet' };
+// ---------- celebration galleries ----------
+function loadShapes() {
+  if (window.UAHShapes) return Promise.resolve(window.UAHShapes);
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/exhibition/shapes.js'; s.onload = () => res(window.UAHShapes); s.onerror = () => rej(new Error('The gallery shapes didn\u2019t load. Please try again.')); document.head.appendChild(s); });
+}
+const cgPrice = (p) => '£' + (p / 100).toFixed(p % 100 ? 2 : 0);
+const cgPlan = (S, shape, n, names, here, labels) => `<div class="cg-plan">${S.planSVG(shape, n, { names, here, labels, attrs: 'role="img" aria-label="Plan of the gallery" preserveAspectRatio="xMidYMid meet"' })}</div>`;
+const CG_CSS = `<style>
+.cg-plan{background:#11457d;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:18px 18px;border-radius:12px;padding:10px;display:flex;justify-content:center}
+.cg-plan svg{width:100%;max-height:220px;height:auto}
+.cg-shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cg-shape{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card,#fff);border:2px solid transparent;border-radius:14px;padding:8px;cursor:pointer;font:inherit;color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cg-shape[aria-pressed=true]{border-color:var(--navy,#1B2740)}
+.cg-shape .cg-plan{padding:6px}.cg-shape .cg-plan svg{max-height:96px}
+.cg-sizes{display:flex;gap:8px;flex-wrap:wrap}
+.cg-size{flex:1;min-width:92px;border:2px solid var(--line,#E5DED0);border-radius:12px;padding:10px;background:none;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.cg-size[aria-pressed=true]{border-color:var(--navy,#1B2740);background:rgba(27,39,64,.05)}
+.cg-size[disabled]{opacity:.35;cursor:default}
+.cg-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cg-pic{display:flex;flex-direction:column;gap:4px}
+.cg-pic img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#eee}
+.cg-pic .input{font-size:13px;padding:6px 8px}
+.cg-pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(27,39,64,.08);white-space:nowrap}
+.cg-pill.live{background:#2f6b3a;color:#fff}
+</style>`;
+
+async function screenCelebrate() {
+  if (!loggedIn()) return go('/login');
+  mount(`<div class="topbar">${backBtn('#/account', 'Back')}</div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'Celebration galleries' });
+  const d = await api('/api/celebrations/mine');
+  const row = (g) => `<a class="row" href="#/celebrate/${g.id}"><span class="grow"><span class="title">${esc(g.recipient ? 'For ' + g.recipient : (g.title || g.shapeName))}</span><span class="sub">${esc(g.shapeName)} · ${g.rooms} rooms · ${g.pictures} picture${g.pictures === 1 ? '' : 's'}</span></span><span class="cg-pill${g.status === 'live' ? ' live' : ''}">${esc(g.statusText)}</span></a>`;
+  mount(`${CG_CSS}<div class="topbar">${backBtn('#/account', 'Back')}</div>
+    <div class="body"><div class="lesson-hero"><h1>Celebration galleries</h1><p class="muted">A private online gallery made for one person: a birthday, a wedding, an anniversary, a life remembered. You choose the size and shape, add your pictures and a dedication, and we finish it and open the door. They walk in with a code you choose.</p></div>
+    <a class="btn primary" href="#/celebrate-new">Make a gallery</a>
+    ${d.galleries.length ? `<h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">Your galleries</h2><section class="list">${d.galleries.map(row).join('')}</section>` : ''}
+    <p class="small muted" style="margin-top:14px">Three rooms £125, four rooms £195, five rooms £295. Up to five pictures in each room. Online for a year (two years for five rooms). For something bigger, a building on several floors, please <a href="mailto:hello@ulverstonarthouse.co.uk">get in touch</a>.</p></div>`, { title: 'Celebration galleries' });
+}
+
+async function screenCelebrateNew() {
+  if (!loggedIn()) return go('/login');
+  const S = await loadShapes();
+  const sel = state.cgPick || (state.cgPick = { shape: 'honeycomb', rooms: 3 });
+  if (S.SHAPES[sel.shape].sizes.indexOf(sel.rooms) < 0) sel.rooms = S.SHAPES[sel.shape].sizes[0];
+  const shapeBtn = (k) => { const s = S.SHAPES[k]; const n = s.sizes.indexOf(sel.rooms) >= 0 ? sel.rooms : s.sizes[0];
+    return `<button class="cg-shape" type="button" data-act="cg-shape" data-shape="${k}" aria-pressed="${sel.shape === k}">${cgPlan(S, k, n, [], -1, false).replace('<svg', '<svg aria-hidden="true"')}<b style="font-size:14px">${esc(s.name)}</b></button>`; };
+  const group = (kind) => Object.keys(S.SHAPES).filter(k => S.SHAPES[k].kind === kind).map(shapeBtn).join('');
+  const L = Object.entries(S.LEVELS), s = S.SHAPES[sel.shape], lk = S.levelFor(sel.rooms), lv = S.LEVELS[lk];
+  mount(`${CG_CSS}<div class="topbar">${backBtn('#/celebrate', 'Back')}</div>
+    <div class="body"><div class="lesson-hero"><h1>Make a gallery</h1><p class="muted">Pick a shape that suits the occasion, then a size. You can name the rooms later.</p></div>
+    <h2 class="small" style="margin:6px 0;text-transform:uppercase;letter-spacing:.08em">Creative adventures</h2>
+    <div class="cg-shapes">${group('creative')}</div>
+    <h2 class="small" style="margin:16px 0 6px;text-transform:uppercase;letter-spacing:.08em">Business models</h2>
+    <div class="cg-shapes">${group('business')}</div>
+    <div class="card pad section" style="gap:10px;margin-top:16px">
+      <b style="font-size:18px">${esc(s.name)}</b><span class="small muted">${esc(s.line)}</span>
+      ${cgPlan(S, sel.shape, sel.rooms, null, -1)}
+      <div class="cg-sizes">${L.map(([k, l]) => `<button class="cg-size" type="button" data-act="cg-size" data-rooms="${l.rooms}" aria-pressed="${sel.rooms === l.rooms}" ${s.sizes.indexOf(l.rooms) < 0 ? 'disabled' : ''}><b>${l.rooms} rooms</b><br><span class="small">${cgPrice(l.pence)} · up to ${l.rooms * S.PER_ROOM} pictures</span></button>`).join('')}</div>
+      <span class="small muted">${esc(lv.name)}: online for ${lv.months === 24 ? 'two years' : 'a year'}, built and checked by us before it opens.</span>
+      <button class="btn primary" data-act="cg-create">Continue to payment · ${cgPrice(lv.pence)}</button>
+      ${state.me.isAdmin ? '<button class="btn outline small" data-act="cg-create" data-comp="1">Make one without payment (UAH)</button>' : ''}
+    </div></div>`, { title: 'Make a gallery' });
+}
+
+async function screenCelebrateEdit(id, query) {
+  if (!loggedIn()) return go('/login');
+  const S = await loadShapes();
+  let d = await api('/api/celebrations/' + id);
+  if (query && query.get('paid') === '1' && d.gallery.status === 'draft') {
+    mount(`<div class="body"><p class="muted">Payment received. Getting your gallery ready…</p></div>`);
+    for (let i = 0; i < 6 && d.gallery.status === 'draft'; i++) { await new Promise(r => setTimeout(r, 1500)); d = await api('/api/celebrations/' + id); }
+  }
+  const g = d.gallery, admin = d.admin, st = g.status;
+  state.cg = g;
+  const canEdit = st === 'paid' || (admin && st !== 'draft'), names = g.roomList.map(r => r.name);
+  const top = `<div class="topbar">${backBtn(admin ? '#/celebrations-admin' : '#/celebrate', 'Back')}</div>`;
+  const head = `<div class="lesson-hero"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="small muted">${esc(g.shapeName)} · ${g.rooms} rooms</span><span class="cg-pill${st === 'live' ? ' live' : ''}">${esc(g.statusText)}</span></div><h1>${esc(g.recipient ? 'A gallery for ' + g.recipient : 'Your gallery')}</h1></div>${cgPlan(S, g.shape, g.rooms, names, -1)}`;
+  if (st === 'draft') {
+    return mount(`${CG_CSS}${top}<div class="body">${head}<div class="card pad section" style="gap:8px;margin-top:12px"><b>Ready when you are</b><span class="small muted">Once it is paid for you can add your pictures, the dedication and the door code. Nothing is shown to anyone until we've checked it and opened it.</span><button class="btn primary" data-act="cg-pay" data-id="${g.id}">Pay ${cgPrice(g.price_pence)}</button><a class="small" href="#/celebrate-new">Choose a different shape or size</a></div></div>`, { title: 'Your gallery' });
+  }
+  const dis = canEdit ? '' : 'disabled';
+  const pic = (p, ri) => `<div class="cg-pic" data-key="${esc(p.key)}"><img src="${esc(p.thumb)}" alt="" loading="lazy"><input class="input" data-cg-title value="${esc(p.title)}" placeholder="Title" maxlength="80" aria-label="Title for this picture" ${dis}>${canEdit ? `<button class="link-btn small" type="button" data-act="cg-remove" data-key="${esc(p.key)}">Remove</button>` : ''}</div>`;
+  const room = (r, ri) => `<div class="card pad section cg-room" data-room="${ri}" style="gap:8px">
+      <div style="display:flex;gap:8px;align-items:center"><span class="small muted" style="white-space:nowrap">Room ${ri + 1}</span><input class="input" data-cg-room value="${esc(r.name)}" maxlength="40" aria-label="Name of room ${ri + 1}" ${dis}></div>
+      <div class="cg-pics">${r.pieces.map(p => pic(p, ri)).join('')}</div>
+      ${canEdit && r.pieces.length < g.perRoom ? `<label class="btn outline small" style="align-self:flex-start">Add pictures (${g.perRoom - r.pieces.length} more)<input type="file" accept="image/*" multiple hidden data-change="cg-upload" data-room="${ri}"></label>` : ''}
+      <div class="small muted" data-cg-progress hidden></div></div>`;
+  const live = st === 'live' ? `<div class="card pad section" style="gap:6px"><b>It's open</b><span class="small">Send this link with the door code <b>${esc(g.door_code)}</b>:</span><a href="${esc(g.link)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(g.link)}</a><div class="btn-row"><button class="btn outline small" data-act="cg-copy" data-link="${esc(g.link)}">Copy the link</button><a class="btn outline small" href="${esc(g.link)}" target="_blank" rel="noopener">Visit it</a></div><span class="small muted">Open until ${esc(new Date(g.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}.</span></div>` : '';
+  const sent = st === 'submitted' && !admin ? `<div class="card pad section"><b>Thank you</b><span class="small muted">We're finishing your gallery now: hanging, lighting and a last check. We'll email you the link as soon as the door is open.</span></div>` : '';
+  const adminBox = admin && st !== 'paid' ? `<div class="card pad section" style="gap:8px;border:2px dashed var(--line,#E5DED0)"><b>UAH</b>
+      ${st === 'submitted' ? `<button class="btn primary small" data-act="cg-publish" data-id="${g.id}">Open the gallery and email the customer</button><button class="btn outline small" data-act="cg-return" data-id="${g.id}">Send back for changes</button>` : ''}
+      ${st === 'live' ? `<button class="btn outline small" data-act="cg-unpublish" data-id="${g.id}">Close it again (for changes)</button>` : ''}
+      <span class="small muted">You can change any of it before opening. Originals are kept for prints.</span></div>` : '';
+  mount(`${CG_CSS}${top}<div class="body">${head}${live}${sent}${adminBox}
+    <form class="card pad section" data-form="cg-save" style="gap:8px;margin-top:12px"><b>The welcome</b>
+      <label class="small">Who it is for<input class="input" name="recipient" value="${esc(g.recipient || '')}" maxlength="60" placeholder="e.g. Mum" ${dis}></label>
+      <label class="small">Title on the poster<input class="input" name="title" value="${esc(g.title || '')}" maxlength="80" placeholder="e.g. Sixty years of Mum" ${dis}></label>
+      <label class="small">Dedication<textarea class="input" name="dedication" rows="3" maxlength="400" placeholder="A few words they'll read as they arrive" ${dis}>${esc(g.dedication || '')}</textarea></label>
+      <label class="small">Handwritten note on the poster<input class="input" name="note" value="${esc(g.note || '')}" maxlength="60" placeholder="e.g. Happy 60th, Mum" ${dis}></label>
+      <label class="small">From<input class="input" name="from_name" value="${esc(g.from_name || '')}" maxlength="60" placeholder="e.g. With love from all of us" ${dis}></label>
+      <label class="small">Door code (numbers only, 3 to 8)<input class="input" name="door_code" value="${esc(g.door_code || '')}" inputmode="numeric" pattern="[0-9]{3,8}" maxlength="8" placeholder="e.g. a birthday, 1406" ${dis}></label>
+      ${canEdit ? '<button class="btn outline small" type="submit">Save</button><div class="small" data-msg></div>' : ''}
+    </form>
+    <h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">The rooms, in the order they're walked</h2>
+    ${g.roomList.map(room).join('')}
+    ${st === 'paid' ? `<div class="card pad section" style="gap:8px"><b>All done?</b><span class="small muted">Send it to us and we'll finish it: we check every picture, set the lighting and open the door. You can't change it after sending, so look it over first.</span><button class="btn primary" data-act="cg-submit" data-id="${g.id}">Send it to UAH to finish</button></div>` : ''}
+    <p class="small muted">Your pictures stay private. Only someone with the link and the door code can see them.</p></div>`, { title: 'Your gallery' });
+}
+
+function cgCollect() {
+  const f = app.querySelector('[data-form="cg-save"]'), b = {};
+  if (f) ['recipient', 'title', 'dedication', 'note', 'from_name', 'door_code'].forEach(k => { if (f[k]) b[k] = f[k].value; });
+  b.rooms = [...app.querySelectorAll('.cg-room')].map(r => ({ name: r.querySelector('[data-cg-room]').value, pieces: [...r.querySelectorAll('.cg-pic')].map(p => ({ key: p.dataset.key, title: p.querySelector('[data-cg-title]').value })) }));
+  return b;
+}
+async function cgSave(quiet) {
+  const g = state.cg; if (!g) return null;
+  const r = await api('/api/celebrations/' + g.id, { method: 'PATCH', body: cgCollect() });
+  state.cg = r.gallery; if (!quiet) toast('Saved.');
+  return r.gallery;
+}
+async function cgUpload(input) {
+  const files = [...(input.files || [])], ri = input.dataset.room, g = state.cg; if (!files.length || !g) return;
+  const box = input.closest('.cg-room'), prog = box.querySelector('[data-cg-progress]');
+  try { await cgSave(true); } catch (e) { toast(e.message); return; }
+  prog.hidden = false;
+  let done = 0;
+  for (const f of files) {
+    prog.textContent = `Adding ${done + 1} of ${files.length}…`;
+    try {
+      const res = await fetch(`/api/celebrations/${g.id}/rooms/${ri}/pictures`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': f.type || 'image/jpeg', 'X-Title': encodeURIComponent(f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 80)) }, body: f });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) { toast(j.error || 'That picture didn\u2019t go in.'); if (res.status === 400 && /full|holds up/.test(j.error || '')) break; continue; }
+      done++;
+    } catch (e) { toast('The upload stopped. Please check your connection.'); break; }
+  }
+  render();
+}
+
+
+async function screenCelebrationsAdmin() {
+  if (!loggedIn() || !state.me.isAdmin) return go('/account');
+  mount(`<div class="topbar">${backBtn('#/account', 'Back')}</div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'Celebration galleries' });
+  const d = await api('/api/admin/celebrations');
+  const order = { submitted: 0, paid: 1, live: 2, draft: 3, closed: 4 };
+  const gs = d.galleries.slice().sort((a, b) => (order[a.status] - order[b.status]));
+  const row = (g) => `<a class="row" href="#/celebrate/${g.id}"><span class="grow"><span class="title">${esc(g.recipient ? 'For ' + g.recipient : (g.title || 'Not named yet'))}</span><span class="sub">${esc(g.owner_email || '')} · ${esc(g.shapeName)}, ${g.rooms} rooms · ${g.pictures} picture${g.pictures === 1 ? '' : 's'}${g.comp ? ' · made by UAH' : g.price_pence ? ' · ' + cgPrice(g.price_pence) : ''}</span></span><span class="cg-pill${g.status === 'live' ? ' live' : ''}">${esc(g.statusText)}</span></a>`;
+  const waiting = gs.filter(g => g.status === 'submitted').length;
+  mount(`${CG_CSS}<div class="topbar">${backBtn('#/account', 'Back')}</div>
+    <div class="body"><div class="lesson-hero"><h1>Celebration galleries</h1><p class="muted">${waiting ? waiting + ' waiting for you to finish and open.' : 'Nothing waiting to be finished.'}</p></div>
+    <a class="btn outline small" href="#/celebrate-new">Make one yourself</a>
+    ${gs.length ? `<section class="list" style="margin-top:12px">${gs.map(row).join('')}</section>` : '<p class="small muted">None yet.</p>'}</div>`, { title: 'Celebration galleries' });
+}
 async function screenPreviewInvites() {
   if (!loggedIn() || !state.me.isAdmin) return go('/account');
   mount(`<div class="topbar"><a class="icon-btn" href="#/account" aria-label="Back">${icon('back')}</a></div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'Share the preview' });
@@ -3159,6 +3316,34 @@ function screenStudio() {
 
 // ---------- events ----------
 const ACTIONS = {
+  'cg-shape': (el) => { state.cgPick.shape = el.dataset.shape; screenCelebrateNew(); },
+  'cg-size': (el) => { state.cgPick.rooms = Number(el.dataset.rooms); screenCelebrateNew(); },
+  'cg-create': async (el) => {
+    el.disabled = true;
+    try {
+      const S = await loadShapes(), p = state.cgPick;
+      const r = await api('/api/celebrations', { body: { shape: p.shape, level: S.levelFor(p.rooms), comp: el.dataset.comp === '1' } });
+      if (r.gallery.status === 'draft') { const c = await api(`/api/celebrations/${r.gallery.id}/checkout`, { body: {} }); location.href = c.url; return; }
+      go('/celebrate/' + r.gallery.id);
+    } catch (e) { toast(e.message); el.disabled = false; }
+  },
+  'cg-pay': async (el) => { el.disabled = true; try { const c = await api(`/api/celebrations/${el.dataset.id}/checkout`, { body: {} }); location.href = c.url; } catch (e) { toast(e.message); el.disabled = false; } },
+  'cg-remove': async (el) => {
+    if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again to remove'; return; }
+    try { await cgSave(true); await api(`/api/celebrations/${state.cg.id}/pictures/${el.dataset.key}`, { method: 'DELETE' }); render(); } catch (e) { toast(e.message); }
+  },
+  'cg-submit': async (el) => {
+    if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again to send it'; return; }
+    el.disabled = true;
+    try { await cgSave(true); await api(`/api/celebrations/${el.dataset.id}/submit`, { body: {} }); toast('Sent. Thank you!'); render(); } catch (e) { toast(e.message); el.disabled = false; el.dataset.sure = ''; el.textContent = 'Send it to UAH to finish'; }
+  },
+  'cg-publish': async (el) => { el.disabled = true; try { await cgSave(true); await api(`/api/admin/celebrations/${el.dataset.id}/publish`, { body: {} }); toast('Open, and the customer has been emailed.'); render(); } catch (e) { toast(e.message); el.disabled = false; } },
+  'cg-return': async (el) => { el.disabled = true; try { await api(`/api/admin/celebrations/${el.dataset.id}/return`, { body: {} }); toast('Sent back: the customer can change it again.'); render(); } catch (e) { toast(e.message); el.disabled = false; } },
+  'cg-unpublish': async (el) => {
+    if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again: the link will stop working until reopened'; return; }
+    el.disabled = true; try { await api(`/api/admin/celebrations/${el.dataset.id}/unpublish`, { body: {} }); render(); } catch (e) { toast(e.message); el.disabled = false; }
+  },
+  'cg-copy': async (el) => { try { await navigator.clipboard.writeText(el.dataset.link); toast('Link copied.'); } catch (e) { toast(el.dataset.link); } },
   'pc-send': async (el) => {
     if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again: it will be printed, posted and charged'; return; }
     el.disabled = true;
@@ -3323,6 +3508,10 @@ document.addEventListener('click', (e) => {
   fn(el, e);
 });
 const FORMS = {
+  'cg-save': async (form) => {
+    const msg = form.querySelector('[data-msg]'); if (msg) msg.textContent = '';
+    try { await cgSave(); } catch (e) { if (msg) msg.textContent = e.message; else toast(e.message); }
+  },
   'pc-product': async (form) => {
     const msg = form.querySelector('[data-msg]'), btn = form.querySelector('button'); btn.disabled = true; msg.textContent = 'Asking Prodigi…';
     try {
@@ -3429,6 +3618,7 @@ document.addEventListener('change', async (e) => {
     } catch (err) { el.checked = !on; toast(err.message); }
     return;
   }
+  if (el.dataset.change === 'cg-upload') { cgUpload(el); return; }
   if (el.dataset.change === 'print-file') { uploadPrintFile(el, el.dataset.admin === '1'); return; }
   if (el.dataset.change === 'postcards') {
     try { const q = await api(`/api/portfolio/pieces/${el.dataset.piece}/postcards`, { body: { on: el.checked } }); toast(q.on ? `Postcards switched on. You earn ${q.royalty} on each one.` : 'Postcards switched off.'); const box = el.closest('[data-postcards]'); if (box && state.piece) box.innerHTML = postcardsHtml(state.piece.data, q); }

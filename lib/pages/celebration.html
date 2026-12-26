@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>A celebration gallery · Ulverston Art House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>/*ROOM_CSS*/</style>
+<style>
+body{overflow:hidden}
+.small{font-size:13px}
+.proom{background:#EFE9DD}
+.bar .grow{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;font-weight:500}
+.bar .grow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cg-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(237,228,211,.35);border-radius:20px;padding:4px 10px;background:none;color:var(--cream);font:600 12px 'Work Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.cg-chip svg{width:14px;height:14px}
+.cg-chip .sky-line{display:inline-flex;align-items:center;gap:4px}
+.cg-chip .sky-line svg{width:12px;height:12px}
+.cg-chip .sky-line,.cg-chip .sky-line span{color:#EDE4D3}
+.cg-chip .sky-line svg [fill="#4E473E"]{fill:#EDE4D3}
+.cg-chip .sky-line svg [fill="#B9C1C8"]{fill:#DDE3E8}
+.pos2{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.pos2 #prPos{font-size:12px;opacity:.75}
+@media (max-width:520px){#proom [data-sky]{display:none!important}}
+/* the front door */
+.front .pd-plaque{font-family:Fraunces,serif}
+.front-help{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16% - 44px);z-index:3;background:rgba(27,39,64,.88);color:#F5EFE3;font-weight:600;font-size:13px;padding:6px 14px;border-radius:20px;white-space:nowrap}
+.front .sky-window{left:calc(50% + min(13%,115px) + 70px)}
+@media (max-width:699px){.front .sky-window{left:auto;right:5%}.front .pd-keys{display:none}}
+/* the welcome poster */
+.cg-note{font-family:Caveat,cursive;font-size:clamp(20px,2.4vw,28px);line-height:1.05;color:#7A2E2E;transform:rotate(-2deg);margin:2px 0}
+.cg-from{font-size:12px;font-style:italic;color:#3F3A33}
+/* the map beside each doorway */
+.cg-map{position:absolute;left:7%;bottom:calc(16% + 24px);width:min(34%,250px);background:#11457d;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:12px 12px;border:5px solid #2B2621;box-shadow:0 10px 20px rgba(0,0,0,.22);padding:10px 10px 8px;color:#F2F7FF;cursor:pointer;font:inherit;text-align:left;display:flex;flex-direction:column;gap:6px}
+.cg-map svg{width:100%;height:auto;max-height:24vh;display:block}
+.cg-map b{font:600 10px 'Work Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#CFE0F5}
+.cg-map:focus-visible{outline:3px solid var(--brass-light);outline-offset:3px}
+@media (max-width:699px){.cg-map{left:5%;width:38%;top:var(--top-clear,13%);bottom:auto}.cg-map b{font-size:9px}}
+.plan-sheet .cg-plan{background:#11457d;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:16px 16px;border-radius:10px;padding:10px;margin-top:10px}
+.plan-sheet .cg-plan svg{width:100%;height:auto;max-height:46vh;display:block}
+.plan-rooms{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.plan-rooms button{border:1px solid var(--line);background:#FBF8F2;border-radius:18px;padding:7px 12px;font:600 14px 'Work Sans',sans-serif;color:var(--navy);cursor:pointer}
+.plan-rooms button[aria-current=true]{background:var(--navy);color:#F5EFE3;border-color:var(--navy)}
+.pr-cap{font-size:13px;color:#3F3A33}
+.cg-end{position:absolute;left:6%;top:calc(var(--top-clear,13%) + 4px);width:min(40%,320px);background:#F7F1E6;border:6px solid #2B2621;box-shadow:0 10px 24px rgba(0,0,0,.25);padding:18px;display:flex;flex-direction:column;gap:8px}
+.cg-end b{font-family:Fraunces,serif;font-weight:500;font-size:clamp(20px,2.6vw,28px);color:var(--navy);line-height:1.1}
+@media (max-width:699px){.cg-end{left:5%;width:42%;padding:10px;border-width:4px}.cg-end .small{font-size:11px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol></svg>
+<!-- stand-ins the shared sky code expects -->
+<div id="walls" hidden></div><div id="v-room" hidden></div>
+
+<!-- Outside: the front door -->
+<div class="proom" id="outside" role="main" aria-labelledby="doorName">
+<header class="bar"><div class="grow"><span class="brand"><b>Ulverston Art House</b><span>A celebration gallery</span></span></div><button type="button" class="cg-chip" data-sky hidden></button></header>
+<div class="walls" style="overflow:hidden"><div class="wall pdoor front" style="background:linear-gradient(180deg,#F1EBE0 0,#E6DECF 100%)" role="group" aria-label="The front door">
+<span class="shade" style="background:linear-gradient(to right,rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>
+<span class="floor" style="background:#A8977C url(/exhibition/oak-floor.webp) center bottom / cover no-repeat"></span>
+<span class="sky-window" aria-hidden="true"><span class="sw-glass"></span><span class="sw-bars"></span><span class="sw-sill"></span></span>
+<button type="button" class="pd-door" id="frontDoor" aria-label="The door: enter your code to open it"><span class="pd-arch"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"></span><span class="pd-leaf"><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-knob"></span></span></button>
+<span class="pd-plaque" id="doorName">A celebration gallery</span>
+<span class="pd-keys" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
+<span class="front-help">Tap the door and enter your code</span>
+</div></div>
+<div class="wallnav"><span></span><span class="small muted">Ulverston Art House · Brogden Street, Ulverston</span><span></span></div>
+</div>
+
+<!-- Inside -->
+<div class="proom" id="proom" hidden role="main" aria-labelledby="prTitle">
+<header class="bar">
+<div class="grow"><button type="button" class="iconbtn" data-leave aria-label="Back to the front door"><svg><use href="#i-back"/></svg></button><span class="pos2"><span id="prTitle"></span><span id="prPos"></span></span></div>
+<div style="display:flex;gap:6px;align-items:center"><button type="button" class="cg-chip" data-sky hidden></button><button type="button" class="cg-chip" data-plan aria-label="The plan of the gallery"><svg><use href="#i-map"/></svg>Plan</button></div>
+</header>
+<div class="walls" id="pwalls" tabindex="0" aria-label="The gallery. Swipe to move from picture to picture."></div>
+<div class="wallnav">
+<button type="button" class="navbtn" data-prgo="-1" aria-label="Previous"><svg width="20" height="20"><use href="#i-back"/></svg></button>
+<span class="small muted">Made at Ulverston Art House</span>
+<button type="button" class="navbtn" data-prgo="1" aria-label="Next"><svg width="20" height="20" style="transform:scaleX(-1)"><use href="#i-back"/></svg></button>
+</div>
+<div class="plb" id="plb" hidden role="dialog" aria-modal="true" aria-labelledby="plbTitle">
+<button type="button" class="iconbtn plb-x" data-plb-close aria-label="Close" style="color:#F5EFE3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="plb-art"><img id="plbImg" alt=""></div>
+<div class="plb-cap"><b id="plbTitle"></b><span id="plbMeta" class="small"></span></div>
+</div>
+</div>
+
+<div class="overlay sheet-wrap" id="keypad" hidden role="dialog" aria-modal="true" aria-labelledby="kpTitle">
+<div class="sheet kp">
+<div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow" style="margin:0" id="kpTitle">A celebration gallery</p><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p style="margin:6px 0 0;font-family:Fraunces,serif;font-size:22px">Enter the code to open the door</p>
+<div class="kp-dots" id="kpDots" aria-hidden="true"></div>
+<p class="small" id="kpMsg" role="status" aria-live="polite" style="min-height:18px;color:var(--oxblood);text-align:center;margin:0"></p>
+<div class="kp-grid">
+<button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+<button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+<button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+<button type="button" data-key="clear" aria-label="Delete the last number">⌫</button><button type="button" data-key="0">0</button><button type="button" data-key="open" class="kp-open">Open</button>
+</div>
+</div>
+</div>
+
+<div class="overlay sheet-wrap" id="plan" hidden role="dialog" aria-modal="true" aria-label="The plan of the gallery">
+<div class="sheet plan-sheet">
+<div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow" style="margin:0">The plan</p><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="planBody"></div>
+</div>
+</div>
+
+<div class="overlay sheet-wrap" id="skycard" hidden role="dialog" aria-modal="true" aria-label="The sky over Ulverston">
+<div class="sheet sky-card">
+<div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow" style="margin:0">The sky over Ulverston</p><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="skyBody"></div>
+</div>
+</div>
+
+<script src="/exhibition/shapes.js"></script>
+<script>
+function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function show(id){ document.getElementById(id).hidden = false; }
+function hide(id){ document.getElementById(id).hidden = true; }
+function reduced(){ return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function paintMinimap(){}
+/*SKY_JS*/
+</script>
+<script>
+(function(){
+var SLUG = location.pathname.split('/').filter(Boolean).pop();
+var G = null, LABELS = [], ROOM_AT = [], ROOM_START = [];
+// one gentle wall colour per room, in turn
+var TONES = [
+  [['#F8F1E3', '#EFE4CE', '#E2D2B3'], ['#F6EEDF', '#ECE0C8', '#DECDAD']],
+  [['#EEF1F4', '#E1E6EC', '#CFD7E0'], ['#ECEFF3', '#DEE3E9', '#CBD3DC']],
+  [['#F1F4EA', '#E5EBDA', '#D3DCC4'], ['#EFF2E8', '#E2E8D6', '#CFD8BF']],
+  [['#F4EBE4', '#EADBCE', '#DCC6B4'], ['#F2E8E0', '#E6D6C8', '#D7C0AD']],
+  [['#F3EEF4', '#E7DEEA', '#D6C9DB'], ['#F1ECF2', '#E4DBE8', '#D2C4D8']]
+];
+var OAK = 'background:#A8977C url(/exhibition/oak-floor.webp) center bottom / cover no-repeat';
+var WIN = '<span class="sky-window" aria-hidden="true"><span class="sw-glass"></span><span class="sw-bars"></span><span class="sw-sill"></span></span>';
+function tone(ri, si){ var t = TONES[ri % TONES.length][si % 2], lx = [46, 54, 50, 42, 58][si % 5]; return 'background:radial-gradient(ellipse at ' + lx + '% 28%,' + t[0] + ' 0,' + t[1] + ' 55%,' + t[2] + ' 100%)'; }
+function shade(si){ return '<span class="shade" style="background:linear-gradient(' + (si % 2 ? 'to left' : 'to right') + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>'; }
+
+fetch('/api/c/' + encodeURIComponent(SLUG)).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+  if (!j) return;
+  document.getElementById('doorName').textContent = j.door;
+  document.getElementById('kpTitle').textContent = j.door;
+  document.getElementById('frontDoor').setAttribute('aria-label', j.door + ': enter your code to open it');
+  document.title = j.door + ' · Ulverston Art House';
+}).catch(function(){});
+
+// ---- the keypad
+var code = '';
+function paintKeypad(msg){
+  document.getElementById('kpDots').innerHTML = code.length ? code.split('').map(function(){ return '<span class="on"></span>'; }).join('') : '<span></span><span></span><span></span>';
+  document.getElementById('kpMsg').textContent = msg || '';
+}
+function openKeypad(){ code = ''; paintKeypad(''); show('keypad'); setTimeout(function(){ var b = document.querySelector('#keypad [data-key="1"]'); if (b) b.focus(); }, 30); }
+function press(k){
+  if (k === 'clear') code = code.slice(0, -1);
+  else if (k === 'open') return tryCode();
+  else if (code.length < 8) code += k;
+  paintKeypad('');
+}
+function tryCode(){
+  if (!code) return paintKeypad('Enter the code first.');
+  fetch('/api/c/' + encodeURIComponent(SLUG) + '/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(x){
+      if (!x.ok) { code = ''; paintKeypad(x.j.error || 'That isn\u2019t the code.'); var pad = document.querySelector('#keypad .kp'); pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); return; }
+      hide('keypad'); enter(x.j);
+    }).catch(function(){ paintKeypad('Couldn\u2019t reach the gallery. Please try again.'); });
+}
+
+// ---- inside
+function mapCard(ri, nextName){
+  var S = window.UAHShapes; if (!S) return '';
+  var names = G.rooms.map(function(r){ return r.name; });
+  return '<button type="button" class="cg-map" data-plan aria-label="The plan of the gallery. You are in ' + esc(names[ri]) + '"><b>You are here</b>' + S.planSVG(G.shape, G.size, { names: names, here: ri, fs: .8, attrs: 'aria-hidden="true"' }) + '</button>';
+}
+function doorway(ri, isExit){
+  var next = G.rooms[ri + 1], look = isExit ? [] : next.pieces.slice(0, 2), B = TONES[(ri + 1) % TONES.length][0];
+  var beyond = 'radial-gradient(ellipse at 50% 35%,' + B[0] + ' 0,' + B[2] + ' 90%)';
+  var g = look.map(function(p, j){ return '<span class="glimpse' + (j ? ' g2' : '') + '"><img src="' + esc(p.img) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>'; }).join('');
+  return WIN + '<button type="button" class="doorway" ' + (isExit ? 'data-leave' : 'data-prgo="1"') + ' aria-label="' + esc(isExit ? 'Leave the gallery' : 'Enter ' + next.name) + '"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(isExit ? 'Thank you' : next.name) + '</span>' + g + '<span class="beyond-floor" style="' + OAK + ';background-size:auto 100%"></span><span class="enter-mat">' + (isExit ? 'Way out' : 'Tap to enter') + '</span></span></button>';
+}
+function enter(j){
+  G = j; LABELS = []; ROOM_AT = []; ROOM_START = [];
+  var all = []; G.rooms.forEach(function(r, ri){ r.pieces.forEach(function(p){ p.room = r.name; p.ri = ri; all.push(p); }); });
+  G.all = all;
+  var cover = all[0], slides = [];
+  // the welcome: a poster with the first picture, the dedication and the note, beside the door to room one
+  var first = G.rooms[0];
+  var B0 = TONES[0][0];
+  slides.push('<div class="wall door entrance" style="' + tone(0, 0) + '" role="group" aria-label="' + esc('Welcome. ' + G.title) + '">' + shade(0) + '<span class="floor" style="' + OAK + '"></span>' +
+    '<div class="poster pr-poster" role="img" aria-label="' + esc(G.title + '. ' + (G.dedication || '') + ' ' + (G.note || '')) + '">' + (cover ? '<span class="pr-cover"><img src="' + esc(cover.img) + '" alt=""></span>' : '') +
+    '<span class="poster-k">Welcome to</span><span class="poster-t">' + esc(G.title) + '</span><span class="poster-r"></span>' +
+    (G.dedication ? '<span class="poster-p pr-ded">' + esc(G.dedication) + '</span>' : '') + (G.note ? '<span class="cg-note">' + esc(G.note) + '</span>' : '') + (G.from ? '<span class="cg-from">' + esc(G.from) + '</span>' : '') +
+    '<span class="poster-f">Ulverston Art House</span></div>' +
+    WIN + '<button type="button" class="doorway" data-prgo="1" aria-label="' + esc('Enter ' + first.name) + '"><span class="beyond" style="background:radial-gradient(ellipse at 50% 35%,' + B0[0] + ' 0,' + B0[2] + ' 90%)"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(first.name) + '</span>' +
+    first.pieces.slice(0, 2).map(function(p, k){ return '<span class="glimpse' + (k ? ' g2' : '') + '"><img src="' + esc(p.img) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>'; }).join('') +
+    '<span class="beyond-floor" style="' + OAK + ';background-size:auto 100%"></span><span class="enter-mat">Tap to enter</span></span></button></div>');
+  LABELS.push('welcome'); ROOM_AT.push(0);
+  G.rooms.forEach(function(r, ri){
+    ROOM_START[ri] = slides.length;
+    r.pieces.forEach(function(p, k){
+      var si = slides.length, ar = (p.w || 4) / (p.h || 3), n = all.indexOf(p);
+      slides.push('<div class="wall" style="' + tone(ri, si) + '" role="group" aria-label="' + esc(r.name + ': ' + (p.title || 'picture ' + (k + 1))) + '">' + shade(si) + '<span class="floor" style="' + OAK + '"></span>' +
+        '<div class="pr-hang" style="--arw:' + Math.min(2.2, Math.max(.6, ar)).toFixed(3) + '"><span class="spot" style="--w:.55"></span><button type="button" class="pr-frame" data-big="' + n + '" style="--ar:' + ar.toFixed(4) + '" aria-label="' + esc((p.title || 'This picture') + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title || '') + '" loading="' + (si < 3 ? 'eager' : 'lazy') + '" draggable="false"></button></div>' +
+        '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(r.name) + '</span>' + (p.title ? '<b>' + esc(p.title) + '</b>' : '') + (p.caption ? '<span class="pr-cap">' + esc(p.caption) + '</span>' : '') + '</div></div>');
+      LABELS.push(r.name + ' · ' + (k + 1) + ' of ' + r.pieces.length); ROOM_AT.push(ri);
+    });
+    var last = ri === G.rooms.length - 1, si2 = slides.length;
+    slides.push('<div class="wall door" style="' + tone(ri, si2) + '" role="group" aria-label="' + esc(last ? 'The way out' : 'A doorway to ' + G.rooms[ri + 1].name) + '">' + shade(si2) + '<span class="floor" style="' + OAK + '"></span>' +
+      (last ? '<div class="cg-end"><b>Thank you for visiting</b>' + (G.from ? '<span class="cg-note" style="font-size:24px">' + esc(G.from) + '</span>' : '') + '<span class="small muted">This gallery was made at Ulverston Art House, Brogden Street, Ulverston. The pictures are private to this gallery.</span></div>' : mapCard(ri)) +
+      doorway(ri, last) + '</div>');
+    LABELS.push(last ? 'the way out' : 'doorway to ' + G.rooms[ri + 1].name); ROOM_AT.push(ri);
+  });
+  var pw = document.getElementById('pwalls');
+  pw.innerHTML = slides.join('');
+  document.getElementById('prTitle').textContent = G.title;
+  hide('outside'); show('proom');
+  pw.scrollLeft = 0; pos(); applySky();
+  setTimeout(function(){ pw.focus(); }, 50);
+}
+function at(){ var pw = document.getElementById('pwalls'); return Math.round(pw.scrollLeft / Math.max(1, pw.clientWidth)); }
+function pos(){ if (!G) return; var i = Math.max(0, Math.min(LABELS.length - 1, at())); document.getElementById('prPos').textContent = LABELS[i]; }
+function go(d){ var pw = document.getElementById('pwalls'), i = Math.max(0, Math.min(pw.children.length - 1, at() + d)); pw.scrollTo({ left: i * pw.clientWidth, behavior: reduced() ? 'auto' : 'smooth' }); }
+function goTo(i){ var pw = document.getElementById('pwalls'); pw.scrollTo({ left: i * pw.clientWidth, behavior: 'auto' }); pos(); }
+function leave(){ hide('plb'); hide('proom'); show('outside'); paintSkyWindows(); }
+function openBig(n){
+  var p = G.all[n]; if (!p) return;
+  document.getElementById('plbImg').src = p.big; document.getElementById('plbImg').alt = p.title || '';
+  document.getElementById('plbTitle').textContent = p.title || '';
+  document.getElementById('plbMeta').textContent = [p.room, p.caption].filter(Boolean).join(' · ');
+  show('plb');
+}
+function openPlan(){
+  var S = window.UAHShapes, ri = G ? ROOM_AT[Math.max(0, Math.min(ROOM_AT.length - 1, at()))] : -1;
+  var names = G.rooms.map(function(r){ return r.name; });
+  document.getElementById('planBody').innerHTML = '<p style="margin:6px 0 0;font-family:Fraunces,serif;font-size:22px">' + esc(G.title) + '</p>' +
+    '<div class="cg-plan">' + S.planSVG(G.shape, G.size, { names: names, here: ri, attrs: 'role="img" aria-label="The plan, with the room you are in lit up"' }) + '</div>' +
+    '<div class="plan-rooms">' + names.map(function(n, k){ return '<button type="button" data-goroom="' + k + '"' + (k === ri ? ' aria-current="true"' : '') + '>' + esc(n) + '</button>'; }).join('') + '</div>';
+  show('plan');
+}
+
+// ---- the live sky
+function paintSkyChips(){
+  document.querySelectorAll('[data-sky]').forEach(function(b){ if (!SKY.phase) { b.hidden = true; return; } b.innerHTML = skyLine(); b.hidden = false; b.setAttribute('aria-label', 'The sky over Ulverston now'); });
+}
+var _apply = applySky;
+applySky = function(){
+  _apply();
+  var w = document.getElementById('walls'), pw = document.getElementById('pwalls'), out = document.getElementById('outside');
+  [pw, out].forEach(function(el){ if (!el) return; for (var i = 0; i < w.style.length; i++) { var nm = w.style[i]; if (nm.indexOf('--') === 0) el.style.setProperty(nm, w.style.getPropertyValue(nm)); } el.querySelectorAll('.sky-beam').forEach(function(b){ b.classList.toggle('drift', SKY.kind === 'partly'); }); });
+  paintSkyChips();
+};
+function loadSky(){
+  fetch('/api/sky').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if (!j) return;
+    SKY.elevation = j.elevation; SKY.azimuth = j.azimuth; SKY.kind = j.kind; SKY.words = j.words; SKY.temp = j.temp; SKY.windMph = j.windMph; SKY.windFrom = j.windFrom; SKY.source = j.source; SKY.sunrise = j.sunrise; SKY.sunset = j.sunset; SKY.checked = j.checked;
+    applySky();
+  }).catch(function(){});
+}
+SKY.phase = phaseOf(SKY.elevation); applySky(); loadSky(); setInterval(loadSky, 15 * 60 * 1000);
+
+// ---- events
+var tick = null;
+document.getElementById('pwalls').addEventListener('scroll', function(){ clearTimeout(tick); tick = setTimeout(pos, 80); }, { passive: true });
+document.addEventListener('click', function(e){
+  var t = e.target.closest('#frontDoor,[data-key],[data-close],[data-prgo],[data-leave],[data-big],[data-plb-close],[data-plan],[data-goroom],[data-sky]');
+  if (!t) { if (e.target.classList && e.target.classList.contains('sheet-wrap')) e.target.hidden = true; return; }
+  if (t.id === 'frontDoor') return G ? (hide('outside'), show('proom'), applySky()) : openKeypad();
+  if (t.dataset.key) return press(t.dataset.key);
+  if (t.hasAttribute('data-close')) { t.closest('.overlay').hidden = true; return; }
+  if (t.dataset.prgo) return go(+t.dataset.prgo);
+  if (t.hasAttribute('data-leave')) return leave();
+  if (t.dataset.big) return openBig(+t.dataset.big);
+  if (t.hasAttribute('data-plb-close')) return hide('plb');
+  if (t.hasAttribute('data-plan')) return G && openPlan();
+  if (t.dataset.goroom) { hide('plan'); return goTo(ROOM_START[+t.dataset.goroom]); }
+  if (t.hasAttribute('data-sky')) { document.getElementById('skyBody').innerHTML = skyCardHTML(); show('skycard'); }
+});
+addEventListener('keydown', function(e){
+  if (!document.getElementById('keypad').hidden) {
+    if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
+    else if (e.key === 'Backspace') { press('clear'); e.preventDefault(); }
+    else if (e.key === 'Enter') { tryCode(); e.preventDefault(); }
+    else if (e.key === 'Escape') hide('keypad');
+    return;
+  }
+  if (e.key === 'Escape') { ['plb', 'plan', 'skycard'].forEach(function(id){ hide(id); }); return; }
+  if (document.getElementById('proom').hidden || !document.getElementById('plb').hidden) return;
+  if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+});
+addEventListener('resize', function(){ if (G) goTo(at()); });
+})();
+</script>
+</body>
+</html>
