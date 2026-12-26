@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Celebration galleries</title>
+<meta name="claude:search" content="A made-to-order online gallery from Ulverston Art House whose shape changes with the occasion: a honeycomb for a birthday, two wings and a rotunda for a wedding, octagons for an anniversary, a winding path for a life story. Below, four package levels shown first as flat architect's floor plans whose walls rise into a turning 3D model at a press of 3D, up to a building of several floors joined by a lift. Visitors compare what each level includes. Styled like a blue blueprint with white linework.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Archivo:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#11457d,#0b2c52);--panel:light-dark(#0f3d70,#0a2747);--ink:#f2f7ff;--soft:light-dark(#c6daf2,#a9c2de);--line:rgba(220,236,255,.28);--accent:#ffffff;--grid:light-dark(rgba(255,255,255,.07),rgba(255,255,255,.05))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Archivo Narrow',Archivo,sans-serif;line-height:1.05;margin:0}
+a{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:56px 20px 28px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+header h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+header p{margin:0;color:var(--soft);max-width:62ch}
+.kicker{font-weight:600;color:var(--soft);margin:0 0 10px}
+@media(max-width:760px){header{grid-template-columns:minmax(0,1fr);padding-top:36px}}
+</style>
+<header>
+  <div>
+    <p class="kicker">Ulverston Art House</p>
+    <h1>A gallery that grows to fit every occasion</h1>
+  </div>
+  <p>A private online exhibition, built by hand around someone you love: their photos, their art, or a whole life of memories, hung on walls lit by the real sky over Ulverston. Its shape is chosen for the occasion, and it starts at three rooms and grows from there, floor by floor if needed.</p>
+  <div class="ctas"><a class="cta" href="/app/#/celebrate-new">Make a gallery</a><a class="cta ghost" href="#how">How it works</a></div>
+<style>
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;background:#fff;color:#0f3d70;font:600 16px Archivo,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.cta:hover{background:#E8F1FB}.cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cta.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.cap .cta{grid-column:1/-1;justify-self:start;margin-top:10px}
+.level .cta{margin-top:12px}
+</style>
+</header>
+
+<style>
+.levels{max-width:1240px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media(max-width:860px){.levels{grid-template-columns:minmax(0,1fr)}}
+.level{background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;overflow:hidden}
+.stage{position:relative;aspect-ratio:16/10;border-bottom:1px solid var(--line);touch-action:none;cursor:grab}
+.stage:active{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.views{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.views button{font:600 13px Archivo,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:18px;min-height:44px;min-width:56px;padding:0 14px;cursor:pointer}
+.views button[aria-pressed=true]{background:#fff;color:#0f3d70;border-color:#fff}
+.views button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tag{position:absolute;left:14px;top:12px;font:600 13px 'Archivo Narrow',sans-serif;color:var(--soft)}
+.body{padding:20px 22px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:start}
+.body h2{font-size:28px;font-weight:700}
+.price{text-align:right;font-family:'Archivo Narrow',sans-serif}
+.price b{display:block;font-size:30px;line-height:1}
+.price span{font-size:13px;color:var(--soft)}
+.body p{grid-column:1/-1;margin:4px 0 0;color:var(--soft)}
+.body ul{grid-column:1/-1;margin:10px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
+.body li{padding-left:18px;position:relative;font-size:15px}
+.body li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:1.5px;background:#fff}
+@media(max-width:480px){.body ul{grid-template-columns:minmax(0,1fr)}}
+.sample{max-width:1240px;margin:0 auto;padding:0 20px;font-size:13px;color:var(--soft)}
+</style>
+<style>
+.shapes{max-width:1240px;margin:0 auto;padding:0 20px 34px}
+.shapes .stage{aspect-ratio:21/9;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+@media(max-width:700px){.shapes .stage{aspect-ratio:4/3}.shapes .tag{display:none}}
+.occ{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.occ button{font:600 15px Archivo,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
+.occ button[aria-pressed=true]{background:#fff;color:#0f3d70;border-color:#fff}
+.occ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;margin-top:16px;align-items:baseline}
+.cap h2{font-size:clamp(26px,3.4vw,36px)}
+.cap .facts{font-family:'Archivo Narrow',sans-serif;font-size:18px;color:var(--soft);text-align:right}
+.cap p{grid-column:1/-1;margin:0;color:var(--soft);max-width:70ch}
+@media(max-width:600px){.cap{grid-template-columns:minmax(0,1fr)}.cap .facts{text-align:left}}
+.levels-h{max-width:1240px;margin:0 auto;padding:10px 20px 14px}
+.levels-h h2{font-size:30px}
+</style>
+<section class="shapes" aria-labelledby="occName">
+  <div class="stage" id="st-shape" tabindex="0" role="img" aria-label="A blueprint of the gallery's shape for the chosen occasion. The arrow keys turn it.">
+    <canvas></canvas>
+    <span class="tag">Creative adventures: a shape for every occasion. Notes in the margin are examples.</span>
+    <div class="views"><button type="button" data-v="plan" aria-pressed="false">Plan</button><button type="button" data-v="3d" aria-pressed="true">3D</button></div>
+  </div>
+  <div class="occ" id="occ" role="group" aria-label="Choose the occasion"></div>
+  <div class="cap" aria-live="polite"><h2 id="occName"></h2><span class="facts" id="occFacts"></span><p id="occLine"></p><a class="cta" id="occGo" href="/app/#/celebrate-new">Start with this shape</a></div>
+</section>
+<div class="levels-h"><h2>Business models: choose the size</h2><p style="margin:6px 0 0;color:var(--soft);max-width:70ch">Straightforward layouts with set prices, for galleries that sell, showcase or simply need to be ready on time.</p></div>
+<main class="levels" id="levels"></main>
+<p class="sample">Up to five pictures a room keeps every wall unhurried. Any level can grow: add a room, or a floor reached by the lift. Prices are a draft to try with the first customers.</p>
+
+<style>
+.how{max-width:1240px;margin:28px auto 0;padding:28px 20px 60px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.how h2{grid-column:1/-1;font-size:30px}
+.step b{display:block;font-family:'Archivo Narrow',sans-serif;font-size:20px}
+.step p{margin:4px 0 0;color:var(--soft);font-size:15px}
+.how .contact{grid-column:1/-1;margin:8px 0 0;font-size:16px}
+@media(max-width:860px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="how" id="how">
+  <h2>How it comes together</h2>
+  <div class="step"><b>Choose the shape</b><p>A birthday, a wedding, an anniversary, a thank-you or a whole life. Pick the shape that suits it and the number of rooms, and pay online.</p></div>
+  <div class="step"><b>Add the pictures</b><p>Up to five a room, with a title for each, a dedication and a door code. Then send it to us.</p></div>
+  <div class="step"><b>We finish the rooms</b><p>We check every picture and open the door. Doorways, a dedication poster, seasonal touches and a window onto the real Ulverston sky.</p></div>
+  <div class="step"><b>Give the key</b><p>A private link and a simple door code to send on the day. Framed prints of a favourite can follow.</p></div>
+  <p class="contact"><a class="cta" href="/app/#/celebrate-new">Make a gallery</a></p><p class="contact">Online galleries go up to five rooms. For anything bigger, ask in the gallery at 2–4 Brogden Street, Ulverston, or through the contact page on our website.</p>
+</section>
+
+<script>
+{
+  // ---------- the four levels, in metres. Rooms: [x, z, width, depth, label, pictures, floor]
+  // doors: [x, z, axis, floor], windows: [x, z, axis, width, floor], plinths: [x, z, floor], poster: [x, z, floor]
+  const LEVELS = [
+    { id: 'three', tag: 'Level 1', name: 'Three Rooms', price: '£125', unit: 'three rooms',
+      line: 'Three rooms that build to the moment: the first two set the scene, the third holds the heart of it. Even a single treasured picture deserves the walk.',
+      inc: ['Three gallery rooms', 'Up to 15 pictures', 'A doorway feature', 'Dedication poster', 'Private link and door code', 'Online for a year'],
+      rooms: [[0, 0, 6, 5, 'Room one', 5], [6, 0, 6, 5, 'Room two', 5], [12, 0, 6, 5, 'Room three', 5]],
+      doors: [[3, 5, 'x'], [6, 2.5, 'z'], [12, 2.5, 'z']], windows: [[18, 2.5, 'z', 1.4], [0, 2.5, 'z', 1.2]], plinths: [[11.1, 3.9]], poster: [[1.4, 4.98]] },
+    { id: 'seasons', tag: 'Level 2', name: 'The Four Seasons', price: '£195', unit: 'four rooms',
+      line: 'Four rooms for a whole year or a whole life, each in its own colour, with a seasonal surprise in every doorway.',
+      inc: ['Four themed rooms', 'Up to 20 pictures', 'Seasonal doorway features', 'Dedication poster', 'Private link and door code', 'Online for a year'],
+      rooms: [[0, 0, 6, 5, 'Winter', 5], [6, 0, 6, 5, 'Spring', 5], [6, 5, 6, 5, 'Summer', 5], [0, 5, 6, 5, 'Autumn', 5]],
+      doors: [[3, 0, 'x'], [6, 2.5, 'z'], [9, 5, 'x'], [6, 7.5, 'z'], [3, 10, 'x']], windows: [[12, 2.5, 'z', 1.2], [12, 7.5, 'z', 1.2], [0, 2.5, 'z', 1.2], [0, 7.5, 'z', 1.2]],
+      plinths: [[5.1, 1.4], [10.6, 5.9], [6.9, 8.6], [1.6, 9.1]], poster: [[1.3, 0.02]] },
+    { id: 'grand', tag: 'Level 3', name: 'The Grand Gallery', price: 'from £295', unit: 'five spaces',
+      line: 'A foyer with a shop window onto Brogden Street, a grand hall with sculpture, two rooms and a private room behind a door with its own code.',
+      inc: ['Foyer and shop window', 'Grand hall with sculpture', 'Two further rooms', 'Private room with a code', 'Up to 25 pictures', 'Online for two years'],
+      rooms: [[0, 0, 8, 9, 'Grand hall', 5], [8, 0, 7, 4.5, 'Room one', 5], [8, 4.5, 7, 4.5, 'Room two', 5], [0, 9, 15, 4, 'Foyer and shop', 3], [15, 9, 5, 4, 'Private room', 5]],
+      doors: [[4, 9, 'x'], [8, 2.2, 'z'], [11.5, 4.5, 'x'], [11.5, 9, 'x'], [15, 11, 'z']], windows: [[7.5, 13, 'x', 6], [20, 11, 'z', 1.2], [15, 2.2, 'z', 1.4]],
+      plinths: [[2.6, 3], [5.4, 3], [4, 5.8]], poster: [[1.4, 12.98]] },
+    { id: 'building', tag: 'Level 4', name: 'The Gallery Building', price: 'priced per floor', unit: 'as many floors as you need',
+      line: 'For weddings, milestone birthdays, reunions and once-in-a-lifetime events: floor after floor of rooms, joined by a lift. Give every chapter a floor of its own.',
+      inc: ['A floor for every chapter', 'A lift between floors', 'Grand hall and foyer', 'Private rooms with codes', 'Up to 5 pictures a room', 'Online for two years'],
+      rooms: [
+        [0, 0, 6, 5, 'Foyer', 3, 0], [6, 0, 6, 5, 'Room one', 5, 0], [12, 0, 6, 5, 'Room two', 5, 0], [12, 5, 3, 3, 'Lift', 0, 0],
+        [0, 0, 6, 5, 'Room three', 5, 1], [6, 0, 6, 5, 'Room four', 5, 1], [12, 0, 6, 5, 'Room five', 5, 1], [12, 5, 3, 3, 'Lift', 0, 1],
+        [0, 0, 12, 5, 'The hall', 5, 2], [12, 0, 6, 5, 'Private room', 5, 2], [12, 5, 3, 3, 'Lift', 0, 2]],
+      doors: [[3, 5, 'x', 0], [6, 2.5, 'z', 0], [12, 2.5, 'z', 0], [13.5, 5, 'x', 0], [6, 2.5, 'z', 1], [12, 2.5, 'z', 1], [13.5, 5, 'x', 1], [12, 2.5, 'z', 2], [13.5, 5, 'x', 2]],
+      windows: [[3, 0, 'x', 3.6, 0], [0, 2.5, 'z', 1.2, 1], [18, 2.5, 'z', 1.2, 1], [6, 0, 'x', 6, 2]], plinths: [[4, 2.5, 2], [8, 2.5, 2]], poster: [[1.4, 4.98, 0]],
+      lift: [12, 5, 3, 3], floors: ['Ground floor', 'First floor', 'Second floor'] }
+  ];
+  const H = 3, DOOR_W = 1.2, DOOR_H = 2.2, STOREY = H + .7;
+
+  // ---------- shapes paired with occasions
+  const rect = (x, z, w, d) => [[x, z], [x + w, z], [x + w, z + d], [x, z + d]];
+  const ngon = (cx, cz, R, n, rot) => Array.from({ length: n }, (_, i) => { const a = (rot || 0) + i * 2 * Math.PI / n; return [cx + R * Math.cos(a), cz + R * Math.sin(a)]; });
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const OCCASIONS = (function(){
+    const R = 3.2, S3 = Math.sqrt(3), hexAt = (q, r) => [1.5 * R * q, S3 * R * (r + q / 2)];
+    const hexRoom = (q, r, name) => { const c = hexAt(q, r); return { poly: ngon(c[0], c[1], R, 6, 0), name, works: 5, c }; };
+    const link = (a, b) => { const m = mid(a.c, b.c); return [m[0], m[1]]; };
+    // Birthday: a honeycomb, one cell for every chapter, today at the heart
+    const ring = [[1, -1, 'Childhood'], [1, 0, 'Teens'], [0, 1, 'Twenties'], [-1, 1, 'Thirties'], [-1, 0, 'Forties'], [0, -1, 'Fifties']].map(([q, r, n]) => hexRoom(q, r, n));
+    const heart = hexRoom(0, 0, 'Today');
+    const bdDoors = ring.slice(0, -1).map((h, i) => link(h, ring[i + 1])).concat([link(ring[5], heart), [ring[0].c[0], ring[0].c[1] - S3 / 2 * R]]);
+    // Wedding: two wings, two stories, meeting in a rotunda
+    const Rr = 4.4, ap12 = Rr * Math.cos(Math.PI / 12), a6 = R * Math.cos(Math.PI / 6), cor = 1.8;
+    const rot = { poly: ngon(0, 0, Rr, 12, Math.PI / 12), name: 'The wedding', works: 5 };
+    const ph = (cx, name) => ({ poly: ngon(cx, 0, R, 6, Math.PI / 6), name, works: 5 });
+    const x1 = ap12 + cor + a6, x2 = x1 + 2 * a6;
+    const wed = [rot, ph(-x1, 'How you met'), ph(-x2, 'Your story'), ph(x1, 'The proposal'), ph(x2, 'Their story'),
+      { poly: rect(-ap12 - cor, -.8, cor, 1.6), name: '', works: 0 }, { poly: rect(ap12, -.8, cor, 1.6), name: '', works: 0 }];
+    const wedDoors = [[-ap12, 0], [-ap12 - cor, 0], [ap12, 0], [ap12 + cor, 0], [-x1 - a6, 0], [x1 + a6, 0], [-x2 - a6, 0]];
+    // Anniversary: four octagons joined by little square vestibules, a loop of years
+    const Ro = 3.1, apo = Ro * Math.cos(Math.PI / 8), lk = 1.6, D = 2 * apo + lk;
+    const oct = (x, z, name) => ({ poly: ngon(x, z, Ro, 8, Math.PI / 8), name, works: 5 });
+    const ann = [oct(0, 0, 'The beginning'), oct(D, 0, 'Home'), oct(D, D, 'Family'), oct(0, D, 'Today'),
+      { poly: rect(apo, -lk / 2, lk, lk), name: '', works: 0 }, { poly: rect(D - lk / 2, apo, lk, lk), name: '', works: 0 }, { poly: rect(apo, D - lk / 2, lk, lk), name: '', works: 0 }];
+    const annDoors = [[apo, 0], [apo + lk, 0], [D, apo], [D, apo + lk], [apo + lk, D], [apo, D], [0, D + apo], [0, -apo]];
+    const annPl = [[apo + lk / 2, 0], [D, apo + lk / 2], [apo + lk / 2, D]];
+    // A life story: a long winding path of cells
+    const life = [[0, 0, 'Early days'], [1, 0, 'School'], [2, -1, 'Work'], [3, -1, 'Family'], [4, -2, 'Travels'], [5, -2, 'Legacy']].map(([q, r, n]) => hexRoom(q, r, n));
+    const lifeDoors = life.slice(0, -1).map((h, i) => link(h, life[i + 1])).concat([[life[0].c[0] + S3 / 2 * R * Math.cos(5 * Math.PI / 6), life[0].c[1] + S3 / 2 * R * Math.sin(5 * Math.PI / 6)]]);
+    // Showcase: a long hall with hexagonal bays along one side
+    const Rb = 2.8, ab = Rb * Math.sqrt(3) / 2, bayX = [3.5, 10, 16.5];
+    const show = [{ poly: rect(0, 0, 20, 6), name: 'Main hall', works: 5 }].concat(bayX.map((x, i) => ({ poly: ngon(x, -ab, Rb, 6, 0), name: ['Bay one', 'Bay two', 'Bay three'][i], works: 5 })));
+    const showDoors = bayX.map(x => [x, 0]).concat([[10, 6]]);
+    return [
+      { id: 'birthday', label: 'Birthday', name: 'The honeycomb', facts: '7 rooms · up to 35 pictures', line: 'A cell for every chapter of a life, with today at the heart of it. Add a cell for every decade still to come.',
+        model: { note: { text: 'Happy 60th, Mum', room: 0 }, rooms: [heart].concat(ring), doors: bdDoors, plinths: [[0, 0]], poster: [], windows: [] } },
+      { id: 'wedding', label: 'Wedding', name: 'Two wings and a rotunda', facts: '5 rooms · up to 25 pictures', line: 'Two stories walk towards each other, one wing each, and meet in a round hall: the wedding itself.',
+        model: { note: { text: 'Anna & Sam, 14 June', room: 0 }, rooms: wed, doors: wedDoors, plinths: [[0, 0]], poster: [], windows: [] } },
+      { id: 'anniversary', label: 'Anniversary', name: 'Octagons and links', facts: '4 rooms · up to 20 pictures', line: 'A loop of grand octagonal rooms, one for each part of the years together, joined by small vestibules that each hold a keepsake.',
+        model: { note: { text: 'Forty years, and counting', room: 3 }, rooms: ann, doors: annDoors, plinths: annPl, poster: [], windows: [] } },
+      { id: 'life', label: 'A life story', name: 'The long path', facts: '6 rooms · up to 30 pictures', line: 'A winding path of rooms from the early days to the legacy, to be walked slowly. Right for a memorial or a retirement.',
+        model: { note: { text: 'Remembering Grandad', room: 5 }, rooms: life, doors: lifeDoors, plinths: [], poster: [], windows: [] } },
+      { id: 'thanks', label: 'Thank you', name: 'The four seasons', facts: '4 rooms · up to 20 pictures', line: 'A year in four rooms, with a surprise in every doorway. Made first for a friend whose help built a gallery.',
+        model: Object.assign(LEVELS_SEASONS(), { note: { text: 'Thank you, for everything', room: 0 } }) },
+      { id: 'showcase', label: 'Artist showcase', name: 'The long gallery', facts: '4 spaces · up to 20 works', line: 'A long hall for the main body of work, with three hexagonal bays for the pieces that deserve a room to themselves. Every work can be bought.',
+        model: { note: { text: 'New work, opening night', room: 0 }, rooms: show, doors: showDoors, plinths: [[10, 3]], poster: [], windows: [] } }
+    ];
+  })();
+  function LEVELS_SEASONS(){ return { rooms: [[0, 0, 6, 5, 'Winter', 5], [6, 0, 6, 5, 'Spring', 5], [6, 5, 6, 5, 'Summer', 5], [0, 5, 6, 5, 'Autumn', 5]], doors: [[3, 0, 'x'], [6, 2.5, 'z'], [9, 5, 'x'], [6, 7.5, 'z'], [3, 10, 'x']], windows: [], plinths: [[5.1, 1.4], [10.6, 5.9], [6.9, 8.6], [1.6, 9.1]], poster: [] }; }
+
+  // ---------- shapes: a room is any polygon; rooms join wherever a door sits on a shared wall
+  function norm(L) {
+    // older levels give rooms as rectangles and doors with an axis; bring everything to one form
+    const rooms = L.rooms.map(r => Array.isArray(r) ? { poly: rect(r[0], r[1], r[2], r[3]), name: r[4], works: r[5], f: r[6] || 0 } : Object.assign({ f: 0 }, r));
+    const doors = (L.doors || []).map(d => typeof d[2] === 'string' ? [d[0], d[1], d[3] || 0] : [d[0], d[1], d[2] || 0]);
+    const windows = (L.windows || []).map(w => typeof w[2] === 'string' ? [w[0], w[1], w[3], w[4] || 0] : [w[0], w[1], w[2], w[3] || 0]);
+    return { rooms, doors, windows, plinths: L.plinths || [], poster: L.poster || [], lift: L.lift, floorNames: L.floors };
+  }
+  // ---------- each model as line segments; every point is [x, y, z, floor]
+  function build(L0) {
+    const L = norm(L0), lines = [], floors = [], labels = [], doorDir = {}, arts = [];
+    const add = (a, b, k) => lines.push([a, b, k]);
+    let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9, nF = 1;
+    L.rooms.forEach(R => {
+      const P0 = R.poly, f = R.f, n = P0.length; nF = Math.max(nF, f + 1);
+      P0.forEach(([x, z]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); });
+      floors.push(P0.map(([x, z]) => [x, 0, z, f]));
+      const c = P0.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]);
+      let w = 1e9; P0.forEach(p => { w = Math.min(w, 2 * Math.hypot(p[0] - c[0], p[1] - c[1])); }); if (n === 4) { const xs = P0.map(p => p[0]); w = Math.max(...xs) - Math.min(...xs); }
+      labels.push({ p: [c[0], 0, c[1], f], t: R.name, lift: R.name === 'Lift', w: n === 4 ? w : w * .8 });
+      let per = 0; for (let i = 0; i < n; i++) { const A = P0[i], B = P0[(i + 1) % n]; per += Math.hypot(B[0] - A[0], B[1] - A[1]); }
+      for (let i = 0; i < n; i++) {
+        const A = P0[i], B = P0[(i + 1) % n], len = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / len, (B[1] - A[1]) / len];
+        let nn = [-u[1], u[0]]; const mm = mid(A, B); if ((c[0] - mm[0]) * nn[0] + (c[1] - mm[1]) * nn[1] < 0) nn = [-nn[0], -nn[1]];
+        const pt = (t, y) => [A[0] + u[0] * t, y, A[1] + u[1] * t, f];
+        const near = (q) => { const dx = q[0] - A[0], dz = q[1] - A[1], t = dx * u[0] + dz * u[1], dist = Math.abs(dx * u[1] - dz * u[0]); return dist < .06 && t > .05 && t < len - .05 ? t : null; };
+        const doorGaps = [], winGaps = [];
+        L.doors.forEach((d, di) => { if (d[2] !== f) return; const t = near(d); if (t != null) { doorGaps.push([t - DOOR_W / 2, t + DOOR_W / 2]); doorDir[di] = u; } });
+        L.windows.forEach(wd => { if (wd[3] !== f) return; const t = near(wd); if (t != null) winGaps.push([t - wd[2] / 2, t + wd[2] / 2]); });
+        [0, H].forEach(y => { let cur = 0; doorGaps.slice().sort((p, q) => p[0] - q[0]).forEach(([g0, g1]) => { add(pt(cur, y), pt(g0, y), 'wall'); cur = g1; }); add(pt(cur, y), pt(len, y), 'wall'); });
+        add(pt(0, 0), pt(0, H), 'wall');
+        const k0 = Math.max(0, Math.round((R.works || 0) * len / per));
+        const busy = doorGaps.concat(winGaps).map(([g0, g1]) => [g0 - .4, g1 + .4]);
+        const slots = []; for (let j = 0; j < k0; j++) slots.push(len * (j + .5) / k0);
+        slots.filter(t => t > .55 && t < len - .55 && !busy.some(([g0, g1]) => t > g0 && t < g1)).forEach((t, j) => {
+          const pw = Math.min(len - 1.1, .6 + ((j * 37 + t * 13) % 5) * .12), ph = .55 + ((j * 53 + t * 7) % 4) * .13, y0 = 1.55 - ph / 2;
+          const off = (p) => [p[0] + nn[0] * .04, p[1], p[2] + nn[1] * .04, p[3]];
+          const q = [pt(t - pw / 2, y0), pt(t + pw / 2, y0), pt(t + pw / 2, y0 + ph), pt(t - pw / 2, y0 + ph)].map(off);
+          for (let k = 0; k < 4; k++) add(q[k], q[(k + 1) % 4], 'art');
+          arts.push(q);
+        });
+        winGaps.forEach(([g0, g1]) => {
+          const big = g1 - g0 > 3, y0 = big ? .5 : 1.1, y1 = big ? 2.6 : 2.5, m2 = (g0 + g1) / 2;
+          [[g0, y0, g1, y0], [g1, y0, g1, y1], [g1, y1, g0, y1], [g0, y1, g0, y0]].forEach(([s0, a0, s1, a1]) => add(pt(s0, a0), pt(s1, a1), 'win'));
+          if (big) { add(pt(g0 + (g1 - g0) / 3, y0), pt(g0 + (g1 - g0) / 3, y1), 'win'); add(pt(g0 + 2 * (g1 - g0) / 3, y0), pt(g0 + 2 * (g1 - g0) / 3, y1), 'win'); }
+          else add(pt(m2, y0), pt(m2, y1), 'win');
+        });
+      }
+    });
+    L.doors.forEach(([cx, cz, f], di) => {
+      const u = doorDir[di] || [1, 0], pt = (t, y) => [cx + u[0] * t, y, cz + u[1] * t, f], hw = DOOR_W / 2;
+      add(pt(-hw, 0), pt(-hw, DOOR_H - hw), 'door'); add(pt(hw, 0), pt(hw, DOOR_H - hw), 'door');
+      let prev = pt(-hw, DOOR_H - hw);
+      for (let i = 1; i <= 10; i++) { const a = Math.PI - Math.PI * i / 10, q = pt(Math.cos(a) * hw, DOOR_H - hw + Math.sin(a) * hw); add(prev, q, 'door'); prev = q; }
+    });
+    L.plinths.forEach(([px, pz, f0]) => {
+      const f = f0 || 0, s = .28, h = .95, c = [[px - s, pz - s], [px + s, pz - s], [px + s, pz + s], [px - s, pz + s]];
+      for (let k = 0; k < 4; k++) { const [a0, b0] = c[k], [a1, b1] = c[(k + 1) % 4]; add([a0, 0, b0, f], [a1, 0, b1, f], 'plinth'); add([a0, h, b0, f], [a1, h, b1, f], 'plinth'); add([a0, 0, b0, f], [a0, h, b0, f], 'plinth'); }
+      let prev = null; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2, q = [px + Math.cos(a) * .18, h + .32 + Math.sin(a) * .3, pz, f]; if (prev) add(prev, q, 'art'); prev = q; }
+    });
+    L.poster.forEach(([px, pz, f0]) => { const f = f0 || 0, c = [[px - .35, .7], [px + .35, .7], [px + .35, 1.9], [px - .35, 1.9]]; for (let k = 0; k < 4; k++) add([c[k][0], c[k][1], pz, f], [c[(k + 1) % 4][0], c[(k + 1) % 4][1], pz, f], 'art'); });
+    if (L.lift) { const [lx, lz, lw, ld] = L.lift; for (let f = 0; f < nF - 1; f++) [[lx, lz], [lx + lw, lz], [lx + lw, lz + ld], [lx, lz + ld]].forEach(([cx, cz]) => add([cx, H, cz, f], [cx, 0, cz, f + 1], 'shaft')); }
+    if (!L0.noDims) {
+      const dz = maxZ + .9, dx = minX - .9;
+      add([minX, 0, dz, 0], [maxX, 0, dz, 0], 'dim'); add([minX, 0, dz - .25, 0], [minX, 0, dz + .25, 0], 'dim'); add([maxX, 0, dz - .25, 0], [maxX, 0, dz + .25, 0], 'dim');
+      labels.push({ p: [(minX + maxX) / 2, 0, dz + .55, 0], t: (maxX - minX).toFixed(1) + ' m', dim: true });
+      add([dx, 0, minZ, 0], [dx, 0, maxZ, 0], 'dim'); add([dx - .25, 0, minZ, 0], [dx + .25, 0, minZ, 0], 'dim'); add([dx - .25, 0, maxZ, 0], [dx + .25, 0, maxZ, 0], 'dim');
+      labels.push({ p: [dx - .6, 0, (minZ + maxZ) / 2, 0], t: (maxZ - minZ).toFixed(1) + ' m', dim: true });
+    }
+    (L.floorNames || []).forEach((t, f) => labels.push({ p: [minX, 0, minZ - .9, f], p3: [minX - 1.2, H * .5, maxZ + .2, f], t, floor: true }));
+    const wid = maxX - minX, dep = maxZ - minZ, gap = 3.5, cols = Math.min(2, nF), rows = Math.ceil(nF / cols);
+    const pw = cols * wid + (cols - 1) * gap, pd = rows * dep + (rows - 1) * (gap + 1);
+    if (L0.note) { const R = L.rooms[L0.note.room || 0], n = R.poly.length, c = R.poly.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]); labels.push({ p: [c[0], H * .9, c[1], R.f], t: L0.note.text, note: true }); }
+    return { lines, floors, labels, arts, nF, wid, dep, gap, cols, pw, pd, cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2,
+      pcx: minX + pw / 2, pcz: minZ + pd / 2 - .5 * (rows - 1), r3d: Math.hypot(wid + 3, dep + 3, nF > 1 ? nF * STOREY : 0) / 2 };
+  }
+
+  const WARM = ['#E9B872', '#D98A6B', '#F2D3A8', '#C7A2C9', '#9CC0DE', '#F4E1B8', '#B8D2A6', '#E7A9A0'];
+  const STYLE = {
+    wall: ['rgba(242,247,255,.95)', 1.6, []], door: ['rgba(242,247,255,.95)', 1.6, []], art: ['rgba(170,225,255,.95)', 1.2, []],
+    win: ['rgba(242,247,255,.8)', 1.1, []], plinth: ['rgba(242,247,255,.85)', 1.1, []], dim: ['rgba(198,218,242,.8)', 1, [4, 4]], shaft: ['rgba(170,225,255,.9)', 1.2, [6, 4]]
+  };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.getElementById('levels').innerHTML = LEVELS.map(L => `
+    <article class="level">
+      <div class="stage" id="st-${L.id}" tabindex="0" role="img" aria-label="${L.name}: a floor plan of ${L.unit}. Press 3D to raise the walls; the arrow keys turn it.">
+        <canvas></canvas>
+        <span class="tag">${L.tag}</span>
+        <div class="views"><button type="button" data-v="plan" aria-pressed="true">Plan</button><button type="button" data-v="3d" aria-pressed="false">3D</button></div>
+      </div>
+      <div class="body">
+        <h2>${L.name}</h2>
+        <div class="price"><b>${L.price}</b><span>${L.unit}</span></div>
+        <p>${L.line}</p>
+        <ul>${L.inc.map(i => `<li>${i}</li>`).join('')}</ul>
+        ${{ three: '<a class="cta" href="/app/#/celebrate-new?shape=classic&rooms=3">Make one · £125</a>', seasons: '<a class="cta" href="/app/#/celebrate-new?shape=classic&rooms=4">Make one · £195</a>', grand: '<a class="cta" href="/app/#/celebrate-new?shape=classic&rooms=5">Make one · £295</a>' }[L.id] || '<a class="cta ghost" href="mailto:hello@ulverstonarthouse.co.uk?subject=A%20gallery%20building">Ask us about a building</a>'}
+      </div>
+    </article>`).join('');
+
+  const views = LEVELS.map((L, i) => {
+    const el = document.getElementById('st-' + L.id), cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
+    const m = build(L), v = { yaw: 0, pitch: Math.PI / 2, g: 0, toYaw: null, toPitch: null, toG: null, auto: false, drag: null, m, el, cv, ctx, mode: 'plan' };
+    return v;
+  });
+  // the shapes stage opens in 3D, already standing, and turning
+  const shapeEl = document.getElementById('st-shape'), shapeCv = shapeEl.querySelector('canvas');
+  OCCASIONS.forEach(o => { o.m = build(o.model); });
+  const shape = { yaw: -0.65, pitch: 0.62, g: 1, toYaw: null, toPitch: null, toG: null, auto: !reduce.matches, drag: null, m: OCCASIONS[0].m, el: shapeEl, cv: shapeCv, ctx: shapeCv.getContext('2d'), mode: '3d', pending: null };
+  views.unshift(shape);
+  const occBox = document.getElementById('occ');
+  occBox.innerHTML = OCCASIONS.map((o, i) => `<button type="button" data-occ="${o.id}" aria-pressed="${i ? 'false' : 'true'}">${o.label}</button>`).join('');
+  function caption(o) { document.getElementById('occName').textContent = o.name; document.getElementById('occFacts').textContent = o.facts; document.getElementById('occLine').textContent = o.line; const go = { birthday: 'honeycomb&rooms=5', wedding: 'wedding&rooms=5', anniversary: 'octagons&rooms=4', life: 'path&rooms=5', thanks: 'classic&rooms=4', showcase: 'long&rooms=4' }[o.id]; document.getElementById('occGo').href = '/app/#/celebrate-new?shape=' + (go || 'classic&rooms=3'); }
+  caption(OCCASIONS[0]);
+  occBox.addEventListener('click', e => {
+    const b = e.target.closest('[data-occ]'); if (!b) return;
+    const o = OCCASIONS.find(x => x.id === b.dataset.occ);
+    occBox.querySelectorAll('[data-occ]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    caption(o);
+    // the walls sink, the plan redraws in the new shape, and the walls rise again
+    if (reduce.matches || shape.mode === 'plan') { shape.m = o.m; draw(shape); return; }
+    shape.pending = o.m; shape.toG = 0; shape.toYaw = null; shape.toPitch = null;
+  });
+
+  function draw(v) {
+    const { cv, ctx, m } = v, dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, Hh = cv.clientHeight;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh);
+    const g = v.g, cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
+    const r = m.rPlan + (m.r3d - m.rPlan) * g;
+    // a flat plan is fitted to its real footprint (as turned); a 3D model to the sphere around it
+    const fw = Math.abs(m.pw * cy) + Math.abs(m.pd * sy) + 4, fd = Math.abs(m.pw * sy) + Math.abs(m.pd * cy) + 4;
+    const sPlan = Math.min(W / fw, Hh / fd) * .9, s3d = Math.min(W / (m.r3d * 2.15), Hh / (m.r3d * 2.15 * (0.6 + 0.42 * sp)));
+    const s = sPlan + (s3d - sPlan) * g, ox = W / 2, oy = Hh / 2 + Hh * .03 * g;
+    const ccx = m.cx + (m.pcx - m.cx) * (1 - g), ccz = m.cz + (m.pcz - m.cz) * (1 - g), ccy = g * (m.nF * STOREY) / 2;
+    const P = ([x, y, z, f]) => {
+      const fi = f || 0, col = fi % m.cols, row = Math.floor(fi / m.cols);
+      const X = x + (1 - g) * col * (m.wid + m.gap) - ccx, Y = y * g + fi * STOREY * g - ccy, Z = z + (1 - g) * row * (m.dep + m.gap + 1) - ccz;
+      const x1 = X * cy - Z * sy, z1 = X * sy + Z * cy; return [ox + x1 * s, oy - (Y * cp - z1 * sp) * s];
+    };
+    // the floors take on lamplight as the walls rise
+    ctx.fillStyle = `rgba(${255},${Math.round(255 - 50 * g)},${Math.round(255 - 120 * g)},${(.07 + .09 * g).toFixed(3)})`;
+    m.floors.forEach(f => { ctx.beginPath(); f.forEach((p, k) => { const q = P(p); k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.fill(); });
+    // and the pictures fill with colour
+    if (g > .05) {
+      ctx.globalAlpha = Math.min(1, g * 1.2) * .9;
+      m.arts.forEach((q, i) => { ctx.fillStyle = WARM[i % WARM.length]; ctx.beginPath(); q.forEach((p, k) => { const r = P(p); k ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1]); }); ctx.closePath(); ctx.fill(); });
+      ctx.globalAlpha = 1;
+    }
+    ['dim', 'win', 'plinth', 'art', 'wall', 'door', 'shaft'].forEach(kind => {
+      if (kind === 'shaft' && g < .35) return;
+      const [col, w, dash] = STYLE[kind]; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.lineCap = 'round';
+      ctx.globalAlpha = kind === 'shaft' ? Math.min(1, (g - .35) / .5) : 1; ctx.beginPath();
+      m.lines.forEach(([a, b, k]) => { if (k !== kind) return; const p = P(a), q = P(b); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); });
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    m.labels.forEach(l => {
+      if (l.note) {
+        if (g < .3) return;                                  // the drawing is purely technical until it comes to life
+        const [x, y] = P(l.p), tx = Math.max(20, W * .06), ty = Math.max(70, Hh * .2);
+        ctx.globalAlpha = Math.min(1, (g - .3) / .5);
+        ctx.strokeStyle = 'rgba(255,226,170,.9)'; ctx.lineWidth = 1.4; ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(tx + 8, ty + 6); ctx.quadraticCurveTo(x - (x - tx) * .25, ty + 4, x - 2, y - 4); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,226,170,.95)'; ctx.fill();
+        ctx.font = '600 ' + Math.round(Math.max(20, Math.min(30, W / 32))) + 'px Caveat, cursive'; ctx.textAlign = 'left'; ctx.fillStyle = '#FFE2AA';
+        ctx.fillText(l.t, tx - 4, ty - 6); ctx.textAlign = 'center'; ctx.globalAlpha = 1; return;
+      }
+      const multi = m.nF > 1;
+      if (l.dim && multi && g > .5) return;
+      if (multi && g > .5 && !l.floor) return;          // a stacked building is labelled by floor
+      if (l.lift && g < .5) return;
+      if (l.floor) {
+        const [x, y] = P(g > .5 ? l.p3 : l.p);
+        ctx.font = '700 14px "Archivo Narrow", Archivo, sans-serif'; ctx.textAlign = g > .5 ? 'right' : 'left';
+        ctx.fillStyle = 'rgba(198,218,242,.95)'; ctx.fillText(l.t, x, y); ctx.textAlign = 'center'; return;
+      }
+      const [x, y] = P(l.p);
+      // fit each room's name inside the room
+      let fs = l.dim ? 12 : l.lift ? 11 : 13, room = l.w ? l.w * s * (g > .5 ? 1.1 : .92) : 1e9;
+      ctx.font = (l.dim ? '500 ' : '600 ') + fs + 'px "Archivo Narrow", Archivo, sans-serif';
+      while (!l.dim && fs > 9 && ctx.measureText(l.t).width + 10 > room) { fs--; ctx.font = '600 ' + fs + 'px "Archivo Narrow", Archivo, sans-serif'; }
+      const tw = ctx.measureText(l.t).width + 12;
+      if (!l.dim && !l.lift) { ctx.fillStyle = 'rgba(15,61,112,.85)'; ctx.fillRect(x - tw / 2, y - fs * .8, tw, fs * 1.6); }
+      ctx.fillStyle = l.dim ? 'rgba(198,218,242,.95)' : '#fff'; ctx.fillText(l.t, x, y);
+    });
+  }
+
+  function setView(v, mode) {
+    // Plan lies flat; 3D raises the walls, stacks the floors and starts a slow turn
+    v.mode = mode; v.auto = mode === '3d' && !reduce.matches;
+    v.toPitch = mode === 'plan' ? Math.PI / 2 : 0.62; v.toYaw = mode === 'plan' ? 0 : -0.65; v.toG = mode === 'plan' ? 0 : 1;
+    v.el.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === mode ? 'true' : 'false'));
+    if (reduce.matches) { v.pitch = v.toPitch; v.yaw = v.toYaw; v.g = v.toG; v.toPitch = v.toYaw = v.toG = null; draw(v); }
+  }
+
+  views.forEach(v => {
+    v.el.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      v.drag = { x: e.clientX, y: e.clientY, yaw: v.yaw, pitch: v.pitch }; v.auto = false; if (v.toG == null) v.toYaw = v.toPitch = null;
+      v.el.setPointerCapture(e.pointerId);
+    });
+    v.el.addEventListener('pointermove', e => {
+      if (!v.drag) return;
+      v.yaw = v.drag.yaw + (e.clientX - v.drag.x) * 0.01;
+      if (v.mode === '3d') v.pitch = Math.max(0.2, Math.min(1.35, v.drag.pitch + (e.clientY - v.drag.y) * 0.008));
+      draw(v);
+    });
+    const end = () => { v.drag = null; };
+    v.el.addEventListener('pointerup', end); v.el.addEventListener('pointercancel', end);
+    v.el.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setView(v, b.dataset.v); });
+    v.el.addEventListener('keydown', e => {
+      const k = e.key; if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) return;
+      e.preventDefault(); v.auto = false; if (v.toG == null) v.toYaw = v.toPitch = null;
+      if (k === 'ArrowLeft') v.yaw -= .15; if (k === 'ArrowRight') v.yaw += .15;
+      if (v.mode === '3d' && k === 'ArrowUp') v.pitch = Math.min(1.35, v.pitch + .12); if (v.mode === '3d' && k === 'ArrowDown') v.pitch = Math.max(.2, v.pitch - .12);
+      draw(v);
+    });
+  });
+
+  const ro = new ResizeObserver(() => views.forEach(draw));
+  views.forEach(v => ro.observe(v.el));
+
+  // slow turntable until someone touches a model; eased moves to 3D or plan view
+  let last = performance.now();
+  function tick(t) {
+    const dt = Math.min(64, t - last) / 1000; last = t;
+    views.forEach(v => {
+      let moved = false;
+      if (v.auto && !reduce.matches) { v.yaw += dt * 0.18; moved = true; }
+      if (v.toG != null) { const k = Math.min(1, dt * (v.pending ? 5 : 3.2)); v.g += (v.toG - v.g) * k; if (v.toYaw != null) { v.yaw += (v.toYaw - v.yaw) * k; v.pitch += (v.toPitch - v.pitch) * k; } moved = true; if (Math.abs(v.toG - v.g) < .004) { v.g = v.toG; if (v.toYaw != null) { v.yaw = v.toYaw; v.pitch = v.toPitch; } v.toG = v.toYaw = v.toPitch = null; if (v.pending) { v.m = v.pending; v.pending = null; v.toG = 1; } } }
+      if (v.auto && v.toG != null) v.yaw -= dt * 0.18;
+      if (moved) draw(v);
+    });
+    requestAnimationFrame(tick);
+  }
+  views.forEach(draw);
+  requestAnimationFrame(tick);
+  reduce.addEventListener('change', () => views.forEach(v => { v.auto = !reduce.matches && v.mode === '3d'; draw(v); }));
+  document.fonts && document.fonts.ready.then(() => views.forEach(draw));
+}
+</script>
+</body>
+</html>

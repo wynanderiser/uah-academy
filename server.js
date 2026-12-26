@@ -187,6 +187,7 @@ const sendOpenCall = (req, res) => {
   res.end(html);
 };
 app.get('/open-call', sendOpenCall);
+app.get('/celebration-galleries', (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'celebration-galleries.html'))); });
 // Admin-only preview of the South Lakes Art Collective exhibition, for showing the committee.
 // Lives outside public/ so it is never served to anyone else.
 // Live state for the exhibition preview: likes and red dots shared between phones and the gallery

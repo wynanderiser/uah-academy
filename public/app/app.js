@@ -2798,29 +2798,34 @@ const CG_CSS = `<style>
 .cg-pill.live{background:#2f6b3a;color:#fff}
 </style>`;
 
+function cgNeedLogin() {
+  mount(`${CG_CSS}<div class="topbar">${backBtn('/celebration-galleries', 'Back')}</div><div class="body"><div class="lesson-hero"><h1>Make a gallery</h1><p class="muted">First, your email address, so your gallery is kept safe for you and you can come back to it.</p></div><button class="btn primary" data-act="cg-login">Continue</button></div>`, { title: 'Make a gallery' });
+  askLogin('We\u2019ll email you a code. Your gallery is saved to this account.', () => render());
+}
 async function screenCelebrate() {
-  if (!loggedIn()) return go('/login');
+  if (!loggedIn()) return cgNeedLogin();
   mount(`<div class="topbar">${backBtn('#/account', 'Back')}</div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'Celebration galleries' });
   const d = await api('/api/celebrations/mine');
   const row = (g) => `<a class="row" href="#/celebrate/${g.id}"><span class="grow"><span class="title">${esc(g.recipient ? 'For ' + g.recipient : (g.title || g.shapeName))}</span><span class="sub">${esc(g.shapeName)} · ${g.rooms} rooms · ${g.pictures} picture${g.pictures === 1 ? '' : 's'}</span></span><span class="cg-pill${g.status === 'live' ? ' live' : ''}">${esc(g.statusText)}</span></a>`;
   mount(`${CG_CSS}<div class="topbar">${backBtn('#/account', 'Back')}</div>
     <div class="body"><div class="lesson-hero"><h1>Celebration galleries</h1><p class="muted">A private online gallery made for one person: a birthday, a wedding, an anniversary, a life remembered. You choose the size and shape, add your pictures and a dedication, and we finish it and open the door. They walk in with a code you choose.</p></div>
-    <a class="btn primary" href="#/celebrate-new">Make a gallery</a>
+    <div class="btn-row"><a class="btn primary" href="#/celebrate-new">Make a gallery</a><a class="btn outline" href="/celebration-galleries">See the shapes in 3D</a></div>
     ${d.galleries.length ? `<h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">Your galleries</h2><section class="list">${d.galleries.map(row).join('')}</section>` : ''}
     <p class="small muted" style="margin-top:14px">Three rooms £125, four rooms £195, five rooms £295. Up to five pictures in each room. Online for a year (two years for five rooms). For something bigger, a building on several floors, please <a href="mailto:hello@ulverstonarthouse.co.uk">get in touch</a>.</p></div>`, { title: 'Celebration galleries' });
 }
 
-async function screenCelebrateNew() {
-  if (!loggedIn()) return go('/login');
+async function screenCelebrateNew(query) {
+  if (!loggedIn()) return cgNeedLogin();
   const S = await loadShapes();
   const sel = state.cgPick || (state.cgPick = { shape: 'honeycomb', rooms: 3 });
+  if (query && query.get && S.SHAPES[query.get('shape')]) { sel.shape = query.get('shape'); const n = Number(query.get('rooms')); if (n) sel.rooms = n; history.replaceState(null, '', '#/celebrate-new'); }
   if (S.SHAPES[sel.shape].sizes.indexOf(sel.rooms) < 0) sel.rooms = S.SHAPES[sel.shape].sizes[0];
   const shapeBtn = (k) => { const s = S.SHAPES[k]; const n = s.sizes.indexOf(sel.rooms) >= 0 ? sel.rooms : s.sizes[0];
     return `<button class="cg-shape" type="button" data-act="cg-shape" data-shape="${k}" aria-pressed="${sel.shape === k}">${cgPlan(S, k, n, [], -1, false).replace('<svg', '<svg aria-hidden="true"')}<b style="font-size:14px">${esc(s.name)}</b></button>`; };
   const group = (kind) => Object.keys(S.SHAPES).filter(k => S.SHAPES[k].kind === kind).map(shapeBtn).join('');
   const L = Object.entries(S.LEVELS), s = S.SHAPES[sel.shape], lk = S.levelFor(sel.rooms), lv = S.LEVELS[lk];
   mount(`${CG_CSS}<div class="topbar">${backBtn('#/celebrate', 'Back')}</div>
-    <div class="body"><div class="lesson-hero"><h1>Make a gallery</h1><p class="muted">Pick a shape that suits the occasion, then a size. You can name the rooms later.</p></div>
+    <div class="body"><div class="lesson-hero"><h1>Make a gallery</h1><p class="muted">Pick a shape that suits the occasion, then a size. You can name the rooms later. <a href="/celebration-galleries">See them in 3D</a>.</p></div>
     <h2 class="small" style="margin:6px 0;text-transform:uppercase;letter-spacing:.08em">Creative adventures</h2>
     <div class="cg-shapes">${group('creative')}</div>
     <h2 class="small" style="margin:16px 0 6px;text-transform:uppercase;letter-spacing:.08em">Business models</h2>
@@ -2836,7 +2841,7 @@ async function screenCelebrateNew() {
 }
 
 async function screenCelebrateEdit(id, query) {
-  if (!loggedIn()) return go('/login');
+  if (!loggedIn()) return cgNeedLogin();
   const S = await loadShapes();
   let d = await api('/api/celebrations/' + id);
   if (query && query.get('paid') === '1' && d.gallery.status === 'draft') {
@@ -3316,6 +3321,7 @@ function screenStudio() {
 
 // ---------- events ----------
 const ACTIONS = {
+  'cg-login': () => askLogin('We\u2019ll email you a code. Your gallery is saved to this account.', () => render()),
   'cg-shape': (el) => { state.cgPick.shape = el.dataset.shape; screenCelebrateNew(); },
   'cg-size': (el) => { state.cgPick.rooms = Number(el.dataset.rooms); screenCelebrateNew(); },
   'cg-create': async (el) => {
