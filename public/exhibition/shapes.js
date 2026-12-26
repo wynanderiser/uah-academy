@@ -61,6 +61,28 @@
       doors: [[-x2 - a6, 0], [-x1 - a6, 0], [-ap12 - cor, 0], [-ap12, 0], [x2 + a6, 0], [x1 + a6, 0], [ap12 + cor, 0], [ap12, 0]], plinths: [[0, 0]] };
   }
 
+  // A heart, split into three rooms: two lobes that meet in the middle, and the point below.
+  function clip(poly, keep) {
+    // keep the part of a polygon on one side of a line (Sutherland–Hodgman); keep(p) >= 0 is inside
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], fa = keep(a), fb = keep(b);
+      if (fa >= 0) out.push(a);
+      if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    }
+    return out;
+  }
+  function heartOutline(s) {
+    const pts = [];
+    for (let i = 0; i < 44; i++) { const t = i / 44 * 2 * Math.PI, x = 16 * Math.pow(Math.sin(t), 3), y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t); pts.push([x * s, -y * s]); }
+    return pts;
+  }
+  function heart() {
+    const s = .34, H = heartOutline(s);
+    const left = clip(clip(H, p => -p[0]), p => -p[1]), right = clip(clip(H, p => p[0]), p => -p[1]), point = clip(H, p => p[1]);
+    return { rooms: [left, right, point], doors: [[-16 * s, -4 * s], [0, -2.4 * s], [5.5 * s, 0]], plinths: [[0, 5 * s]] };
+  }
+
   // Shapes: what the gallery looks like. Each lists the sizes it comes in, and room names to start from.
   const SHAPES = {
     classic: { name: 'Classic rooms', kind: 'business', line: 'Straightforward rooms in a row or a loop. Clear, calm and quick to walk.', sizes: [3, 4, 5], make: classic,
@@ -73,9 +95,18 @@
       names: { 3: ['The beginning', 'The years together', 'Today'], 4: ['The beginning', 'Home', 'Family', 'Today'] } },
     long: { name: 'The long gallery', kind: 'creative', line: 'A long hall with hexagonal bays for the standout pieces. Good for an artist\'s show.', sizes: [3, 4, 5], make: long,
       names: { 3: ['Main hall', 'Bay one', 'Bay two'], 4: ['Main hall', 'Bay one', 'Bay two', 'Bay three'], 5: ['Main hall', 'Bay one', 'Bay two', 'Bay three', 'Bay four'] } },
+    heart: { name: 'The heart', kind: 'creative', line: 'Two rooms, one for each of you, that meet in the middle and lead down into a third: the two of you together. Made for Valentine\u2019s Day.', sizes: [3], make: heart,
+      names: { 3: ['You', 'Me', 'Us'] } },
     wedding: { name: 'Two wings and a rotunda', kind: 'creative', line: 'Two stories walk towards each other and meet in a round hall. Made for a wedding.', sizes: [5], make: wedding,
       names: { 5: ['Your story', 'How you met', 'Their story', 'The proposal', 'The wedding'] } }
   };
+
+  // Packages: a shape and a size at a set price, some for a limited time. Prices in pence; "until" is the last day.
+  const PACKAGES = {
+    valentine: { name: 'Valentine\u2019s', shape: 'heart', rooms: 3, pence: 9500, until: '2027-02-14', line: 'The heart: three rooms, up to 15 pictures, for the one you love.' },
+    birthday: { name: 'Birthday', shape: 'honeycomb', rooms: 3, pence: 9500, until: null, line: 'The honeycomb: three rooms, up to 15 pictures, a chapter in every cell.' }
+  };
+  function packageOpen(k, now) { const P = PACKAGES[k]; if (!P) return false; if (!P.until) return true; return (now || new Date()).toISOString().slice(0, 10) <= P.until; }
 
   function levelFor(rooms) { return Object.keys(LEVELS).find(k => LEVELS[k].rooms === rooms) || null; }
   function sizesFor(shape) { return (SHAPES[shape] || SHAPES.classic).sizes; }
@@ -105,5 +136,5 @@
     return o + '</svg>';
   }
 
-  return { LEVELS, SHAPES, PER_ROOM, levelFor, sizesFor, make, planSVG };
+  return { LEVELS, SHAPES, PACKAGES, PER_ROOM, packageOpen, levelFor, sizesFor, make, planSVG };
 });
