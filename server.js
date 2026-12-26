@@ -283,6 +283,25 @@ app.post('/api/exhibition-preview/group/nudge', express.json(), async (req, res)
   if (g.nudges.length > 200) g.nudges.splice(0, g.nudges.length - 200);
   res.json({ ok: true });
 });
+// Live visitors per room: each open page says which room it's in every 20 seconds or so.
+// Kept in memory only, with a random id per browser tab and nothing about who the visitor is.
+const previewPresence = new Map();
+app.post('/api/exhibition-preview/presence', express.json({ limit: '2kb' }), async (req, res) => {
+  if (!(await previewAdmin(req, res))) return;
+  const id = String((req.body && req.body.v) || '').slice(0, 40), room = req.body && req.body.room, now = Date.now();
+  if (/^[a-z0-9]{8,40}$/.test(id)) {
+    if (Number.isInteger(room) && room >= 0 && room < 50) previewPresence.set(id, { room, at: now });
+    else previewPresence.delete(id);
+  }
+  const rooms = {}; let total = 0;
+  for (const [k, p] of previewPresence) {
+    if (now - p.at > 60000) { previewPresence.delete(k); continue; }
+    rooms[p.room] = (rooms[p.room] || 0) + 1; total++;
+  }
+  if (previewPresence.size > 5000) previewPresence.clear();
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ rooms, total });
+});
 app.post('/api/exhibition-preview/reset', async (req, res) => {
   if (!(await previewOwner(req, res))) return;
   previewState.likes = {}; previewState.sold = {}; previewState.seq++; res.json(previewState);

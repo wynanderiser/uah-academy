@@ -233,6 +233,15 @@ button.doorway{border:0;cursor:pointer;display:block}
 .door .doorway{transition:box-shadow .3s ease,transform .3s ease}
 .door .doorway:hover,.door .doorway:focus-visible{box-shadow:0 0 0 4px rgba(224,193,105,.9),0 0 40px rgba(255,236,190,.8);outline:none}
 .beyond{display:block;container-type:inline-size}
+/* A window beside each doorway, looking out on the sky over Ulverston as it is now */
+.sky-window{position:absolute;z-index:1;left:calc(62% + 105px + 7%);bottom:calc(16% + 60% * .30);width:clamp(54px,9%,130px);height:calc(60% * .58);max-width:130px;background:#3A3129;padding:7px;box-sizing:border-box;border-radius:3px;box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.08)}
+.sw-glass{position:absolute;inset:7px;overflow:hidden;background:#9DB8D2}
+.sw-glass svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sw-bars{position:absolute;inset:7px;pointer-events:none;background:linear-gradient(90deg,transparent calc(50% - 2px),#3A3129 calc(50% - 2px),#3A3129 calc(50% + 2px),transparent calc(50% + 2px)),linear-gradient(180deg,transparent calc(33% - 2px),#3A3129 calc(33% - 2px),#3A3129 calc(33% + 2px),transparent calc(33% + 2px),transparent calc(66% - 2px),#3A3129 calc(66% - 2px),#3A3129 calc(66% + 2px),transparent calc(66% + 2px));box-shadow:inset 0 0 12px rgba(0,0,0,.25)}
+.sw-sill{position:absolute;left:-8px;right:-8px;bottom:-9px;height:9px;background:linear-gradient(#EDE7DC,#CFC6B6);box-shadow:0 4px 6px rgba(0,0,0,.18);border-radius:1px}
+.sw-drift{animation:swdrift 300s linear infinite}
+@keyframes swdrift{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+@media (prefers-reduced-motion: reduce){.sw-drift{animation:none}}
 /* The entrance: welcome poster on the wall beside the first doorway */
 .entrance .doorway{left:68%}
 .poster{position:absolute;left:6%;top:calc(var(--top-clear,13%) + 4px);bottom:calc(16% + 18px);width:min(38%,300px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;overflow:hidden;
@@ -333,6 +342,8 @@ button.cont-hint{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight
 .sky-line{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:10px;line-height:1.2;color:#4E473E;font-weight:600;white-space:nowrap}
 .sky-line svg{flex:0 0 auto}
 @media (prefers-reduced-motion: reduce){.sky-rain,.sky-beam.drift{animation:none}.sky-tint,.sky-beam,.sky-rain{transition:none}}
+/* phones: door shifted left so its window fits beside it (kept last so it wins) */
+@media (max-width:699px){.wall.door .doorway{left:57%;width:min(32%,240px)}.wall.entrance .doorway{left:60%;width:min(31%,240px)}.wall.entrance .poster{width:35%}.sky-window{left:auto;right:3.5%;width:15%;padding:5px;height:calc(52% * .6);bottom:calc(16% + 52% * .24)}.wall.entrance .sky-window{height:calc(62% * .48);bottom:calc(16% + 62% * .26)}.sw-glass,.sw-bars{inset:5px}}
 </style>
 </head>
 <body>
@@ -872,7 +883,7 @@ function entranceSlide(sl, si, bg, shade, floor){
       '<span class="poster-p poster-x">Four rooms to wander. Like what moves you, vote for your favourite, and buy direct from the artists.</span>' +
       (guest ? '<span class="poster-g">A private preview for ' + esc(guest) + '</span>' : '') +
       '<span class="poster-f">South Lakes Art Collective<br>with Ulverston Art House</span>' +
-    '</div>' +
+    '</div>' + '<span class="sky-window" aria-hidden="true"><span class="sw-glass"></span><span class="sw-bars"></span><span class="sw-sill"></span></span>' +
     '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(R.name) + ', the first room"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(R.name) + '</span>' + glimpses(0, si) + '<span class="beyond-floor" style="' + floorBg(R) + ';background-size:auto 100%"></span><span class="enter-mat">Tap to enter</span></span></button></div>';
 }
 function doorSlide(sl, si, bg, shade, floor){
@@ -884,7 +895,7 @@ function doorSlide(sl, si, bg, shade, floor){
     '<div class="feat-card"><b>' + esc(f.t) + '</b><span class="small muted">' + esc(f.maker) + ' · ' + esc(f.m) + '</span><button type="button" class="linkbtn" data-sculpt="' + si + '">View the piece</button></div>';
   if (f && f.type === 'promo') feat = '<div class="promo"><b>' + esc(f.title) + '</b><p class="small">' + esc(f.text) + '</p><a class="linkbtn" href="#open">' + esc(f.cta) + '</a><p class="small muted" style="margin-top:4px">' + esc(f.note) + '</p></div>';
   return '<div class="wall door" style="' + bg + '" data-slide="' + si + '" role="group" aria-label="A doorway to ' + esc(backToStart ? 'the first room' : R.name) + '">' + shade + floor +
-    '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(backToStart ? 'the first room, ' : '') + esc(R.name) + ', ' + count + ' artists"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(backToStart ? 'Back to the start' : R.name) + '</span>' + glimpses(ri, -1) + '<span class="beyond-floor" style="' + floorBg(R) + ';background-size:auto 100%"></span><span class="enter-mat">Tap to enter</span></span></button>' +
+    '<span class="sky-window" aria-hidden="true"><span class="sw-glass"></span><span class="sw-bars"></span><span class="sw-sill"></span></span>' + '<button type="button" class="doorway" data-enter="' + si + '" aria-label="Enter ' + esc(backToStart ? 'the first room, ' : '') + esc(R.name) + ', ' + count + ' artists"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(backToStart ? 'Back to the start' : R.name) + '</span>' + glimpses(ri, -1) + '<span class="beyond-floor" style="' + floorBg(R) + ';background-size:auto 100%"></span><span class="enter-mat">Tap to enter</span></span></button>' +
     feat +
     (backToStart ? '<button type="button" class="cont-hint" data-mylist>' + BOOKMARK + ' See the pieces that caught your eye</button>' : '') +
     '</div>';
@@ -988,7 +999,7 @@ function planSVG(si, opts){
     var nx = P.gal[gi + 1]; if (nx && nx.y > g.y) { var cx = g.x + S / 2; o += '<rect x="' + (cx - 12) + '" y="' + (g.y + S) + '" width="24" height="' + GAP + '" fill="#E4DCCD"/><line x1="' + (cx - 13) + '" y1="' + (g.y + S) + '" x2="' + (cx - 13) + '" y2="' + (g.y + S + GAP) + '" stroke="#3A3129" stroke-width="3"/><line x1="' + (cx + 13) + '" y1="' + (g.y + S) + '" x2="' + (cx + 13) + '" y2="' + (g.y + S + GAP) + '" stroke="#3A3129" stroke-width="3"/>'; }
     if (gi === 0) o += '<text x="' + (g.x - 4) + '" y="' + (g.y + S / 2 - 16) + '" font-size="9" text-anchor="end" fill="#4E473E" font-family="Work Sans, sans-serif">Way in</text>';
   });
-  if (opts.labels) ROOMS.forEach(function(r, ri){ var g = P.gal.filter(function(x){ return x.room === ri; }); if (!g.length) return; var x0 = Math.min.apply(null, g.map(function(x){ return x.x; })); var first = g.filter(function(x){ return x.first; })[0] || g[0], lx = ri === 0 ? x0 + 4 : first.x + S / 2 - 20, anchor = ri === 0 ? 'start' : 'end'; o += '<text x="' + lx + '" y="' + (g[0].y - (ri === 0 ? 8 : 12)) + '" text-anchor="' + anchor + '" font-size="11" font-weight="600" fill="#1B2740" font-family="Work Sans, sans-serif">' + esc(r.name) + '</text>'; });
+  if (opts.labels) ROOMS.forEach(function(r, ri){ var g = P.gal.filter(function(x){ return x.room === ri; }); if (!g.length) return; var x0 = Math.min.apply(null, g.map(function(x){ return x.x; })); var first = g.filter(function(x){ return x.first; })[0] || g[0], lx = ri === 0 ? x0 + 4 : first.x + S / 2 - 20, anchor = ri === 0 ? 'start' : 'end'; o += '<text x="' + lx + '" y="' + (g[0].y - (ri === 0 ? 8 : 12)) + '" text-anchor="' + anchor + '" font-size="11" font-weight="600" fill="#1B2740" font-family="Work Sans, sans-serif">' + esc(r.name) + '<tspan data-presence="' + ri + '" font-weight="500" fill="#2E6B47"></tspan></text>'; });
   Object.keys(P.marks).forEach(function(k){
     var m = P.marks[k], sl = SLIDES[k];
     if (m.door) { if (sl.feature && sl.feature.type === 'sculpture') o += '<circle cx="' + m.x + '" cy="' + m.y + '" r="5" fill="#fff" stroke="#6B2737" stroke-width="2"/>'; else if (sl.feature) o += '<rect x="' + (m.x - 5) + '" y="' + (m.y - 4) + '" width="10" height="8" fill="#1B2740"/>'; }
@@ -1011,10 +1022,37 @@ function paintMinimap(){
   document.getElementById('minimap').innerHTML = planSVG(i, { w: innerWidth < 600 ? 92 : 130, room: sl.room, label: 'You are in ' + ROOMS[sl.room].name });
   paintSkySign();
 }
+var PRESENCE = { rooms: {}, total: 0, id: (function(){ try { var k = sessionStorage.getItem('slac-v'); if (!k) { k = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem('slac-v', k); } return k; } catch (e) { return Math.random().toString(36).slice(2, 14); } })(), room: null, timer: null };
+function presenceRoom(){ return document.getElementById('v-room').classList.contains('on') ? (SLIDES[currentWall()] || SLIDES[0]).room : null; }
+function presenceTick(force){
+  var room = presenceRoom();
+  if (!force && room === PRESENCE.room && PRESENCE.timer) return;
+  PRESENCE.room = room; clearTimeout(PRESENCE.timer);
+  fetch('/api/exhibition-preview/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ v: PRESENCE.id, room: room == null ? -1 : room }) })
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if (!j) return; PRESENCE.rooms = j.rooms || {}; PRESENCE.total = j.total || 0;
+      if (!document.getElementById('plan').hidden) paintPresence();
+    }).catch(function(){});
+  // every 20 seconds while in the rooms; once a minute otherwise, just to keep counts fresh
+  PRESENCE.timer = setTimeout(function(){ presenceTick(true); }, room == null ? 60000 : 20000);
+}
+addEventListener('pagehide', function(){ try { navigator.sendBeacon('/api/exhibition-preview/presence', new Blob([JSON.stringify({ v: PRESENCE.id, room: -1 })], { type: 'application/json' })); } catch (e) {} });
+function presenceLabel(ri){
+  var n = PRESENCE.rooms[ri] || 0, mine = PRESENCE.room === ri;
+  if (!n) return '';
+  if (mine) return n === 1 ? 'just you' : 'you and ' + (n - 1) + ' other' + (n === 2 ? '' : 's');
+  return n + ' here';
+}
+function paintPresence(){
+  document.querySelectorAll('#planBody [data-presence]').forEach(function(t){ var l = presenceLabel(+t.dataset.presence); t.textContent = l ? ' · ' + l : ''; });
+  var tot = document.getElementById('presTotal');
+  if (tot) tot.textContent = PRESENCE.total > 1 ? PRESENCE.total + ' people are in the exhibition right now.' : PRESENCE.total === 1 ? 'You have the exhibition to yourself right now.' : '';
+}
 function openPlan(){
   var i = currentWall(), w = Math.min(innerWidth - 32, 520);
-  document.getElementById('planBody').innerHTML = planSVG(i, { w: w, labels: true, hits: true, label: 'The whole exhibition, with you marked' }) + (SKY.words || SKY.phase ? '<p class="small muted" style="position:absolute;left:20px;right:20px;bottom:76px;text-align:center">' + esc(skySentence()) + '</p>' : '');
+  document.getElementById('planBody').innerHTML = planSVG(i, { w: w, labels: true, hits: true, label: 'The whole exhibition, with you marked' }) + '<p class="small muted" style="position:absolute;left:20px;right:20px;bottom:76px;text-align:center"><span id="presTotal" style="display:block;color:#2E6B47;font-weight:600;margin-bottom:6px" aria-live="polite"></span>' + (SKY.words || SKY.phase ? esc(skySentence()) : '') + '</p>';
   show('plan');
+  paintPresence(); presenceTick(true);
 }
 function updateWallPos(){
   var i = currentWall();
@@ -1024,6 +1062,7 @@ function updateWallPos(){
   paintMinimap();
   document.getElementById('wallPos').textContent = sl.type === 'entrance' ? 'the entrance' : sl.type === 'door' ? 'doorway' : 'wall ' + inRoom.slice(0, pos + 1).filter(function(x){ return x.type === 'wall'; }).length + ' of ' + walls_;
   setTimeout(applySky, 0);
+  presenceTick();
   document.getElementById('pips').innerHTML = inRoom.map(function(x, j){ return '<span class="' + (x.type !== 'wall' ? 'dpip' : '') + (j === pos ? ' on' : '') + '"></span>'; }).join('');
 }
 function goWall(i, smooth){ i = Math.max(0, Math.min(SLIDES.length - 1, i)); walls.scrollTo({ left: i * walls.clientWidth, behavior: smooth && !reduced() ? 'smooth' : 'auto' }); }
@@ -1606,6 +1645,63 @@ var SKY_PRESETS = {
   night: { elevation: -20, azimuth: 330, kind: 'clear', words: 'clear night', temp: 2 }
 };
 function phaseOf(el){ return el < -6 ? 'night' : el < 0 ? 'dusk' : el < 8 ? 'golden' : el < 22 ? 'low' : 'high'; }
+function moonPhase(d){ var age = ((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % 29.530588853; if (age < 0) age += 29.530588853; return age / 29.530588853; }
+function skyWindowSVG(n){
+  var el = SKY.elevation, k = SKY.kind || 'cloudy', ph = SKY.phase || phaseOf(el), W = 100, H = 200;
+  var night = ph === 'night', dusk = ph === 'dusk';
+  var cover = { clear: 0, partly: .38, cloudy: .68, overcast: .95, fog: .9, rain: .92, heavy: 1, snow: .85, thunder: 1 }[k]; if (cover == null) cover = .6;
+  var grey = cover > .8;
+  // sky colours: [top, horizon]
+  var g = night ? (grey ? ['#141821', '#262B35'] : ['#081026', '#1F2C52'])
+        : dusk ? (grey ? ['#3A3D4A', '#6A6266'] : ['#27305E', '#D9876E'])
+        : ph === 'golden' ? (grey ? ['#7C838C', '#C2A88E'] : ['#5D86B8', '#F3B776'])
+        : grey ? (k === 'fog' ? ['#C3C8CC', '#DDE0E2'] : k === 'rain' || k === 'heavy' || k === 'thunder' ? ['#69737C', '#9DA5AB'] : k === 'snow' ? ['#A4ADB6', '#D8DCE0'] : ['#8D969E', '#B9BFC4'])
+        : ph === 'low' ? ['#4F86C2', '#C4DBEE'] : ['#3F7BC4', '#A9CBEA'];
+  var cloudRGB = night ? [.16, .18, .23] : dusk ? [.62, .5, .55] : ph === 'golden' ? [1, .86, .74] : (k === 'rain' || k === 'heavy' || k === 'thunder') ? [.55, .58, .62] : grey ? [.82, .84, .86] : [1, 1, 1];
+  var id = 'sw' + n, o = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice"><defs>' +
+    '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + g[0] + '"/><stop offset="1" stop-color="' + g[1] + '"/></linearGradient>' +
+    '<radialGradient id="' + id + 's"><stop offset="0" stop-color="#FFFBEA"/><stop offset=".18" stop-color="#FFF3C9"/><stop offset=".4" stop-color="rgba(255,236,180,.35)"/><stop offset="1" stop-color="rgba(255,236,180,0)"/></radialGradient>';
+  if (cover > 0) {
+    var t = .66 - cover * .42, kk = 5;
+    if (grey) { t = .36; kk = 1.6; cloudRGB = cloudRGB.map(function(c){ return Math.max(0, c - .07); }); }
+    o += '<filter id="' + id + 'c" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.045" numOctaves="5" seed="' + (3 + n * 7) + '"/>' +
+      '<feColorMatrix values="0 0 0 0 ' + cloudRGB[0] + ' 0 0 0 0 ' + cloudRGB[1] + ' 0 0 0 0 ' + cloudRGB[2] + ' ' + kk + ' 0 0 0 ' + (-kk * t).toFixed(2) + '"/></filter>' +
+      '<filter id="' + id + 'd" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.045" numOctaves="5" seed="' + (3 + n * 7) + '"/>' +
+      '<feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ' + kk + ' 0 0 0 ' + (-kk * (t + .06)).toFixed(2) + '"/></filter>';
+  }
+  o += '</defs><rect width="' + W + '" height="' + H + '" fill="url(#' + id + 'g)"/>';
+  // stars and moon on clear nights
+  if (night && cover < .8) {
+    var r = 1 + n * 13, rnd = function(){ r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    for (var i = 0; i < 34 * (1 - cover); i++) o += '<circle cx="' + (rnd() * W).toFixed(1) + '" cy="' + (rnd() * H * .7).toFixed(1) + '" r="' + (rnd() * .7 + .25).toFixed(2) + '" fill="#fff" opacity="' + (rnd() * .6 + .3).toFixed(2) + '"/>';
+    var mp = moonPhase(Date.now()), lit = 1 - Math.abs(mp - .5) * 2; // 0 new, 1 full
+    if (lit > .06) {
+      var mx = 66, my = 34, mr = 9, wax = mp < .5, kx = mr * Math.cos(Math.PI * lit);
+      o += '<circle cx="' + mx + '" cy="' + my + '" r="' + (mr * 2.6) + '" fill="rgba(220,228,255,.08)"/>' +
+        '<path d="M' + mx + ' ' + (my - mr) + ' A' + mr + ' ' + mr + ' 0 0 ' + (wax ? 1 : 0) + ' ' + mx + ' ' + (my + mr) + ' A' + Math.abs(kx).toFixed(2) + ' ' + mr + ' 0 0 ' + ((wax ? kx > 0 : kx < 0) ? 0 : 1) + ' ' + mx + ' ' + (my - mr) + 'Z" fill="#F4F1E4"/>';
+    }
+  }
+  // the sun, where it really is: low from the east in the morning, from the west in the evening
+  if (!night && !dusk && el > -1 && cover < .8) {
+    var sx = Math.max(12, Math.min(88, (SKY.azimuth - 90) / 180 * W)), sy = Math.max(26, Math.min(160, H * .82 - el * 3.2));
+    o += '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="' + (ph === 'golden' ? 34 : 26) + '" fill="url(#' + id + 's)" opacity="' + (1 - cover * .8).toFixed(2) + '"/>';
+  }
+  if (cover > 0) o += '<g class="sw-drift">' + (grey ? '' : '<rect x="0" y="0" width="' + (W * 4) + '" height="' + H + '" filter="url(#' + id + 'd)" opacity=".18" transform="translate(0,4)"/>') + '<rect x="0" y="0" width="' + (W * 4) + '" height="' + H + '" filter="url(#' + id + 'c)"/></g>';
+  if (k === 'snow') { var r2 = 5 + n; for (var j = 0; j < 26; j++) { r2 = (r2 * 9301 + 49297) % 233280; var fx = r2 / 233280 * W; r2 = (r2 * 9301 + 49297) % 233280; o += '<circle cx="' + fx.toFixed(1) + '" cy="' + (r2 / 233280 * H).toFixed(1) + '" r=".9" fill="#fff" opacity=".85"/>'; } }
+  // Hoad Hill and the Sir John Barrow monument on the skyline
+  var land = night ? '#0C1018' : dusk ? '#2E2C36' : k === 'fog' ? '#AEB4B6' : grey ? '#56605A' : ph === 'golden' ? '#3E4A3C' : '#46604A';
+  var far = night ? '#121826' : dusk ? '#4A4452' : k === 'fog' ? '#C2C6C8' : grey ? '#78827E' : ph === 'golden' ? '#7E7C72' : '#7D9483';
+  o += '<path d="M0 178 L14 172 L30 175 L48 168 L66 171 L84 165 L100 169 L100 200 L0 200Z" fill="' + far + '"/>' +
+    '<path d="M0 190 C18 186 30 176 46 172 C56 170 64 171 74 176 C84 181 92 186 100 188 L100 200 L0 200Z" fill="' + land + '"/>' +
+    '<path d="M51.6 171 L52.4 152 L51.6 152 L51.6 150 L52.6 150 L52.6 148 L55.4 148 L55.4 150 L56.4 150 L56.4 152 L55.6 152 L56.4 171Z" fill="' + land + '"/>' +
+    '<path d="M53 148 L54 145 L55 148Z" fill="' + land + '"/>';
+  if (k === 'fog') o += '<rect width="' + W + '" height="' + H + '" fill="rgba(226,229,231,.45)"/>';
+  if (night && cover < .8) o += '<rect x="53.2" y="149" width="1.6" height="1.6" fill="#FFD98A" opacity=".75"/>';
+  return o + '</svg>';
+}
+function paintSkyWindows(){
+  document.querySelectorAll('.sw-glass').forEach(function(gl, i){ gl.innerHTML = skyWindowSVG(i); });
+}
 function applySky(){
   var w = document.getElementById('walls'); if (!w) return;
   var el = SKY.elevation, k = SKY.kind || 'cloudy', ph = phaseOf(el), st = w.style;
@@ -1647,6 +1743,7 @@ function applySky(){
   st.setProperty('--rain-o', rainO.toFixed(2));
   w.querySelectorAll('.sky-beam').forEach(function(b){ b.classList.toggle('drift', k === 'partly'); });
   if (document.getElementById('v-room').classList.contains('on')) paintMinimap();
+  paintSkyWindows();
 }
 function skyIcon(){
   var k = SKY.kind, ph = SKY.phase;
@@ -1695,7 +1792,7 @@ function skyCardHTML(){
   else if (k === 'overcast' || k === 'cloudy') room = 'So the light is even and grey, with the lamps doing more of the work.';
   else if (k === 'partly') room = 'So a patch of sun falls from the ' + side + ', coming and going as the clouds pass.';
   else room = 'So ' + (ph === 'golden' ? 'warm, golden light' : 'a patch of sunlight') + ' falls across the walls from the ' + side + '.';
-  var art = '<p class="small muted">Only the rooms change. The artworks always show in their true colours.</p>';
+  var art = '<p class="small muted">The windows by each doorway look out on that same sky. Only the rooms change. The artworks always show in their true colours.</p>';
   var src = SKY.live ? (SKY.source ? 'Weather from the ' + SKY.source + (SKY.checked ? ', checked at ' + hhmm(SKY.checked) : '') + '. The sun\u2019s position is worked out for Brogden Street.' : 'The sun\u2019s position is worked out for Brogden Street.') : 'Preview: a chosen sky, not today\u2019s.';
   return '<div class="sky-card-now">' + big + '<p style="font-family:Fraunces,serif;font-size:22px;margin:0">' + esc(now) + '</p></div>'
     + '<p style="margin-top:12px">' + esc(sun) + ' ' + esc(room) + '</p>' + art + '<p class="small muted">' + esc(src) + '</p>';
@@ -1775,6 +1872,7 @@ addEventListener('resize', function(){ if (document.getElementById('v-room').cla
       s.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
     });
   }
+  var lastView = null;
   function show(){
     var key = (location.hash || '#open').slice(1), deep = null;
     if (key.indexOf('p=') === 0) { deep = key.slice(2); key = 'room'; }  // a QR code from a gallery screen
@@ -1784,7 +1882,14 @@ addEventListener('resize', function(){ if (document.getElementById('v-room').cla
     document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('on', v.id === views[key]); });
     var chip = document.querySelector('.preview-chip');
     chip.removeAttribute('open');
-    if (views[key] === 'v-room') { ensureWalls(); if (key === 'tour' && !tour.on) startTour(); }
+    if (views[key] === 'v-room') {
+      ensureWalls();
+      // Coming in from the intro page, the reception or a fresh visit: start at the entrance, by the welcome poster.
+      if (!deep && lastView !== 'v-room' && lastView !== 'v-piece' && lastView !== 'v-shop') goWall(0);
+      if (key === 'tour' && !tour.on) startTour();
+    }
+    lastView = views[key];
+    presenceTick();
     if (deep) { var dp = PIECES.filter(function(x){ return x.id === deep; })[0]; if (dp) { goWall(slideOf(dp.ai)); openPiece(dp.id); } }
     if (key === 'landscape' || key === 'portrait') { if (!screenState.timer) startScreens(); } else stopScreens();
     fit();
