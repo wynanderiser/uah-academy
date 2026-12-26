@@ -48,6 +48,25 @@ body{overflow:hidden}
 .cg-end{position:absolute;left:6%;top:calc(var(--top-clear,13%) + 4px);width:min(40%,320px);background:#F7F1E6;border:6px solid #2B2621;box-shadow:0 10px 24px rgba(0,0,0,.25);padding:18px;display:flex;flex-direction:column;gap:8px}
 .cg-end b{font-family:Fraunces,serif;font-weight:500;font-size:clamp(20px,2.6vw,28px);color:var(--navy);line-height:1.1}
 @media (max-width:699px){.cg-end{left:5%;width:42%;padding:10px;border-width:4px}.cg-end .small{font-size:11px}}
+/* the owner's preview */
+.cg-preview{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:70;background:#6B2737;color:#F5EFE3;font:600 12px 'Work Sans',sans-serif;padding:5px 14px;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
+.cg-preview[hidden]{display:none}
+/* the picture's tools */
+.plb-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.plb-tools button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #5A6580;background:transparent;color:#F5EFE3;font:600 14px 'Work Sans',sans-serif;cursor:pointer}
+.plb-tools button.solid{background:#F5EFE3;color:#1B2740;border-color:#F5EFE3}
+.plb-tools svg{width:18px;height:18px}
+.fr-art img{display:block;width:100%;height:100%;object-fit:cover}
+.fr-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.fr-row select,.rq select{min-height:44px;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:15px;background:#fff}
+.ow-art{position:absolute;cursor:grab;touch-action:none;box-shadow:0 10px 18px rgba(0,0,0,.35)}
+.ow-art img{display:block;width:100%;height:100%;object-fit:cover}
+.rq{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.rq-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rq-kinds label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:10px;font-weight:600;font-size:14px;cursor:pointer}
+.rq-kinds label:has(input:checked){border-color:var(--navy);background:rgba(27,39,64,.05)}
+.rq .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rq textarea{min-height:70px;padding:10px 14px}
 </style>
 </head>
 <body>
@@ -85,7 +104,12 @@ body{overflow:hidden}
 <div class="plb" id="plb" hidden role="dialog" aria-modal="true" aria-labelledby="plbTitle">
 <button type="button" class="iconbtn plb-x" data-plb-close aria-label="Close" style="color:#F5EFE3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <div class="plb-art"><img id="plbImg" alt=""></div>
-<div class="plb-cap"><b id="plbTitle"></b><span id="plbMeta" class="small"></span></div>
+<div class="plb-cap"><b id="plbTitle"></b><span id="plbMeta" class="small"></span>
+<div class="plb-tools">
+<button type="button" data-tool="frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><rect x="7" y="7" width="10" height="10"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4"/></svg>Try a frame</button>
+<button type="button" data-tool="wall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/><rect x="8" y="9" width="8" height="6"/><path d="M5 21h14"/></svg>On my wall</button>
+<button type="button" data-tool="print" class="solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="12" rx="1"/><path d="M7 3h14v12"/></svg>Order a print</button>
+</div></div>
 </div>
 </div>
 
@@ -104,6 +128,36 @@ body{overflow:hidden}
 </div>
 </div>
 
+<span class="cg-preview" id="cgPreview" hidden>Preview: only you can see this</span>
+
+<div class="overlay" id="framer" hidden role="dialog" aria-modal="true" aria-label="Try a frame" style="background:radial-gradient(ellipse at 50% 35%,#F3EEE4 0,#DDD3C2 80%);color:var(--ink);z-index:80">
+<div class="lb-top"><button type="button" class="iconbtn" data-close aria-label="Back to the picture" style="color:#1B2740"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span style="font-family:Fraunces,serif;font-size:18px;color:#1B2740">Try a frame</span><span style="width:44px"></span></div>
+<div id="frStage" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 16px"></div>
+<div style="padding:8px 16px 20px;max-width:720px;width:100%;margin:0 auto">
+<p id="frLabel" style="font-weight:600;font-size:15px"></p>
+<div class="chevrons" id="frChevrons" role="radiogroup" aria-label="Frame samples"></div>
+<div class="fr-row">
+<label style="display:inline-flex;align-items:center;gap:8px;font-size:14px;min-height:44px"><input type="checkbox" id="frMount" checked style="width:20px;height:20px"> White mount</label>
+<label style="display:inline-flex;align-items:center;gap:8px;font-size:14px">Print size <select id="frSize"><option>A4</option><option selected>A3</option><option>A2</option><option>A1</option><option>A0</option></select></label>
+</div>
+<div class="fr-row"><button type="button" class="btn solid" id="frOrder" style="width:auto;flex:1;min-width:160px;min-height:48px;background:#1B2740;color:#F5EFE3">Order it framed</button><button type="button" class="btn" id="frStudio" style="width:auto;flex:1;min-width:160px;min-height:48px">Open in the Frame Studio</button></div>
+<p class="small muted" style="margin-top:8px">Real mouldings from the gallery's framing studio. The Frame Studio has the full range, mounts and a price.</p>
+</div>
+</div>
+
+<div class="overlay" id="onwall" hidden role="dialog" aria-modal="true" aria-label="See it on my wall" style="background:#E9E1D3;z-index:80">
+<div class="lb-top" style="position:relative;z-index:2"><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740;background:rgba(255,255,255,.85);border-radius:50%"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" class="btn" id="owMode" style="width:auto;min-height:40px;padding:0 14px;background:rgba(255,255,255,.9)">Use my camera</button></div>
+<div id="owScene" style="flex:1;position:relative;overflow:hidden"></div>
+<div id="owFoot" style="padding:10px 20px 22px;background:#E9E1D3;color:#4E473E"></div>
+</div>
+
+<div class="overlay sheet-wrap" id="request" hidden role="dialog" aria-modal="true" aria-labelledby="rqTitle" style="z-index:80">
+<div class="sheet">
+<div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow" style="margin:0" id="rqTitle">Order a print</p><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="rqBody"></div>
+</div>
+</div>
+
 <div class="overlay sheet-wrap" id="plan" hidden role="dialog" aria-modal="true" aria-label="The plan of the gallery">
 <div class="sheet plan-sheet">
 <div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow" style="margin:0">The plan</p><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -119,6 +173,7 @@ body{overflow:hidden}
 </div>
 
 <script src="/exhibition/shapes.js"></script>
+<script src="/frame-studio/exhibition-samples.js" defer></script>
 <script>
 function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function show(id){ document.getElementById(id).hidden = false; }
@@ -130,7 +185,7 @@ function paintMinimap(){}
 <script>
 (function(){
 var SLUG = location.pathname.split('/').filter(Boolean).pop();
-var G = null, LABELS = [], ROOM_AT = [], ROOM_START = [];
+var G = null, LABELS = [], ROOM_AT = [], ROOM_START = [], OWN = false, PREVIEW = false, BIG = null;
 // one gentle wall colour per room, in turn
 var TONES = [
   [['#F8F1E3', '#EFE4CE', '#E2D2B3'], ['#F6EEDF', '#ECE0C8', '#DECDAD']],
@@ -150,6 +205,11 @@ fetch('/api/c/' + encodeURIComponent(SLUG)).then(function(r){ return r.ok ? r.js
   document.getElementById('kpTitle').textContent = j.door;
   document.getElementById('frontDoor').setAttribute('aria-label', j.door + ': enter your code to open it');
   document.title = j.door + ' · Ulverston Art House';
+  OWN = !!j.own; PREVIEW = !!j.preview;
+  document.getElementById('cgPreview').hidden = !PREVIEW;
+  if (OWN) document.querySelector('.front-help').textContent = PREVIEW ? 'Preview: tap the door to walk through' : 'Tap the door: you won\u2019t need the code';
+  var kept = null; try { kept = sessionStorage.getItem('cg-code-' + SLUG); } catch (e) {}
+  if (OWN || kept) { code = kept || ''; tryCode(true); }
 }).catch(function(){});
 
 // ---- the keypad
@@ -165,13 +225,15 @@ function press(k){
   else if (code.length < 8) code += k;
   paintKeypad('');
 }
-function tryCode(){
-  if (!code) return paintKeypad('Enter the code first.');
+function tryCode(quiet){
+  if (!code && !OWN) return paintKeypad('Enter the code first.');
   fetch('/api/c/' + encodeURIComponent(SLUG) + '/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) })
     .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
     .then(function(x){
+      if (!x.ok && quiet) { try { sessionStorage.removeItem('cg-code-' + SLUG); } catch (e) {} code = ''; return; }
       if (!x.ok) { code = ''; paintKeypad(x.j.error || 'That isn\u2019t the code.'); var pad = document.querySelector('#keypad .kp'); pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); return; }
-      hide('keypad'); enter(x.j);
+      try { if (code) sessionStorage.setItem('cg-code-' + SLUG, code); } catch (e) {}
+      hide('keypad'); enter(x.j, quiet);
     }).catch(function(){ paintKeypad('Couldn\u2019t reach the gallery. Please try again.'); });
 }
 
@@ -187,11 +249,11 @@ function doorway(ri, isExit){
   var g = look.map(function(p, j){ return '<span class="glimpse' + (j ? ' g2' : '') + '"><img src="' + esc(p.img) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>'; }).join('');
   return WIN + '<button type="button" class="doorway" ' + (isExit ? 'data-leave' : 'data-prgo="1"') + ' aria-label="' + esc(isExit ? 'Leave the gallery' : 'Enter ' + next.name) + '"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(isExit ? 'Thank you' : next.name) + '</span>' + g + '<span class="beyond-floor" style="' + OAK + ';background-size:auto 100%"></span><span class="enter-mat">' + (isExit ? 'Way out' : 'Tap to enter') + '</span></span></button>';
 }
-function enter(j){
+function enter(j, quiet){
   G = j; LABELS = []; ROOM_AT = []; ROOM_START = [];
   var all = []; G.rooms.forEach(function(r, ri){ r.pieces.forEach(function(p){ p.room = r.name; p.ri = ri; all.push(p); }); });
   G.all = all;
-  var cover = all[0], slides = [];
+  var cover = all.filter(function(p){ return p.key === G.cover; })[0] || all[0], slides = [];
   // the welcome: a poster with the first picture, the dedication and the note, beside the door to room one
   var first = G.rooms[0];
   var B0 = TONES[0][0];
@@ -222,17 +284,21 @@ function enter(j){
   var pw = document.getElementById('pwalls');
   pw.innerHTML = slides.join('');
   document.getElementById('prTitle').textContent = G.title;
+  if (quiet) { var back = /[?&]back=1/.test(location.search); if (!back) return; }
   hide('outside'); show('proom');
   pw.scrollLeft = 0; pos(); applySky();
+  var want = (location.hash.match(/^#p=([a-f0-9]{12})$/) || [])[1];
+  if (want) { var n = all.findIndex(function(p){ return p.key === want; }); if (n >= 0) { setTimeout(function(){ goTo(slideOfPiece(n)); }, 60); } history.replaceState(null, '', location.pathname); }
   setTimeout(function(){ pw.focus(); }, 50);
 }
+function slideOfPiece(n){ var p = G.all[n], before = 0; for (var i = 0; i < p.ri; i++) before += G.rooms[i].pieces.length + 1; return 1 + before + G.rooms[p.ri].pieces.indexOf(p); }
 function at(){ var pw = document.getElementById('pwalls'); return Math.round(pw.scrollLeft / Math.max(1, pw.clientWidth)); }
 function pos(){ if (!G) return; var i = Math.max(0, Math.min(LABELS.length - 1, at())); document.getElementById('prPos').textContent = LABELS[i]; }
 function go(d){ var pw = document.getElementById('pwalls'), i = Math.max(0, Math.min(pw.children.length - 1, at() + d)); pw.scrollTo({ left: i * pw.clientWidth, behavior: reduced() ? 'auto' : 'smooth' }); }
 function goTo(i){ var pw = document.getElementById('pwalls'); pw.scrollTo({ left: i * pw.clientWidth, behavior: 'auto' }); pos(); }
 function leave(){ hide('plb'); hide('proom'); show('outside'); paintSkyWindows(); }
 function openBig(n){
-  var p = G.all[n]; if (!p) return;
+  var p = G.all[n]; if (!p) return; BIG = p;
   document.getElementById('plbImg').src = p.big; document.getElementById('plbImg').alt = p.title || '';
   document.getElementById('plbTitle').textContent = p.title || '';
   document.getElementById('plbMeta').textContent = [p.room, p.caption].filter(Boolean).join(' · ');
@@ -245,6 +311,131 @@ function openPlan(){
     '<div class="cg-plan">' + S.planSVG(G.shape, G.size, { names: names, here: ri, attrs: 'role="img" aria-label="The plan, with the room you are in lit up"' }) + '</div>' +
     '<div class="plan-rooms">' + names.map(function(n, k){ return '<button type="button" data-goroom="' + k + '"' + (k === ri ? ' aria-current="true"' : '') + '>' + esc(n) + '</button>'; }).join('') + '</div>';
   show('plan');
+}
+
+// ---- the picture's tools: a frame, the visitor's own wall, and a print
+var SIZES = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] };
+function printMM(p, size){ var s = SIZES[size] || SIZES.A3, ar = (p.w || 4) / (p.h || 3); return ar >= 1 ? [s[0], s[0] / ar] : [s[0] * ar, s[0]]; }
+function frameHTML(W, H, B, img){
+  var bg = "background-image:url('" + img + "');";
+  function rail(box, clip, inner){ return '<span class="rail" style="' + box + 'clip-path:polygon(' + clip + ')"><i style="' + bg + inner + '"></i></span>'; }
+  return '<span class="fp" style="display:block;width:' + W + 'px;height:' + H + 'px">' +
+    rail('left:0;top:0;width:' + W + 'px;height:' + B + 'px;', '0 0,' + W + 'px 0,' + (W - B) + 'px ' + B + 'px,' + B + 'px ' + B + 'px', 'width:' + W + 'px;height:' + B + 'px;background-size:100% ' + B + 'px;') +
+    rail('left:0;bottom:0;width:' + W + 'px;height:' + B + 'px;', B + 'px 0,' + (W - B) + 'px 0,' + W + 'px ' + B + 'px,0 ' + B + 'px', 'width:' + W + 'px;height:' + B + 'px;background-size:100% ' + B + 'px;transform:scaleY(-1);') +
+    rail('left:0;top:0;width:' + B + 'px;height:' + H + 'px;', '0 0,' + B + 'px ' + B + 'px,' + B + 'px ' + (H - B) + 'px,0 ' + H + 'px', 'width:' + H + 'px;height:' + B + 'px;background-size:100% ' + B + 'px;transform-origin:0 0;transform:translateY(' + H + 'px) rotate(-90deg);') +
+    rail('right:0;top:0;width:' + B + 'px;height:' + H + 'px;', '0 ' + B + 'px,' + B + 'px 0,' + B + 'px ' + H + 'px,0 ' + (H - B) + 'px', 'width:' + H + 'px;height:' + B + 'px;background-size:100% ' + B + 'px;transform-origin:0 0;transform:translateX(' + B + 'px) rotate(90deg);') +
+    '</span>';
+}
+var fr = { p: null, m: 0 };
+function openFramer(p){
+  if (!window.FRAME_SAMPLES || !FRAME_SAMPLES.length) return openRequest(p, { kind: 'framed' });
+  fr.p = p;
+  document.getElementById('frChevrons').innerHTML = FRAME_SAMPLES.map(function(m, i){
+    return '<button type="button" class="chevron" role="radio" data-chev="' + i + '" aria-checked="' + (i === fr.m) + '" aria-label="' + esc(m.label + ', ' + m.collection + ', ' + m.width + ' mm') + '">' + frameHTML(48, 48, 10, m.image) + '</button>';
+  }).join('');
+  show('framer'); drawFramer();
+}
+function drawFramer(){
+  var p = fr.p, m = FRAME_SAMPLES[fr.m], mount = document.getElementById('frMount').checked ? 60 : 0;
+  var mm = printMM(p, document.getElementById('frSize').value), fw = m.width;
+  var tw = mm[0] + 2 * mount + 2 * fw, th = mm[1] + 2 * mount + 2 * fw;
+  var st = document.getElementById('frStage'), k = Math.min((st.clientWidth - 24) / tw, (st.clientHeight - 24) / th, 1.2);
+  var W = Math.round(tw * k), H = Math.round(th * k), B = Math.max(4, Math.round(fw * k)), M = Math.round(mount * k);
+  st.innerHTML = '<div style="position:relative;width:' + W + 'px;height:' + H + 'px;background:' + (mount ? '#FBF9F4' : '#ddd') + ';box-shadow:0 14px 30px rgba(40,30,20,.35)">' +
+    '<span class="fr-art" style="left:' + (B + M) + 'px;top:' + (B + M) + 'px;width:' + (W - 2 * B - 2 * M) + 'px;height:' + (H - 2 * B - 2 * M) + 'px"><img src="' + esc(p.big) + '" alt=""></span>' +
+    '<span style="position:absolute;inset:0">' + frameHTML(W, H, B, m.image) + '</span></div>';
+  document.getElementById('frLabel').textContent = (p.title || 'This picture') + ', ' + document.getElementById('frSize').value + ', in ' + m.label.toLowerCase() + ' (' + m.collection + ', ' + m.width + ' mm)' + (mount ? ', with a white mount' : '');
+  document.querySelectorAll('[data-chev]').forEach(function(b){ b.setAttribute('aria-checked', +b.dataset.chev === fr.m); });
+}
+document.getElementById('frMount').addEventListener('change', function(){ if (fr.p) drawFramer(); });
+document.getElementById('frSize').addEventListener('change', function(){ if (fr.p) drawFramer(); });
+function toFrameStudio(){
+  var p = fr.p, m = FRAME_SAMPLES[fr.m], mm = printMM(p, document.getElementById('frSize').value);
+  try { sessionStorage.setItem('uah-frame-handoff', JSON.stringify({ title: p.title || '', artist: '', wmm: mm[0], hmm: mm[1], src: location.origin + p.big, moulding: m.code, mount: document.getElementById('frMount').checked, backLabel: 'Back to the gallery', back: location.pathname + '?back=1#p=' + p.key })); } catch (e) {}
+  location.href = '/frame-studio/?from=exhibition';
+}
+// On my wall: the camera if there is one, otherwise a sample room with a two-metre sofa
+var ow = { p: null, mode: 'room', stream: null, scale: 1 };
+function cmOf(p){ var mm = printMM(p, ow.size || 'A3'); return [mm[0] / 10, mm[1] / 10]; }
+function onMyWall(p){ ow.p = p; ow.scale = 1; ow.size = ow.size || 'A3'; show('onwall'); ow.mode === 'camera' ? startCamera() : drawRoom(''); }
+function stopCamera(){ if (ow.stream) { ow.stream.getTracks().forEach(function(t){ t.stop(); }); ow.stream = null; } }
+function sizePicker(){ return '<label class="small" style="display:inline-flex;align-items:center;gap:8px">Print size <select id="owSizeSel">' + Object.keys(SIZES).map(function(k){ return '<option' + (k === ow.size ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label>'; }
+function startCamera(){
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { ow.mode = 'room'; return drawRoom('Your camera isn\u2019t available here, so here it is in a sample room instead.'); }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function(st){ ow.stream = st; drawCamera(); })
+    .catch(function(){ ow.mode = 'room'; drawRoom('Your camera isn\u2019t available here, so here it is in a sample room instead.'); });
+}
+function artBox(w, h, left, top){ return '<div class="ow-art" id="owArt" style="width:' + w.toFixed(0) + 'px;height:' + h.toFixed(0) + 'px;left:' + left.toFixed(0) + 'px;top:' + top.toFixed(0) + 'px;border:' + Math.max(3, w * .035).toFixed(0) + 'px solid #2B2621"><img src="' + esc(ow.p.big) + '" alt="" draggable="false"></div>'; }
+function drawCamera(){
+  var scene = document.getElementById('owScene'), cm = cmOf(ow.p), k = scene.clientWidth / 255 * ow.scale, w = cm[0] * k, h = cm[1] * k;
+  scene.innerHTML = '<video autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>' + artBox(w, h, (scene.clientWidth - w) / 2, (scene.clientHeight - h) / 2.4);
+  scene.querySelector('video').srcObject = ow.stream; dragify(document.getElementById('owArt'));
+  document.getElementById('owMode').textContent = 'Sample room';
+  document.getElementById('owFoot').innerHTML = '<p class="small" style="margin-bottom:6px">Stand about 2 metres from your wall. Drag the picture to place it.</p><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">' + sizePicker() + '<label class="small" style="display:flex;align-items:center;gap:10px">Size looks off? <input type="range" id="owSize" min="60" max="160" value="' + Math.round(ow.scale * 100) + '"></label></div>';
+}
+function drawRoom(note){
+  stopCamera(); ow.mode = 'room';
+  var scene = document.getElementById('owScene'), W = scene.clientWidth, H = scene.clientHeight;
+  var k = Math.min((W - 20) / 260, (H - 20) / 190), RW = 260 * k, RH = 190 * k, x0 = (W - RW) / 2, y0 = (H - RH) / 2;
+  var floor = y0 + RH - 12 * k, sofaW = 200 * k, sofaH = 80 * k, sofaTop = floor - sofaH, cm = cmOf(ow.p), w = cm[0] * k, h = cm[1] * k;
+  scene.innerHTML = '<svg style="position:absolute;left:' + x0 + 'px;top:' + y0 + 'px" width="' + RW + '" height="' + RH + '" aria-hidden="true"><rect width="' + RW + '" height="' + RH + '" fill="#EFE8DC"/><rect y="' + (RH - 12 * k) + '" width="' + RW + '" height="' + 12 * k + '" fill="#B9A88E"/>' +
+    '<rect x="' + (RW - sofaW) / 2 + '" y="' + (sofaTop - y0 + 20 * k) + '" width="' + sofaW + '" height="' + (sofaH - 20 * k) + '" rx="' + 8 * k + '" fill="#7C8B8A"/><rect x="' + ((RW - sofaW) / 2 + 10 * k) + '" y="' + (sofaTop - y0) + '" width="' + (sofaW - 20 * k) + '" height="' + 34 * k + '" rx="' + 6 * k + '" fill="#8E9C9B"/>' +
+    '<rect x="' + (RW * .05) + '" y="' + (RH - 12 * k - 120 * k) + '" width="' + 22 * k + '" height="' + 120 * k + '" fill="none"/></svg>' +
+    artBox(w, h, (W - w) / 2, sofaTop - 25 * k - h);
+  dragify(document.getElementById('owArt'));
+  document.getElementById('owMode').textContent = 'Use my camera';
+  document.getElementById('owFoot').innerHTML = (note ? '<p class="small" style="margin-bottom:6px">' + esc(note) + '</p>' : '') + '<p class="small" style="margin-bottom:6px">At true size above a two-metre sofa. Drag it to move it.</p>' + sizePicker();
+}
+function dragify(el){
+  var sx, sy, ox, oy;
+  el.addEventListener('pointerdown', function(e){ el.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop; el.style.cursor = 'grabbing'; });
+  el.addEventListener('pointermove', function(e){ if (sx == null) return; el.style.left = (ox + e.clientX - sx) + 'px'; el.style.top = (oy + e.clientY - sy) + 'px'; });
+  el.addEventListener('pointerup', function(){ sx = null; el.style.cursor = 'grab'; });
+}
+document.addEventListener('input', function(e){
+  if (e.target.id !== 'owSize') return;
+  var el = document.getElementById('owArt'); if (!el) return;
+  var old = ow.scale; ow.scale = e.target.value / 100;
+  var cx = el.offsetLeft + el.offsetWidth / 2, cy = el.offsetTop + el.offsetHeight / 2, w = el.offsetWidth * ow.scale / old, h = el.offsetHeight * ow.scale / old;
+  el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = (cx - w / 2) + 'px'; el.style.top = (cy - h / 2) + 'px';
+});
+document.addEventListener('change', function(e){ if (e.target.id === 'owSizeSel') { ow.size = e.target.value; ow.mode === 'camera' && ow.stream ? drawCamera() : drawRoom(''); } if (e.target.name === 'rqKind') paintRequestKind(); });
+// Ordering: a request to the gallery, who print from the original and reply with the price
+var RQ = { p: null };
+var PAPERS = ['Premium Smooth Matte 250gsm', 'Rough Textured 310gsm', 'Lustre Bright White Photo 180gsm', 'Gloss Photo 190gsm'];
+function openRequest(p, pre){
+  RQ.p = p;
+  var kinds = [['print', 'Giclée print'], ['framed', 'Framed print'], ['canvas', 'Canvas'], ['postcards', 'Postcards']];
+  var kind = pre.kind || 'print', kept = {}; try { kept = JSON.parse(localStorage.getItem('cg-me') || '{}'); } catch (e) {}
+  document.getElementById('rqBody').innerHTML = '<p style="margin:6px 0 0;font-family:Fraunces,serif;font-size:20px">' + esc(p.title || 'This picture') + '</p>' +
+    '<div class="rq"><div class="rq-kinds" role="radiogroup" aria-label="What would you like?">' + kinds.map(function(k){ return '<label><input type="radio" name="rqKind" value="' + k[0] + '"' + (k[0] === kind ? ' checked' : '') + '> ' + k[1] + '</label>'; }).join('') + '</div>' +
+    '<div class="two" id="rqPrint"><label class="small">Size<br><select id="rqSize" style="width:100%">' + Object.keys(SIZES).map(function(k){ return '<option' + (k === (pre.size || 'A3') ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label>' +
+    '<label class="small" id="rqPaperBox">Paper<br><select id="rqPaper" style="width:100%">' + PAPERS.map(function(x){ return '<option>' + x + '</option>'; }).join('') + '</select></label></div>' +
+    '<input class="field" id="rqFrame" placeholder="Frame (optional): e.g. black, or oak" value="' + esc(pre.frame || '') + '" maxlength="80">' +
+    '<div class="two"><input class="field" id="rqName" placeholder="Your name" maxlength="80" value="' + esc(kept.name || '') + '"><input class="field" id="rqEmail" type="email" placeholder="Your email" maxlength="200" value="' + esc(kept.email || '') + '"></div>' +
+    '<textarea class="field" id="rqNote" maxlength="600" placeholder="Anything else? How many, a date you need it by…"></textarea>' +
+    '<p class="small muted" id="rqPrice"></p>' +
+    '<button type="button" class="btn solid" id="rqSend" style="background:#1B2740;color:#F5EFE3">Send the request</button><p class="small" id="rqMsg" role="status" style="min-height:18px;margin:0"></p></div>';
+  paintRequestKind(); show('request');
+}
+function paintRequestKind(){
+  var k = (document.querySelector('input[name=rqKind]:checked') || {}).value || 'print';
+  document.getElementById('rqPrint').hidden = k === 'postcards';
+  document.getElementById('rqPaperBox').hidden = k === 'canvas';
+  document.getElementById('rqFrame').hidden = k !== 'framed';
+  document.getElementById('rqPrice').textContent = { print: 'Giclée prints on smooth matte run from £8 (A4) to £58 (A0). ', framed: 'Framed to order in our studio on Brogden Street. ', canvas: 'Printed and stretched on canvas in Ulverston. ', postcards: 'Postcards of this picture, 6 × 4 in. ' }[k] + 'We print from the original file and reply with the exact price before anything is made.';
+}
+function sendRequest(){
+  var b = { k: G.k, key: RQ.p.key, kind: (document.querySelector('input[name=rqKind]:checked') || {}).value, size: document.getElementById('rqSize').value, paper: document.getElementById('rqPaperBox').hidden ? '' : document.getElementById('rqPaper').value, frame: document.getElementById('rqFrame').hidden ? '' : document.getElementById('rqFrame').value, name: document.getElementById('rqName').value, email: document.getElementById('rqEmail').value, note: document.getElementById('rqNote').value };
+  if (b.kind === 'postcards') { b.size = ''; b.paper = ''; }
+  var msg = document.getElementById('rqMsg'), btn = document.getElementById('rqSend'); btn.disabled = true; msg.textContent = 'Sending…';
+  try { localStorage.setItem('cg-me', JSON.stringify({ name: b.name, email: b.email })); } catch (e) {}
+  fetch('/api/c/' + encodeURIComponent(SLUG) + '/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(x){
+      if (!x.ok) { msg.textContent = x.j.error || 'That didn\u2019t send. Please try again.'; btn.disabled = false; return; }
+      document.getElementById('rqBody').innerHTML = '<p style="margin:10px 0 0;font-family:Fraunces,serif;font-size:22px">Thank you</p><p style="margin-top:8px">Your request is with Ulverston Art House. We\u2019ll email you the price and timing before anything is made.</p><button type="button" class="btn" data-close style="margin-top:14px">Back to the gallery</button>';
+    }).catch(function(){ msg.textContent = 'Couldn\u2019t reach the gallery. Please try again.'; btn.disabled = false; });
 }
 
 // ---- the live sky
@@ -271,17 +462,23 @@ SKY.phase = phaseOf(SKY.elevation); applySky(); loadSky(); setInterval(loadSky, 
 var tick = null;
 document.getElementById('pwalls').addEventListener('scroll', function(){ clearTimeout(tick); tick = setTimeout(pos, 80); }, { passive: true });
 document.addEventListener('click', function(e){
-  var t = e.target.closest('#frontDoor,[data-key],[data-close],[data-prgo],[data-leave],[data-big],[data-plb-close],[data-plan],[data-goroom],[data-sky]');
+  var t = e.target.closest('#frontDoor,[data-tool],[data-chev],#frStudio,#frOrder,#owMode,#rqSend,[data-key],[data-close],[data-prgo],[data-leave],[data-big],[data-plb-close],[data-plan],[data-goroom],[data-sky]');
   if (!t) { if (e.target.classList && e.target.classList.contains('sheet-wrap')) e.target.hidden = true; return; }
-  if (t.id === 'frontDoor') return G ? (hide('outside'), show('proom'), applySky()) : openKeypad();
+  if (t.id === 'frontDoor') return G ? (hide('outside'), show('proom'), applySky(), goTo(0)) : OWN ? tryCode() : openKeypad();
   if (t.dataset.key) return press(t.dataset.key);
-  if (t.hasAttribute('data-close')) { t.closest('.overlay').hidden = true; return; }
+  if (t.hasAttribute('data-close')) { var ov = t.closest('.overlay'); ov.hidden = true; if (ov.id === 'onwall') stopCamera(); return; }
   if (t.dataset.prgo) return go(+t.dataset.prgo);
   if (t.hasAttribute('data-leave')) return leave();
   if (t.dataset.big) return openBig(+t.dataset.big);
   if (t.hasAttribute('data-plb-close')) return hide('plb');
   if (t.hasAttribute('data-plan')) return G && openPlan();
   if (t.dataset.goroom) { hide('plan'); return goTo(ROOM_START[+t.dataset.goroom]); }
+  if (t.dataset.tool && BIG) return t.dataset.tool === 'frame' ? openFramer(BIG) : t.dataset.tool === 'wall' ? onMyWall(BIG) : openRequest(BIG, {});
+  if (t.dataset.chev) { fr.m = +t.dataset.chev; return drawFramer(); }
+  if (t.id === 'frStudio') return toFrameStudio();
+  if (t.id === 'frOrder') { var m = FRAME_SAMPLES[fr.m]; hide('framer'); return openRequest(fr.p, { kind: 'framed', size: document.getElementById('frSize').value, frame: m.label + ' (' + m.collection + ', ' + m.width + ' mm)' + (document.getElementById('frMount').checked ? ', white mount' : '') }); }
+  if (t.id === 'owMode') { ow.mode = ow.mode === 'camera' ? 'room' : 'camera'; return ow.mode === 'camera' ? startCamera() : drawRoom(''); }
+  if (t.id === 'rqSend') return sendRequest();
   if (t.hasAttribute('data-sky')) { document.getElementById('skyBody').innerHTML = skyCardHTML(); show('skycard'); }
 });
 addEventListener('keydown', function(e){
@@ -292,7 +489,8 @@ addEventListener('keydown', function(e){
     else if (e.key === 'Escape') hide('keypad');
     return;
   }
-  if (e.key === 'Escape') { ['plb', 'plan', 'skycard'].forEach(function(id){ hide(id); }); return; }
+  if (e.key === 'Escape') { var top = ['request', 'framer', 'onwall', 'plan', 'skycard', 'plb'].filter(function(id){ return !document.getElementById(id).hidden; })[0]; if (top) { hide(top); if (top === 'onwall') stopCamera(); } return; }
+  if (!document.getElementById('framer').hidden || !document.getElementById('onwall').hidden || !document.getElementById('request').hidden) return;
   if (document.getElementById('proom').hidden || !document.getElementById('plb').hidden) return;
   if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
   if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }

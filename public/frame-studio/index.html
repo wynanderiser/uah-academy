@@ -890,7 +890,7 @@ function pickPortfolioPiece(piece) {
 	try { h = JSON.parse(sessionStorage.getItem("uah-frame-handoff") || "null"); } catch (e) {}
 	if (!h || !h.src) return;
 	var back = document.querySelector("header a.back");
-	if (back && h.back && h.back.charAt(0) === "/") { back.href = h.back; back.innerHTML = "&larr; Back to the exhibition"; back.setAttribute("aria-label", "Back to the exhibition"); }
+	if (back && h.back && h.back.charAt(0) === "/") { var bl = /^[A-Za-z ,']{3,40}$/.test(h.backLabel || "") ? h.backLabel : "Back to the exhibition"; back.href = h.back; back.textContent = "\u2190 " + bl; back.setAttribute("aria-label", bl); }
 	document.getElementById("artWidth").value = Math.round(h.wmm);
 	document.getElementById("artHeight").value = Math.round(h.hmm);
 	hasManuallySetSize = true;
