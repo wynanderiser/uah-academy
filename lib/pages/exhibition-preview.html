@@ -245,6 +245,21 @@ button.doorway{border:0;cursor:pointer;display:block}
 .sw-cloud{position:absolute;left:0;top:0;background-repeat:repeat-x;will-change:transform;pointer-events:none}
 .sw-far{opacity:.85}
 @media (prefers-reduced-motion: reduce){.sw-scene{transition:none}}
+/* The shop: Ulverston Art House on Brogden Street */
+.shopfront{position:absolute;left:50%;transform:translateX(-50%);top:9%;bottom:16%;width:min(60%,780px);display:flex;flex-direction:column;background:#2F3A2F;padding:10px 10px 0;box-sizing:border-box;border-radius:2px 2px 0 0;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.sf-glass{position:relative;flex:1;overflow:hidden;background:#9DB8D2}
+.shopfront .sw-glass{position:absolute;inset:0}
+.sf-bars{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.3% - 3px),#2F3A2F calc(33.3% - 3px),#2F3A2F calc(33.3% + 3px),transparent calc(33.3% + 3px),transparent calc(66.6% - 3px),#2F3A2F calc(66.6% - 3px),#2F3A2F calc(66.6% + 3px),transparent calc(66.6% + 3px)),linear-gradient(180deg,transparent 17%,#2F3A2F 17%,#2F3A2F calc(17% + 6px),transparent calc(17% + 6px));box-shadow:inset 0 0 24px rgba(0,0,0,.22)}
+.sf-gilt{position:absolute;left:0;right:0;top:3%;text-align:center;font-family:Fraunces,serif;font-size:clamp(14px,2.2vw,28px);letter-spacing:.06em;color:rgba(214,180,98,.92);text-shadow:0 1px 0 rgba(90,60,10,.5);transform:scaleX(-1);pointer-events:none;white-space:nowrap}
+.sf-riser{height:13%;min-height:34px;background:linear-gradient(180deg,#26302A,#1E2722);box-shadow:inset 0 3px 0 #4A564A}
+.frame-counter{position:absolute;left:2.5%;bottom:16%;width:min(15%,200px);z-index:3;display:flex;flex-direction:column}
+.fc-samples{display:block;width:80%;margin:0 0 -1px 6%}
+.fc-top{height:8px;background:#8A6A45;border-radius:2px;box-shadow:0 2px 0 #6E5236}
+.fc-body{background:#A98559;padding:12px 10px 14px;display:flex;flex-direction:column;gap:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.fc-k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#2A1D10}
+.fc-t{font-family:Fraunces,serif;font-size:14px;line-height:1.25;color:#1E150B}
+.fc-btn{margin-top:6px;display:inline-block;background:#1B2740;color:#F5EFE3;text-decoration:none;font-size:12px;font-weight:600;padding:9px 10px;border-radius:18px;text-align:center;min-height:44px;box-sizing:border-box;line-height:26px}
+@media (max-width:699px){.shopfront{top:var(--top-clear,13%);width:84%;bottom:calc(16% + 92px)}.sf-riser{height:9%;min-height:22px}.frame-counter{left:50%;transform:translateX(-50%);width:84%;bottom:calc(16% + 4px);flex-direction:row;align-items:stretch}.fc-samples,.fc-top{display:none}.fc-body{flex:1;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-top:6px solid #8A6A45}.fc-t{display:none}.fc-k{flex:1;font-size:11px}.fc-btn{margin:0;padding:0 14px}}
 /* The entrance: welcome poster on the wall beside the first doorway */
 .entrance .doorway{left:68%}
 .poster{position:absolute;left:6%;top:calc(var(--top-clear,13%) + 4px);bottom:calc(16% + 18px);width:min(38%,300px);box-sizing:border-box;display:flex;flex-direction:column;gap:6px;overflow:hidden;
@@ -772,7 +787,8 @@ var FEATURES = [
   { type: 'promo', title: 'Fall for a piece?', text: 'We frame in the gallery at 2–4 Brogden Street, so it goes home ready to hang.', cta: 'About framing at UAH', note: '[Offer or detail to confirm]' },
   { type: 'sculpture', shape: 'vessel', t: 'Tide Line Vessel', maker: 'Placeholder Maker 2', m: 'Stoneware, ash glaze', h: 32, w: 24, d: 24, intro: 'Thrown in Ulverston and glazed with ash from driftwood gathered on Walney.', palette: ['#B9A27C', '#6F8A86', '#E8DCC4', '#3E4A4A'] }
 ];
-var SLIDES = [{ type: 'entrance', room: 0 }], fi = 0;
+// Ulverston Art House's own shop sits to the left of the entrance; visitors arrive at the entrance.
+var SLIDES = [{ type: 'shop', room: 0 }, { type: 'entrance', room: 0 }], fi = 0, ENTRANCE = 1;
 ROOMS.forEach(function(r, ri){
   var mine = []; ARTISTS.forEach(function(a, ai){ if (a.room === ri) mine.push(ai); });
   mine.forEach(function(ai, j){
@@ -781,7 +797,7 @@ ROOMS.forEach(function(r, ri){
     if ((j + 1) % 5 === 0 || last) SLIDES.push({ type: 'door', room: ri, last: last, to: last ? (ri + 1 < ROOMS.length ? ri + 1 : null) : ri, feature: FEATURES[fi++ % FEATURES.length] });
   });
 });
-function firstSlideOfRoom(ri){ for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i].room === ri) return i; return 0; }
+function firstSlideOfRoom(ri){ for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i].room === ri && SLIDES[i].type !== 'shop') return i; return ENTRANCE; }
 function slideOf(ai){ for (var i = 0; i < SLIDES.length; i++) if (SLIDES[i].type === 'wall' && SLIDES[i].ai === ai) return i; return 0; }
 // Postcards and prints: offered only where the artist has said yes and their print file is good enough.
 // Postcard price is UAH's (printed and posted by Prodigi); print prices are set by the artist.
@@ -855,6 +871,7 @@ function buildWalls(){
     var floor = '<span class="floor" style="' + floorBg(R) + '"></span>';
     if (sl.type === 'door') return doorSlide(sl, si, bg, shade, floor);
     if (sl.type === 'entrance') return entranceSlide(sl, si, bg, shade, floor);
+    if (sl.type === 'shop') return shopSlide(sl, si, shade, floor);
     var a = ARTISTS[sl.ai], ai = sl.ai;
     var g = a.pieces.map(function(p){
       var mat = Math.max(4, 3 * k);
@@ -870,6 +887,25 @@ function doorRoom(sl){
   // Where the door leads: the next room along (or back to the first when there is no next room).
   if (sl.last) return sl.to != null ? sl.to : 0;
   return (sl.room + 1) % ROOMS.length;
+}
+function shopSlide(sl, si, shade, floor){
+  // Inside Ulverston Art House on Brogden Street, looking out of the shop window at the street,
+  // under the same live sky as the rest of the exhibition.
+  var oak = 'background:#A8977C url(/exhibition/oak-floor.webp) center bottom / cover no-repeat';
+  return '<div class="wall shop" style="background:linear-gradient(180deg,#F4EFE6 0,#EAE3D6 100%)" data-slide="' + si + '" role="group" aria-label="Ulverston Art House, the shop on Brogden Street">' + shade +
+    '<span class="floor" style="' + oak + '"></span>' +
+    '<div class="shopfront" role="img" aria-label="The shop window, looking out across Brogden Street">' +
+      '<div class="sf-glass"><span class="sw-glass" data-view="street"></span>' +
+        '<span class="sf-gilt" aria-hidden="true">Ulverston Art House</span>' +
+        '<span class="sf-bars" aria-hidden="true"></span></div>' +
+      '<div class="sf-riser" aria-hidden="true"></div>' +
+    '</div>' +
+    '<div class="frame-counter">' +
+      '<svg class="fc-samples" viewBox="0 0 160 46" aria-hidden="true"><path d="M8 44 V10 H42 V18 H16 V44Z" fill="#6E4B2E"/><path d="M8 10 L16 18" stroke="#4A3220" stroke-width="1"/><path d="M50 44 V6 H90 V15 H59 V44Z" fill="#1F1F22"/><path d="M50 6 L59 15" stroke="#000" stroke-width="1"/><path d="M98 44 V12 H128 V19 H105 V44Z" fill="#C9B27C"/><path d="M98 12 L105 19" stroke="#9C8550" stroke-width="1"/><path d="M134 44 V16 H156 V22 H140 V44Z" fill="#E9E4DA" stroke="#BDB5A6" stroke-width=".8"/></svg>' +
+      '<div class="fc-top"></div>' +
+      '<div class="fc-body"><span class="fc-k">Frame Studio</span><span class="fc-t">Try a frame on any piece, or on your own art</span>' +
+      '<a class="fc-btn" href="/frame-studio/?from=exhibition">Open the Frame Studio</a></div>' +
+    '</div></div>';
 }
 function entranceSlide(sl, si, bg, shade, floor){
   // The way in: the first room's doorway, with the exhibition's welcome poster on the wall beside it.
@@ -975,6 +1011,7 @@ function buildPlan(){
     g.slides.forEach(function(si){
       var sl = SLIDES[si];
       if (sl.type === 'wall') { marks[si] = slots[w++] || slots[slots.length - 1]; }
+      else if (sl.type === 'shop') { var es = g.entry; marks[si] = { x: g.x + (es === 'right' ? S + 8 : -8), y: g.y + S / 2, nx: 0, ny: 0, door: true, shop: true }; }
       else if (sl.type === 'entrance') { var en = g.entry; marks[si] = { x: g.x + (en === 'right' ? S - 14 : 14), y: g.y + S / 2, nx: 0, ny: 0, door: true, entrance: true }; }
       else {
         var e = g.exit, dx = e === 'right' ? S - 14 : e === 'left' ? 14 : S / 2, dy = e === 'bottom' ? S - 14 : S / 2;
@@ -1007,7 +1044,7 @@ function planSVG(si, opts){
     var m = P.marks[k], sl = SLIDES[k];
     if (m.door) { if (sl.feature && sl.feature.type === 'sculpture') o += '<circle cx="' + m.x + '" cy="' + m.y + '" r="5" fill="#fff" stroke="#6B2737" stroke-width="2"/>'; else if (sl.feature) o += '<rect x="' + (m.x - 5) + '" y="' + (m.y - 4) + '" width="10" height="8" fill="#1B2740"/>'; }
     else o += m.h ? '<line x1="' + (m.x - 9) + '" y1="' + m.y + '" x2="' + (m.x + 9) + '" y2="' + m.y + '" stroke="#1B2740" stroke-width="4" stroke-linecap="round"/>' : '<line x1="' + m.x + '" y1="' + (m.y - 9) + '" x2="' + m.x + '" y2="' + (m.y + 9) + '" stroke="#1B2740" stroke-width="4" stroke-linecap="round"/>';
-    if (opts.hits) o += '<g class="plan-hit" data-goslide="' + k + '" tabindex="0" role="button" aria-label="' + esc(sl.type === 'entrance' ? 'The entrance' : sl.type === 'door' ? 'Doorway in ' + ROOMS[sl.room].name : ARTISTS[sl.ai].name + ', ' + ROOMS[sl.room].name) + '"><rect x="' + (m.x - 14) + '" y="' + (m.y - 14) + '" width="28" height="28" rx="6" fill="transparent"/></g>';
+    if (opts.hits) o += '<g class="plan-hit" data-goslide="' + k + '" tabindex="0" role="button" aria-label="' + esc(sl.type === 'shop' ? 'Ulverston Art House, the shop' : sl.type === 'entrance' ? 'The entrance' : sl.type === 'door' ? 'Doorway in ' + ROOMS[sl.room].name : ARTISTS[sl.ai].name + ', ' + ROOMS[sl.room].name) + '"><rect x="' + (m.x - 14) + '" y="' + (m.y - 14) + '" width="28" height="28" rx="6" fill="transparent"/></g>';
   });
   // friends: a coloured dot with their initial where each one is standing
   others().forEach(function(f, n){
@@ -1061,9 +1098,9 @@ function updateWallPos(){
   var i = currentWall();
   var sl = SLIDES[i] || SLIDES[0], inRoom = SLIDES.filter(function(x){ return x.room === sl.room; });
   var walls_ = inRoom.filter(function(x){ return x.type === 'wall'; }).length, pos = inRoom.indexOf(sl);
-  document.getElementById('roomName').textContent = ROOMS[sl.room].name;
+  document.getElementById('roomName').textContent = sl.type === 'shop' ? 'Ulverston Art House' : ROOMS[sl.room].name;
   paintMinimap();
-  document.getElementById('wallPos').textContent = sl.type === 'entrance' ? 'the entrance' : sl.type === 'door' ? 'doorway' : 'wall ' + inRoom.slice(0, pos + 1).filter(function(x){ return x.type === 'wall'; }).length + ' of ' + walls_;
+  document.getElementById('wallPos').textContent = sl.type === 'shop' ? 'the shop' : sl.type === 'entrance' ? 'the entrance' : sl.type === 'door' ? 'doorway' : 'wall ' + inRoom.slice(0, pos + 1).filter(function(x){ return x.type === 'wall'; }).length + ' of ' + walls_;
   setTimeout(applySky, 0);
   presenceTick();
   document.getElementById('pips').innerHTML = inRoom.map(function(x, j){ return '<span class="' + (x.type !== 'wall' ? 'dpip' : '') + (j === pos ? ' on' : '') + '"></span>'; }).join('');
@@ -1709,7 +1746,7 @@ function skyBackSVG(L, n){
     '<radialGradient id="' + id + 's"><stop offset="0" stop-color="#FFFBEA"/><stop offset=".18" stop-color="#FFF3C9"/><stop offset=".4" stop-color="rgba(255,236,180,.35)"/><stop offset="1" stop-color="rgba(255,236,180,0)"/></radialGradient></defs>' +
     '<rect width="' + W + '" height="' + H + '" fill="url(#' + id + 'g)"/>';
   if (L.night && L.cover < .8) {
-    var r = 1 + n * 13, rnd = function(){ r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    var r = 1 + (parseInt(n, 10) || 0) * 13, rnd = function(){ r = (r * 9301 + 49297) % 233280; return r / 233280; };
     for (var i = 0; i < 34 * (1 - L.cover); i++) o += '<circle cx="' + (rnd() * W).toFixed(1) + '" cy="' + (rnd() * H * .7).toFixed(1) + '" r="' + (rnd() * .7 + .25).toFixed(2) + '" fill="#fff" opacity="' + (rnd() * .6 + .3).toFixed(2) + '"/>';
     var mp = moonPhase(Date.now()), lit = 1 - Math.abs(mp - .5) * 2;
     if (lit > .06) {
@@ -1753,6 +1790,40 @@ function skyFrontSVG(L, n){
   if (L.night) o += '<rect x="44.5" y="195" width="2" height="2.2" fill="#FFCF7A" opacity=".8"/><rect x="86" y="194.5" width="2" height="2.2" fill="#FFCF7A" opacity=".7"/>';
   return o + '</svg>';
 }
+function streetSVG(L, n){
+  // Brogden Street from the shop window, roughly sketched: the Co-op to the left, Costa straight ahead,
+  // Rossendale Interiors to the right. The sky behind them is the live one.
+  var night = L.night, dusk = L.dusk, gold = L.ph === 'golden', fog = L.k === 'fog';
+  var stone = night ? '#2A2E3A' : dusk ? '#857A86' : gold ? '#E6C9A2' : L.grey ? '#C9C3B8' : '#DDD5C7';
+  var stone2 = night ? '#232733' : dusk ? '#766C79' : gold ? '#D9B98F' : L.grey ? '#BDB6AA' : '#CFC6B6';
+  var slate = night ? '#11141B' : dusk ? '#3A3742' : '#4A5059', ink = night ? '#8C93A3' : '#3E3A34';
+  var win = night ? '#F2C46B' : dusk ? '#E9B877' : L.grey ? '#7E8C99' : '#8DA2B6', glow = night ? .95 : dusk ? .7 : .9;
+  var road = night ? '#1B1E26' : L.grey ? '#6F7277' : '#7A7C80', pave = night ? '#2B2F38' : '#A9A59D';
+  var id = 'st' + n, o = '<svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMax slice"><defs><filter id="' + id + 'w" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="' + (4 + (parseInt(n, 10) || 0)) + '"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter></defs><g filter="url(#' + id + 'w)" stroke="' + ink + '" stroke-width=".55" stroke-linejoin="round">';
+  function sash(x, y, w, h){ return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + win + '" fill-opacity="' + glow + '"/><path d="M' + x + ' ' + (y + h / 2) + ' H' + (x + w) + ' M' + (x + w / 2) + ' ' + y + ' V' + (y + h) + '" fill="none"/>'; }
+  // Co-op, left: two storeys, a wide modern shopfront
+  o += '<path d="M-6 64 L40 64 L40 132 L-6 132Z" fill="' + stone2 + '"/><path d="M-8 64 L19 54 L42 64Z" fill="' + slate + '"/>';
+  o += sash(2, 72, 10, 14) + sash(22, 72, 10, 14);
+  o += '<rect x="-6" y="98" width="46" height="8" fill="' + (night ? '#3B4252' : '#E9E6DF') + '"/><text x="17" y="104.2" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="700" font-size="5.4" fill="' + ink + '" stroke="none">CO-OP</text>';
+  o += '<rect x="-4" y="107" width="42" height="25" fill="' + win + '" fill-opacity="' + (glow * .85) + '"/><path d="M10 107 V132 M24 107 V132" fill="none"/>';
+  // Costa, straight ahead: three storeys of stone, sash windows, a shopfront below
+  o += '<path d="M48 44 L150 44 L150 132 L48 132Z" fill="' + stone + '"/><path d="M45 44 L99 30 L153 44Z" fill="' + slate + '"/><rect x="66" y="26" width="7" height="12" fill="' + stone2 + '"/><rect x="124" y="27" width="7" height="12" fill="' + stone2 + '"/>';
+  [58, 82, 106, 130].forEach(function(x){ o += sash(x, 52, 11, 15) + sash(x, 74, 11, 15); });
+  o += '<rect x="50" y="96" width="98" height="9" fill="' + (night ? '#3A3330' : '#E9E2D6') + '"/><text x="99" y="102.8" text-anchor="middle" font-family="Fraunces, serif" font-weight="600" font-size="6.2" letter-spacing="1.4" fill="' + ink + '" stroke="none">COSTA</text>';
+  o += '<rect x="54" y="106" width="34" height="26" fill="' + win + '" fill-opacity="' + (glow * .85) + '"/><rect x="92" y="108" width="14" height="24" fill="' + (night ? '#4A3A2E' : '#5A4636') + '"/><rect x="110" y="106" width="34" height="26" fill="' + win + '" fill-opacity="' + (glow * .85) + '"/>';
+  // Rossendale Interiors, right
+  o += '<path d="M156 56 L248 56 L248 132 L156 132Z" fill="' + stone2 + '"/><path d="M153 56 L202 42 L251 56Z" fill="' + slate + '"/><rect x="226" y="38" width="7" height="12" fill="' + stone + '"/>';
+  [166, 190, 214].forEach(function(x){ o += sash(x, 64, 11, 15); });
+  o += '<rect x="158" y="88" width="88" height="9" fill="' + (night ? '#2F3A44' : '#E4E8E6') + '"/><text x="202" y="94.4" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="5.6" fill="' + ink + '" stroke="none">Rossendale Interiors</text>';
+  o += '<rect x="162" y="99" width="34" height="33" fill="' + win + '" fill-opacity="' + (glow * .85) + '"/><rect x="200" y="101" width="12" height="31" fill="' + (night ? '#2E3640' : '#3E4A55') + '"/><rect x="216" y="99" width="28" height="33" fill="' + win + '" fill-opacity="' + (glow * .85) + '"/>';
+  o += '</g>';
+  // pavement and the cobbled street
+  o += '<rect x="-10" y="132" width="260" height="5" fill="' + pave + '"/><rect x="-10" y="137" width="260" height="13" fill="' + road + '"/>';
+  for (var c = 0; c < 26; c++) o += '<path d="M' + (c * 10 - 4) + ' 142 q3 -1.4 6 0" stroke="' + (night ? '#2A2E38' : '#5E6064') + '" stroke-width=".5" fill="none"/><path d="M' + (c * 10 + 1) + ' 147 q3 -1.4 6 0" stroke="' + (night ? '#2A2E38' : '#5E6064') + '" stroke-width=".5" fill="none"/>';
+  if (fog) o += '<rect width="240" height="150" fill="rgba(226,229,231,.5)"/>';
+  if (L.k === 'snow') o += '<rect x="-10" y="131" width="260" height="2.5" fill="#F4F6F8"/>';
+  return o + '</svg>';
+}
 function cloudMotion(L){
   // speed from the wind, direction across the view (looking roughly east-north-east, towards Hoad)
   var mph = SKY.windMph != null ? SKY.windMph : 8, from = SKY.windFrom != null ? SKY.windFrom : 240;
@@ -1760,16 +1831,19 @@ function cloudMotion(L){
   var mag = Math.max(.6, Math.abs(lat));
   return { pxPerSec: Math.max(.5, mph * .37) * mag, right: lat >= 0 };
 }
+var sceneSeq = 0;
 function buildScene(gl, n, L){
   var sc = document.createElement('div'); sc.className = 'sw-scene';
-  var h = gl.clientHeight || 200, html = skyBackSVG(L, n);
+  // each scene gets its own ids, so an old one fading out never lends the new one its colours
+  var uid = n + '_' + (++sceneSeq);
+  var h = gl.clientHeight || 200, html = skyBackSVG(L, uid);
   var layers = [];
   if (L.cover > 0) ['far', 'near'].forEach(function(layer){
     var tileH = layer === 'far' ? h * .62 : h, tileW = tileH * 2;
     html += '<div class="sw-cloud sw-' + layer + '" style="height:' + tileH.toFixed(0) + 'px;width:' + (gl.clientWidth + tileW * 2).toFixed(0) + 'px;background-image:url(' + cloudTile(n * 31 + (layer === 'far' ? 7 : 3), L, layer) + ');background-size:' + tileW.toFixed(0) + 'px ' + tileH.toFixed(0) + 'px"></div>';
     layers.push({ layer: layer, tileW: tileW });
   });
-  sc.innerHTML = html + skyFrontSVG(L, n);
+  sc.innerHTML = html + (gl.dataset.view === 'street' ? streetSVG(L, uid) : skyFrontSVG(L, n));
   var mot = cloudMotion(L), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!still && sc.animate) layers.forEach(function(ly, i){
     var el = sc.querySelectorAll('.sw-cloud')[i], v = mot.pxPerSec * (ly.layer === 'far' ? .45 : 1) * (h / 230);
@@ -1986,7 +2060,7 @@ addEventListener('resize', function(){ if (document.getElementById('v-room').cla
     if (views[key] === 'v-room') {
       ensureWalls();
       // Coming in from the intro page, the reception or a fresh visit: start at the entrance, by the welcome poster.
-      if (!deep && lastView !== 'v-room' && lastView !== 'v-piece' && lastView !== 'v-shop') goWall(0);
+      if (!deep && lastView !== 'v-room' && lastView !== 'v-piece' && lastView !== 'v-shop') goWall(ENTRANCE);
       if (key === 'tour' && !tour.on) startTour();
     }
     lastView = views[key];
