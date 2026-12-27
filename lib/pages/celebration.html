@@ -110,6 +110,15 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 @media (max-width:699px){.cg-tools{bottom:2%;max-width:96%}.cg-tools button{padding:0 10px;font-size:12px}.cg-tools .lbl{display:none}}
 .cg-say{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:90;background:#1B2740;color:#F5EFE3;font:600 14px 'Work Sans',sans-serif;padding:10px 18px;border-radius:22px;box-shadow:0 6px 16px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 .cg-say[hidden]{display:none}
+/* the visitors' book: a photograph of the real book on its column, standing on a drawn base, in the shop */
+.cg-stand{position:absolute;right:3%;bottom:5%;z-index:3;width:min(13%,170px);background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.cg-stand[hidden]{display:none}
+.cg-stand img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18));transition:transform .2s}
+.cg-stand svg{display:block;width:100%;height:auto;margin-top:-2px}
+.cg-stand:hover img,.cg-stand:focus-visible img{transform:translateY(-3px)}
+.cg-stand-l{position:absolute;left:50%;bottom:-6px;transform:translate(-50%,100%);background:#1B2740;color:#F5EFE3;font:600 12px 'Work Sans',sans-serif;padding:5px 10px;border-radius:14px;white-space:nowrap}
+.cg-stand:hover .cg-stand-l,.cg-stand:focus-visible .cg-stand-l{background:var(--oxblood)}
+@media (max-width:699px){.cg-stand{right:3%;width:24%;bottom:7%}.cg-stand-l{font-size:11px;bottom:-2px}#outside .cg-desk{left:4%;transform:none;width:66%}}
 /* the visitors' book */
 .cg-chip[data-book] svg{width:16px;height:16px}
 @media (max-width:520px){.cg-chip[data-book] .lg{display:none}}
@@ -222,6 +231,7 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 <div class="fc-top"></div>
 <div class="fc-body"><span class="fc-k" id="deskK">Reception</span><span class="fc-t" id="deskT">Welcome. Do you have a gallery code?</span><button type="button" class="fc-btn" id="deskBtn">Enter your code</button></div>
 </div>
+<button type="button" class="cg-stand" data-book id="cgStand" hidden aria-label="The visitors' book: read it, or sign it"><img src="/exhibition/visitor-book.webp" alt="" draggable="false"><svg viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="stg" x1="0" x2="1"><stop offset="0" stop-color="#7E6E55"/><stop offset=".45" stop-color="#A8987C"/><stop offset="1" stop-color="#C9BEA6"/></linearGradient></defs><ellipse cx="49" cy="107" rx="40" ry="4" fill="rgba(0,0,0,.2)"/><path d="M32 0 H66 V74 H32 Z" fill="url(#stg)" stroke="#4A3F30" stroke-width="1.2"/><path d="M38.5 2 V72 M45 2 V72 M51.5 2 V72 M58 2 V72" stroke="#6E604A" stroke-width=".9" opacity=".55"/><rect x="26" y="73" width="46" height="9" rx="4.5" fill="#B5A78C" stroke="#4A3F30" stroke-width="1.2"/><rect x="20" y="82" width="58" height="22" rx="1.5" fill="#BFB297" stroke="#4A3F30" stroke-width="1.2"/><path d="M22 86 H76" stroke="#9C8F74" stroke-width="1"/></svg><span class="cg-stand-l">Visitors’ book</span></button>
 <button type="button" class="cg-way" id="cgWay" aria-label="This way, along the passage to your gallery"><svg viewBox="0 0 140 40" aria-hidden="true"><path d="M2 20 L30 3 L30 13 L138 13 L138 27 L30 27 L30 37 Z" fill="#B9923F" stroke="#6E5320" stroke-width="2" stroke-linejoin="round"/></svg><span>This way</span></button>
 </div>
 </div>
@@ -377,6 +387,7 @@ function vGo(i, smooth){ vw.scrollTo({ left: Math.max(0, Math.min(1, i)) * vw.cl
 requestAnimationFrame(function(){ vGo(1); });
 function unlock(){
   document.getElementById('outside').classList.add('unlocked');
+  document.getElementById('cgStand').hidden = false;
   document.getElementById('deskK').textContent = 'Welcome';
   document.getElementById('deskT').textContent = DOOR + ' is along the passage';
   document.getElementById('deskBtn').textContent = '\u2190 This way';
@@ -473,6 +484,7 @@ function shareCard(p){
 }
 var BOOK = { entries: [], spread: 0, signing: false, fav: null };
 function openBook(){
+  if (!document.getElementById('book').hidden) return;
   show('book'); BOOK.signing = false; paintBook(true);
   fetch('/api/c/' + encodeURIComponent(SLUG) + '/book?k=' + encodeURIComponent(G.k)).then(function(r){ return r.ok ? r.json() : { entries: [] }; })
     .then(function(j){ BOOK.entries = j.entries || []; paintBook(true); }).catch(function(){});
@@ -490,7 +502,7 @@ function entryHTML(e){
     (G.id ? '<button type="button" class="own" data-hide="' + e.id + '" data-to="' + (!e.hidden) + '">' + (e.hidden ? 'Show it again' : 'Hide from visitors') + '</button>' : '') + '</div>';
 }
 function pageHTML(pg){
-  if (pg.title) return '<div class="bk-title"><span class="k">Visitors\u2019 book</span><b>' + esc(G.title) + '</b><p>' + (BOOK.entries.length ? BOOK.entries.length + ' message' + (BOOK.entries.length === 1 ? '' : 's') + ' so far' : 'Be the first to write in it') + '</p><button type="button" class="bk-sign" data-sign>Sign the book</button></div>';
+  if (pg.title) return '<div class="bk-title"><span class="k">' + (BOOK.bye ? 'Before you go' : 'Visitors\u2019 book') + '</span><b>' + esc(G.title) + '</b><p>' + (BOOK.entries.length ? BOOK.entries.length + ' message' + (BOOK.entries.length === 1 ? '' : 's') + ' so far' : 'Be the first to write in it') + '</p><button type="button" class="bk-sign" data-sign>Sign the book</button></div>';
   if (pg.empty) return '<p class="bk-empty">Waiting for the first message.</p>';
   return pg.entries.map(entryHTML).join('');
 }
@@ -705,7 +717,7 @@ function roomHTML(ri){
   var last = ri === G.rooms.length - 1, si2 = slides.length;
   slides.push('<div class="wall door" style="' + tone(ri, si2) + '" role="group" aria-label="' + esc(last ? 'The way out' : 'A doorway to ' + G.rooms[ri + 1].name) + '">' + shade(si2) + '<span class="floor" style="' + OAK + '"></span>' +
     (G.building ? clutterHTML(99, roomPct(ri) < 1 ? 1 : 0, roomPct(ri)) + boardHTML(r.name, roomPct(ri), 'at-door') : '') +
-    (last ? LECTERN : '') + (last ? '<div class="cg-end"><b>Thank you for visiting</b>' + (G.from ? '<span class="cg-note" style="font-size:24px">' + esc(G.from) + '</span>' : '') + '<span class="small muted">This gallery was made at Ulverston Art House, Brogden Street, Ulverston. The pictures are private to this gallery.</span></div>' : notice(ri)) +
+    (last ? '<div class="cg-end"><b>Thank you for visiting</b>' + (G.from ? '<span class="cg-note" style="font-size:24px">' + esc(G.from) + '</span>' : '') + '<span class="small muted">This gallery was made at Ulverston Art House, Brogden Street, Ulverston. The pictures are private to this gallery.</span></div>' : notice(ri)) +
     doorway(ri, last) + '</div>');
   labels.push(last ? 'The way out' : 'Doorway to ' + G.rooms[ri + 1].name);
   return { html: slides.join(''), labels: labels };
@@ -744,7 +756,12 @@ function go(d){
   if (i >= pw.children.length) { var dw = pw.lastElementChild && pw.lastElementChild.querySelector('.doorway'); if (dw) { dw.classList.remove('nudge'); void dw.offsetWidth; dw.classList.add('nudge'); } return; }
   pw.scrollTo({ left: i * pw.clientWidth, behavior: reduced() ? 'auto' : 'smooth' });
 }
-function leave(toDoor){ hide('plb'); hide('proom'); show('outside'); vGo(toDoor ? 0 : 1); applySky(); }
+var BYE = false;
+function leave(toDoor, out){
+  hide('plb'); hide('proom'); show('outside'); vGo(toDoor ? 0 : 1); applySky();
+  // through the way out: the book opens once, on the desk, before they go
+  if (out && !BYE && G) { BYE = true; setTimeout(function(){ BOOK.bye = true; openBook(); }, reduced() ? 0 : 700); }
+}
 function openBig(n){
   var p = G.all[n]; if (!p) return; BIG = p;
   document.getElementById('plbImg').src = p.big; document.getElementById('plbImg').alt = p.title || '';
@@ -929,9 +946,9 @@ document.addEventListener('click', function(e){
   if (t.dataset.vgo) return vGo(vAt() + +t.dataset.vgo, true);
   if (t.dataset.room) return showRoom(+t.dataset.room, 0);
   if (t.dataset.key) return press(t.dataset.key);
-  if (t.hasAttribute('data-close')) { var ov = t.closest('.overlay'); ov.hidden = true; if (ov.id === 'onwall') stopCamera(); return; }
+  if (t.hasAttribute('data-close')) { var ov = t.closest('.overlay'); ov.hidden = true; if (ov.id === 'book') BOOK.bye = false; if (ov.id === 'onwall') stopCamera(); return; }
   if (t.dataset.prgo) return go(+t.dataset.prgo);
-  if (t.hasAttribute('data-leave')) return leave(false);
+  if (t.hasAttribute('data-leave')) return leave(false, t.classList.contains('doorway'));
   if (t.dataset.big) return openBig(+t.dataset.big);
   if (t.hasAttribute('data-plb-close')) return hide('plb');
   if (t.hasAttribute('data-plan')) return G && openPlan();
@@ -967,7 +984,7 @@ addEventListener('keydown', function(e){
   }
   if (!document.getElementById('book').hidden) {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) { if (e.key === 'Escape') { BOOK.signing = false; paintBook(true); } return; }
-    if (e.key === 'Escape') hide('book');
+    if (e.key === 'Escape') { hide('book'); BOOK.bye = false; }
     if (e.key === 'ArrowRight') turn(1);
     if (e.key === 'ArrowLeft') turn(-1);
     return;
