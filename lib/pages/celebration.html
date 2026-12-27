@@ -24,7 +24,13 @@ body{overflow:hidden}
 .cg-chip .sky-line svg [fill="#B9C1C8"]{fill:#DDE3E8}
 .pos2{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .pos2 #prPos{font-size:12px;opacity:.75}
-@media (max-width:520px){#proom .cg-chip[data-sky]{display:none!important}}
+@media (min-width:700px){#proom .cg-chip[data-sky]{display:none!important}}
+@media (max-width:699px){
+  #proom .sky-sign{display:none!important}
+  #proom .cg-chip[data-sky]{padding:4px 8px;margin-right:6px}
+  #proom .cg-chip[data-sky] .sky-line span{font-size:12px}
+  #proom .wallnav,#outside .wallnav{display:none}
+  #proom .bar .grow{min-width:0}#proom .pos2{min-width:0}#proom .pos2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}}
 /* the front door */
 .front .pd-plaque{font-family:Fraunces,serif}
 .front-help{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16% - 44px);z-index:3;background:rgba(27,39,64,.88);color:#F5EFE3;font-weight:600;font-size:13px;padding:6px 14px;border-radius:20px;white-space:nowrap}
@@ -276,7 +282,7 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 <div class="proom" id="proom" hidden role="main" aria-labelledby="prTitle">
 <header class="bar">
 <div class="grow"><button type="button" class="iconbtn" data-leave aria-label="Back to the shop"><svg><use href="#i-back"/></svg></button><span class="pos2"><span id="prTitle"></span><span id="prPos"></span></span></div>
-<button type="button" class="cg-chip" data-book aria-label="The visitors' book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6zM12 6v14.5"/></svg><span class="lg">Visitors' book</span></button>
+<button type="button" class="cg-chip" data-sky hidden></button><button type="button" class="cg-chip" data-book aria-label="The visitors' book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6zM12 6v14.5"/></svg><span class="lg">Visitors' book</span></button>
 </header>
 <button type="button" class="minimap" id="minimap" data-plan aria-label="The plan of the gallery"></button>
 <button type="button" class="sky-sign" id="skySign" data-sky hidden aria-label="The sky over Ulverston, and how it lights these rooms"></button>
@@ -623,8 +629,7 @@ function phBtn(ri, wi, sl, small){
 function oneHTML(ri, wi, c, roomName){
   if (c.ph) {
     var d = DOODLES[PH_N % DOODLES.length];
-    return '<div class="pr-hang" style="--arw:1.333"><span class="spot" style="--w:.55"></span>' + phBtn(ri, wi, 0, false) + '</div>' +
-      '<div class="plate pr-plate ph"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(roomName) + '</span><b>A space for your picture</b><span class="pr-cap">Tap + to add one. ' + esc(d[0]) + '</span></div>';
+    return '<div class="pr-hang" style="--arw:1.333"><span class="spot" style="--w:.55"></span>' + phBtn(ri, wi, 0, false) + '</div>';
   }
   var p = c.p, ar = (p.w || 4) / (p.h || 3);
   return '<div class="pr-hang" style="--arw:' + Math.min(2.2, Math.max(.6, ar)).toFixed(3) + '"><span class="spot" style="--w:.55"></span>' + frameBtn(p) + '</div>' +
@@ -858,7 +863,7 @@ function cgMinimap(){
   m.innerHTML = S.planSVG(G.shape, G.size, Object.assign({ here: CUR, labels: false, attrs: 'aria-hidden="true" style="display:block;width:' + (innerWidth < 600 ? 86 : 120) + 'px;height:auto;max-height:90px"' }, PLAN_INK));
   m.setAttribute('aria-label', 'The plan of the gallery' + (CUR >= 0 ? ': you are in ' + G.rooms[CUR].name : ''));
   paintSkySign();
-  var b = document.getElementById('skySign'), pw = document.getElementById('pwalls'), edge = (b && !b.hidden ? b : m).getBoundingClientRect().bottom;
+  var b = document.getElementById('skySign'), pw = document.getElementById('pwalls'), edge = (b && !b.hidden && b.offsetHeight ? b : m).getBoundingClientRect().bottom;
   pw.style.setProperty('--top-clear', Math.round(edge - pw.getBoundingClientRect().top + 10) + 'px');
 }
 function openPlan(){
