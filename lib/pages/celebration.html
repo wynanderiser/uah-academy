@@ -24,7 +24,7 @@ body{overflow:hidden}
 .cg-chip .sky-line svg [fill="#B9C1C8"]{fill:#DDE3E8}
 .pos2{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .pos2 #prPos{font-size:12px;opacity:.75}
-@media (max-width:520px){#proom [data-sky]{display:none!important}}
+@media (max-width:520px){#proom .cg-chip[data-sky]{display:none!important}}
 /* the front door */
 .front .pd-plaque{font-family:Fraunces,serif}
 .front-help{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16% - 44px);z-index:3;background:rgba(27,39,64,.88);color:#F5EFE3;font-weight:600;font-size:13px;padding:6px 14px;border-radius:20px;white-space:nowrap}
@@ -39,7 +39,7 @@ body{overflow:hidden}
 .cg-map b{font:600 10px 'Work Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#CFE0F5}
 .cg-map:focus-visible{outline:3px solid var(--brass-light);outline-offset:3px}
 @media (max-width:699px){.cg-map{left:5%;width:38%;top:var(--top-clear,13%);bottom:auto}.cg-map b{font-size:9px}}
-.plan-sheet .cg-plan{background:#11457d;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:16px 16px;border-radius:10px;padding:10px;margin-top:10px}
+.plan-sheet .cg-plan{border-radius:10px;padding:10px;margin-top:10px}
 .plan-sheet .cg-plan svg{width:100%;height:auto;max-height:46vh;display:block}
 .plan-rooms{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .plan-rooms button{border:1px solid var(--line);background:#FBF8F2;border-radius:18px;padding:7px 12px;font:600 14px 'Work Sans',sans-serif;color:var(--navy);cursor:pointer}
@@ -47,7 +47,35 @@ body{overflow:hidden}
 .pr-cap{font-size:13px;color:#3F3A33}
 .cg-end{position:absolute;left:6%;top:calc(var(--top-clear,13%) + 4px);width:min(40%,320px);background:#F7F1E6;border:6px solid #2B2621;box-shadow:0 10px 24px rgba(0,0,0,.25);padding:18px;display:flex;flex-direction:column;gap:8px}
 .cg-end b{font-family:Fraunces,serif;font-weight:500;font-size:clamp(20px,2.6vw,28px);color:var(--navy);line-height:1.1}
-@media (max-width:699px){.cg-end{left:5%;width:42%;padding:10px;border-width:4px}.cg-end .small{font-size:11px}}
+@media (max-width:699px){.cg-end{left:5%;width:34%;padding:10px;border-width:4px}.cg-end .small{display:none}.cg-end b{font-size:18px}.cg-end .cg-note{font-size:19px!important}}
+@media (max-width:699px){#pwalls .pr-hang{top:calc(var(--top-clear,13%) + 14px);transform:translate(-50%,0)}#pwalls .pr-frame{max-height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px))}}
+/* the venue: the shop, its desk, and the passage to their door */
+.cg-way{position:absolute;left:24%;bottom:4%;z-index:3;display:none;align-items:center;gap:10px;background:none;border:0;padding:6px 10px;cursor:pointer;font:600 15px 'Work Sans',sans-serif;color:#2B1E08}
+.cg-way svg{width:clamp(70px,12vw,140px);height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));animation:waypulse 1.6s ease-in-out infinite}
+.cg-way span{background:linear-gradient(#E8CF86,#B9923F);padding:4px 12px;border-radius:14px;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+@keyframes waypulse{0%,100%{transform:translateX(0)}50%{transform:translateX(-10px)}}
+@media (prefers-reduced-motion:reduce){.cg-way svg{animation:none}}
+.unlocked .cg-way{display:inline-flex}
+@media (max-width:699px){.cg-way{left:6%;bottom:auto;top:calc(var(--top-clear,13%) + 4px)}}
+.cg-desk .fc-btn{border:0;cursor:pointer;font-family:inherit}
+.pdoor .pd-leaf{transform-origin:left center;transition:transform 1.1s cubic-bezier(.3,.7,.3,1)}
+.unlocked .pdoor .pd-door{background:radial-gradient(ellipse at 50% 75%,#FFF1CC 0,#F0D79A 45%,#C9A563 100%)}
+.unlocked .pdoor .pd-leaf{transform:perspective(700px) rotateY(-62deg)}
+@media (prefers-reduced-motion:reduce){.pdoor .pd-leaf{transition:none}}
+.unlocked .pdoor .pd-plaque{box-shadow:0 0 0 3px rgba(255,226,150,.55),0 6px 14px rgba(0,0,0,.25)}
+/* moving between rooms */
+#pwalls{transition:opacity .22s ease}
+#pwalls.fade{opacity:0}
+@media (prefers-reduced-motion:reduce){#pwalls{transition:none}}
+.doorway.nudge .enter-mat{animation:nudge .5s ease 2}
+@keyframes nudge{50%{transform:translateX(-50%) scale(1.12)}}
+/* a notice board beside each doorway: what's in the next room */
+.cg-notice{position:absolute;left:7%;bottom:calc(16% + 30px);width:min(30%,230px);background:#F7F1E6;border:6px solid #3A3129;box-shadow:0 10px 22px rgba(0,0,0,.22);padding:14px 16px;display:flex;flex-direction:column;gap:4px;text-align:left}
+.cg-notice .k{font:600 10px 'Work Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--oxblood)}
+.cg-notice b{font-family:Fraunces,serif;font-weight:500;font-size:clamp(18px,2.2vw,26px);line-height:1.1;color:var(--navy)}
+.cg-notice .n{font-size:13px;color:#4E473E}
+@media (max-width:699px){.cg-notice{left:5%;width:40%;top:calc(var(--top-clear,13%) + 4px);bottom:auto;padding:10px;border-width:4px}}
+.plan-sheet .cg-plan{background:#F7F2E8!important;background-image:none!important;border:1px solid var(--line)}
 /* the owner's preview */
 .cg-preview{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:70;background:#6B2737;color:#F5EFE3;font:600 12px 'Work Sans',sans-serif;padding:5px 14px;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
 .cg-preview[hidden]{display:none}
@@ -74,28 +102,45 @@ body{overflow:hidden}
 <!-- stand-ins the shared sky code expects -->
 <div id="walls" hidden></div><div id="v-room" hidden></div>
 
-<!-- Outside: the front door -->
-<div class="proom" id="outside" role="main" aria-labelledby="doorName">
-<header class="bar"><div class="grow"><span class="brand"><b>Ulverston Art House</b><span>A celebration gallery</span></span></div><button type="button" class="cg-chip" data-sky hidden></button></header>
-<div class="walls" style="overflow:hidden"><div class="wall pdoor front" style="background:linear-gradient(180deg,#F1EBE0 0,#E6DECF 100%)" role="group" aria-label="The front door">
+<!-- The venue: their door off the passage, and the shop with its desk -->
+<div class="proom" id="outside" role="main" aria-label="Ulverston Art House">
+<header class="bar"><div class="grow"><span class="brand"><b>Ulverston Art House</b><span>2–4 Brogden Street, Ulverston</span></span></div><button type="button" class="cg-chip" data-sky hidden></button></header>
+<div class="walls" id="vwalls" tabindex="0" aria-label="Ulverston Art House. Swipe left for the passage.">
+<div class="wall pdoor front" style="background:linear-gradient(180deg,#F1EBE0 0,#E6DECF 100%)" role="group" aria-label="The passage, and a door">
 <span class="shade" style="background:linear-gradient(to right,rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>
 <span class="floor" style="background:#A8977C url(/exhibition/oak-floor.webp) center bottom / cover no-repeat"></span>
 <span class="sky-window" aria-hidden="true"><span class="sw-glass"></span><span class="sw-bars"></span><span class="sw-sill"></span></span>
-<button type="button" class="pd-door" id="frontDoor" aria-label="The door: enter your code to open it"><span class="pd-arch"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"></span><span class="pd-leaf"><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-knob"></span></span></button>
+<button type="button" class="pd-door" id="frontDoor" aria-label="A door: enter your code at the desk to open it"><span class="pd-arch"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"></span><span class="pd-leaf"><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-panel"></span><span class="pd-knob"></span></span></button>
 <span class="pd-plaque" id="doorName">A celebration gallery</span>
-<span class="pd-keys" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
-<span class="front-help">Tap the door and enter your code</span>
-</div></div>
-<div class="wallnav"><span></span><span class="small muted">Ulverston Art House · Brogden Street, Ulverston</span><span></span></div>
+<span class="front-help" id="doorHelp">Enter your code at the desk</span>
+</div>
+<div class="wall shop" style="background:linear-gradient(180deg,#F4EFE6 0,#EAE3D6 100%)" role="group" aria-label="Ulverston Art House, the shop on Brogden Street">
+<span class="shade" style="background:linear-gradient(to left,rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>
+<span class="floor" style="background:#A8977C url(/exhibition/oak-floor.webp) center bottom / cover no-repeat"></span>
+<div class="shopfront" role="img" aria-label="The shop window, looking out across Brogden Street"><div class="sf-glass"><span class="sw-glass" data-view="street"></span><span class="sf-gilt" aria-hidden="true">Ulverston Art House</span><span class="sf-bars" aria-hidden="true"></span></div><div class="sf-riser" aria-hidden="true"></div></div>
+<div class="frame-counter cg-desk">
+<svg class="fc-samples" viewBox="0 0 160 46" aria-hidden="true"><path d="M8 44 V10 H42 V18 H16 V44Z" fill="#6E4B2E"/><path d="M8 10 L16 18" stroke="#4A3220" stroke-width="1"/><path d="M50 44 V6 H90 V15 H59 V44Z" fill="#1F1F22"/><path d="M50 6 L59 15" stroke="#000" stroke-width="1"/><path d="M98 44 V12 H128 V19 H105 V44Z" fill="#C9B27C"/><path d="M98 12 L105 19" stroke="#9C8550" stroke-width="1"/><path d="M134 44 V16 H156 V22 H140 V44Z" fill="#E9E4DA" stroke="#BDB5A6" stroke-width=".8"/></svg>
+<div class="fc-top"></div>
+<div class="fc-body"><span class="fc-k" id="deskK">Reception</span><span class="fc-t" id="deskT">Welcome. Do you have a gallery code?</span><button type="button" class="fc-btn" id="deskBtn">Enter your code</button></div>
+</div>
+<button type="button" class="cg-way" id="cgWay" aria-label="This way, along the passage to your gallery"><svg viewBox="0 0 140 40" aria-hidden="true"><path d="M2 20 L30 3 L30 13 L138 13 L138 27 L30 27 L30 37 Z" fill="#B9923F" stroke="#6E5320" stroke-width="2" stroke-linejoin="round"/></svg><span>This way</span></button>
+</div>
+</div>
+<div class="wallnav">
+<button type="button" class="navbtn" data-vgo="-1" aria-label="Along the passage"><svg width="20" height="20"><use href="#i-back"/></svg></button>
+<span class="small muted">Ulverston Art House · Brogden Street</span>
+<button type="button" class="navbtn" data-vgo="1" aria-label="Back to the shop"><svg width="20" height="20" style="transform:scaleX(-1)"><use href="#i-back"/></svg></button>
+</div>
 </div>
 
 <!-- Inside -->
 <div class="proom" id="proom" hidden role="main" aria-labelledby="prTitle">
 <header class="bar">
-<div class="grow"><button type="button" class="iconbtn" data-leave aria-label="Back to the front door"><svg><use href="#i-back"/></svg></button><span class="pos2"><span id="prTitle"></span><span id="prPos"></span></span></div>
-<div style="display:flex;gap:6px;align-items:center"><button type="button" class="cg-chip" data-sky hidden></button><button type="button" class="cg-chip" data-plan aria-label="The plan of the gallery"><svg><use href="#i-map"/></svg>Plan</button></div>
+<div class="grow"><button type="button" class="iconbtn" data-leave aria-label="Back to the shop"><svg><use href="#i-back"/></svg></button><span class="pos2"><span id="prTitle"></span><span id="prPos"></span></span></div>
 </header>
-<div class="walls" id="pwalls" tabindex="0" aria-label="The gallery. Swipe to move from picture to picture."></div>
+<button type="button" class="minimap" id="minimap" data-plan aria-label="The plan of the gallery"></button>
+<button type="button" class="sky-sign" id="skySign" data-sky hidden aria-label="The sky over Ulverston, and how it lights these rooms"></button>
+<div class="walls" id="pwalls" tabindex="0" aria-label="The gallery. Swipe from picture to picture; go through the doorway to the next room."></div>
 <div class="wallnav">
 <button type="button" class="navbtn" data-prgo="-1" aria-label="Previous"><svg width="20" height="20"><use href="#i-back"/></svg></button>
 <span class="small muted">Made at Ulverston Art House</span>
@@ -185,7 +230,7 @@ function paintMinimap(){}
 <script>
 (function(){
 var SLUG = location.pathname.split('/').filter(Boolean).pop();
-var G = null, LABELS = [], ROOM_AT = [], ROOM_START = [], OWN = false, PREVIEW = false, BIG = null;
+var G = null, LABELS = [], OWN = false, PREVIEW = false, BIG = null;
 // one gentle wall colour per room, in turn
 var TONES = [
   [['#F8F1E3', '#EFE4CE', '#E2D2B3'], ['#F6EEDF', '#ECE0C8', '#DECDAD']],
@@ -199,18 +244,34 @@ var WIN = '<span class="sky-window" aria-hidden="true"><span class="sw-glass"></
 function tone(ri, si){ var t = TONES[ri % TONES.length][si % 2], lx = [46, 54, 50, 42, 58][si % 5]; return 'background:radial-gradient(ellipse at ' + lx + '% 28%,' + t[0] + ' 0,' + t[1] + ' 55%,' + t[2] + ' 100%)'; }
 function shade(si){ return '<span class="shade" style="background:linear-gradient(' + (si % 2 ? 'to left' : 'to right') + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>'; }
 
+var DOOR = 'A celebration gallery';
 fetch('/api/c/' + encodeURIComponent(SLUG)).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
   if (!j) return;
+  DOOR = j.door;
   document.getElementById('doorName').textContent = j.door;
   document.getElementById('kpTitle').textContent = j.door;
-  document.getElementById('frontDoor').setAttribute('aria-label', j.door + ': enter your code to open it');
+  document.getElementById('frontDoor').setAttribute('aria-label', j.door + ': enter your code at the desk to open it');
   document.title = j.door + ' · Ulverston Art House';
   OWN = !!j.own; PREVIEW = !!j.preview;
   document.getElementById('cgPreview').hidden = !PREVIEW;
-  if (OWN) document.querySelector('.front-help').textContent = PREVIEW ? 'Preview: tap the door to walk through' : 'Tap the door: you won\u2019t need the code';
+  if (OWN) document.getElementById('deskT').textContent = PREVIEW ? 'Your preview. No code needed.' : 'Welcome back. No code needed.';
   var kept = null; try { kept = sessionStorage.getItem('cg-code-' + SLUG); } catch (e) {}
   if (OWN || kept) { code = kept || ''; tryCode(true); }
 }).catch(function(){});
+
+// ---- the venue: start in the shop; the code is entered once, at the desk
+var vw = document.getElementById('vwalls');
+function vAt(){ return Math.round(vw.scrollLeft / Math.max(1, vw.clientWidth)); }
+function vGo(i, smooth){ vw.scrollTo({ left: Math.max(0, Math.min(1, i)) * vw.clientWidth, behavior: smooth && !reduced() ? 'smooth' : 'auto' }); }
+requestAnimationFrame(function(){ vGo(1); });
+function unlock(){
+  document.getElementById('outside').classList.add('unlocked');
+  document.getElementById('deskK').textContent = 'Welcome';
+  document.getElementById('deskT').textContent = DOOR + ' is along the passage';
+  document.getElementById('deskBtn').textContent = '\u2190 This way';
+  document.getElementById('doorHelp').textContent = 'Tap the door to go in';
+  document.getElementById('frontDoor').setAttribute('aria-label', DOOR + ': the door is open. Go in');
+}
 
 // ---- the keypad
 var code = '';
@@ -233,70 +294,94 @@ function tryCode(quiet){
       if (!x.ok && quiet) { try { sessionStorage.removeItem('cg-code-' + SLUG); } catch (e) {} code = ''; return; }
       if (!x.ok) { code = ''; paintKeypad(x.j.error || 'That isn\u2019t the code.'); var pad = document.querySelector('#keypad .kp'); pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); return; }
       try { if (code) sessionStorage.setItem('cg-code-' + SLUG, code); } catch (e) {}
-      hide('keypad'); enter(x.j, quiet);
+      hide('keypad'); welcome(x.j, quiet);
     }).catch(function(){ paintKeypad('Couldn\u2019t reach the gallery. Please try again.'); });
 }
 
-// ---- inside
-function mapCard(ri, nextName){
-  var S = window.UAHShapes; if (!S) return '';
-  var names = G.rooms.map(function(r){ return r.name; });
-  return '<button type="button" class="cg-map" data-plan aria-label="The plan of the gallery. You are in ' + esc(names[ri]) + '"><b>You are here</b>' + S.planSVG(G.shape, G.size, { names: names, here: ri, fs: .8, attrs: 'aria-hidden="true"' }) + '</button>';
+// ---- inside: one room at a time. Swiping stops at each doorway; you go through it to the next room.
+var CUR = -1;
+function notice(ri){
+  var next = G.rooms[ri + 1], n = next.pieces.length;
+  return '<div class="cg-notice" role="note"><span class="k">Through this door</span><b>' + esc(next.name) + '</b><span class="n">' + (n ? n + ' picture' + (n === 1 ? '' : 's') : 'An empty room, for now') + '</span></div>';
 }
 function doorway(ri, isExit){
   var next = G.rooms[ri + 1], look = isExit ? [] : next.pieces.slice(0, 2), B = TONES[(ri + 1) % TONES.length][0];
-  var beyond = 'radial-gradient(ellipse at 50% 35%,' + B[0] + ' 0,' + B[2] + ' 90%)';
+  var beyond = isExit ? 'linear-gradient(180deg,#F4EFE6 0,#EAE3D6 100%)' : 'radial-gradient(ellipse at 50% 35%,' + B[0] + ' 0,' + B[2] + ' 90%)';
   var g = look.map(function(p, j){ return '<span class="glimpse' + (j ? ' g2' : '') + '"><img src="' + esc(p.img) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>'; }).join('');
-  return WIN + '<button type="button" class="doorway" ' + (isExit ? 'data-leave' : 'data-prgo="1"') + ' aria-label="' + esc(isExit ? 'Leave the gallery' : 'Enter ' + next.name) + '"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(isExit ? 'Thank you' : next.name) + '</span>' + g + '<span class="beyond-floor" style="' + OAK + ';background-size:auto 100%"></span><span class="enter-mat">' + (isExit ? 'Way out' : 'Tap to enter') + '</span></span></button>';
+  return WIN + '<button type="button" class="doorway" ' + (isExit ? 'data-leave' : 'data-room="' + (ri + 1) + '"') + ' aria-label="' + esc(isExit ? 'The way out, back to the shop' : 'Go through to ' + next.name) + '"><span class="beyond" style="background:' + beyond + '"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(isExit ? 'Thank you' : next.name) + '</span>' + g + '<span class="beyond-floor" style="' + OAK + ';background-size:auto 100%"></span><span class="enter-mat">' + (isExit ? 'Way out' : 'Go through') + '</span></span></button>';
 }
-function enter(j, quiet){
-  G = j; LABELS = []; ROOM_AT = []; ROOM_START = [];
+function welcome(j, quiet){
+  G = j;
   var all = []; G.rooms.forEach(function(r, ri){ r.pieces.forEach(function(p){ p.room = r.name; p.ri = ri; all.push(p); }); });
   G.all = all;
-  var cover = all.filter(function(p){ return p.key === G.cover; })[0] || all[0], slides = [];
-  // the welcome: a poster with the first picture, the dedication and the note, beside the door to room one
-  var first = G.rooms[0];
-  var B0 = TONES[0][0];
-  slides.push('<div class="wall door entrance" style="' + tone(0, 0) + '" role="group" aria-label="' + esc('Welcome. ' + G.title) + '">' + shade(0) + '<span class="floor" style="' + OAK + '"></span>' +
-    '<div class="poster pr-poster" role="img" aria-label="' + esc(G.title + '. ' + (G.dedication || '') + ' ' + (G.note || '')) + '">' + (cover ? '<span class="pr-cover"><img src="' + esc(cover.img) + '" alt=""></span>' : '') +
-    '<span class="poster-k">Welcome to</span><span class="poster-t">' + esc(G.title) + '</span><span class="poster-r"></span>' +
-    (G.dedication ? '<span class="poster-p pr-ded">' + esc(G.dedication) + '</span>' : '') + (G.note ? '<span class="cg-note">' + esc(G.note) + '</span>' : '') + (G.from ? '<span class="cg-from">' + esc(G.from) + '</span>' : '') +
-    '<span class="poster-f">Ulverston Art House</span></div>' +
-    WIN + '<button type="button" class="doorway" data-prgo="1" aria-label="' + esc('Enter ' + first.name) + '"><span class="beyond" style="background:radial-gradient(ellipse at 50% 35%,' + B0[0] + ' 0,' + B0[2] + ' 90%)"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(first.name) + '</span>' +
-    first.pieces.slice(0, 2).map(function(p, k){ return '<span class="glimpse' + (k ? ' g2' : '') + '"><img src="' + esc(p.img) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>'; }).join('') +
-    '<span class="beyond-floor" style="' + OAK + ';background-size:auto 100%"></span><span class="enter-mat">Tap to enter</span></span></button></div>');
-  LABELS.push('welcome'); ROOM_AT.push(0);
-  G.rooms.forEach(function(r, ri){
-    ROOM_START[ri] = slides.length;
-    r.pieces.forEach(function(p, k){
-      var si = slides.length, ar = (p.w || 4) / (p.h || 3), n = all.indexOf(p);
-      slides.push('<div class="wall" style="' + tone(ri, si) + '" role="group" aria-label="' + esc(r.name + ': ' + (p.title || 'picture ' + (k + 1))) + '">' + shade(si) + '<span class="floor" style="' + OAK + '"></span>' +
-        '<div class="pr-hang" style="--arw:' + Math.min(2.2, Math.max(.6, ar)).toFixed(3) + '"><span class="spot" style="--w:.55"></span><button type="button" class="pr-frame" data-big="' + n + '" style="--ar:' + ar.toFixed(4) + '" aria-label="' + esc((p.title || 'This picture') + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title || '') + '" loading="' + (si < 3 ? 'eager' : 'lazy') + '" draggable="false"></button></div>' +
-        '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(r.name) + '</span>' + (p.title ? '<b>' + esc(p.title) + '</b>' : '') + (p.caption ? '<span class="pr-cap">' + esc(p.caption) + '</span>' : '') + '</div></div>');
-      LABELS.push(r.name + ' · ' + (k + 1) + ' of ' + r.pieces.length); ROOM_AT.push(ri);
-    });
-    var last = ri === G.rooms.length - 1, si2 = slides.length;
-    slides.push('<div class="wall door" style="' + tone(ri, si2) + '" role="group" aria-label="' + esc(last ? 'The way out' : 'A doorway to ' + G.rooms[ri + 1].name) + '">' + shade(si2) + '<span class="floor" style="' + OAK + '"></span>' +
-      (last ? '<div class="cg-end"><b>Thank you for visiting</b>' + (G.from ? '<span class="cg-note" style="font-size:24px">' + esc(G.from) + '</span>' : '') + '<span class="small muted">This gallery was made at Ulverston Art House, Brogden Street, Ulverston. The pictures are private to this gallery.</span></div>' : mapCard(ri)) +
-      doorway(ri, last) + '</div>');
-    LABELS.push(last ? 'the way out' : 'doorway to ' + G.rooms[ri + 1].name); ROOM_AT.push(ri);
-  });
-  var pw = document.getElementById('pwalls');
-  pw.innerHTML = slides.join('');
   document.getElementById('prTitle').textContent = G.title;
-  if (quiet) { var back = /[?&]back=1/.test(location.search); if (!back) return; }
-  hide('outside'); show('proom');
-  pw.scrollLeft = 0; pos(); applySky();
-  var want = (location.hash.match(/^#p=([a-f0-9]{12})$/) || [])[1];
-  if (want) { var n = all.findIndex(function(p){ return p.key === want; }); if (n >= 0) { setTimeout(function(){ goTo(slideOfPiece(n)); }, 60); } history.replaceState(null, '', location.pathname); }
-  setTimeout(function(){ pw.focus(); }, 50);
+  unlock();
+  var want = (location.hash.match(/^#p=([a-f0-9]{12})$/) || [])[1], back = /[?&]back=1/.test(location.search);
+  if (quiet && !back) return;
+  if (!quiet) { setTimeout(function(){ vGo(0, true); }, 700); return; }   // the code is right: off along the passage
+  var n = want ? all.findIndex(function(p){ return p.key === want; }) : -1;
+  history.replaceState(null, '', location.pathname);
+  goIn(n >= 0 ? all[n].ri : -1, n >= 0 ? G.rooms[all[n].ri].pieces.indexOf(all[n]) : 0);
 }
-function slideOfPiece(n){ var p = G.all[n], before = 0; for (var i = 0; i < p.ri; i++) before += G.rooms[i].pieces.length + 1; return 1 + before + G.rooms[p.ri].pieces.indexOf(p); }
+function roomHTML(ri){
+  // ri = -1 is the welcome: the poster beside the doorway into the first room
+  var slides = [], labels = [];
+  if (ri < 0) {
+    var cover = G.all.filter(function(p){ return p.key === G.cover; })[0] || G.all[0], first = G.rooms[0], B0 = TONES[0][0];
+    slides.push('<div class="wall door entrance" style="' + tone(0, 0) + '" role="group" aria-label="' + esc('Welcome. ' + G.title) + '">' + shade(0) + '<span class="floor" style="' + OAK + '"></span>' +
+      '<div class="poster pr-poster" role="img" aria-label="' + esc(G.title + '. ' + (G.dedication || '') + ' ' + (G.note || '')) + '">' + (cover ? '<span class="pr-cover"><img src="' + esc(cover.img) + '" alt=""></span>' : '') +
+      '<span class="poster-k">Welcome to</span><span class="poster-t">' + esc(G.title) + '</span><span class="poster-r"></span>' +
+      (G.dedication ? '<span class="poster-p pr-ded">' + esc(G.dedication) + '</span>' : '') + (G.note ? '<span class="cg-note">' + esc(G.note) + '</span>' : '') + (G.from ? '<span class="cg-from">' + esc(G.from) + '</span>' : '') +
+      '<span class="poster-f">Ulverston Art House</span></div>' +
+      WIN + '<button type="button" class="doorway" data-room="0" aria-label="' + esc('Go through to ' + first.name) + '"><span class="beyond" style="background:radial-gradient(ellipse at 50% 35%,' + B0[0] + ' 0,' + B0[2] + ' 90%)"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(first.name) + '</span>' +
+      first.pieces.slice(0, 2).map(function(p, k){ return '<span class="glimpse' + (k ? ' g2' : '') + '"><img src="' + esc(p.img) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>'; }).join('') +
+      '<span class="beyond-floor" style="' + OAK + ';background-size:auto 100%"></span><span class="enter-mat">Go through</span></span></button></div>');
+    labels.push('Welcome');
+    return { html: slides.join(''), labels: labels };
+  }
+  var r = G.rooms[ri];
+  r.pieces.forEach(function(p, k){
+    var si = slides.length, ar = (p.w || 4) / (p.h || 3), n = G.all.indexOf(p);
+    slides.push('<div class="wall" style="' + tone(ri, si) + '" role="group" aria-label="' + esc(r.name + ': ' + (p.title || 'picture ' + (k + 1))) + '">' + shade(si) + '<span class="floor" style="' + OAK + '"></span>' +
+      '<div class="pr-hang" style="--arw:' + Math.min(2.2, Math.max(.6, ar)).toFixed(3) + '"><span class="spot" style="--w:.55"></span><button type="button" class="pr-frame" data-big="' + n + '" style="--ar:' + ar.toFixed(4) + '" aria-label="' + esc((p.title || 'This picture') + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title || '') + '" loading="' + (si < 2 ? 'eager' : 'lazy') + '" draggable="false"></button></div>' +
+      '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(r.name) + '</span>' + (p.title ? '<b>' + esc(p.title) + '</b>' : '') + (p.caption ? '<span class="pr-cap">' + esc(p.caption) + '</span>' : '') + '</div></div>');
+    labels.push(r.name + ' · ' + (k + 1) + ' of ' + r.pieces.length);
+  });
+  var last = ri === G.rooms.length - 1, si2 = slides.length;
+  slides.push('<div class="wall door" style="' + tone(ri, si2) + '" role="group" aria-label="' + esc(last ? 'The way out' : 'A doorway to ' + G.rooms[ri + 1].name) + '">' + shade(si2) + '<span class="floor" style="' + OAK + '"></span>' +
+    (last ? '<div class="cg-end"><b>Thank you for visiting</b>' + (G.from ? '<span class="cg-note" style="font-size:24px">' + esc(G.from) + '</span>' : '') + '<span class="small muted">This gallery was made at Ulverston Art House, Brogden Street, Ulverston. The pictures are private to this gallery.</span></div>' : notice(ri)) +
+    doorway(ri, last) + '</div>');
+  labels.push(last ? 'The way out' : 'Doorway to ' + G.rooms[ri + 1].name);
+  return { html: slides.join(''), labels: labels };
+}
+function goIn(ri, at0){
+  hide('outside'); show('proom');
+  showRoom(ri, at0 || 0, true);
+  setTimeout(function(){ document.getElementById('pwalls').focus(); }, 50);
+}
+function showRoom(ri, start, instant){
+  var pw = document.getElementById('pwalls');
+  ri = Math.max(-1, Math.min(G.rooms.length - 1, ri));
+  function put(){
+    var h = roomHTML(ri); CUR = ri; LABELS = h.labels;
+    pw.innerHTML = h.html;
+    var i = start === 'end' ? LABELS.length - 1 : Math.max(0, Math.min(LABELS.length - 1, start || 0));
+    pw.scrollLeft = i * pw.clientWidth;
+    pos(); applySky(); cgMinimap();
+    pw.classList.remove('fade');
+  }
+  if (instant || reduced()) return put();
+  pw.classList.add('fade'); setTimeout(put, 220);
+}
 function at(){ var pw = document.getElementById('pwalls'); return Math.round(pw.scrollLeft / Math.max(1, pw.clientWidth)); }
 function pos(){ if (!G) return; var i = Math.max(0, Math.min(LABELS.length - 1, at())); document.getElementById('prPos').textContent = LABELS[i]; }
-function go(d){ var pw = document.getElementById('pwalls'), i = Math.max(0, Math.min(pw.children.length - 1, at() + d)); pw.scrollTo({ left: i * pw.clientWidth, behavior: reduced() ? 'auto' : 'smooth' }); }
-function goTo(i){ var pw = document.getElementById('pwalls'); pw.scrollTo({ left: i * pw.clientWidth, behavior: 'auto' }); pos(); }
-function leave(){ hide('plb'); hide('proom'); show('outside'); paintSkyWindows(); }
+function go(d){
+  var pw = document.getElementById('pwalls'), i = at() + d;
+  if (i < 0) return CUR > -1 ? showRoom(CUR - 1, 'end') : leave(true);    // back through the doorway you came in by
+  if (i >= pw.children.length) { var dw = pw.lastElementChild && pw.lastElementChild.querySelector('.doorway'); if (dw) { dw.classList.remove('nudge'); void dw.offsetWidth; dw.classList.add('nudge'); } return; }
+  pw.scrollTo({ left: i * pw.clientWidth, behavior: reduced() ? 'auto' : 'smooth' });
+}
+function leave(toDoor){ hide('plb'); hide('proom'); show('outside'); vGo(toDoor ? 0 : 1); applySky(); }
 function openBig(n){
   var p = G.all[n]; if (!p) return; BIG = p;
   document.getElementById('plbImg').src = p.big; document.getElementById('plbImg').alt = p.title || '';
@@ -304,12 +389,20 @@ function openBig(n){
   document.getElementById('plbMeta').textContent = [p.room, p.caption].filter(Boolean).join(' · ');
   show('plb');
 }
+var PLAN_INK = { ink: '#3F3A33', bg: '#FBF8F2', fill: 'rgba(63,58,51,.04)', hereFill: 'rgba(201,165,99,.55)', hereInk: '#2B1E08', sw: .12 };
+function cgMinimap(){
+  var S = window.UAHShapes, m = document.getElementById('minimap'); if (!S || !G) return;
+  m.innerHTML = S.planSVG(G.shape, G.size, Object.assign({ here: CUR, labels: false, attrs: 'aria-hidden="true" style="display:block;width:' + (innerWidth < 600 ? 86 : 120) + 'px;height:auto;max-height:90px"' }, PLAN_INK));
+  m.setAttribute('aria-label', 'The plan of the gallery' + (CUR >= 0 ? ': you are in ' + G.rooms[CUR].name : ''));
+  paintSkySign();
+  var b = document.getElementById('skySign'), pw = document.getElementById('pwalls'), edge = (b && !b.hidden ? b : m).getBoundingClientRect().bottom;
+  pw.style.setProperty('--top-clear', Math.round(edge - pw.getBoundingClientRect().top + 10) + 'px');
+}
 function openPlan(){
-  var S = window.UAHShapes, ri = G ? ROOM_AT[Math.max(0, Math.min(ROOM_AT.length - 1, at()))] : -1;
-  var names = G.rooms.map(function(r){ return r.name; });
+  var S = window.UAHShapes, names = G.rooms.map(function(r){ return r.name; });
   document.getElementById('planBody').innerHTML = '<p style="margin:6px 0 0;font-family:Fraunces,serif;font-size:22px">' + esc(G.title) + '</p>' +
-    '<div class="cg-plan">' + S.planSVG(G.shape, G.size, { names: names, here: ri, attrs: 'role="img" aria-label="The plan, with the room you are in lit up"' }) + '</div>' +
-    '<div class="plan-rooms">' + names.map(function(n, k){ return '<button type="button" data-goroom="' + k + '"' + (k === ri ? ' aria-current="true"' : '') + '>' + esc(n) + '</button>'; }).join('') + '</div>';
+    '<div class="cg-plan">' + S.planSVG(G.shape, G.size, Object.assign({ names: names, here: CUR, attrs: 'role="img" aria-label="The plan, with the room you are in lit up"' }, PLAN_INK)) + '</div>' +
+    '<div class="plan-rooms"><button type="button" data-goroom="-1"' + (CUR === -1 ? ' aria-current="true"' : '') + '>Welcome</button>' + names.map(function(n, k){ return '<button type="button" data-goroom="' + k + '"' + (k === CUR ? ' aria-current="true"' : '') + '>' + esc(n) + '</button>'; }).join('') + '</div>';
   show('plan');
 }
 
@@ -440,14 +533,15 @@ function sendRequest(){
 
 // ---- the live sky
 function paintSkyChips(){
-  document.querySelectorAll('[data-sky]').forEach(function(b){ if (!SKY.phase) { b.hidden = true; return; } b.innerHTML = skyLine(); b.hidden = false; b.setAttribute('aria-label', 'The sky over Ulverston now'); });
+  document.querySelectorAll('.cg-chip[data-sky]').forEach(function(b){ if (!SKY.phase) { b.hidden = true; return; } b.innerHTML = skyLine(); b.hidden = false; b.setAttribute('aria-label', 'The sky over Ulverston now'); });
 }
 var _apply = applySky;
 applySky = function(){
   _apply();
-  var w = document.getElementById('walls'), pw = document.getElementById('pwalls'), out = document.getElementById('outside');
-  [pw, out].forEach(function(el){ if (!el) return; for (var i = 0; i < w.style.length; i++) { var nm = w.style[i]; if (nm.indexOf('--') === 0) el.style.setProperty(nm, w.style.getPropertyValue(nm)); } el.querySelectorAll('.sky-beam').forEach(function(b){ b.classList.toggle('drift', SKY.kind === 'partly'); }); });
+  var w = document.getElementById('walls');
+  [document.getElementById('pwalls'), vw].forEach(function(el){ if (!el) return; for (var i = 0; i < w.style.length; i++) { var nm = w.style[i]; if (nm.indexOf('--') === 0) el.style.setProperty(nm, w.style.getPropertyValue(nm)); } el.querySelectorAll('.sky-beam').forEach(function(b){ b.classList.toggle('drift', SKY.kind === 'partly'); }); });
   paintSkyChips();
+  if (G && !document.getElementById('proom').hidden) cgMinimap();
 };
 function loadSky(){
   fetch('/api/sky').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
@@ -462,17 +556,21 @@ SKY.phase = phaseOf(SKY.elevation); applySky(); loadSky(); setInterval(loadSky, 
 var tick = null;
 document.getElementById('pwalls').addEventListener('scroll', function(){ clearTimeout(tick); tick = setTimeout(pos, 80); }, { passive: true });
 document.addEventListener('click', function(e){
-  var t = e.target.closest('#frontDoor,[data-tool],[data-chev],#frStudio,#frOrder,#owMode,#rqSend,[data-key],[data-close],[data-prgo],[data-leave],[data-big],[data-plb-close],[data-plan],[data-goroom],[data-sky]');
+  var t = e.target.closest('#frontDoor,#deskBtn,#cgWay,[data-vgo],[data-room],[data-tool],[data-chev],#frStudio,#frOrder,#owMode,#rqSend,[data-key],[data-close],[data-prgo],[data-leave],[data-big],[data-plb-close],[data-plan],[data-goroom],[data-sky]');
   if (!t) { if (e.target.classList && e.target.classList.contains('sheet-wrap')) e.target.hidden = true; return; }
-  if (t.id === 'frontDoor') return G ? (hide('outside'), show('proom'), applySky(), goTo(0)) : OWN ? tryCode() : openKeypad();
+  if (t.id === 'deskBtn') return G ? vGo(0, true) : OWN ? tryCode() : openKeypad();
+  if (t.id === 'cgWay') return vGo(0, true);
+  if (t.id === 'frontDoor') return G ? goIn(-1, 0) : OWN ? tryCode() : (vGo(1, true), openKeypad());
+  if (t.dataset.vgo) return vGo(vAt() + +t.dataset.vgo, true);
+  if (t.dataset.room) return showRoom(+t.dataset.room, 0);
   if (t.dataset.key) return press(t.dataset.key);
   if (t.hasAttribute('data-close')) { var ov = t.closest('.overlay'); ov.hidden = true; if (ov.id === 'onwall') stopCamera(); return; }
   if (t.dataset.prgo) return go(+t.dataset.prgo);
-  if (t.hasAttribute('data-leave')) return leave();
+  if (t.hasAttribute('data-leave')) return leave(false);
   if (t.dataset.big) return openBig(+t.dataset.big);
   if (t.hasAttribute('data-plb-close')) return hide('plb');
   if (t.hasAttribute('data-plan')) return G && openPlan();
-  if (t.dataset.goroom) { hide('plan'); return goTo(ROOM_START[+t.dataset.goroom]); }
+  if (t.dataset.goroom) { hide('plan'); return showRoom(+t.dataset.goroom, 0); }
   if (t.dataset.tool && BIG) return t.dataset.tool === 'frame' ? openFramer(BIG) : t.dataset.tool === 'wall' ? onMyWall(BIG) : openRequest(BIG, {});
   if (t.dataset.chev) { fr.m = +t.dataset.chev; return drawFramer(); }
   if (t.id === 'frStudio') return toFrameStudio();
@@ -490,12 +588,18 @@ addEventListener('keydown', function(e){
     return;
   }
   if (e.key === 'Escape') { var top = ['request', 'framer', 'onwall', 'plan', 'skycard', 'plb'].filter(function(id){ return !document.getElementById(id).hidden; })[0]; if (top) { hide(top); if (top === 'onwall') stopCamera(); } return; }
-  if (!document.getElementById('framer').hidden || !document.getElementById('onwall').hidden || !document.getElementById('request').hidden) return;
-  if (document.getElementById('proom').hidden || !document.getElementById('plb').hidden) return;
+  if (!document.getElementById('framer').hidden || !document.getElementById('onwall').hidden || !document.getElementById('request').hidden || !document.getElementById('plan').hidden) return;
+  if (!document.getElementById('outside').hidden) {
+    if (e.key === 'ArrowLeft') { vGo(vAt() - 1, true); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { vGo(vAt() + 1, true); e.preventDefault(); }
+    return;
+  }
+  if (!document.getElementById('plb').hidden) return;
   if (e.key === 'ArrowRight') { go(1); e.preventDefault(); }
   if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
+  if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'pwalls') { var dw = document.querySelector('#pwalls .wall:nth-child(' + (at() + 1) + ') .doorway'); if (dw) dw.click(); }
 });
-addEventListener('resize', function(){ if (G) goTo(at()); });
+addEventListener('resize', function(){ if (G && !document.getElementById('proom').hidden) { var pw = document.getElementById('pwalls'); pw.scrollLeft = at() * pw.clientWidth; cgMinimap(); } if (!document.getElementById('outside').hidden) vGo(vAt()); });
 })();
 </script>
 </body>

@@ -125,13 +125,13 @@
     let o = '<svg viewBox="0 0 ' + vw.toFixed(2) + ' ' + vh.toFixed(2) + '" ' + (opts.attrs || '') + ' xmlns="http://www.w3.org/2000/svg">';
     all.forEach((p, i) => {
       const isRoom = i < m.rooms.length, on = isRoom && i === here;
-      o += '<polygon points="' + p.map(([x, z]) => T(x, z).join(',')).join(' ') + '" fill="' + (on ? 'rgba(224,193,105,.72)' : 'rgba(255,255,255,.08)') + '" stroke="' + stroke + '" stroke-width="0.16" stroke-linejoin="round"/>';
+      o += '<polygon points="' + p.map(([x, z]) => T(x, z).join(',')).join(' ') + '" fill="' + (on ? (opts.hereFill || 'rgba(224,193,105,.72)') : (opts.fill || 'rgba(255,255,255,.08)')) + '" stroke="' + stroke + '" stroke-width="' + (opts.sw || 0.16) + '" stroke-linejoin="round"/>';
     });
     m.doors.forEach(([x, z]) => { const [a, b] = T(x, z); o += '<circle cx="' + a + '" cy="' + b + '" r="0.45" fill="' + (opts.bg || '#11457d') + '" stroke="' + stroke + '" stroke-width="0.1"/>'; });
     if (opts.labels !== false) m.rooms.forEach((p, i) => {
       const c = p.reduce((a, q) => [a[0] + q[0] / p.length, a[1] + q[1] / p.length], [0, 0]), [a, b] = T(c[0], c[1]);
       const t = names[i] != null ? names[i] : (SHAPES[shape].names[n] || [])[i] || 'Room ' + (i + 1);
-      o += '<text x="' + a + '" y="' + b + '" text-anchor="middle" dominant-baseline="middle" font-family="Archivo Narrow, Archivo, sans-serif" font-weight="600" font-size="' + (opts.fs || 0.95) + '" fill="' + (i === here ? '#1B2740' : stroke) + '">' + esc(t) + '</text>';
+      o += '<text x="' + a + '" y="' + b + '" text-anchor="middle" dominant-baseline="middle" font-family="Archivo Narrow, Archivo, sans-serif" font-weight="600" font-size="' + (opts.fs || 0.95) + '" fill="' + (i === here ? (opts.hereInk || '#1B2740') : stroke) + '">' + esc(t) + '</text>';
     });
     return o + '</svg>';
   }
