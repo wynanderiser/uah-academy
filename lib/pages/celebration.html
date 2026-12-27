@@ -27,9 +27,11 @@ body{overflow:hidden}
 @media (min-width:700px){#proom .cg-chip[data-sky]{display:none!important}}
 @media (max-width:699px){
   #proom .sky-sign{display:none!important}
-  #proom .cg-chip[data-sky]{padding:4px 8px;margin-right:6px}
+  #proom .cg-chip[data-sky]{padding:3px 10px;margin-right:6px;flex-direction:column;align-items:flex-start;gap:0;border-radius:10px;line-height:1.15}
+  #proom .cg-chip[data-sky]::before{content:'Live weather';font:600 8.5px 'Work Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
   #proom .cg-chip[data-sky] .sky-line span{font-size:12px}
   #proom .wallnav,#outside .wallnav{display:none}
+  #outside .brand span{font-size:11.5px;white-space:nowrap}
   #proom .bar .grow{min-width:0}#proom .pos2{min-width:0}#proom .pos2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}}
 /* the front door */
 .front .pd-plaque{font-family:Fraunces,serif}
@@ -250,7 +252,7 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 
 <!-- The venue: their door off the passage, and the shop with its desk -->
 <div class="proom" id="outside" role="main" aria-label="Ulverston Art House">
-<header class="bar"><div class="grow"><span class="brand"><b>Ulverston Art House</b><span>2–4 Brogden Street, Ulverston</span></span></div><button type="button" class="cg-chip" data-sky hidden></button></header>
+<header class="bar"><div class="grow"><span class="brand"><b>Ulverston Art House</b><span id="ambLine">Ambience enhanced by Ulverston weather</span></span></div><button type="button" class="cg-chip" data-sky hidden></button></header>
 <div class="walls" id="vwalls" tabindex="0" aria-label="Ulverston Art House. Swipe left for the passage.">
 <div class="wall pdoor front" style="background:linear-gradient(180deg,#F1EBE0 0,#E6DECF 100%)" role="group" aria-label="The passage, and a door">
 <span class="shade" style="background:linear-gradient(to right,rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>
@@ -1001,6 +1003,7 @@ function sendRequest(){
 
 // ---- the live sky
 function paintSkyChips(){
+  var al = document.getElementById('ambLine'); if (al) al.textContent = SKY.phase ? 'Ambience enhanced by Ulverston weather' : '2\u20134 Brogden Street, Ulverston';
   document.querySelectorAll('.cg-chip[data-sky]').forEach(function(b){ if (!SKY.phase) { b.hidden = true; return; } b.innerHTML = skyLine(); b.hidden = false; b.setAttribute('aria-label', 'The sky over Ulverston now'); });
 }
 var _apply = applySky;
