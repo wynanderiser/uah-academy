@@ -59,8 +59,9 @@ body{overflow:hidden}
 @media (max-width:699px){.cg-way{left:6%;bottom:auto;top:calc(var(--top-clear,13%) + 4px)}}
 .cg-desk .fc-btn{border:0;cursor:pointer;font-family:inherit}
 .pdoor .pd-leaf{transform-origin:left center;transition:transform 1.1s cubic-bezier(.3,.7,.3,1)}
-.unlocked .pdoor .pd-door{background:radial-gradient(ellipse at 50% 75%,#FFF1CC 0,#F0D79A 45%,#C9A563 100%)}
-.unlocked .pdoor .pd-leaf{transform:perspective(700px) rotateY(-62deg)}
+.opening .pdoor .pd-door{background:radial-gradient(ellipse at 50% 75%,#FFF1CC 0,#F0D79A 45%,#C9A563 100%)}
+.opening .pdoor .pd-leaf{transform:perspective(700px) rotateY(-70deg)}
+.unlocked .pdoor .pd-knob{box-shadow:0 0 0 4px rgba(255,226,150,.5)}
 @media (prefers-reduced-motion:reduce){.pdoor .pd-leaf{transition:none}}
 .unlocked .pdoor .pd-plaque{box-shadow:0 0 0 3px rgba(255,226,150,.55),0 6px 14px rgba(0,0,0,.25)}
 /* moving between rooms */
@@ -76,8 +77,17 @@ body{overflow:hidden}
 .cg-notice .n{font-size:13px;color:#4E473E}
 @media (max-width:699px){.cg-notice{left:5%;width:40%;top:calc(var(--top-clear,13%) + 4px);bottom:auto;padding:10px;border-width:4px}}
 .plan-sheet .cg-plan{background:#F7F2E8!important;background-image:none!important;border:1px solid var(--line)}
+/* placeholders: where a picture could hang, in the owner's preview */
+.cg-ph{display:block;position:relative;margin:0 auto;padding:clamp(10px,2.2vw,24px);background:#FBF8F2;box-shadow:0 0 0 5px #2B2621,0 10px 24px rgba(40,30,20,.18);aspect-ratio:4/3;width:min(100%,calc(52vh * 1.333));max-height:56vh;box-sizing:border-box;outline:2px dashed rgba(90,82,74,.35);outline-offset:-14px}
+.cg-ph svg{display:block;width:100%;height:100%}
+.cg-ph svg *{fill:none;stroke:#5A524A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cg-ph svg .dot{fill:#5A524A;stroke:none}
+.cg-ph svg text{fill:#7A2E2E;stroke:none;font:600 15px Caveat,cursive}
+.pr-plate.ph b{font-style:italic}
+.pr-plate.ph a{font-size:13px;font-weight:600;color:var(--navy)}
+@media (max-width:699px){#pwalls .cg-ph{max-height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px));width:auto;height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px))}}
 /* the owner's preview */
-.cg-preview{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:70;background:#6B2737;color:#F5EFE3;font:600 12px 'Work Sans',sans-serif;padding:5px 14px;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
+.cg-preview{position:fixed;right:10px;top:66px;z-index:70;background:#6B2737;color:#F5EFE3;font:600 12px 'Work Sans',sans-serif;padding:5px 14px;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
 .cg-preview[hidden]{display:none}
 /* the picture's tools */
 .plb-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
@@ -298,11 +308,31 @@ function tryCode(quiet){
     }).catch(function(){ paintKeypad('Couldn\u2019t reach the gallery. Please try again.'); });
 }
 
+// ---- placeholders: silly sketches marking where a picture could hang (the owner's preview only)
+var DOODLES = [
+  ['A whale of a time, waiting for your picture.', '<path d="M22 92 Q30 52 92 56 Q150 60 158 86 Q148 112 96 113 Q40 113 22 92 Z"/><path d="M158 86 Q172 70 186 62 Q180 84 188 104 Q172 96 158 86"/><path d="M84 56 Q80 40 70 32 M84 56 Q86 40 98 32 M84 56 V36"/><circle class="dot" cx="46" cy="84" r="3"/><path d="M32 96 Q46 102 62 97"/><path d="M10 128 Q30 120 50 128 T90 128 T130 128 T170 128 T200 128"/>'],
+  ['Not the original. Yours will be better.', '<path d="M10 82 Q30 60 50 76 Q62 66 72 74 M128 74 Q146 58 166 72 Q180 64 192 76"/><ellipse cx="100" cy="56" rx="21" ry="27"/><path d="M79 52 Q76 18 100 17 Q124 18 121 52 L130 112 M79 52 L70 112"/><path d="M90 50 q4 -3 8 0 M103 50 q4 -3 8 0"/><path d="M93 69 Q100 72 108 67"/><path d="M70 112 Q100 92 130 112 L140 146 H60 Z"/><path d="M84 132 Q100 124 116 132 Q100 138 84 132"/>'],
+  ['Elephant gifting: everyone chips in. Coming soon.', '<ellipse cx="112" cy="84" rx="46" ry="30"/><circle cx="62" cy="70" r="22"/><path d="M64 54 Q84 48 82 78 Q70 86 60 74"/><circle class="dot" cx="54" cy="66" r="2.6"/><path d="M44 80 Q32 98 40 110 Q46 116 52 110"/><path d="M86 110 V136 M102 112 V136 M126 112 V136 M142 106 V136"/><path d="M157 80 Q168 86 164 98"/><rect x="44" y="104" width="26" height="22"/><path d="M57 104 V126 M44 115 H70 M57 104 Q50 94 46 100 Q50 106 57 104 Q64 94 68 100 Q64 106 57 104"/>'],
+  ['A Herdwick, waiting patiently.', '<path d="M48 82 q-12 -16 5 -24 q6 -16 22 -10 q10 -13 26 -4 q16 -9 26 4 q16 0 13 17 q12 11 0 23 q-5 13 -21 8 q-10 11 -26 2 q-16 8 -26 -2 q-16 2 -19 -14 Z"/><ellipse cx="156" cy="74" rx="13" ry="18"/><path d="M146 64 L136 60 M166 64 L176 58"/><circle class="dot" cx="151" cy="72" r="2.2"/><circle class="dot" cx="161" cy="72" r="2.2"/><path d="M72 110 V134 M90 112 V134 M112 112 V134 M130 110 V134"/><path d="M6 136 H196"/>'],
+  ['Hoad, on a good day.', '<path d="M6 132 Q100 66 194 132"/><path d="M93 84 L96 40 H104 L107 84 Z"/><path d="M94 40 Q100 30 106 40"/><path d="M98 52 h4 M98 64 h4"/><circle cx="160" cy="30" r="12"/><path d="M20 40 q8 -8 16 0 q8 -6 14 2 M120 30 q6 -6 12 0"/>'],
+  ['Put the kettle on. Your picture\u2019s coming.', '<path d="M62 70 H132 Q130 120 97 122 Q64 120 62 70 Z"/><path d="M132 82 Q152 82 150 96 Q148 108 128 106"/><ellipse cx="97" cy="126" rx="56" ry="8"/><path d="M84 60 q-6 -10 0 -20 q6 -10 0 -20 M100 60 q-6 -10 0 -20 q6 -10 0 -20 M116 60 q-6 -10 0 -20 q6 -10 0 -20"/>'],
+  ['The gallery cat approves of this wall.', '<path d="M78 136 Q66 100 84 78 L80 52 L94 66 Q100 64 106 66 L120 52 L116 78 Q134 100 122 136 Z"/><circle class="dot" cx="92" cy="80" r="2.4"/><circle class="dot" cx="108" cy="80" r="2.4"/><path d="M96 90 Q100 94 104 90 M100 88 v2"/><path d="M84 88 H66 M84 92 L68 98 M116 88 H134 M116 92 L132 98"/><path d="M122 132 Q150 136 156 114 Q160 100 150 96"/>'],
+  ['Morecambe Bay, roughly.', '<path d="M50 100 H150 L138 118 H62 Z"/><path d="M98 100 V30 L140 94 H98"/><path d="M96 40 L62 94 H96"/><path d="M8 126 Q24 118 40 126 T72 126 T104 126 T136 126 T168 126 T200 126"/><path d="M150 30 q6 -6 12 0 q6 -6 12 0"/>']
+];
+var PH_N = 0;
+function placeholderWall(ri, k, si, name){
+  var d = DOODLES[PH_N++ % DOODLES.length];
+  return '<div class="wall" style="' + tone(ri, si) + '" role="group" aria-label="' + esc(name + ': a space for a picture') + '">' + shade(si) + '<span class="floor" style="' + OAK + '"></span>' +
+    '<div class="pr-hang" style="--arw:1.333"><span class="spot" style="--w:.55"></span><span class="cg-ph" role="img" aria-label="' + esc('A sketch: ' + d[0]) + '"><svg viewBox="0 0 200 150" aria-hidden="true">' + d[1] + '</svg></span></div>' +
+    '<div class="plate pr-plate ph"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(name) + '</span><b>Space for a picture</b><span class="pr-cap">' + esc(d[0]) + '</span>' +
+    (G.manage ? '<a href="' + esc(G.manage) + '" target="_blank" rel="noopener">Add one in the app</a>' : '') + '</div></div>';
+}
+
 // ---- inside: one room at a time. Swiping stops at each doorway; you go through it to the next room.
 var CUR = -1;
 function notice(ri){
   var next = G.rooms[ri + 1], n = next.pieces.length;
-  return '<div class="cg-notice" role="note"><span class="k">Through this door</span><b>' + esc(next.name) + '</b><span class="n">' + (n ? n + ' picture' + (n === 1 ? '' : 's') : 'An empty room, for now') + '</span></div>';
+  return '<div class="cg-notice" role="note"><span class="k">Through this door</span><b>' + esc(next.name) + '</b><span class="n">' + (n ? n + ' picture' + (n === 1 ? '' : 's') : G.preview ? 'Space for ' + (G.capacity || 5) + ' pictures' : 'An empty room, for now') + '</span></div>';
 }
 function doorway(ri, isExit){
   var next = G.rooms[ri + 1], look = isExit ? [] : next.pieces.slice(0, 2), B = TONES[(ri + 1) % TONES.length][0];
@@ -340,6 +370,7 @@ function roomHTML(ri){
     return { html: slides.join(''), labels: labels };
   }
   var r = G.rooms[ri];
+  PH_N = ri * 3;
   r.pieces.forEach(function(p, k){
     var si = slides.length, ar = (p.w || 4) / (p.h || 3), n = G.all.indexOf(p);
     slides.push('<div class="wall" style="' + tone(ri, si) + '" role="group" aria-label="' + esc(r.name + ': ' + (p.title || 'picture ' + (k + 1))) + '">' + shade(si) + '<span class="floor" style="' + OAK + '"></span>' +
@@ -347,12 +378,20 @@ function roomHTML(ri){
       '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(r.name) + '</span>' + (p.title ? '<b>' + esc(p.title) + '</b>' : '') + (p.caption ? '<span class="pr-cap">' + esc(p.caption) + '</span>' : '') + '</div></div>');
     labels.push(r.name + ' · ' + (k + 1) + ' of ' + r.pieces.length);
   });
+  if (G.preview) for (var e = r.pieces.length; e < (G.capacity || 5); e++) { slides.push(placeholderWall(ri, e, slides.length, r.name)); labels.push(r.name + ' · space for a picture'); }
   var last = ri === G.rooms.length - 1, si2 = slides.length;
   slides.push('<div class="wall door" style="' + tone(ri, si2) + '" role="group" aria-label="' + esc(last ? 'The way out' : 'A doorway to ' + G.rooms[ri + 1].name) + '">' + shade(si2) + '<span class="floor" style="' + OAK + '"></span>' +
     (last ? '<div class="cg-end"><b>Thank you for visiting</b>' + (G.from ? '<span class="cg-note" style="font-size:24px">' + esc(G.from) + '</span>' : '') + '<span class="small muted">This gallery was made at Ulverston Art House, Brogden Street, Ulverston. The pictures are private to this gallery.</span></div>' : notice(ri)) +
     doorway(ri, last) + '</div>');
   labels.push(last ? 'The way out' : 'Doorway to ' + G.rooms[ri + 1].name);
   return { html: slides.join(''), labels: labels };
+}
+function openDoor(){
+  // the door stays shut until it's tapped; then it swings open and in you go
+  var out = document.getElementById('outside');
+  if (out.classList.contains('opening')) return;
+  out.classList.add('opening');
+  setTimeout(function(){ goIn(-1, 0); setTimeout(function(){ out.classList.remove('opening'); }, 400); }, reduced() ? 0 : 1000);
 }
 function goIn(ri, at0){
   hide('outside'); show('proom');
@@ -560,7 +599,7 @@ document.addEventListener('click', function(e){
   if (!t) { if (e.target.classList && e.target.classList.contains('sheet-wrap')) e.target.hidden = true; return; }
   if (t.id === 'deskBtn') return G ? vGo(0, true) : OWN ? tryCode() : openKeypad();
   if (t.id === 'cgWay') return vGo(0, true);
-  if (t.id === 'frontDoor') return G ? goIn(-1, 0) : OWN ? tryCode() : (vGo(1, true), openKeypad());
+  if (t.id === 'frontDoor') return G ? openDoor() : OWN ? tryCode() : (vGo(1, true), openKeypad());
   if (t.dataset.vgo) return vGo(vAt() + +t.dataset.vgo, true);
   if (t.dataset.room) return showRoom(+t.dataset.room, 0);
   if (t.dataset.key) return press(t.dataset.key);
