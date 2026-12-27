@@ -85,7 +85,50 @@ body{overflow:hidden}
 .cg-ph svg text{fill:#7A2E2E;stroke:none;font:600 15px Caveat,cursive}
 .pr-plate.ph b{font-style:italic}
 .pr-plate.ph a{font-size:13px;font-weight:600;color:var(--navy)}
-@media (max-width:699px){#pwalls .cg-ph{max-height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px));width:auto;height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px))}}
+@media (max-width:699px){#pwalls .cg-ph{max-height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px));width:auto;max-width:100%;height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px))}}
+/* three smaller pictures on one wall */
+.cg-trio{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(86%,150vh);display:flex;gap:4%;align-items:flex-start;justify-content:center;z-index:2}
+.cg-trio.n1,.cg-trio.n2{width:min(60%,100vh)}
+.cg-cell{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;position:relative}
+.cg-cell .spot{position:absolute;left:50%;top:-40%;transform:translateX(-50%)}
+.cg-cell .pr-frame{max-height:40vh;max-width:100%;padding:clamp(6px,1.2vw,14px)}
+.cg-cell .cg-ph{width:100%;max-height:40vh;padding:clamp(6px,1.2vw,14px)}
+.cg-lab{background:#FBF8F2;padding:5px 10px;font:500 13px 'Work Sans',sans-serif;color:#2B2621;box-shadow:0 2px 6px rgba(0,0,0,.12);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cg-lab.ph{font-style:italic;color:#6B6257}
+@media (max-width:699px){.cg-trio{top:calc(var(--top-clear,13%) + 20px);transform:translate(-50%,0);width:94%;gap:3%}.cg-cell .pr-frame{max-height:24vh}#pwalls .cg-cell .cg-ph{width:100%;height:auto;max-height:24vh}.cg-lab{font-size:11px;padding:3px 6px}}
+.pr-hang{z-index:2}
+/* hanging from the wall */
+button.cg-ph{border:0;cursor:pointer;font:inherit}
+.cg-ph-up{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);background:var(--navy);color:#F5EFE3;font:600 13px 'Work Sans',sans-serif;padding:8px 14px;border-radius:18px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.cg-ph.sm .cg-ph-up{font-size:11px;padding:5px 9px}
+.cg-ph:hover .cg-ph-up,.cg-ph:focus-visible .cg-ph-up{background:var(--oxblood)}
+@media (max-width:699px){.cg-ph.sm .cg-ph-up{font-size:0;padding:6px 9px}.cg-ph.sm .cg-ph-up::before{content:'+';font-size:16px}}
+.cg-tools{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);z-index:5;display:flex;gap:4px;align-items:center;background:rgba(27,39,64,.94);padding:4px;border-radius:24px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.cg-tools button{min-height:40px;border:0;border-radius:20px;padding:0 14px;background:transparent;color:#F5EFE3;font:600 13px 'Work Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.cg-tools button[aria-pressed=true]{background:#F5EFE3;color:var(--navy)}
+.cg-tools .all{font-weight:500;font-size:12px;opacity:.85;text-decoration:underline;text-underline-offset:3px}
+.cg-tools .all .sm{display:none}
+@media (max-width:699px){.cg-tools{bottom:2%;max-width:96%}.cg-tools button{padding:0 10px;font-size:12px}.cg-tools .all .lg{display:none}.cg-tools .all .sm{display:inline}}
+.cg-say{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:90;background:#1B2740;color:#F5EFE3;font:600 14px 'Work Sans',sans-serif;padding:10px 18px;border-radius:22px;box-shadow:0 6px 16px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.cg-say[hidden]{display:none}
+/* the building site */
+.cg-junk{position:absolute;z-index:1;background:center bottom / contain no-repeat;pointer-events:none}
+.cg-junk.ladder{right:3%;bottom:4%;width:9%;height:50%}
+.cg-junk.pot{bottom:3%;width:5%;height:9%}
+.cg-junk.pot.a{left:4%}.cg-junk.pot.b{left:10%;height:7%}
+.cg-junk.tray{left:17%;bottom:3%;width:10%;height:5%}
+.cg-junk.sheet{left:0;right:0;bottom:0;height:7%;background-size:100% 100%}
+.cg-junk.level{right:6%;bottom:5%;width:1.6%;height:30%;transform:rotate(-8deg);transform-origin:bottom}
+.cg-junk.wet{right:12%;bottom:3%;width:6%;height:14%}
+@media (max-width:699px){.cg-junk.ladder{width:12%;height:30%;right:1%}.cg-junk.pot{width:11%;height:6%}.cg-junk.pot.b{left:16%}.cg-junk.tray{left:28%;width:18%;height:4%}.cg-junk.level{width:3%;height:20%;right:3%}.cg-junk.wet{width:12%;height:10%;right:14%}}
+.cg-board{position:absolute;left:6%;bottom:4%;z-index:3;width:min(22%,190px);background:#F4F0E6;border:3px solid #3A3129;padding:10px 12px;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+.cg-board .k{font:600 9px 'Work Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#B3261E}
+.cg-board b{font-family:Fraunces,serif;font-weight:500;font-size:16px;line-height:1.1;color:var(--navy)}
+.cg-board .cg-meter{display:block;height:8px;border-radius:4px;background:#DDD5C6;overflow:hidden}
+.cg-board .cg-meter i{display:block;height:100%;background:#3E8E8A}
+.cg-board .n{font:600 12px 'Work Sans',sans-serif;color:#3F3A33}
+.cg-board.at-door{left:30%}.cg-board.at-welcome{left:44%}
+@media (max-width:699px){.cg-board,.cg-board.at-door,.cg-board.at-welcome{left:4%;bottom:2%;width:38%;padding:5px 7px;gap:3px;border-width:2px}.cg-board .k{display:none}.cg-board b{font-size:12px}.cg-board .n{font-size:11px}}
 /* the owner's preview */
 .cg-preview{position:fixed;right:10px;top:66px;z-index:70;background:#6B2737;color:#F5EFE3;font:600 12px 'Work Sans',sans-serif;padding:5px 14px;border-radius:16px;box-shadow:0 4px 10px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
 .cg-preview[hidden]{display:none}
@@ -163,6 +206,7 @@ body{overflow:hidden}
 <div class="plb-tools">
 <button type="button" data-tool="frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><rect x="7" y="7" width="10" height="10"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4"/></svg>Try a frame</button>
 <button type="button" data-tool="wall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/><rect x="8" y="9" width="8" height="6"/><path d="M5 21h14"/></svg>On my wall</button>
+<button type="button" data-tool="down" id="plbDown" hidden>Take it down</button>
 <button type="button" data-tool="print" class="solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="12" rx="1"/><path d="M7 3h14v12"/></svg>Order a print</button>
 </div></div>
 </div>
@@ -184,6 +228,8 @@ body{overflow:hidden}
 </div>
 
 <span class="cg-preview" id="cgPreview" hidden>Preview: only you can see this</span>
+<input type="file" id="cgFile" accept="image/*" multiple hidden>
+<div class="cg-say" id="cgSay" role="status" aria-live="polite" hidden></div>
 
 <div class="overlay" id="framer" hidden role="dialog" aria-modal="true" aria-label="Try a frame" style="background:radial-gradient(ellipse at 50% 35%,#F3EEE4 0,#DDD3C2 80%);color:var(--ink);z-index:80">
 <div class="lb-top"><button type="button" class="iconbtn" data-close aria-label="Back to the picture" style="color:#1B2740"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span style="font-family:Fraunces,serif;font-size:18px;color:#1B2740">Try a frame</span><span style="width:44px"></span></div>
@@ -328,11 +374,128 @@ function placeholderWall(ri, k, si, name){
     (G.manage ? '<a href="' + esc(G.manage) + '" target="_blank" rel="noopener">Add one in the app</a>' : '') + '</div></div>';
 }
 
+// ---- walls: one large picture, or three smaller ones
+function frameBtn(p, big){
+  var ar = (p.w || 4) / (p.h || 3), n = G.all.indexOf(p);
+  return '<button type="button" class="pr-frame" data-big="' + n + '" style="--ar:' + ar.toFixed(4) + '" aria-label="' + esc((p.title || 'This picture') + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title || '') + '" loading="lazy" draggable="false"></button>';
+}
+function phBtn(ri, wi, sl, small){
+  var d = DOODLES[PH_N++ % DOODLES.length];
+  return '<button type="button" class="cg-ph' + (small ? ' sm' : '') + '" data-upload="' + ri + ',' + wi + ',' + sl + '" aria-label="' + esc('A space for a picture. ' + d[0] + ' Upload a picture here') + '"><svg viewBox="0 0 200 150" aria-hidden="true">' + d[1] + '</svg><span class="cg-ph-up">+ Upload a picture here</span></button>';
+}
+function oneHTML(ri, wi, c, roomName){
+  if (c.ph) {
+    var d = DOODLES[PH_N % DOODLES.length];
+    return '<div class="pr-hang" style="--arw:1.333"><span class="spot" style="--w:.55"></span>' + phBtn(ri, wi, 0, false) + '</div>' +
+      '<div class="plate pr-plate ph"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(roomName) + '</span><b>Upload your picture here to fit this wall</b><span class="pr-cap">' + esc(d[0]) + '</span></div>';
+  }
+  var p = c.p, ar = (p.w || 4) / (p.h || 3);
+  return '<div class="pr-hang" style="--arw:' + Math.min(2.2, Math.max(.6, ar)).toFixed(3) + '"><span class="spot" style="--w:.55"></span>' + frameBtn(p) + '</div>' +
+    '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(roomName) + '</span>' + (p.title ? '<b>' + esc(p.title) + '</b>' : '') + (p.caption ? '<span class="pr-cap">' + esc(p.caption) + '</span>' : '') + '</div>';
+}
+function trioHTML(ri, wi, cells){
+  return '<div class="cg-trio n' + cells.length + '">' + cells.map(function(c){
+    return '<div class="cg-cell"><span class="spot" style="--w:.9"></span>' + (c.ph ? phBtn(ri, wi, c.sl, true) + '<span class="cg-lab ph">Space for a picture</span>' : frameBtn(c.p) + (c.p.title ? '<span class="cg-lab">' + esc(c.p.title) + '</span>' : '')) + '</div>';
+  }).join('') + '</div>';
+}
+function wallTools(ri, wi, layout){
+  return '<div class="cg-tools" role="group" aria-label="How this wall is hung">' +
+    '<button type="button" data-layout="' + ri + ',' + wi + ',1" aria-pressed="' + (layout === 1) + '">One large</button>' +
+    '<button type="button" data-layout="' + ri + ',' + wi + ',3" aria-pressed="' + (layout === 3) + '">Three small</button>' +
+    '<button type="button" class="all" data-layout-all="' + ri + ',' + wi + ',' + layout + '"><span class="lg">Every wall like this</span><span class="sm">All walls</span></button></div>';
+}
+function wallOf(ri, idx){
+  var walls = G.rooms[ri].walls || [], n = 0;
+  for (var wi = 0; wi < walls.length; wi++) { var w = walls[wi]; if (!G.building && !w.slots.some(function(x){ return x != null; })) continue; if (w.slots.indexOf(idx) >= 0) return n; n++; }
+  return 0;
+}
+function roomPct(ri){
+  var walls = G.rooms[ri].walls || [], t = 0, h = 0;
+  walls.forEach(function(w){ t += w.slots.length; h += w.slots.filter(function(x){ return x != null; }).length; });
+  return t ? h / t : 1;
+}
+function galleryPct(){
+  var t = 0, h = 0;
+  G.rooms.forEach(function(r){ (r.walls || []).forEach(function(w){ t += w.slots.length; h += w.slots.filter(function(x){ return x != null; }).length; }); });
+  return t ? h / t : 1;
+}
+function boardHTML(name, pct, where){
+  var n = Math.round(pct * 100);
+  return '<div class="cg-board ' + (where || '') + '" role="img" aria-label="' + esc(name + ': ' + n + '% hung') + '"><span class="k">' + (n >= 100 ? 'All hung' : 'Hanging in progress') + '</span><b>' + esc(name) + '</b><span class="cg-meter"><i style="width:' + n + '%"></i></span><span class="n">' + n + '% hung</span></div>';
+}
+// The building site: walls with empty spaces keep their ladders and paint pots; full walls are clean.
+var LADDER = '<svg viewBox="0 0 90 220" aria-hidden="true"><ellipse cx="46" cy="216" rx="44" ry="4" fill="rgba(0,0,0,.18)"/><path d="M58 6 L86 214" stroke="%238A6A45" stroke-width="6" stroke-linecap="round"/><path d="M14 214 L30 6 M54 214 L44 6" stroke="%23B48A55" stroke-width="7" stroke-linecap="round"/><path d="M16 196 H53 M18 160 H51 M21 124 H50 M24 88 H48 M26 52 H46" stroke="%23A07A48" stroke-width="5" stroke-linecap="round"/><rect x="24" y="0" width="26" height="9" rx="2" fill="%239C7748"/><circle cx="36" cy="140" r="2.5" fill="%233E8E8A"/><circle cx="22" cy="176" r="2" fill="%23D8A23A"/><circle cx="47" cy="70" r="2" fill="%233E8E8A"/></svg>';
+function pot(c){ return '<svg viewBox="0 0 60 66" aria-hidden="true"><ellipse cx="30" cy="63" rx="28" ry="3" fill="rgba(0,0,0,.18)"/><path d="M8 16 Q30 -8 52 16" stroke="%23555" stroke-width="2" fill="none"/><rect x="6" y="14" width="48" height="48" rx="4" fill="%23DAD5CB"/><rect x="6" y="30" width="48" height="14" fill="' + c + '"/><ellipse cx="30" cy="14" rx="24" ry="6" fill="%23BDB6A8"/><path d="M12 14 q2 12 4 0 M40 14 q2 18 5 0" fill="' + c + '"/></svg>'; }
+var TRAY = '<svg viewBox="0 0 120 42" aria-hidden="true"><ellipse cx="60" cy="39" rx="58" ry="3" fill="rgba(0,0,0,.15)"/><path d="M4 36 L20 16 H112 L116 36 Z" fill="%23C8C2B5"/><path d="M24 20 H108 L111 32 H16 Z" fill="%233E8E8A"/><rect x="38" y="6" width="46" height="12" rx="6" fill="%23F2EAD8" stroke="%23A99F8C"/><path d="M84 12 Q100 12 103 1" stroke="%23555" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+var SHEET = '<svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 Q20 12 60 20 Q90 6 130 18 Q170 8 210 20 Q250 10 300 30 L300 40 L0 40 Z" fill="%23EFE9DC"/><path d="M50 24 Q70 30 92 22 M150 20 Q170 30 196 24 M230 22 Q250 32 270 28" stroke="%23D8CFBE" stroke-width="2" fill="none"/><circle cx="110" cy="30" r="3" fill="%233E8E8A"/><circle cx="118" cy="33" r="2" fill="%233E8E8A"/><circle cx="240" cy="34" r="3" fill="%23D8A23A"/></svg>';
+var LEVEL = '<svg viewBox="0 0 16 140" aria-hidden="true"><rect x="1" y="0" width="14" height="140" rx="2" fill="%23E8B23A" stroke="%23B5842A"/><rect x="4" y="60" width="8" height="20" rx="2" fill="%23CDE8C8"/><circle cx="8" cy="68" r="2.5" fill="%23FFF"/></svg>';
+var WETPAINT = '<svg viewBox="0 0 70 92" aria-hidden="true"><ellipse cx="35" cy="89" rx="32" ry="3" fill="rgba(0,0,0,.15)"/><path d="M10 88 L22 6 H48 L60 88" fill="%23F4F0E6" stroke="%233A3129" stroke-width="2.5" stroke-linejoin="round"/><text x="35" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="%23B3261E">WET</text><text x="35" y="56" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="%23B3261E">PAINT</text></svg>';
+function item(cls, svg){ return '<span class="cg-junk ' + cls + '" aria-hidden="true" style="background-image:url(&quot;data:image/svg+xml,' + encodeURIComponent(svg.replace(/%23/g, '#').replace(/ xmlns="[^"]*"/, '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')) + '&quot;)"></span>'; }
+function clutterHTML(wi, empty, pct){
+  if (!empty) return '';
+  var out = [], v = wi % 3;
+  if (pct < .5) out.push(item('sheet', SHEET));
+  if (wi === 98 || wi === 99) { out.push(item('pot a', pot('%23D8A23A'))); if (pct < .5) out.push(item('tray', TRAY)); return out.join(''); }
+  if (v === 0) { out.push(item('ladder', LADDER)); out.push(item('pot a', pot('%233E8E8A'))); }
+  if (v === 1) { out.push(item('pot a', pot('%23D8A23A'))); out.push(item('pot b', pot('%23B3261E'))); out.push(item('tray', TRAY)); }
+  if (v === 2) { out.push(item('level', LEVEL)); if (pct < .34) out.push(item('wet', WETPAINT)); out.push(item('pot a', pot('%233E8E8A'))); }
+  return out.join('');
+}
+
+// ---- hanging pictures from inside the gallery (the maker's walk-through)
+var HANG = null;
+function refreshGallery(keepAt){
+  return fetch('/api/c/' + encodeURIComponent(SLUG) + '/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+    .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+    .then(function(j){
+      G = j; var all = []; G.rooms.forEach(function(r, ri){ r.pieces.forEach(function(p){ p.room = r.name; p.ri = ri; all.push(p); }); }); G.all = all;
+      showRoom(CUR, keepAt == null ? at() : keepAt, true);
+    });
+}
+function say(msg){ var t = document.getElementById('cgSay'); t.textContent = msg; t.hidden = !msg; clearTimeout(say.t); if (msg) say.t = setTimeout(function(){ t.hidden = true; }, 4000); }
+function pickFiles(ri, wi, sl){
+  HANG = { ri: ri, wi: wi, sl: sl };
+  var inp = document.getElementById('cgFile'); inp.value = ''; inp.click();
+}
+document.getElementById('cgFile').addEventListener('change', function(){
+  var files = [].slice.call(this.files || []); if (!files.length || !HANG) return;
+  var w = G.rooms[HANG.ri].walls[HANG.wi], free = [];
+  w.slots.forEach(function(x, i){ if (x == null && i >= HANG.sl) free.push(i); });
+  w.slots.forEach(function(x, i){ if (x == null && i < HANG.sl) free.push(i); });
+  var extra = Math.max(0, files.length - free.length); files = files.slice(0, free.length);
+  var keep = at(), done = 0, h = HANG;
+  (function next(){
+    if (!files.length) { say((done ? (done === 1 ? 'Hung.' : done + ' pictures hung.') : '') + (extra ? ' This wall was full, so ' + extra + (extra === 1 ? ' was' : ' were') + ' left out: add ' + (extra === 1 ? 'it' : 'them') + ' on the next wall.' : '')); return refreshGallery(keep); }
+    var f = files.shift(), slot = free.shift();
+    say('Hanging ' + (done + 1) + '\u2026');
+    fetch('/api/celebrations/' + G.id + '/rooms/' + h.ri + '/pictures?wall=' + h.wi + '&slot=' + slot, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': f.type || 'image/jpeg', 'X-Title': encodeURIComponent(f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 80)) }, body: f })
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(x){ if (!x.ok) { say(x.j.error || 'That picture didn\u2019t go up.'); files = []; } else done++; next(); })
+      .catch(function(){ say('The upload stopped. Please check your connection.'); refreshGallery(keep); });
+  })();
+});
+function setLayout(ri, wi, layout, all){
+  var keep = at();
+  fetch('/api/celebrations/' + G.id + '/rooms/' + ri + '/walls/' + wi, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layout: layout, all: !!all }) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(x){ if (!x.ok) return say(x.j.error || 'That didn\u2019t work.'); refreshGallery(keep); })
+    .catch(function(){ say('Couldn\u2019t reach the gallery. Please try again.'); });
+}
+function takeDown(p){
+  if (!confirmDown.armed) { confirmDown.armed = true; document.getElementById('plbDown').textContent = 'Tap again to take it down'; return; }
+  confirmDown.armed = false;
+  var keep = at();
+  fetch('/api/celebrations/' + G.id + '/pictures/' + p.key, { method: 'DELETE', credentials: 'same-origin' })
+    .then(function(r){ if (!r.ok) throw 0; hide('plb'); say('Taken down.'); return refreshGallery(keep); })
+    .catch(function(){ say('That didn\u2019t work. Please try again.'); });
+}
+function confirmDown(){}
+
 // ---- inside: one room at a time. Swiping stops at each doorway; you go through it to the next room.
 var CUR = -1;
 function notice(ri){
   var next = G.rooms[ri + 1], n = next.pieces.length;
-  return '<div class="cg-notice" role="note"><span class="k">Through this door</span><b>' + esc(next.name) + '</b><span class="n">' + (n ? n + ' picture' + (n === 1 ? '' : 's') : G.preview ? 'Space for ' + (G.capacity || 5) + ' pictures' : 'An empty room, for now') + '</span></div>';
+  return '<div class="cg-notice" role="note"><span class="k">Through this door</span><b>' + esc(next.name) + '</b><span class="n">' + (n ? n + ' picture' + (n === 1 ? '' : 's') : G.building ? 'Waiting for its pictures' : 'An empty room, for now') + '</span></div>';
 }
 function doorway(ri, isExit){
   var next = G.rooms[ri + 1], look = isExit ? [] : next.pieces.slice(0, 2), B = TONES[(ri + 1) % TONES.length][0];
@@ -351,7 +514,7 @@ function welcome(j, quiet){
   if (!quiet) { setTimeout(function(){ vGo(0, true); }, 700); return; }   // the code is right: off along the passage
   var n = want ? all.findIndex(function(p){ return p.key === want; }) : -1;
   history.replaceState(null, '', location.pathname);
-  goIn(n >= 0 ? all[n].ri : -1, n >= 0 ? G.rooms[all[n].ri].pieces.indexOf(all[n]) : 0);
+  goIn(n >= 0 ? all[n].ri : -1, n >= 0 ? wallOf(all[n].ri, G.rooms[all[n].ri].pieces.indexOf(all[n])) : 0);
 }
 function roomHTML(ri){
   // ri = -1 is the welcome: the poster beside the doorway into the first room
@@ -365,22 +528,27 @@ function roomHTML(ri){
       '<span class="poster-f">Ulverston Art House</span></div>' +
       WIN + '<button type="button" class="doorway" data-room="0" aria-label="' + esc('Go through to ' + first.name) + '"><span class="beyond" style="background:radial-gradient(ellipse at 50% 35%,' + B0[0] + ' 0,' + B0[2] + ' 90%)"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(first.name) + '</span>' +
       first.pieces.slice(0, 2).map(function(p, k){ return '<span class="glimpse' + (k ? ' g2' : '') + '"><img src="' + esc(p.img) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></span>'; }).join('') +
-      '<span class="beyond-floor" style="' + OAK + ';background-size:auto 100%"></span><span class="enter-mat">Go through</span></span></button></div>');
+      '<span class="beyond-floor" style="' + OAK + ';background-size:auto 100%"></span><span class="enter-mat">Go through</span></span></button>' +
+      (G.building ? clutterHTML(98, galleryPct() < 1 ? 1 : 0, galleryPct()) + boardHTML('Your gallery', galleryPct(), 'at-welcome') : '') + '</div>');
     labels.push('Welcome');
     return { html: slides.join(''), labels: labels };
   }
-  var r = G.rooms[ri];
+  var r = G.rooms[ri], walls = r.walls || r.pieces.map(function(p, k){ return { layout: 1, slots: [k] }; });
   PH_N = ri * 3;
-  r.pieces.forEach(function(p, k){
-    var si = slides.length, ar = (p.w || 4) / (p.h || 3), n = G.all.indexOf(p);
-    slides.push('<div class="wall" style="' + tone(ri, si) + '" role="group" aria-label="' + esc(r.name + ': ' + (p.title || 'picture ' + (k + 1))) + '">' + shade(si) + '<span class="floor" style="' + OAK + '"></span>' +
-      '<div class="pr-hang" style="--arw:' + Math.min(2.2, Math.max(.6, ar)).toFixed(3) + '"><span class="spot" style="--w:.55"></span><button type="button" class="pr-frame" data-big="' + n + '" style="--ar:' + ar.toFixed(4) + '" aria-label="' + esc((p.title || 'This picture') + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title || '') + '" loading="' + (si < 2 ? 'eager' : 'lazy') + '" draggable="false"></button></div>' +
-      '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(r.name) + '</span>' + (p.title ? '<b>' + esc(p.title) + '</b>' : '') + (p.caption ? '<span class="pr-cap">' + esc(p.caption) + '</span>' : '') + '</div></div>');
-    labels.push(r.name + ' · ' + (k + 1) + ' of ' + r.pieces.length);
+  var shown = walls.filter(function(w){ return G.building || w.slots.some(function(x){ return x != null; }); }).length, wn = 0;
+  walls.forEach(function(w, wi){
+    var hung = w.slots.filter(function(x){ return x != null; }).length, empty = w.slots.length - hung;
+    if (!G.building && !hung) return;   // visitors never see an empty wall
+    var si = slides.length; wn++;
+    var cells = w.slots.map(function(x, sl){ return x == null ? (G.building ? { ph: true, sl: sl } : null) : { p: r.pieces[x], sl: sl }; }).filter(Boolean);
+    var inner = w.layout === 3 ? trioHTML(ri, wi, cells) : oneHTML(ri, wi, cells[0], r.name);
+    slides.push('<div class="wall" style="' + tone(ri, si) + '" role="group" aria-label="' + esc(r.name + ', wall ' + wn) + '">' + shade(si) + '<span class="floor" style="' + OAK + '"></span>' +
+      (G.building ? clutterHTML(wi, empty, roomPct(ri)) : '') + inner + (G.building ? wallTools(ri, wi, w.layout) : '') + '</div>');
+    labels.push(r.name + ' · wall ' + wn + ' of ' + shown);
   });
-  if (G.preview) for (var e = r.pieces.length; e < (G.capacity || 5); e++) { slides.push(placeholderWall(ri, e, slides.length, r.name)); labels.push(r.name + ' · space for a picture'); }
   var last = ri === G.rooms.length - 1, si2 = slides.length;
   slides.push('<div class="wall door" style="' + tone(ri, si2) + '" role="group" aria-label="' + esc(last ? 'The way out' : 'A doorway to ' + G.rooms[ri + 1].name) + '">' + shade(si2) + '<span class="floor" style="' + OAK + '"></span>' +
+    (G.building ? clutterHTML(99, roomPct(ri) < 1 ? 1 : 0, roomPct(ri)) + boardHTML(r.name, roomPct(ri), 'at-door') : '') +
     (last ? '<div class="cg-end"><b>Thank you for visiting</b>' + (G.from ? '<span class="cg-note" style="font-size:24px">' + esc(G.from) + '</span>' : '') + '<span class="small muted">This gallery was made at Ulverston Art House, Brogden Street, Ulverston. The pictures are private to this gallery.</span></div>' : notice(ri)) +
     doorway(ri, last) + '</div>');
   labels.push(last ? 'The way out' : 'Doorway to ' + G.rooms[ri + 1].name);
@@ -426,6 +594,7 @@ function openBig(n){
   document.getElementById('plbImg').src = p.big; document.getElementById('plbImg').alt = p.title || '';
   document.getElementById('plbTitle').textContent = p.title || '';
   document.getElementById('plbMeta').textContent = [p.room, p.caption].filter(Boolean).join(' · ');
+  var dn = document.getElementById('plbDown'); dn.hidden = !G.building; dn.textContent = 'Take it down'; confirmDown.armed = false;
   show('plb');
 }
 var PLAN_INK = { ink: '#3F3A33', bg: '#FBF8F2', fill: 'rgba(63,58,51,.04)', hereFill: 'rgba(201,165,99,.55)', hereInk: '#2B1E08', sw: .12 };
@@ -595,7 +764,7 @@ SKY.phase = phaseOf(SKY.elevation); applySky(); loadSky(); setInterval(loadSky, 
 var tick = null;
 document.getElementById('pwalls').addEventListener('scroll', function(){ clearTimeout(tick); tick = setTimeout(pos, 80); }, { passive: true });
 document.addEventListener('click', function(e){
-  var t = e.target.closest('#frontDoor,#deskBtn,#cgWay,[data-vgo],[data-room],[data-tool],[data-chev],#frStudio,#frOrder,#owMode,#rqSend,[data-key],[data-close],[data-prgo],[data-leave],[data-big],[data-plb-close],[data-plan],[data-goroom],[data-sky]');
+  var t = e.target.closest('[data-upload],[data-layout],[data-layout-all],#frontDoor,#deskBtn,#cgWay,[data-vgo],[data-room],[data-tool],[data-chev],#frStudio,#frOrder,#owMode,#rqSend,[data-key],[data-close],[data-prgo],[data-leave],[data-big],[data-plb-close],[data-plan],[data-goroom],[data-sky]');
   if (!t) { if (e.target.classList && e.target.classList.contains('sheet-wrap')) e.target.hidden = true; return; }
   if (t.id === 'deskBtn') return G ? vGo(0, true) : OWN ? tryCode() : openKeypad();
   if (t.id === 'cgWay') return vGo(0, true);
@@ -610,6 +779,10 @@ document.addEventListener('click', function(e){
   if (t.hasAttribute('data-plb-close')) return hide('plb');
   if (t.hasAttribute('data-plan')) return G && openPlan();
   if (t.dataset.goroom) { hide('plan'); return showRoom(+t.dataset.goroom, 0); }
+  if (t.dataset.tool === 'down' && BIG) return takeDown(BIG);
+  if (t.dataset.upload) { var u = t.dataset.upload.split(',').map(Number); return pickFiles(u[0], u[1], u[2]); }
+  if (t.dataset.layout) { var l = t.dataset.layout.split(',').map(Number); if (t.getAttribute('aria-pressed') === 'true') return; return setLayout(l[0], l[1], l[2], false); }
+  if (t.dataset.layoutAll) { var la = t.dataset.layoutAll.split(',').map(Number); return setLayout(la[0], la[1], la[2], true); }
   if (t.dataset.tool && BIG) return t.dataset.tool === 'frame' ? openFramer(BIG) : t.dataset.tool === 'wall' ? onMyWall(BIG) : openRequest(BIG, {});
   if (t.dataset.chev) { fr.m = +t.dataset.chev; return drawFramer(); }
   if (t.id === 'frStudio') return toFrameStudio();

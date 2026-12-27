@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.37.0';
+const APP_VERSION = '1.38.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2825,7 +2825,7 @@ async function screenCelebrate() {
     ${pk.length ? `<h2 class="small" style="margin:6px 0;text-transform:uppercase;letter-spacing:.08em">Offers</h2><div class="cg-shapes" style="margin-bottom:14px">${pk.map(([k, P]) => `<button class="cg-shape" type="button" data-act="cg-package" data-pkg="${k}">${cgPlan(S, P.shape, P.rooms, null, -1).replace('<svg', '<svg aria-hidden="true"')}<b style="font-size:15px">${esc(P.name)} · ${cgPrice(P.pence)}</b><span class="small muted">${esc(P.line)}${P.until ? ' Until ' + esc(new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })) + '.' : ''}</span></button>`).join('')}</div>` : ''}
     <div class="btn-row"><a class="btn primary" href="#/celebrate-new">Make a gallery</a><a class="btn outline" href="/celebration-galleries">See the shapes in 3D</a></div>
     ${d.galleries.length ? `<h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">Your galleries</h2><section class="list">${d.galleries.map(row).join('')}</section>` : ''}
-    <p class="small muted" style="margin-top:14px">Free to build: you pay when you send it to us. Three rooms £125, four rooms £195, five rooms £295. Up to five pictures in each room. Online for a year (two years for five rooms). For something bigger, a building on several floors, please <a href="mailto:hello@ulverstonarthouse.co.uk">get in touch</a>.</p></div>`, { title: 'Celebration galleries' });
+    <p class="small muted" style="margin-top:14px">Free to build: you pay when you send it to us. Three rooms £125, four rooms £195, five rooms £295. Every wall holds one large picture or three smaller ones. Online for a year (two years for five rooms). For something bigger, a building on several floors, please <a href="mailto:hello@ulverstonarthouse.co.uk">get in touch</a>.</p></div>`, { title: 'Celebration galleries' });
 }
 
 async function screenCelebrateNew(query) {
@@ -2849,7 +2849,7 @@ async function screenCelebrateNew(query) {
     <div class="card pad section" style="gap:10px;margin-top:16px">
       <b style="font-size:18px">${esc(s.name)}</b><span class="small muted">${esc(s.line)}</span>
       ${cgPlan(S, sel.shape, sel.rooms, null, -1)}
-      <div class="cg-sizes">${L.map(([k, l]) => `<button class="cg-size" type="button" data-act="cg-size" data-rooms="${l.rooms}" aria-pressed="${sel.rooms === l.rooms}" ${s.sizes.indexOf(l.rooms) < 0 ? 'disabled' : ''}><b>${l.rooms} rooms</b><br><span class="small">${cgPrice(P && P.rooms === l.rooms ? P.pence : l.pence)} · up to ${l.rooms * S.PER_ROOM} pictures</span></button>`).join('')}</div>
+      <div class="cg-sizes">${L.map(([k, l]) => `<button class="cg-size" type="button" data-act="cg-size" data-rooms="${l.rooms}" aria-pressed="${sel.rooms === l.rooms}" ${s.sizes.indexOf(l.rooms) < 0 ? 'disabled' : ''}><b>${l.rooms} rooms</b><br><span class="small">${cgPrice(P && P.rooms === l.rooms ? P.pence : l.pence)} · up to ${s.sizes.indexOf(l.rooms) >= 0 ? S.maxPictures(sel.shape, l.rooms) : l.rooms * 9} pictures</span></button>`).join('')}</div>
       ${P ? `<div class="cg-pkg-on"><b>${esc(P.name)} package · ${cgPrice(P.pence)}</b><span class="small">${esc(P.line)}${P.until ? ' Offer ends ' + esc(new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })) + '.' : ''}</span></div>` : ''}
       <span class="small muted">Free to build: add your pictures, arrange them and walk through it as often as you like. You pay ${cgPrice(price)} only when you send it to us to finish. Online for ${lv.months === 24 ? 'two years' : 'a year'}.</span>
       <button class="btn primary" data-act="cg-create">Start building, free</button>
@@ -2878,12 +2878,13 @@ async function screenCelebrateEdit(id, query) {
       <button type="button" class="cg-tool" data-act="cg-move" data-key="${esc(p.key)}" data-d="-1" aria-label="Move earlier" ${i === 0 && ri === 0 ? 'disabled' : ''}>${icon('back')}</button>
       <button type="button" class="cg-tool" data-act="cg-cover" data-key="${esc(p.key)}" aria-pressed="${p.key === coverKey}" aria-label="Use on the welcome poster" title="Use on the welcome poster"><svg viewBox="0 0 24 24" width="16" height="16" fill="${p.key === coverKey ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
       <button type="button" class="cg-tool" data-act="cg-move" data-key="${esc(p.key)}" data-d="1" aria-label="Move later" ${i === n - 1 && ri === g.roomList.length - 1 ? 'disabled' : ''}><span style="display:inline-flex;transform:scaleX(-1)">${icon('back')}</span></button></span>
-      <select class="input cg-moveto" data-change="cg-moveto" data-key="${esc(p.key)}" aria-label="Move to another room">${g.roomList.map((r, k) => `<option value="${k}" ${k === ri ? 'selected' : ''} ${k !== ri && r.pieces.length >= g.perRoom ? 'disabled' : ''}>${k === ri ? 'In ' : 'Move to '}${esc(r.name)}</option>`).join('')}</select>
+      <select class="input cg-moveto" data-change="cg-moveto" data-key="${esc(p.key)}" aria-label="Move to another room">${g.roomList.map((r, k) => `<option value="${k}" ${k === ri ? 'selected' : ''} ${k !== ri && r.pieces.length >= r.most ? 'disabled' : ''}>${k === ri ? 'In ' : 'Move to '}${esc(r.name)}</option>`).join('')}</select>
       <button class="link-btn small" type="button" data-act="cg-remove" data-key="${esc(p.key)}">Remove</button>` : ''}</div>`;
   const room = (r, ri) => `<div class="card pad section cg-room" data-room="${ri}" style="gap:8px">
       <div style="display:flex;gap:8px;align-items:center"><span class="small muted" style="white-space:nowrap">Room ${ri + 1}</span><input class="input" data-cg-room value="${esc(r.name)}" maxlength="40" aria-label="Name of room ${ri + 1}" ${dis}></div>
+      <span class="small muted">${r.walls.length} walls: ${r.walls.map(w => w.layout === 3 ? 'three small' : 'one large').join(', ')}. ${canEdit ? 'Switch a wall between one large and three small in the walk-through.' : ''}</span>
       <div class="cg-pics" data-drop="${ri}">${r.pieces.map((p, i) => pic(p, ri, i, r.pieces.length)).join('') || (canEdit ? '<p class="small muted" style="grid-column:1/-1;margin:0">No pictures yet. Add some, or drag one here.</p>' : '')}</div>
-      ${canEdit && r.pieces.length < g.perRoom ? `<label class="btn outline small" style="align-self:flex-start">Add pictures (${g.perRoom - r.pieces.length} more)<input type="file" accept="image/*" multiple hidden data-change="cg-upload" data-room="${ri}"></label>` : ''}
+      ${canEdit && r.pieces.length < r.capacity ? `<label class="btn outline small" style="align-self:flex-start">Add pictures (${r.capacity - r.pieces.length} more)<input type="file" accept="image/*" multiple hidden data-change="cg-upload" data-room="${ri}"></label>` : ''}
       <div class="small muted" data-cg-progress hidden></div></div>`;
   const live = st === 'live' ? `<div class="card pad section" style="gap:6px"><b>It's open</b><span class="small">Send this link with the door code <b>${esc(g.door_code)}</b>:</span><a href="${esc(g.link)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(g.link)}</a><div class="btn-row"><button class="btn outline small" data-act="cg-copy" data-link="${esc(g.link)}">Copy the link</button><a class="btn outline small" href="${esc(g.link)}" target="_blank" rel="noopener">Visit it</a></div><span class="small muted">Open until ${esc(new Date(g.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}.</span></div>` : '';
   const sent = st === 'submitted' && !admin ? `<div class="card pad section"><b>Thank you</b><span class="small muted">We're finishing your gallery now: hanging, lighting and a last check. We'll email you the link as soon as the door is open.</span></div>` : '';
@@ -2938,7 +2939,7 @@ async function cgPlace(key, toRoom, toIndex) {
   cgSync();
   const g = state.cg, at = cgFind(key); if (!at) return;
   const dest = g.roomList[toRoom]; if (!dest) return;
-  if (toRoom !== at.ri && dest.pieces.length >= g.perRoom) { toast('That room is full: up to ' + g.perRoom + ' pictures each.'); return render(); }
+  if (toRoom !== at.ri && dest.pieces.length >= dest.most) { toast('That room is full: it holds up to ' + dest.most + ' pictures.'); return render(); }
   const [p] = g.roomList[at.ri].pieces.splice(at.i, 1);
   const idx = Math.max(0, Math.min(dest.pieces.length, toIndex == null ? dest.pieces.length : toIndex));
   dest.pieces.splice(idx, 0, p);
@@ -3375,7 +3376,7 @@ const ACTIONS = {
     const d = Number(el.dataset.d), room = g.roomList[at.ri];
     if (at.i + d >= 0 && at.i + d < room.pieces.length) return cgPlace(el.dataset.key, at.ri, at.i + d);
     // past the end of the room: into the next (or previous) room that has space
-    for (let k = at.ri + d; k >= 0 && k < g.roomList.length; k += d) if (g.roomList[k].pieces.length < g.perRoom) return cgPlace(el.dataset.key, k, d > 0 ? 0 : g.roomList[k].pieces.length);
+    for (let k = at.ri + d; k >= 0 && k < g.roomList.length; k += d) if (g.roomList[k].pieces.length < g.roomList[k].most) return cgPlace(el.dataset.key, k, d > 0 ? 0 : g.roomList[k].pieces.length);
     toast('The rooms that way are full.');
   },
   'cg-cover': async (el) => { cgSync(); state.cg.cover = el.dataset.key; try { const r = await api('/api/celebrations/' + state.cg.id, { method: 'PATCH', body: cgBody() }); state.cg = r.gallery; toast('That one goes on the welcome poster.'); } catch (e) { toast(e.message); } render(); },

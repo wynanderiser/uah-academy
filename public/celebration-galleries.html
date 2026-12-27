@@ -167,7 +167,7 @@ header p{margin:0;color:var(--soft);max-width:62ch}
 </section>
 <div class="levels-h"><h2>Business models: choose the size</h2><p style="margin:6px 0 0;color:var(--soft);max-width:70ch">Straightforward layouts with set prices, for galleries that sell, showcase or simply need to be ready on time.</p></div>
 <main class="levels" id="levels"></main>
-<p class="sample">Up to five pictures a room keeps every wall unhurried. Any level can grow: add a room, or a floor reached by the lift. Prices are a draft to try with the first customers.</p>
+<p class="sample">Every wall holds one large picture or three smaller ones, so each wall stays unhurried. Any level can grow: add a room, or a floor reached by the lift. Prices are a draft to try with the first customers.</p>
 
 <style>
 .how{max-width:1240px;margin:28px auto 0;padding:28px 20px 60px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
@@ -181,7 +181,7 @@ header p{margin:0;color:var(--soft);max-width:62ch}
 <section class="how" id="how">
   <h2>How it comes together</h2>
   <div class="step"><b>Choose the shape</b><p>A birthday, a wedding, an anniversary, Valentine’s, a thank-you or a whole life. Pick the shape that suits it and the number of rooms. It’s free to start.</p></div>
-  <div class="step"><b>Build it yourself</b><p>Up to five pictures a room, in the order you choose, a dedication and a door code. Walk through it as often as you like, then pay and send it to us.</p></div>
+  <div class="step"><b>Build it yourself</b><p>Hang pictures right on the walls, one large or three small per wall, a dedication and a door code. Walk through it as often as you like, then pay and send it to us.</p></div>
   <div class="step"><b>We finish the rooms</b><p>We check every picture and open the door. Doorways, a dedication poster, seasonal touches and a window onto the real Ulverston sky.</p></div>
   <div class="step"><b>Give the key</b><p>A private link and a simple door code to send on the day. Framed prints of a favourite can follow.</p></div>
   <p class="contact"><a class="cta" href="/app/#/celebrate-new">Make a gallery</a></p><p class="contact">Online galleries go up to five rooms. For anything bigger, ask in the gallery at 2–4 Brogden Street, Ulverston, or through the contact page on our website.</p>
@@ -195,24 +195,24 @@ header p{margin:0;color:var(--soft);max-width:62ch}
   const LEVELS = [
     { id: 'three', tag: 'Level 1', name: 'Three Rooms', price: '£125', unit: 'three rooms',
       line: 'Three rooms that build to the moment: the first two set the scene, the third holds the heart of it. Even a single treasured picture deserves the walk.',
-      inc: ['Three gallery rooms', 'Up to 15 pictures', 'A doorway feature', 'Dedication poster', 'Private link and door code', 'Online for a year'],
+      inc: ['Three gallery rooms', 'Up to 27 pictures', 'A doorway feature', 'Dedication poster', 'Private link and door code', 'Online for a year'],
       rooms: [[0, 0, 6, 5, 'Room one', 5], [6, 0, 6, 5, 'Room two', 5], [12, 0, 6, 5, 'Room three', 5]],
       doors: [[3, 5, 'x'], [6, 2.5, 'z'], [12, 2.5, 'z']], windows: [[18, 2.5, 'z', 1.4], [0, 2.5, 'z', 1.2]], plinths: [[11.1, 3.9]], poster: [[1.4, 4.98]] },
     { id: 'seasons', tag: 'Level 2', name: 'The Four Seasons', price: '£195', unit: 'four rooms',
       line: 'Four rooms for a whole year or a whole life, each in its own colour, with a seasonal surprise in every doorway.',
-      inc: ['Four themed rooms', 'Up to 20 pictures', 'Seasonal doorway features', 'Dedication poster', 'Private link and door code', 'Online for a year'],
+      inc: ['Four themed rooms', 'Up to 36 pictures', 'Seasonal doorway features', 'Dedication poster', 'Private link and door code', 'Online for a year'],
       rooms: [[0, 0, 6, 5, 'Winter', 5], [6, 0, 6, 5, 'Spring', 5], [6, 5, 6, 5, 'Summer', 5], [0, 5, 6, 5, 'Autumn', 5]],
       doors: [[3, 0, 'x'], [6, 2.5, 'z'], [9, 5, 'x'], [6, 7.5, 'z'], [3, 10, 'x']], windows: [[12, 2.5, 'z', 1.2], [12, 7.5, 'z', 1.2], [0, 2.5, 'z', 1.2], [0, 7.5, 'z', 1.2]],
       plinths: [[5.1, 1.4], [10.6, 5.9], [6.9, 8.6], [1.6, 9.1]], poster: [[1.3, 0.02]] },
     { id: 'grand', tag: 'Level 3', name: 'The Grand Gallery', price: 'from £295', unit: 'five spaces',
       line: 'A foyer with a shop window onto Brogden Street, a grand hall with sculpture, two rooms and a private room behind a door with its own code.',
-      inc: ['Foyer and shop window', 'Grand hall with sculpture', 'Two further rooms', 'Private room with a code', 'Up to 25 pictures', 'Online for two years'],
+      inc: ['Foyer and shop window', 'Grand hall with sculpture', 'Two further rooms', 'Private room with a code', 'Up to 45 pictures', 'Online for two years'],
       rooms: [[0, 0, 8, 9, 'Grand hall', 5], [8, 0, 7, 4.5, 'Room one', 5], [8, 4.5, 7, 4.5, 'Room two', 5], [0, 9, 15, 4, 'Foyer and shop', 3], [15, 9, 5, 4, 'Private room', 5]],
       doors: [[4, 9, 'x'], [8, 2.2, 'z'], [11.5, 4.5, 'x'], [11.5, 9, 'x'], [15, 11, 'z']], windows: [[7.5, 13, 'x', 6], [20, 11, 'z', 1.2], [15, 2.2, 'z', 1.4]],
       plinths: [[2.6, 3], [5.4, 3], [4, 5.8]], poster: [[1.4, 12.98]] },
     { id: 'building', tag: 'Level 4', name: 'The Gallery Building', price: 'priced per floor', unit: 'as many floors as you need',
       line: 'For weddings, milestone birthdays, reunions and once-in-a-lifetime events: floor after floor of rooms, joined by a lift. Give every chapter a floor of its own.',
-      inc: ['A floor for every chapter', 'A lift between floors', 'Grand hall and foyer', 'Private rooms with codes', 'Up to 5 pictures a room', 'Online for two years'],
+      inc: ['A floor for every chapter', 'A lift between floors', 'Grand hall and foyer', 'Private rooms with codes', 'One large or three small per wall', 'Online for two years'],
       rooms: [
         [0, 0, 6, 5, 'Foyer', 3, 0], [6, 0, 6, 5, 'Room one', 5, 0], [12, 0, 6, 5, 'Room two', 5, 0], [12, 5, 3, 3, 'Lift', 0, 0],
         [0, 0, 6, 5, 'Room three', 5, 1], [6, 0, 6, 5, 'Room four', 5, 1], [12, 0, 6, 5, 'Room five', 5, 1], [12, 5, 3, 3, 'Lift', 0, 1],
@@ -258,20 +258,20 @@ header p{margin:0;color:var(--soft);max-width:62ch}
     const show = [{ poly: rect(0, 0, 20, 6), name: 'Main hall', works: 5 }].concat(bayX.map((x, i) => ({ poly: ngon(x, -ab, Rb, 6, 0), name: ['Bay one', 'Bay two', 'Bay three'][i], works: 5 })));
     const showDoors = bayX.map(x => [x, 0]).concat([[10, 6]]);
     return [
-      { id: 'birthday', label: 'Birthday', name: 'The honeycomb', facts: '7 rooms · up to 35 pictures', line: 'A cell for every chapter of a life, with today at the heart of it. Add a cell for every decade still to come.',
+      { id: 'birthday', label: 'Birthday', name: 'The honeycomb', facts: '7 rooms · up to 105 pictures', line: 'A cell for every chapter of a life, with today at the heart of it. Add a cell for every decade still to come.',
         model: { note: { text: 'Happy 60th, Mum', room: 0 }, rooms: [heart].concat(ring), doors: bdDoors, plinths: [[0, 0]], poster: [], windows: [] } },
-      { id: 'wedding', label: 'Wedding', name: 'Two wings and a rotunda', facts: '5 rooms · up to 25 pictures', line: 'Two stories walk towards each other, one wing each, and meet in a round hall: the wedding itself.',
+      { id: 'wedding', label: 'Wedding', name: 'Two wings and a rotunda', facts: '5 rooms · up to 78 pictures', line: 'Two stories walk towards each other, one wing each, and meet in a round hall: the wedding itself.',
         model: { note: { text: 'Anna & Sam, 14 June', room: 0 }, rooms: wed, doors: wedDoors, plinths: [[0, 0]], poster: [], windows: [] } },
-      { id: 'anniversary', label: 'Anniversary', name: 'Octagons and links', facts: '4 rooms · up to 20 pictures', line: 'A loop of grand octagonal rooms, one for each part of the years together, joined by small vestibules that each hold a keepsake.',
+      { id: 'anniversary', label: 'Anniversary', name: 'Octagons and links', facts: '4 rooms · up to 72 pictures', line: 'A loop of grand octagonal rooms, one for each part of the years together, joined by small vestibules that each hold a keepsake.',
         model: { note: { text: 'Forty years, and counting', room: 3 }, rooms: ann, doors: annDoors, plinths: annPl, poster: [], windows: [] } },
-      { id: 'life', label: 'A life story', name: 'The long path', facts: '6 rooms · up to 30 pictures', line: 'A winding path of rooms from the early days to the legacy, to be walked slowly. Right for a memorial or a retirement.',
+      { id: 'life', label: 'A life story', name: 'The long path', facts: '6 rooms · up to 90 pictures', line: 'A winding path of rooms from the early days to the legacy, to be walked slowly. Right for a memorial or a retirement.',
         model: { note: { text: 'Remembering Grandad', room: 5 }, rooms: life, doors: lifeDoors, plinths: [], poster: [], windows: [] } },
-      { id: 'thanks', label: 'Thank you', name: 'The four seasons', facts: '4 rooms · up to 20 pictures', line: 'A year in four rooms, with a surprise in every doorway. Made first for a friend whose help built a gallery.',
+      { id: 'thanks', label: 'Thank you', name: 'The four seasons', facts: '4 rooms · up to 36 pictures', line: 'A year in four rooms, with a surprise in every doorway. Made first for a friend whose help built a gallery.',
         model: Object.assign(LEVELS_SEASONS(), { note: { text: 'Thank you, for everything', room: 0 } }) },
       (function(){ const H = window.UAHShapes && UAHShapes.make('heart', 3); if (!H) return null; const nm = ['You', 'Me', 'Us'];
-        return { id: 'valentine', label: 'Valentine\u2019s', name: 'The heart', facts: '3 rooms · up to 15 pictures', line: 'Two rooms, one for each of you, meeting in the middle and leading down into a third: the two of you together.',
+        return { id: 'valentine', label: 'Valentine\u2019s', name: 'The heart', facts: '3 rooms · up to 36 pictures', line: 'Two rooms, one for each of you, meeting in the middle and leading down into a third: the two of you together.',
           model: { note: { text: 'Be mine, always', room: 2 }, rooms: H.rooms.map((poly, i) => ({ poly, name: nm[i], works: 5 })), doors: H.doors, plinths: H.plinths, poster: [], windows: [] } }; })(),
-      { id: 'showcase', label: 'Artist showcase', name: 'The long gallery', facts: '4 spaces · up to 20 works', line: 'A long hall for the main body of work, with three hexagonal bays for the pieces that deserve a room to themselves. Every work can be bought.',
+      { id: 'showcase', label: 'Artist showcase', name: 'The long gallery', facts: '4 spaces · up to 54 works', line: 'A long hall for the main body of work, with three hexagonal bays for the pieces that deserve a room to themselves. Every work can be bought.',
         model: { note: { text: 'New work, opening night', room: 0 }, rooms: show, doors: showDoors, plinths: [[10, 3]], poster: [], windows: [] } }
     ].filter(Boolean);
   })();
@@ -538,7 +538,7 @@ header p{margin:0;color:var(--soft);max-width:62ch}
     [1, 'Front door and plaque', 'Their name on a brass plaque, a stained-glass fanlight over the door.'],
     [10, 'A code of your choosing', 'The door opens only with the code you give them. Nothing shows until it does.'],
     [2, 'The welcome poster', 'Your title, a dedication, a handwritten note and the picture you star.'],
-    [3, 'Up to five pictures a room', 'Each on its own wall, under its own light, with its title on a label.'],
+    [3, 'One large or three small', 'Every wall takes one large picture or three smaller ones, each under its own light with its title on a label.'],
     [4, 'Doorways', 'The next room\u2019s name over the door, and a glimpse of what\u2019s inside.'],
     [5, 'The live Ulverston sky', 'Windows onto the real sky over Hoad: sun, cloud and wind from the Met Office.'],
     [6, 'You are here', 'A blueprint plan by every doorway. Tap it to jump to any room.'],

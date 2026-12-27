@@ -103,10 +103,21 @@
 
   // Packages: a shape and a size at a set price, some for a limited time. Prices in pence; "until" is the last day.
   const PACKAGES = {
-    valentine: { name: 'Valentine\u2019s', shape: 'heart', rooms: 3, pence: 9500, until: '2027-02-14', line: 'The heart: three rooms, up to 15 pictures, for the one you love.' },
-    birthday: { name: 'Birthday', shape: 'honeycomb', rooms: 3, pence: 9500, until: null, line: 'The honeycomb: three rooms, up to 15 pictures, a chapter in every cell.' }
+    valentine: { name: 'Valentine\u2019s', shape: 'heart', rooms: 3, pence: 9500, until: '2027-02-14', line: 'The heart: three rooms, up to 36 pictures, for the one you love.' },
+    birthday: { name: 'Birthday', shape: 'honeycomb', rooms: 3, pence: 9500, until: null, line: 'The honeycomb: three rooms, up to 45 pictures, a chapter in every cell.' }
   };
   function packageOpen(k, now) { const P = PACKAGES[k]; if (!P) return false; if (!P.until) return true; return (now || new Date()).toISOString().slice(0, 10) <= P.until; }
+
+  // Walls: a room's shape decides how many walls it has for pictures (one wall is the doorway out).
+  // Each wall holds one large picture or three smaller ones.
+  const PER_WALL = 3;
+  function wallsFor(shape, n, ri) {
+    if (shape === 'heart') return 4;
+    const m = make(shape, n); if (!m || !m.rooms[ri]) return 3;
+    const v = m.rooms[ri].length;
+    return v <= 4 ? 3 : v <= 6 ? 5 : 6;
+  }
+  function maxPictures(shape, n) { let t = 0; for (let i = 0; i < n; i++) t += wallsFor(shape, n, i) * PER_WALL; return t; }
 
   function levelFor(rooms) { return Object.keys(LEVELS).find(k => LEVELS[k].rooms === rooms) || null; }
   function sizesFor(shape) { return (SHAPES[shape] || SHAPES.classic).sizes; }
@@ -136,5 +147,5 @@
     return o + '</svg>';
   }
 
-  return { LEVELS, SHAPES, PACKAGES, PER_ROOM, packageOpen, levelFor, sizesFor, make, planSVG };
+  return { LEVELS, SHAPES, PACKAGES, PER_ROOM, PER_WALL, wallsFor, maxPictures, packageOpen, levelFor, sizesFor, make, planSVG };
 });
