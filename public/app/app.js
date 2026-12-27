@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.41.0';
+const APP_VERSION = '1.42.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -351,6 +351,10 @@ function installBanner() {
 }
 
 // ---------- frame ----------
+// On galleries.ulverstonarthouse.co.uk the app is the gallery maker only: no Academy screens or menus.
+const GALLERY_MODE = /^galleries\./i.test(location.hostname);
+const BRAND = GALLERY_MODE ? 'UAH Celebration galleries' : 'UAH Academy';
+const GALLERY_ROUTES = /^\/(celebrate|celebrate-new|celebrate\/\d+|celebrations-admin|login)$/;
 const NAV = [['portfolio', 'My work', 'grid'], ['learn', 'Learn', 'learn'], ['sideshoots', 'Side-shoots', 'star'], ['community', 'Community', 'people'], ['studio', 'Studio', 'studio']];
 const HOME = '/portfolio';
 function navHtml(current) {
@@ -361,7 +365,7 @@ function navHtml(current) {
 }
 function mount(html, { nav = null, cls = '', title = '' } = {}) {
   app.innerHTML = `<main class="screen${nav ? ' with-nav' : ''}${cls ? ' ' + cls : ''}" id="main">${html}</main>${nav ? navHtml(nav) : ''}`;
-  document.title = title ? `${title} · UAH Academy` : 'UAH Academy';
+  document.title = title ? `${title} · ${BRAND}` : BRAND;
 }
 function focusHeading() {
   const h = app.querySelector('h1');
@@ -431,6 +435,7 @@ async function render() {
   const seq = ++renderSeq;
   const { path, query } = route();
   closeSheet();
+  if (GALLERY_MODE && !GALLERY_ROUTES.test(path)) return go('/celebrate');
   for (const [re, fn] of ROUTES) {
     const m = path.match(re);
     if (m) {
@@ -490,7 +495,7 @@ function loginForm(ctx) {
       <input id="loginEmail" name="email" type="email" autocomplete="email" inputmode="email" required value="${esc(ctx.email || '')}"></div>
     <p class="small muted" role="alert" data-msg></p>
     <button class="btn primary block" type="submit">Email me a code</button>
-    <p class="small muted">No passwords. We'll send a code to type in here. New to the Academy? The same steps make your account.</p>
+    <p class="small muted">No passwords. We'll send a code to type in here. ${GALLERY_MODE ? 'New here? The same steps make your account.' : 'New to the Academy? The same steps make your account.'}</p>
   </form>`;
 }
 const loginCtx = { step: 'email', email: '', then: null, inSheet: false };
@@ -2820,16 +2825,17 @@ function cgNeedLogin() {
 }
 async function screenCelebrate() {
   if (!loggedIn()) return cgNeedLogin();
-  mount(`<div class="topbar">${backBtn('#/account', 'Back')}</div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'Celebration galleries' });
+  mount(`<div class="topbar">${backBtn(GALLERY_MODE ? '/' : '#/account', 'Back')}</div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'Celebration galleries' });
   const [d, S] = await Promise.all([api('/api/celebrations/mine'), loadShapes()]);
   const pk = Object.entries(S.PACKAGES).filter(([k]) => S.packageOpen(k));
   const row = (g) => `<a class="row" href="#/celebrate/${g.id}"><span class="grow"><span class="title">${esc(g.recipient ? 'For ' + g.recipient : (g.title || g.shapeName))}</span><span class="sub">${esc(g.shapeName)} · ${g.rooms} rooms · ${g.pictures} picture${g.pictures === 1 ? '' : 's'}</span></span><span class="cg-pill${g.status === 'live' ? ' live' : ''}">${esc(g.statusText)}</span></a>`;
-  mount(`${CG_CSS}<div class="topbar">${backBtn('#/account', 'Back')}</div>
+  mount(`${CG_CSS}<div class="topbar">${backBtn(GALLERY_MODE ? '/' : '#/account', 'Back')}</div>
     <div class="body"><div class="lesson-hero"><h1>Celebration galleries</h1><p class="muted">A private online gallery made for one person: a birthday, a wedding, an anniversary, a life remembered. You choose the size and shape, add your pictures and a dedication, and walk through it, all free. When it's ready, you pay and we finish it and open the door. They walk in with a code you choose.</p></div>
     ${pk.length ? `<h2 class="small" style="margin:6px 0;text-transform:uppercase;letter-spacing:.08em">Offers</h2><div class="cg-shapes" style="margin-bottom:14px">${pk.map(([k, P]) => `<button class="cg-shape" type="button" data-act="cg-package" data-pkg="${k}">${cgPlan(S, P.shape, P.rooms, null, -1).replace('<svg', '<svg aria-hidden="true"')}<b style="font-size:15px">${esc(P.name)} · ${cgPrice(P.pence)}</b><span class="small muted">${esc(P.line)}${P.until ? ' Until ' + esc(new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })) + '.' : ''}</span></button>`).join('')}</div>` : ''}
-    <div class="btn-row"><a class="btn primary" href="#/celebrate-new">Make a gallery</a><a class="btn outline" href="/celebration-galleries">See the shapes in 3D</a></div>
+    <div class="btn-row"><a class="btn primary" href="#/celebrate-new">Make a gallery</a><a class="btn outline" href="${GALLERY_MODE ? '/' : '/celebration-galleries'}">See the shapes in 3D</a></div>
     ${d.galleries.length ? `<h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">Your galleries</h2><section class="list">${d.galleries.map(row).join('')}</section>` : ''}
-    <p class="small muted" style="margin-top:14px">Free to build: you pay when you send it to us. Three rooms £125, four rooms £195, five rooms £295. Every wall holds one, two or three pictures. Online for a year (two years for five rooms). For something bigger, a building on several floors, please <a href="mailto:hello@ulverstonarthouse.co.uk">get in touch</a>.</p></div>`, { title: 'Celebration galleries' });
+    <p class="small muted" style="margin-top:14px">Free to build: you pay when you send it to us. Three rooms £125, four rooms £195, five rooms £295. Every wall holds one, two or three pictures. Online for a year (two years for five rooms). A multimedia gallery, with films and sound clips, is £50 more. For something bigger, a building on several floors, please <a href="mailto:hello@ulverstonarthouse.co.uk">get in touch</a>.</p>
+    ${GALLERY_MODE ? `<div style="display:flex;justify-content:center;margin-top:18px"><button class="link-btn small" data-act="logout">Log out</button></div>` : ''}</div>`, { title: 'Celebration galleries' });
 }
 
 async function screenCelebrateNew(query) {

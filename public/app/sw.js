@@ -4,11 +4,11 @@
      seen they're kept on the device and open instantly, even offline.
    - The portfolio list and account: network first, the last copy when offline.
    Private copies are cleared when someone logs out or deletes their account. */
-const VERSION = 'uah-app-1.41.0';
+const VERSION = 'uah-app-1.42.0';
 const SHELL = VERSION + '-shell';
 const PRIVATE = 'uah-private';
 const SHELL_FILES = [
-  './', 'index.html', 'app.css', 'app.js', 'lessons.json', 'sideshoots.json', 'manifest.webmanifest',
+  './', 'index.html', 'app.css', 'app.js', 'lessons.json', 'sideshoots.json', 'manifest.webmanifest', 'galleries.webmanifest',
   'icons/icon-192.png', 'icons/favicon-32.png', 'img/welcome.webp', 'img/logo-cream.png'
 ];
 

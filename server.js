@@ -164,6 +164,37 @@ async function recordTopup(userId, session) {
 app.use('/api/cards/checkout', express.json({ limit: '30mb' }));
 app.use('/api/portfolio/pieces', express.json({ limit: '16mb' }));
 app.use(express.json({ limit: '10mb' }));
+// ---- Celebration galleries have their own address: galleries.ulverstonarthouse.co.uk.
+// The same server answers it, but shows only the galleries: their front page, the gallery maker
+// (the app in its gallery-only form), the galleries themselves and invitations. Anything else is
+// sent on to the Academy. GALLERIES_URL is set on Render once the address works; until then every
+// link carries on using the Academy address.
+const GALLERIES_URL = (process.env.GALLERIES_URL || '').replace(/\/$/, '');
+const isGalleriesHost = (req) => /^galleries\./i.test(String(req.headers.host || ''));
+const sendGalleriesFront = (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'celebration-galleries.html'))); };
+let GALLERY_APP_HTML = null;
+app.use((req, res, next) => {
+  if (!isGalleriesHost(req)) return next();
+  const p = req.path;
+  if (p === '/' || p === '/celebration-galleries' || p === '/celebration-galleries.html') return sendGalleriesFront(req, res);
+  const move = (code, to) => { res.statusCode = code; res.setHeader('Location', to); res.end(); };
+  if (p === '/app') return move(301, '/app/');
+  if (p === '/app/' || p === '/app/index.html') {
+    // the gallery maker: the same app, named and installed as UAH Celebration galleries
+    if (!GALLERY_APP_HTML) GALLERY_APP_HTML = require('fs').readFileSync(path.join(__dirname, 'public', 'app', 'index.html'), 'utf8')
+      .replace('<title>UAH Academy</title>', '<title>UAH Celebration galleries</title>')
+      .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="Make a private online gallery for a birthday, a wedding or any celebration, with Ulverston Art House.">')
+      .replace('<meta name="apple-mobile-web-app-title" content="UAH Academy">', '<meta name="apple-mobile-web-app-title" content="UAH Galleries">')
+      .replace('href="manifest.webmanifest"', 'href="galleries.webmanifest"')
+      .replace('UAH Academy needs JavaScript', 'UAH Celebration galleries need JavaScript');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'no-cache');
+    return res.end(GALLERY_APP_HTML);
+  }
+  if (/^\/(api|app|celebration|celebration-invite|exhibition|frame-studio|fonts|icons)(\/|$)/.test(p)) return next();
+  if (/\.(css|js|mjs|png|jpe?g|webp|svg|ico|woff2?|json|webmanifest|txt)$/i.test(p)) return next();
+  // an Academy page: go to the Academy
+  move(302, (process.env.SITE_URL || 'https://academy.ulverstonarthouse.co.uk').replace(/\/$/, '') + (req.originalUrl || req.url));
+});
 app.use(express.static(path.join(__dirname, 'public')));
 // The public page for hotels and businesses.
 const sendHotelPage = (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'hospitality.html'))); };
@@ -1866,7 +1897,14 @@ function isValidEmail(email) {
   return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-async function sendMagicLinkEmail(email, link, code) {
+async function sendMagicLinkEmail(email, link, code, brand) {
+  if (brand === 'galleries') return sendEmail(email, code ? `${code} is your code for UAH Celebration galleries` : 'Your UAH Celebration galleries login link', `
+        <p>Hello,</p>
+        <p>Here's your code for UAH Celebration galleries. Type it in where you asked for it:</p>
+        ${code ? `<p style="font-size:28px;font-weight:bold;letter-spacing:6px;margin:8px 0 16px;">${code}</p>` : ''}
+        <p>Or <a href="${link}">tap here to log in</a>. This works once, and expires in ${LOGIN_TOKEN_TTL_MINUTES} minutes.</p>
+        <p>If you didn't ask for this, you can safely ignore this email.</p>
+        <p style="font-size:13px;color:#4E473E">Ulverston Art House, 2\u20134 Brogden Street, Ulverston LA12 7AH</p>`, { from: GALLERY_FROM });
   if (!RESEND_API_KEY) {
     throw new Error('Server has no RESEND_API_KEY set yet — add it in Render\'s Environment settings.');
   }
@@ -1937,9 +1975,10 @@ app.post('/api/auth/request-login', async (req, res) => {
       [email.toLowerCase().trim(), token, expiresAt, code]
     );
 
-    const fromApp = req.body.from === 'app';
-    const link = `${SITE_URL}/api/auth/verify?token=${token}${fromApp ? '&next=app' : ''}`;
-    await sendMagicLinkEmail(email, link, code);
+    const fromApp = req.body.from === 'app', galleries = isGalleriesHost(req);
+    const base = galleries ? (GALLERIES_URL || 'https://' + String(req.headers.host).replace(/[^\w.:-]/g, '')) : SITE_URL;
+    const link = `${base}/api/auth/verify?token=${token}${fromApp ? '&next=app' : ''}`;
+    await sendMagicLinkEmail(email, link, code, galleries ? 'galleries' : null);
 
     res.json({ ok: true });
   } catch (err) {
@@ -2013,7 +2052,7 @@ app.get('/api/auth/verify', async (req, res) => {
     }
 
     await signInWithToken(res, tokenRow);
-    res.redirect(req.query.next === 'app' ? '/app/#/learn' : '/account.html');
+    res.redirect(isGalleriesHost(req) ? '/app/#/celebrate' : req.query.next === 'app' ? '/app/#/learn' : '/account.html');
   } catch (err) {
     console.error('verify error:', err);
     res.status(500).send('Something went wrong logging you in. Please try requesting a new link.');
@@ -2601,12 +2640,13 @@ async function notifyAdmin(subject, html) {
   if (!r.ok) throw new Error('Resend ' + r.status);
 }
 // A short email to one member (shop approvals).
-async function sendEmail(to, subject, html) {
+const GALLERY_FROM = 'UAH Celebration galleries <galleries@mail.ulverstonarthouse.co.uk>';
+async function sendEmail(to, subject, html, opts) {
   if (!RESEND_API_KEY) { console.error('sendEmail: no RESEND_API_KEY set. ' + subject); return; }
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: 'UAH Academy <academy@mail.ulverstonarthouse.co.uk>', to: [to], subject, html })
+    body: JSON.stringify({ from: (opts && opts.from) || 'UAH Academy <academy@mail.ulverstonarthouse.co.uk>', to: [to], subject, html })
   });
   if (!r.ok) throw new Error('Resend ' + r.status);
 }
@@ -2622,7 +2662,7 @@ const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan, storag
 const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
 registerSky(app);
 const postcards = registerPostcards(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail, notifyAdmin, siteUrl: SITE_URL });
-const celebrations = registerCelebrations(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail, notifyAdmin, siteUrl: SITE_URL });
+const celebrations = registerCelebrations(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail: (to, subject, html) => sendEmail(to, subject, html, { from: GALLERY_FROM }), notifyAdmin, siteUrl: SITE_URL, galleriesUrl: GALLERIES_URL, isGalleriesHost });
 const previewInvites = registerPreviewInvites(app, { pool, express, getSessionUser, sendEmail, siteUrl: SITE_URL });
 registerPrivateRooms(app, { express, previewViewer: (req) => previewInvites.previewViewer(req) });
 const journal = registerJournal(app, { pool, getSessionUser, storage, callClaudeMessages, sendEmail, notifyAdmin, siteUrl: SITE_URL, regions: regionsLib });
