@@ -48,7 +48,8 @@ body{overflow:hidden}
 .cg-end{position:absolute;left:6%;top:calc(var(--top-clear,13%) + 4px);width:min(40%,320px);background:#F7F1E6;border:6px solid #2B2621;box-shadow:0 10px 24px rgba(0,0,0,.25);padding:18px;display:flex;flex-direction:column;gap:8px}
 .cg-end b{font-family:Fraunces,serif;font-weight:500;font-size:clamp(20px,2.6vw,28px);color:var(--navy);line-height:1.1}
 @media (max-width:699px){.cg-end{left:5%;width:34%;padding:10px;border-width:4px}.cg-end .small{display:none}.cg-end b{font-size:18px}.cg-end .cg-note{font-size:19px!important}}
-@media (max-width:699px){#pwalls .pr-hang{top:calc(var(--top-clear,13%) + 14px);transform:translate(-50%,0)}#pwalls .pr-frame{max-height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px))}}
+@media (max-width:699px){#pwalls .pr-hang{top:calc(var(--top-clear,13%) + 14px);transform:translate(-50%,0)}#pwalls .pr-hang .pr-frame{max-height:36vh}}
+@media (max-width:699px) and (max-height:700px){#pwalls .pr-plate{bottom:calc(16% - 6px);padding:6px 12px}#pwalls .pr-plate b{font-size:18px}#pwalls .pr-hang .pr-frame{max-height:25vh}#pwalls .pr-hang .cg-ph{width:min(70%,calc(28vh * 1.333))}.cg-cell .pr-frame,#pwalls .cg-cell .cg-ph{max-height:19vh}}
 /* the venue: the shop, its desk, and the passage to their door */
 .cg-way{position:absolute;left:24%;bottom:4%;z-index:3;display:none;align-items:center;gap:10px;background:none;border:0;padding:6px 10px;cursor:pointer;font:600 15px 'Work Sans',sans-serif;color:#2B1E08}
 .cg-way svg{width:clamp(70px,12vw,140px);height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));animation:waypulse 1.6s ease-in-out infinite}
@@ -85,17 +86,25 @@ body{overflow:hidden}
 .cg-ph svg text{fill:#7A2E2E;stroke:none;font:600 15px Caveat,cursive}
 .pr-plate.ph b{font-style:italic}
 .pr-plate.ph a{font-size:13px;font-weight:600;color:var(--navy)}
-@media (max-width:699px){#pwalls .cg-ph{max-height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px));width:auto;max-width:100%;height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px))}}
+@media (max-width:699px){#pwalls .pr-hang .cg-ph{width:min(76%,calc(34vh * 1.333));max-height:none;height:auto;padding:8px;box-shadow:0 0 0 3px #2B2621,0 8px 18px rgba(40,30,20,.2);outline-offset:-10px}
+  .pr-plate.ph{padding:8px 12px;gap:2px}.pr-plate.ph b{display:none}.pr-plate.ph .pr-cap{font-size:12px}
+  .cg-ph-up{font-size:12px;padding:6px 11px;bottom:8%}}
 /* three smaller pictures on one wall */
-.cg-trio{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(86%,150vh);display:flex;gap:4%;align-items:flex-start;justify-content:center;z-index:2}
+.cg-trio{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(82%,140vh);display:flex;gap:7%;align-items:center;justify-content:center;z-index:2}
 .cg-trio.n1{width:min(40%,70vh)}.cg-trio.n2{width:min(64%,110vh)}
-.cg-cell{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;position:relative}
+.cg-cell{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;position:relative}
 .cg-cell .spot{position:absolute;left:50%;top:-40%;transform:translateX(-50%)}
 .cg-cell .pr-frame{max-height:40vh;max-width:100%;padding:clamp(6px,1.2vw,14px)}
 .cg-cell .cg-ph{width:100%;max-height:40vh;padding:clamp(6px,1.2vw,14px)}
 .cg-lab{background:#FBF8F2;padding:5px 10px;font:500 13px 'Work Sans',sans-serif;color:#2B2621;box-shadow:0 2px 6px rgba(0,0,0,.12);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cg-lab.ph{font-style:italic;color:#6B6257}
-@media (max-width:699px){.cg-trio{top:calc(var(--top-clear,13%) + 20px);transform:translate(-50%,0);width:94%;gap:3%}.cg-cell .pr-frame{max-height:24vh}#pwalls .cg-cell .cg-ph{width:100%;height:auto;max-height:24vh}.cg-lab{font-size:11px;padding:3px 6px}}
+@media (max-width:699px){
+  /* on a phone the pictures hang in a row with room between, as in the Collective */
+  .cg-trio{top:40%;width:86%;gap:8%}.cg-trio.n2{width:72%;gap:12%}
+  .cg-cell .pr-frame{max-height:22vh;padding:5px;box-shadow:0 6px 14px rgba(40,30,20,.26),0 0 0 3px #2B2621}
+  #pwalls .cg-cell .cg-ph{width:100%;height:auto;max-height:22vh;padding:5px;box-shadow:0 0 0 3px #2B2621,0 6px 14px rgba(40,30,20,.18);outline-offset:-8px}
+  .cg-lab{font-size:10.5px;padding:2px 6px}.cg-lab.ph{display:none}
+  .cg-cell .cg-snd{width:22px;height:22px}.cg-cell .cg-snd svg{width:12px;height:12px}}
 .pr-hang{z-index:2}
 /* hanging from the wall */
 button.cg-ph{border:0;cursor:pointer;font:inherit}
@@ -160,6 +169,7 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 .bk-favs button[aria-pressed=true]{border-color:#B9923F}
 .bk-empty{font-family:Caveat,cursive;font-size:22px;color:#8A8074;margin:auto;text-align:center}
 @media (max-width:699px){.bk{height:min(620px,74vh)}.pg.r{display:none}.pg.l{border-radius:4px;background:#FBF6EA}}
+#proom .plb{background:rgba(14,18,26,.97)}
 #plbHeart svg{fill:none}
 #plbHeart[aria-pressed=true]{background:#B3261E;border-color:#B3261E}
 #plbHeart[aria-pressed=true] svg{fill:#F5EFE3}
@@ -614,7 +624,7 @@ function oneHTML(ri, wi, c, roomName){
   if (c.ph) {
     var d = DOODLES[PH_N % DOODLES.length];
     return '<div class="pr-hang" style="--arw:1.333"><span class="spot" style="--w:.55"></span>' + phBtn(ri, wi, 0, false) + '</div>' +
-      '<div class="plate pr-plate ph"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(roomName) + '</span><b>Upload your picture here to fit this wall</b><span class="pr-cap">' + esc(d[0]) + '</span></div>';
+      '<div class="plate pr-plate ph"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(roomName) + '</span><b>A space for your picture</b><span class="pr-cap">Tap + to add one. ' + esc(d[0]) + '</span></div>';
   }
   var p = c.p, ar = (p.w || 4) / (p.h || 3);
   return '<div class="pr-hang" style="--arw:' + Math.min(2.2, Math.max(.6, ar)).toFixed(3) + '"><span class="spot" style="--w:.55"></span>' + frameBtn(p) + '</div>' +
