@@ -101,6 +101,12 @@
       names: { 5: ['Your story', 'How you met', 'Their story', 'The proposal', 'The wedding'] } }
   };
 
+  // Kinds: a picture gallery, or a multimedia gallery (sound clips on pictures and film walls) for a set amount more, at any size.
+  const KINDS = {
+    picture: { name: 'Picture gallery', pence: 0, line: 'Pictures on every wall, the visitors\u2019 book, hearts, group pictures and an opening date.' },
+    multimedia: { name: 'Multimedia gallery', pence: 5000, line: 'Everything in a picture gallery, plus a sound clip on any picture and walls that play a film.' }
+  };
+
   // Packages: a shape and a size at a set price, some for a limited time. Prices in pence; "until" is the last day.
   const PACKAGES = {
     valentine: { name: 'Valentine\u2019s', shape: 'heart', rooms: 3, pence: 9500, until: '2027-02-14', line: 'The heart: three rooms, up to 36 pictures, for the one you love.' },
@@ -147,5 +153,5 @@
     return o + '</svg>';
   }
 
-  return { LEVELS, SHAPES, PACKAGES, PER_ROOM, PER_WALL, wallsFor, maxPictures, packageOpen, levelFor, sizesFor, make, planSVG };
+  return { LEVELS, SHAPES, KINDS, PACKAGES, PER_ROOM, PER_WALL, wallsFor, maxPictures, packageOpen, levelFor, sizesFor, make, planSVG };
 });

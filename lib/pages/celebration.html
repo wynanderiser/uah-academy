@@ -363,7 +363,7 @@ var WIN = '<span class="sky-window" aria-hidden="true"><span class="sw-glass"></
 function tone(ri, si){ var t = TONES[ri % TONES.length][si % 2], lx = [46, 54, 50, 42, 58][si % 5]; return 'background:radial-gradient(ellipse at ' + lx + '% 28%,' + t[0] + ' 0,' + t[1] + ' 55%,' + t[2] + ' 100%)'; }
 function shade(si){ return '<span class="shade" style="background:linear-gradient(' + (si % 2 ? 'to left' : 'to right') + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>'; }
 
-var DOOR = 'A celebration gallery';
+var DOOR = 'A celebration gallery', NOTYET = '';
 fetch('/api/c/' + encodeURIComponent(SLUG)).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
   if (!j) return;
   DOOR = j.door;
@@ -372,6 +372,15 @@ fetch('/api/c/' + encodeURIComponent(SLUG)).then(function(r){ return r.ok ? r.js
   document.getElementById('frontDoor').setAttribute('aria-label', j.door + ': enter your code at the desk to open it');
   document.title = j.door + ' · Ulverston Art House';
   OWN = !!j.own; PREVIEW = !!j.preview;
+  if (j.opensAt) {
+    var when = new Date(j.opensAt).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+    document.getElementById('deskK').textContent = 'Not quite yet';
+    document.getElementById('deskT').textContent = DOOR + ' opens on ' + when + '.';
+    var db = document.getElementById('deskBtn'); db.disabled = true; db.textContent = 'Opens ' + new Date(j.opensAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    document.getElementById('doorHelp').textContent = 'Opens on ' + when;
+    NOTYET = 'Not quite yet: ' + DOOR + ' opens on ' + when + '.';
+    return;
+  }
   document.getElementById('cgPreview').hidden = !PREVIEW;
   if (OWN) document.getElementById('deskT').textContent = PREVIEW ? 'Your preview. No code needed.' : 'Welcome back. No code needed.';
   var kept = null; try { kept = sessionStorage.getItem('cg-code-' + SLUG); } catch (e) {}
@@ -412,6 +421,7 @@ function tryCode(quiet){
     .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
     .then(function(x){
       if (!x.ok && quiet) { try { sessionStorage.removeItem('cg-code-' + SLUG); } catch (e) {} code = ''; return; }
+      if (!x.ok && x.j.opensAt) { hide('keypad'); location.reload(); return; }
       if (!x.ok) { code = ''; paintKeypad(x.j.error || 'That isn\u2019t the code.'); var pad = document.querySelector('#keypad .kp'); pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake'); return; }
       try { if (code) sessionStorage.setItem('cg-code-' + SLUG, code); } catch (e) {}
       hide('keypad'); welcome(x.j, quiet);
@@ -938,8 +948,10 @@ document.getElementById('pwalls').addEventListener('scroll', function(){ clearTi
 document.addEventListener('click', function(e){
   var t = e.target.closest('[data-book],[data-turn],[data-sign],[data-sign-cancel],[data-signed],[data-fav],[data-hide],[data-upload],[data-layout],[data-layout-all],#frontDoor,#deskBtn,#cgWay,[data-vgo],[data-room],[data-tool],[data-chev],#frStudio,#frOrder,#owMode,#rqSend,[data-key],[data-close],[data-prgo],[data-leave],[data-big],[data-plb-close],[data-plan],[data-goroom],[data-sky]');
   if (!t) { if (e.target.classList && e.target.classList.contains('sheet-wrap')) e.target.hidden = true; return; }
+  if (t.id === 'deskBtn' && t.disabled) return;
   if (t.id === 'deskBtn') return G ? vGo(0, true) : OWN ? tryCode() : openKeypad();
   if (t.id === 'cgWay') return vGo(0, true);
+  if (t.id === 'frontDoor' && NOTYET && !G) return say(NOTYET);
   if (t.id === 'frontDoor') return G ? openDoor() : OWN ? tryCode() : (vGo(1, true), openKeypad());
   if (t.dataset.vgo) return vGo(vAt() + +t.dataset.vgo, true);
   if (t.dataset.room) return showRoom(+t.dataset.room, 0);
