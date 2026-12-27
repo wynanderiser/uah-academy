@@ -2825,7 +2825,7 @@ async function screenCelebrate() {
     ${pk.length ? `<h2 class="small" style="margin:6px 0;text-transform:uppercase;letter-spacing:.08em">Offers</h2><div class="cg-shapes" style="margin-bottom:14px">${pk.map(([k, P]) => `<button class="cg-shape" type="button" data-act="cg-package" data-pkg="${k}">${cgPlan(S, P.shape, P.rooms, null, -1).replace('<svg', '<svg aria-hidden="true"')}<b style="font-size:15px">${esc(P.name)} · ${cgPrice(P.pence)}</b><span class="small muted">${esc(P.line)}${P.until ? ' Until ' + esc(new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })) + '.' : ''}</span></button>`).join('')}</div>` : ''}
     <div class="btn-row"><a class="btn primary" href="#/celebrate-new">Make a gallery</a><a class="btn outline" href="/celebration-galleries">See the shapes in 3D</a></div>
     ${d.galleries.length ? `<h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">Your galleries</h2><section class="list">${d.galleries.map(row).join('')}</section>` : ''}
-    <p class="small muted" style="margin-top:14px">Free to build: you pay when you send it to us. Three rooms £125, four rooms £195, five rooms £295. Every wall holds one large picture or three smaller ones. Online for a year (two years for five rooms). For something bigger, a building on several floors, please <a href="mailto:hello@ulverstonarthouse.co.uk">get in touch</a>.</p></div>`, { title: 'Celebration galleries' });
+    <p class="small muted" style="margin-top:14px">Free to build: you pay when you send it to us. Three rooms £125, four rooms £195, five rooms £295. Every wall holds one, two or three pictures. Online for a year (two years for five rooms). For something bigger, a building on several floors, please <a href="mailto:hello@ulverstonarthouse.co.uk">get in touch</a>.</p></div>`, { title: 'Celebration galleries' });
 }
 
 async function screenCelebrateNew(query) {
@@ -2882,7 +2882,7 @@ async function screenCelebrateEdit(id, query) {
       <button class="link-btn small" type="button" data-act="cg-remove" data-key="${esc(p.key)}">Remove</button>` : ''}</div>`;
   const room = (r, ri) => `<div class="card pad section cg-room" data-room="${ri}" style="gap:8px">
       <div style="display:flex;gap:8px;align-items:center"><span class="small muted" style="white-space:nowrap">Room ${ri + 1}</span><input class="input" data-cg-room value="${esc(r.name)}" maxlength="40" aria-label="Name of room ${ri + 1}" ${dis}></div>
-      <span class="small muted">${r.walls.length} walls: ${r.walls.map(w => w.layout === 3 ? 'three small' : 'one large').join(', ')}. ${canEdit ? 'Switch a wall between one large and three small in the walk-through.' : ''}</span>
+      <span class="small muted">${r.walls.length} walls, holding ${r.walls.map(w => ['one', 'two', 'three'][(w.layout || 1) - 1]).join(', ')}. ${canEdit ? 'Choose one, two or three pictures for each wall in the walk-through.' : ''}</span>
       <div class="cg-pics" data-drop="${ri}">${r.pieces.map((p, i) => pic(p, ri, i, r.pieces.length)).join('') || (canEdit ? '<p class="small muted" style="grid-column:1/-1;margin:0">No pictures yet. Add some, or drag one here.</p>' : '')}</div>
       ${canEdit && r.pieces.length < r.capacity ? `<label class="btn outline small" style="align-self:flex-start">Add pictures (${r.capacity - r.pieces.length} more)<input type="file" accept="image/*" multiple hidden data-change="cg-upload" data-room="${ri}"></label>` : ''}
       <div class="small muted" data-cg-progress hidden></div></div>`;

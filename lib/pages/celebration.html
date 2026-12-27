@@ -88,7 +88,7 @@ body{overflow:hidden}
 @media (max-width:699px){#pwalls .cg-ph{max-height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px));width:auto;max-width:100%;height:min(38vh,calc(84vh - var(--top-clear,13%) - 330px))}}
 /* three smaller pictures on one wall */
 .cg-trio{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(86%,150vh);display:flex;gap:4%;align-items:flex-start;justify-content:center;z-index:2}
-.cg-trio.n1,.cg-trio.n2{width:min(60%,100vh)}
+.cg-trio.n1{width:min(40%,70vh)}.cg-trio.n2{width:min(64%,110vh)}
 .cg-cell{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;position:relative}
 .cg-cell .spot{position:absolute;left:50%;top:-40%;transform:translateX(-50%)}
 .cg-cell .pr-frame{max-height:40vh;max-width:100%;padding:clamp(6px,1.2vw,14px)}
@@ -106,12 +106,13 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 .cg-tools{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);z-index:5;display:flex;gap:4px;align-items:center;background:rgba(27,39,64,.94);padding:4px;border-radius:24px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .cg-tools button{min-height:40px;border:0;border-radius:20px;padding:0 14px;background:transparent;color:#F5EFE3;font:600 13px 'Work Sans',sans-serif;cursor:pointer;white-space:nowrap}
 .cg-tools button[aria-pressed=true]{background:#F5EFE3;color:var(--navy)}
-.cg-tools .all{font-weight:500;font-size:12px;opacity:.85;text-decoration:underline;text-underline-offset:3px}
-.cg-tools .all .sm{display:none}
-@media (max-width:699px){.cg-tools{bottom:2%;max-width:96%}.cg-tools button{padding:0 10px;font-size:12px}.cg-tools .all .lg{display:none}.cg-tools .all .sm{display:inline}}
+.cg-tools .lbl{color:#C9D2E3;font:600 11px 'Work Sans',sans-serif;padding:0 6px 0 10px;white-space:nowrap}
+@media (max-width:699px){.cg-tools{bottom:2%;max-width:96%}.cg-tools button{padding:0 10px;font-size:12px}.cg-tools .lbl{display:none}}
 .cg-say{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:90;background:#1B2740;color:#F5EFE3;font:600 14px 'Work Sans',sans-serif;padding:10px 18px;border-radius:22px;box-shadow:0 6px 16px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 .cg-say[hidden]{display:none}
 /* the building site */
+.pr-poster{position:relative;overflow:hidden}
+.cg-tape{position:absolute;left:-30%;right:-30%;top:30%;transform:rotate(-14deg);z-index:3;text-align:center;font:800 clamp(11px,1.2vw,15px) 'Work Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#1A1A1A;padding:5px 0;background:repeating-linear-gradient(-45deg,#F2C230 0 18px,#1A1A1A 18px 36px);text-shadow:0 0 3px #F2C230,0 0 3px #F2C230,0 0 6px #F2C230;box-shadow:0 3px 8px rgba(0,0,0,.25)}
 .cg-junk{position:absolute;z-index:1;background:center bottom / contain no-repeat;pointer-events:none}
 .cg-junk.ladder{right:3%;bottom:4%;width:9%;height:50%}
 .cg-junk.pot{bottom:3%;width:5%;height:9%}
@@ -399,10 +400,8 @@ function trioHTML(ri, wi, cells){
   }).join('') + '</div>';
 }
 function wallTools(ri, wi, layout){
-  return '<div class="cg-tools" role="group" aria-label="How this wall is hung">' +
-    '<button type="button" data-layout="' + ri + ',' + wi + ',1" aria-pressed="' + (layout === 1) + '">One large</button>' +
-    '<button type="button" data-layout="' + ri + ',' + wi + ',3" aria-pressed="' + (layout === 3) + '">Three small</button>' +
-    '<button type="button" class="all" data-layout-all="' + ri + ',' + wi + ',' + layout + '"><span class="lg">Every wall like this</span><span class="sm">All walls</span></button></div>';
+  return '<div class="cg-tools" role="group" aria-label="How many pictures on this wall"><span class="lbl">Pictures on this wall</span>' +
+    [1, 2, 3].map(function(n){ return '<button type="button" data-layout="' + ri + ',' + wi + ',' + n + '" aria-pressed="' + (layout === n) + '" aria-label="' + ['One', 'Two', 'Three'][n - 1] + ' picture' + (n > 1 ? 's' : '') + '">' + ['One', 'Two', 'Three'][n - 1] + '</button>'; }).join('') + '</div>';
 }
 function wallOf(ri, idx){
   var walls = G.rooms[ri].walls || [], n = 0;
@@ -523,7 +522,7 @@ function roomHTML(ri){
     var cover = G.all.filter(function(p){ return p.key === G.cover; })[0] || G.all[0], first = G.rooms[0], B0 = TONES[0][0];
     slides.push('<div class="wall door entrance" style="' + tone(0, 0) + '" role="group" aria-label="' + esc('Welcome. ' + G.title) + '">' + shade(0) + '<span class="floor" style="' + OAK + '"></span>' +
       '<div class="poster pr-poster" role="img" aria-label="' + esc(G.title + '. ' + (G.dedication || '') + ' ' + (G.note || '')) + '">' + (cover ? '<span class="pr-cover"><img src="' + esc(cover.img) + '" alt=""></span>' : '') +
-      '<span class="poster-k">Welcome to</span><span class="poster-t">' + esc(G.title) + '</span><span class="poster-r"></span>' +
+      (G.building ? '<span class="cg-tape" aria-hidden="true">Under construction</span>' : '') + '<span class="poster-k"' + (G.building ? ' style="color:#B3261E"' : '') + '>' + (G.building ? 'Coming soon' : 'Welcome to') + '</span><span class="poster-t">' + esc(G.title) + '</span><span class="poster-r"></span>' +
       (G.dedication ? '<span class="poster-p pr-ded">' + esc(G.dedication) + '</span>' : '') + (G.note ? '<span class="cg-note">' + esc(G.note) + '</span>' : '') + (G.from ? '<span class="cg-from">' + esc(G.from) + '</span>' : '') +
       '<span class="poster-f">Ulverston Art House</span></div>' +
       WIN + '<button type="button" class="doorway" data-room="0" aria-label="' + esc('Go through to ' + first.name) + '"><span class="beyond" style="background:radial-gradient(ellipse at 50% 35%,' + B0[0] + ' 0,' + B0[2] + ' 90%)"><img class="fanlight" src="/exhibition/uah-fanlight.webp" alt="" aria-hidden="true" draggable="false"><span class="lintel">' + esc(first.name) + '</span>' +
@@ -541,7 +540,7 @@ function roomHTML(ri){
     if (!G.building && !hung) return;   // visitors never see an empty wall
     var si = slides.length; wn++;
     var cells = w.slots.map(function(x, sl){ return x == null ? (G.building ? { ph: true, sl: sl } : null) : { p: r.pieces[x], sl: sl }; }).filter(Boolean);
-    var inner = w.layout === 3 ? trioHTML(ri, wi, cells) : oneHTML(ri, wi, cells[0], r.name);
+    var inner = (w.layout === 1 || (!G.building && cells.length === 1)) ? oneHTML(ri, wi, cells[0], r.name) : trioHTML(ri, wi, cells);
     slides.push('<div class="wall" style="' + tone(ri, si) + '" role="group" aria-label="' + esc(r.name + ', wall ' + wn) + '">' + shade(si) + '<span class="floor" style="' + OAK + '"></span>' +
       (G.building ? clutterHTML(wi, empty, roomPct(ri)) : '') + inner + (G.building ? wallTools(ri, wi, w.layout) : '') + '</div>');
     labels.push(r.name + ' · wall ' + wn + ' of ' + shown);
