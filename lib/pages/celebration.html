@@ -192,6 +192,28 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 .plb-tools button.solid{background:#F5EFE3;color:#1B2740;border-color:#F5EFE3}
 .plb-tools svg{width:18px;height:18px}
 .plb-tools button[hidden]{display:none}
+.cg-film{position:absolute;left:50%;top:calc(var(--top-clear,13%) + 6px);transform:translateX(-50%);width:min(78%,760px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px}
+.cg-screen{position:relative;width:100%;aspect-ratio:16/9;background:#11151F;border:clamp(8px,1.3vw,14px) solid #2A2622;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.06);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cg-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cg-play{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;color:#F5EFE3;font:600 15px 'Work Sans',sans-serif;cursor:pointer;width:100%;height:100%;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#2B3550 0,#11151F 75%)}
+.cg-play i{width:72px;height:72px;border-radius:50%;background:#F5EFE3;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.cg-play i svg{width:30px;height:30px;margin-left:5px;fill:#1B2740}
+.cg-film .plate{position:static;transform:none;text-align:center}
+.cg-film .plate a{color:inherit}
+.cg-film.empty .cg-screen{background:repeating-linear-gradient(45deg,#1B2130 0 14px,#232B3D 14px 28px)}
+.cg-snd{position:absolute;right:6%;bottom:6%;width:30px;height:30px;border-radius:50%;background:#1B2740;color:#F5EFE3;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}
+.cg-snd svg{width:16px;height:16px}
+.snd-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.snd-rec{display:inline-flex;align-items:center;gap:8px}
+.snd-rec i{width:12px;height:12px;border-radius:50%;background:#B3261E}
+.snd-rec.on i{animation:sndpulse 1s infinite}
+@keyframes sndpulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.snd-rec.on i{animation:none}}
+#sndTime{font-variant-numeric:tabular-nums}
+.btn[hidden]{display:none}
+.snd-row .btn{width:auto;flex:1 1 auto;padding:0 18px}
+.cg-field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.cg-field input{min-height:48px;border:1.5px solid var(--line);border-radius:8px;padding:0 12px;font:inherit;font-weight:400;font-size:16px;width:100%;box-sizing:border-box}
 .fr-art img{display:block;width:100%;height:100%;object-fit:cover}
 .fr-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .fr-row select,.rq select{min-height:44px;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:15px;background:#fff}
@@ -259,6 +281,9 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 <div class="plb-art"><img id="plbImg" alt=""></div>
 <div class="plb-cap"><b id="plbTitle"></b><span id="plbMeta" class="small"></span>
 <div class="plb-tools">
+<button type="button" class="solid" id="plbListen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><span>Listen</span></button>
+<button type="button" id="plbSnd" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Add a sound clip</span></button>
+<audio id="plbAudio" preload="none"></audio>
 <button type="button" data-tool="heart" id="plbHeart" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span id="plbHearts">Heart it</span></button>
 <button type="button" data-tool="share" id="plbShare" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share</button>
 <button type="button" data-tool="frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><rect x="7" y="7" width="10" height="10"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4"/></svg>Try a frame</button>
@@ -316,6 +341,30 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 </div>
 </div>
 
+<div class="overlay sheet-wrap" id="filmSheet" hidden role="dialog" aria-modal="true" aria-labelledby="fmTitle" style="z-index:80">
+<div class="sheet">
+<div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow" style="margin:0" id="fmTitle">A film wall</p><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p style="margin:6px 0 0;font-family:Fraunces,serif;font-size:22px">Play a film on this wall</p>
+<p class="small muted" style="margin:6px 0 0">Put your film on YouTube, Vimeo or Rumble, then paste its link here. On YouTube choose <b>Unlisted</b>, so only people with the link can find it. The pictures on this wall move to the room's other walls.</p>
+<label class="cg-field" style="margin-top:12px">The film's link<input id="fmUrl" type="url" inputmode="url" placeholder="https://youtu.be/..." autocomplete="off"></label>
+<p id="fmMsg" class="small" style="color:#B3261E;min-height:1em;margin:6px 0 0" role="alert"></p>
+<div class="snd-row"><button type="button" class="btn solid" id="fmSave">Put it on the wall</button><button type="button" class="btn" id="fmOff" hidden>Back to pictures</button></div>
+</div>
+</div>
+
+<div class="overlay sheet-wrap" id="sndSheet" hidden role="dialog" aria-modal="true" aria-labelledby="snTitle" style="z-index:80">
+<div class="sheet">
+<div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow" style="margin:0" id="snTitle">A sound clip</p><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p style="margin:6px 0 0;font-family:Fraunces,serif;font-size:22px" id="snFor">Add a sound to this picture</p>
+<p class="small muted" style="margin:6px 0 0">Up to two minutes: a message, a memory, a song, or the artist talking about the picture. Visitors tap Listen when they open the picture.</p>
+<div class="snd-row"><button type="button" class="btn solid snd-rec" id="snRec"><i></i><span>Record</span></button><span id="sndTime" class="small">0:00 of 2:00</span></div>
+<audio id="snPrev" controls hidden style="width:100%;margin-top:12px"></audio>
+<p id="snMsg" class="small" style="color:#B3261E;min-height:1em;margin:6px 0 0" role="alert"></p>
+<div class="snd-row"><button type="button" class="btn solid" id="snUse" hidden>Use this</button><button type="button" class="btn" id="snPick">Choose a sound file</button><button type="button" class="btn" id="snOff" hidden>Remove the sound</button></div>
+<input type="file" id="snFile" accept="audio/*" hidden>
+</div>
+</div>
+
 <div class="overlay bk-wrap" id="book" hidden role="dialog" aria-modal="true" aria-label="The visitors' book">
 <button type="button" class="iconbtn bk-x" data-close aria-label="Close the book"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <div class="bk" id="bk"><div class="pg l" id="pgL"></div><div class="pg r" id="pgR"></div></div>
@@ -341,7 +390,7 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 <script>
 function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function show(id){ document.getElementById(id).hidden = false; }
-function hide(id){ document.getElementById(id).hidden = true; }
+function hide(id){ document.getElementById(id).hidden = true; if (id === 'plb' && window.cgStopListen) window.cgStopListen(); }
 function reduced(){ return matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function paintMinimap(){}
 /*SKY_JS*/
@@ -555,7 +604,7 @@ function hideEntry(id, hidden){
 // ---- walls: one large picture, or three smaller ones
 function frameBtn(p, big){
   var ar = (p.w || 4) / (p.h || 3), n = G.all.indexOf(p);
-  return '<button type="button" class="pr-frame" data-big="' + n + '" style="--ar:' + ar.toFixed(4) + '" aria-label="' + esc((p.title || 'This picture') + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title || '') + '" loading="lazy" draggable="false"></button>';
+  return '<button type="button" class="pr-frame" data-big="' + n + '" style="--ar:' + ar.toFixed(4) + '" aria-label="' + esc((p.title || 'This picture') + (p.sound ? ', with a sound clip' : '') + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title || '') + '" loading="lazy" draggable="false">' + (p.sound ? '<span class="cg-snd" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></span>' : '') + '</button>';
 }
 function phBtn(ri, wi, sl, small){
   var d = DOODLES[PH_N++ % DOODLES.length];
@@ -576,13 +625,24 @@ function trioHTML(ri, wi, cells){
     return '<div class="cg-cell"><span class="spot" style="--w:.9"></span>' + (c.ph ? phBtn(ri, wi, c.sl, true) + '<span class="cg-lab ph">Space for a picture</span>' : frameBtn(c.p) + (c.p.title ? '<span class="cg-lab">' + esc(c.p.title) + '</span>' : '')) + '</div>';
   }).join('') + '</div>';
 }
-function wallTools(ri, wi, layout){
-  return '<div class="cg-tools" role="group" aria-label="How many pictures on this wall"><span class="lbl">Pictures on this wall</span>' +
-    [1, 2, 3].map(function(n){ return '<button type="button" data-layout="' + ri + ',' + wi + ',' + n + '" aria-pressed="' + (layout === n) + '" aria-label="' + ['One', 'Two', 'Three'][n - 1] + ' picture' + (n > 1 ? 's' : '') + '">' + ['One', 'Two', 'Three'][n - 1] + '</button>'; }).join('') + '</div>';
+function wallTools(ri, wi, layout, film){
+  return '<div class="cg-tools" role="group" aria-label="What goes on this wall"><span class="lbl">' + (G.kind === 'multimedia' ? 'This wall' : 'Pictures on this wall') + '</span>' +
+    [1, 2, 3].map(function(n){ return '<button type="button" data-layout="' + ri + ',' + wi + ',' + n + '" aria-pressed="' + (!film && layout === n) + '" aria-label="' + ['One', 'Two', 'Three'][n - 1] + ' picture' + (n > 1 ? 's' : '') + '">' + ['One', 'Two', 'Three'][n - 1] + '</button>'; }).join('') +
+    (G.kind === 'multimedia' ? '<button type="button" data-filmset="' + ri + ',' + wi + '" aria-pressed="' + !!film + '">Film</button>' : '') + '</div>';
+}
+function filmHTML(ri, wi, w, roomName){
+  var f = w.film, src = { youtube: 'YouTube', vimeo: 'Vimeo', rumble: 'Rumble' }[f.src] || 'the web';
+  return '<div class="cg-film"><div class="cg-screen" id="scr-' + ri + '-' + wi + '"><button type="button" class="cg-play" data-filmplay="' + ri + ',' + wi + '" aria-label="Play the film"><i><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></i>Play the film</button></div>' +
+    '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(roomName) + '</span><span class="pr-cap">If it won\u2019t play, it may have been made private or taken down. <a href="' + esc(f.link) + '" target="_blank" rel="noopener">Watch it on ' + src + '</a></span></div></div>';
+}
+function playFilm(ri, wi){
+  var w = G.rooms[ri].walls[wi], el = document.getElementById('scr-' + ri + '-' + wi); if (!w || !w.film || !el) return;
+  var u = w.film.embed + (w.film.embed.indexOf('?') >= 0 ? '&' : '?') + 'autoplay=' + (w.film.src === 'rumble' ? 2 : 1);
+  el.innerHTML = '<iframe src="' + esc(u) + '" title="' + esc('A film in ' + G.rooms[ri].name) + '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 }
 function wallOf(ri, idx){
   var walls = G.rooms[ri].walls || [], n = 0;
-  for (var wi = 0; wi < walls.length; wi++) { var w = walls[wi]; if (!G.building && !w.slots.some(function(x){ return x != null; })) continue; if (w.slots.indexOf(idx) >= 0) return n; n++; }
+  for (var wi = 0; wi < walls.length; wi++) { var w = walls[wi]; if (!G.building && !w.film && !w.slots.some(function(x){ return x != null; })) continue; if (w.slots.indexOf(idx) >= 0) return n; n++; }
   return 0;
 }
 function roomPct(ri){
@@ -711,15 +771,15 @@ function roomHTML(ri){
   }
   var r = G.rooms[ri], walls = r.walls || r.pieces.map(function(p, k){ return { layout: 1, slots: [k] }; });
   PH_N = ri * 3;
-  var shown = walls.filter(function(w){ return G.building || w.slots.some(function(x){ return x != null; }); }).length, wn = 0;
+  var shown = walls.filter(function(w){ return G.building || w.film || w.slots.some(function(x){ return x != null; }); }).length, wn = 0;
   walls.forEach(function(w, wi){
     var hung = w.slots.filter(function(x){ return x != null; }).length, empty = w.slots.length - hung;
-    if (!G.building && !hung) return;   // visitors never see an empty wall
+    if (!G.building && !hung && !w.film) return;   // visitors never see an empty wall
     var si = slides.length; wn++;
     var cells = w.slots.map(function(x, sl){ return x == null ? (G.building ? { ph: true, sl: sl } : null) : { p: r.pieces[x], sl: sl }; }).filter(Boolean);
-    var inner = (w.layout === 1 || (!G.building && cells.length === 1)) ? oneHTML(ri, wi, cells[0], r.name) : trioHTML(ri, wi, cells);
+    var inner = w.film ? filmHTML(ri, wi, w, r.name) : (w.layout === 1 || (!G.building && cells.length === 1)) ? oneHTML(ri, wi, cells[0], r.name) : trioHTML(ri, wi, cells);
     slides.push('<div class="wall" style="' + tone(ri, si) + '" role="group" aria-label="' + esc(r.name + ', wall ' + wn) + '">' + shade(si) + '<span class="floor" style="' + OAK + '"></span>' +
-      (G.building ? clutterHTML(wi, empty, roomPct(ri)) : '') + inner + (G.building ? wallTools(ri, wi, w.layout) : '') + '</div>');
+      (G.building ? clutterHTML(wi, empty, roomPct(ri)) : '') + inner + (G.building ? wallTools(ri, wi, w.layout, w.film) : '') + '</div>');
     labels.push(r.name + ' · wall ' + wn + ' of ' + shown);
   });
   var last = ri === G.rooms.length - 1, si2 = slides.length;
@@ -776,6 +836,9 @@ function openBig(n){
   document.getElementById('plbTitle').textContent = p.title || '';
   document.getElementById('plbMeta').textContent = [p.room, p.caption].filter(Boolean).join(' · ');
   paintHeart();
+  stopListen();
+  var li = document.getElementById('plbListen'); li.hidden = !p.sound; li.querySelector('span').textContent = 'Listen' + (p.secs ? ' (' + clock(p.secs) + ')' : '');
+  var sb = document.getElementById('plbSnd'); sb.hidden = !(G.building && G.kind === 'multimedia'); sb.querySelector('span').textContent = p.sound ? 'Change the sound' : 'Add a sound clip';
   var dn = document.getElementById('plbDown'); dn.hidden = !G.building; dn.textContent = 'Take it down'; confirmDown.armed = false;
   show('plb');
 }
@@ -942,6 +1005,109 @@ function loadSky(){
 }
 SKY.phase = phaseOf(SKY.elevation); applySky(); loadSky(); setInterval(loadSky, 15 * 60 * 1000);
 
+// ---- multimedia: listening, recording, and film walls
+function clock(t){ t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+window.cgStopListen = function(){ stopListen(); };
+function stopListen(){ var a = document.getElementById('plbAudio'); if (a && !a.paused) a.pause(); var li = document.getElementById('plbListen'); if (li) li.setAttribute('aria-pressed', 'false'); }
+function toggleListen(){
+  var a = document.getElementById('plbAudio'), li = document.getElementById('plbListen'); if (!BIG || !BIG.sound) return;
+  if (!a.paused) { a.pause(); li.querySelector('span').textContent = 'Listen'; return; }
+  if (a.getAttribute('src') !== BIG.sound) a.src = BIG.sound;
+  a.play().then(function(){ li.querySelector('span').textContent = 'Pause'; }).catch(function(){ say('That sound won\u2019t play here. Try another browser.'); });
+}
+document.getElementById('plbAudio').addEventListener('ended', function(){ document.getElementById('plbListen').querySelector('span').textContent = 'Listen again'; });
+var SND = { rec: null, chunks: [], blob: null, secs: 0, t: null, stream: null };
+function sndMsg(m){ document.getElementById('snMsg').textContent = m || ''; }
+function openSound(p){
+  SND.p = p; SND.blob = null; sndMsg('');
+  document.getElementById('snFor').textContent = (p.sound ? 'Change the sound on ' : 'Add a sound to ') + (p.title ? '\u201c' + p.title + '\u201d' : 'this picture');
+  var pv = document.getElementById('snPrev'); pv.hidden = true; pv.removeAttribute('src');
+  document.getElementById('snUse').hidden = true; document.getElementById('snOff').hidden = !p.sound;
+  document.getElementById('sndTime').textContent = '0:00 of 2:00';
+  document.getElementById('snRec').querySelector('span').textContent = 'Record';
+  document.getElementById('snRec').hidden = !(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  show('sndSheet');
+}
+function sndReady(blob, secs){
+  SND.blob = blob; SND.secs = secs;
+  var pv = document.getElementById('snPrev'); pv.src = URL.createObjectURL(blob); pv.hidden = false;
+  document.getElementById('snUse').hidden = false;
+}
+function stopRec(){
+  var was = SND.rec && SND.rec.state !== 'inactive';
+  if (was) SND.rec.stop();
+  clearInterval(SND.t);
+  if (SND.stream) SND.stream.getTracks().forEach(function(t){ t.stop(); }); SND.stream = null;
+  if (!was) return;
+  var b = document.getElementById('snRec'); b.classList.remove('on'); b.querySelector('span').textContent = 'Record again';
+}
+function startRec(){
+  sndMsg('');
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+    SND.stream = stream; SND.chunks = [];
+    var type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm'].filter(function(t){ return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0];
+    var rec = SND.rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined), t0 = Date.now();
+    rec.ondataavailable = function(e){ if (e.data && e.data.size) SND.chunks.push(e.data); };
+    rec.onstop = function(){ var secs = Math.min(120, (Date.now() - t0) / 1000); sndReady(new Blob(SND.chunks, { type: (rec.mimeType || type || 'audio/webm').split(';')[0] }), secs); };
+    rec.start(1000);
+    var b = document.getElementById('snRec'); b.classList.add('on'); b.querySelector('span').textContent = 'Stop';
+    SND.t = setInterval(function(){ var s = (Date.now() - t0) / 1000; document.getElementById('sndTime').textContent = clock(s) + ' of 2:00'; if (s >= 120) stopRec(); }, 250);
+  }).catch(function(){ sndMsg('The microphone isn\u2019t available. Allow it in your browser, or choose a sound file instead.'); });
+}
+document.getElementById('snFile').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if (!f) return; sndMsg('');
+  if (f.size > 8 * 1024 * 1024) return sndMsg('That file is too big. Sound clips can be up to 8 MB, about two minutes.');
+  var a = new Audio(), url = URL.createObjectURL(f);
+  a.preload = 'metadata';
+  a.onloadedmetadata = function(){ if (isFinite(a.duration) && a.duration > 121) return sndMsg('That clip is ' + clock(a.duration) + ' long. Please trim it to two minutes.'); sndReady(f, isFinite(a.duration) ? a.duration : 0); };
+  a.onerror = function(){ sndMsg('That file doesn\u2019t look like a sound we can play.'); };
+  a.src = url;
+});
+function sendSound(){
+  if (!SND.blob || !SND.p) return;
+  var b = document.getElementById('snUse'); b.disabled = true; b.textContent = 'Saving\u2026';
+  var type = (SND.blob.type || 'audio/mpeg').split(';')[0], keep = at();
+  fetch('/api/celebrations/' + G.id + '/pictures/' + SND.p.key + '/sound', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': type, 'X-Secs': String(Math.round(SND.secs || 0)) }, body: SND.blob })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(x){ b.disabled = false; b.textContent = 'Use this'; if (!x.ok) return sndMsg(x.j.error || 'That didn\u2019t save. Please try again.'); hide('sndSheet'); hide('plb'); say('The sound is on the picture.'); refreshGallery(keep); })
+    .catch(function(){ b.disabled = false; b.textContent = 'Use this'; sndMsg('Couldn\u2019t reach the gallery. Please try again.'); });
+}
+function soundOff(){
+  var keep = at();
+  fetch('/api/celebrations/' + G.id + '/pictures/' + SND.p.key + '/sound', { method: 'DELETE', credentials: 'same-origin' })
+    .then(function(r){ if (!r.ok) throw 0; hide('sndSheet'); hide('plb'); say('Sound removed.'); refreshGallery(keep); })
+    .catch(function(){ sndMsg('That didn\u2019t work. Please try again.'); });
+}
+var FILM = null;
+function openFilm(ri, wi){
+  FILM = { ri: ri, wi: wi }; var w = G.rooms[ri].walls[wi];
+  document.getElementById('fmUrl').value = w.film ? w.film.link : ''; document.getElementById('fmMsg').textContent = '';
+  document.getElementById('fmOff').hidden = !w.film; document.getElementById('fmSave').textContent = w.film ? 'Change the film' : 'Put it on the wall';
+  show('filmSheet'); setTimeout(function(){ document.getElementById('fmUrl').focus(); }, 30);
+}
+function saveFilm(url){
+  var keep = at(), b = document.getElementById('fmSave');
+  b.disabled = true;
+  fetch('/api/celebrations/' + G.id + '/rooms/' + FILM.ri + '/walls/' + FILM.wi + '/film', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: url }) })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(x){ b.disabled = false; if (!x.ok) { document.getElementById('fmMsg').textContent = x.j.error || 'That didn\u2019t work.'; return; } hide('filmSheet'); say(url ? 'The film is on the wall.' : 'Back to pictures.'); refreshGallery(keep); })
+    .catch(function(){ b.disabled = false; document.getElementById('fmMsg').textContent = 'Couldn\u2019t reach the gallery. Please try again.'; });
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest('[data-filmplay],[data-filmset],#fmSave,#fmOff,#plbListen,#plbSnd,#snRec,#snUse,#snPick,#snOff'); if (!t) return;
+  if (t.dataset.filmplay) { var a = t.dataset.filmplay.split(',').map(Number); return playFilm(a[0], a[1]); }
+  if (t.dataset.filmset) { var b = t.dataset.filmset.split(',').map(Number); return openFilm(b[0], b[1]); }
+  if (t.id === 'fmSave') { var u = document.getElementById('fmUrl').value.trim(); if (!u) { document.getElementById('fmMsg').textContent = 'Paste the film\u2019s link first.'; return; } return saveFilm(u); }
+  if (t.id === 'fmOff') return saveFilm('');
+  if (t.id === 'plbListen') return toggleListen();
+  if (t.id === 'plbSnd' && BIG) { stopListen(); return openSound(BIG); }
+  if (t.id === 'snRec') return SND.rec && SND.rec.state === 'recording' ? stopRec() : startRec();
+  if (t.id === 'snUse') return sendSound();
+  if (t.id === 'snPick') { var f = document.getElementById('snFile'); f.value = ''; return f.click(); }
+  if (t.id === 'snOff') return soundOff();
+});
+document.getElementById('fmUrl').addEventListener('keydown', function(e){ if (e.key === 'Enter') document.getElementById('fmSave').click(); });
+
 // ---- events
 var tick = null;
 document.getElementById('pwalls').addEventListener('scroll', function(){ clearTimeout(tick); tick = setTimeout(pos, 80); }, { passive: true });
@@ -956,7 +1122,7 @@ document.addEventListener('click', function(e){
   if (t.dataset.vgo) return vGo(vAt() + +t.dataset.vgo, true);
   if (t.dataset.room) return showRoom(+t.dataset.room, 0);
   if (t.dataset.key) return press(t.dataset.key);
-  if (t.hasAttribute('data-close')) { var ov = t.closest('.overlay'); ov.hidden = true; if (ov.id === 'book') BOOK.bye = false; if (ov.id === 'onwall') stopCamera(); return; }
+  if (t.hasAttribute('data-close')) { var ov = t.closest('.overlay'); ov.hidden = true; if (ov.id === 'book') BOOK.bye = false; if (ov.id === 'onwall') stopCamera(); if (ov.id === 'sndSheet') stopRec(); return; }
   if (t.dataset.prgo) return go(+t.dataset.prgo);
   if (t.hasAttribute('data-leave')) return leave(false, t.classList.contains('doorway'));
   if (t.dataset.big) return openBig(+t.dataset.big);
@@ -999,7 +1165,7 @@ addEventListener('keydown', function(e){
     if (e.key === 'ArrowLeft') turn(-1);
     return;
   }
-  if (e.key === 'Escape') { var top = ['request', 'framer', 'onwall', 'plan', 'skycard', 'plb'].filter(function(id){ return !document.getElementById(id).hidden; })[0]; if (top) { hide(top); if (top === 'onwall') stopCamera(); } return; }
+  if (e.key === 'Escape') { var top = ['sndSheet', 'filmSheet', 'request', 'framer', 'onwall', 'plan', 'skycard', 'plb'].filter(function(id){ return !document.getElementById(id).hidden; })[0]; if (top) { hide(top); if (top === 'onwall') stopCamera(); if (top === 'sndSheet') stopRec(); } return; }
   if (!document.getElementById('framer').hidden || !document.getElementById('onwall').hidden || !document.getElementById('request').hidden || !document.getElementById('plan').hidden) return;
   if (!document.getElementById('outside').hidden) {
     if (e.key === 'ArrowLeft') { vGo(vAt() - 1, true); e.preventDefault(); }

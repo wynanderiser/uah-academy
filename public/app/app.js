@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.40.0';
+const APP_VERSION = '1.41.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2890,7 +2890,7 @@ async function screenCelebrateEdit(id, query) {
       <button class="link-btn small" type="button" data-act="cg-remove" data-key="${esc(p.key)}">Remove</button>` : ''}</div>`;
   const room = (r, ri) => `<div class="card pad section cg-room" data-room="${ri}" style="gap:8px">
       <div style="display:flex;gap:8px;align-items:center"><span class="small muted" style="white-space:nowrap">Room ${ri + 1}</span><input class="input" data-cg-room value="${esc(r.name)}" maxlength="40" aria-label="Name of room ${ri + 1}" ${dis}></div>
-      <span class="small muted">${r.walls.length} walls, holding ${r.walls.map(w => ['one', 'two', 'three'][(w.layout || 1) - 1]).join(', ')}. ${canEdit ? 'Choose one, two or three pictures for each wall in the walk-through.' : ''}</span>
+      <span class="small muted">${r.walls.length} walls, holding ${r.walls.map(w => w.film ? 'a film' : ['one', 'two', 'three'][(w.layout || 1) - 1]).join(', ')}. ${canEdit ? (g.kind === 'multimedia' ? 'In the walk-through, choose one, two or three pictures for each wall, or a film. Open any picture there to add a sound clip.' : 'Choose one, two or three pictures for each wall in the walk-through.') : ''}${r.pieces.some(p => p.sound) ? ` ${r.pieces.filter(p => p.sound).length} with sound.` : ''}</span>
       <div class="cg-pics" data-drop="${ri}">${r.pieces.map((p, i) => pic(p, ri, i, r.pieces.length)).join('') || (canEdit ? '<p class="small muted" style="grid-column:1/-1;margin:0">No pictures yet. Add some, or drag one here.</p>' : '')}</div>
       ${canEdit && r.pieces.length < r.capacity ? `<label class="btn outline small" style="align-self:flex-start">Add pictures (${r.capacity - r.pieces.length} more)<input type="file" accept="image/*" multiple hidden data-change="cg-upload" data-room="${ri}"></label>` : ''}
       <div class="small muted" data-cg-progress hidden></div></div>`;
