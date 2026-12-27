@@ -110,6 +110,50 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 @media (max-width:699px){.cg-tools{bottom:2%;max-width:96%}.cg-tools button{padding:0 10px;font-size:12px}.cg-tools .lbl{display:none}}
 .cg-say{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:90;background:#1B2740;color:#F5EFE3;font:600 14px 'Work Sans',sans-serif;padding:10px 18px;border-radius:22px;box-shadow:0 6px 16px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 .cg-say[hidden]{display:none}
+/* the visitors' book */
+.cg-chip[data-book] svg{width:16px;height:16px}
+@media (max-width:520px){.cg-chip[data-book] .lg{display:none}}
+.cg-lectern{position:absolute;left:28%;bottom:3%;z-index:3;width:min(17%,170px);background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cg-lectern svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))}
+.cg-lectern span{background:#1B2740;color:#F5EFE3;font:600 12px 'Work Sans',sans-serif;padding:6px 12px;border-radius:16px;white-space:nowrap}
+.cg-lectern span .sm{display:none}.cg-lectern span span{background:none;padding:0}
+.cg-lectern:hover>span,.cg-lectern:focus-visible>span{background:var(--oxblood)}
+@media (max-width:699px){.cg-lectern{left:5%;width:34%;bottom:2%}.cg-lectern>span{font-size:11px;padding:5px 8px}.cg-lectern span .lg{display:none}.cg-lectern span .sm{display:inline}}
+.bk-wrap{position:fixed;inset:0;z-index:86;background:radial-gradient(ellipse at 50% 40%,rgba(58,44,32,.92),rgba(20,16,12,.96));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+.bk-wrap[hidden]{display:none}
+.bk-x{position:absolute;top:10px;right:10px;color:#F5EFE3}
+.bk{display:flex;width:min(1040px,94vw);height:min(660px,78vh);background:#5E2E22;padding:12px;border-radius:10px;box-shadow:0 24px 50px rgba(0,0,0,.5),inset 0 0 0 2px #7A4232}
+.pg{flex:1;min-width:0;background:linear-gradient(90deg,#F4EBD8 0,#FBF6EA 12%,#FBF6EA 100%);padding:clamp(18px,3vw,36px);overflow:hidden;position:relative;display:flex;flex-direction:column;gap:14px;color:#2B2621}
+.pg.l{background:linear-gradient(270deg,#EADFC8 0,#FBF6EA 10%,#FBF6EA 100%);border-radius:4px 0 0 4px}
+.pg.r{border-radius:0 4px 4px 0}
+.bk-nav{display:flex;align-items:center;gap:14px;color:#E9DFC9}
+.bk-nav .navbtn{color:#F5EFE3;border-color:rgba(245,239,227,.4)}
+.bk-title{margin:auto 0;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.bk-title .k{font:600 11px 'Work Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--oxblood)}
+.bk-title b{font-family:Fraunces,serif;font-weight:500;font-size:clamp(26px,3.4vw,40px);line-height:1.1;color:var(--navy)}
+.bk-title p{font-family:Caveat,cursive;font-size:22px;margin:0;color:#5A524A}
+.bk-sign{border:0;background:var(--navy);color:#F5EFE3;font:600 15px 'Work Sans',sans-serif;padding:12px 22px;border-radius:24px;cursor:pointer;min-height:48px}
+.bk-e{border-bottom:1px solid rgba(90,82,74,.18);padding-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.bk-e:last-child{border-bottom:0}
+.bk-e .bk-m{font-family:Caveat,cursive;font-size:clamp(20px,2.2vw,24px);line-height:1.15;color:#2B2621;white-space:pre-wrap;word-wrap:break-word;grid-column:1}
+.bk-e .bk-who{font-family:Caveat,cursive;font-size:20px;color:#7A2E2E;grid-column:1}
+.bk-e .bk-d{font:500 11px 'Work Sans',sans-serif;color:#8A8074;grid-column:1}
+.bk-e figure{grid-column:2;grid-row:1 / span 3;margin:0;width:64px;text-align:center;font:500 10px 'Work Sans',sans-serif;color:#8A8074}
+.bk-e figure img{width:64px;height:64px;object-fit:cover;display:block;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);margin-bottom:3px}
+.bk-e.hid{opacity:.45}
+.bk-e .own{grid-column:1;font:600 12px 'Work Sans',sans-serif;color:var(--navy);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;justify-self:start}
+.bk-form{display:flex;flex-direction:column;gap:10px;height:100%}
+.bk-form input,.bk-form textarea{font:inherit;font-size:16px;border:1.5px solid rgba(90,82,74,.35);border-radius:8px;padding:10px 12px;background:#fff}
+.bk-form textarea{font-family:Caveat,cursive;font-size:22px;flex:1;min-height:110px;resize:none}
+.bk-favs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.bk-favs button{flex:0 0 auto;width:54px;height:54px;padding:0;border:3px solid transparent;border-radius:6px;cursor:pointer;background:#eee}
+.bk-favs button img{width:100%;height:100%;object-fit:cover;display:block;border-radius:3px}
+.bk-favs button[aria-pressed=true]{border-color:#B9923F}
+.bk-empty{font-family:Caveat,cursive;font-size:22px;color:#8A8074;margin:auto;text-align:center}
+@media (max-width:699px){.bk{height:min(620px,74vh)}.pg.r{display:none}.pg.l{border-radius:4px;background:#FBF6EA}}
+#plbHeart svg{fill:none}
+#plbHeart[aria-pressed=true]{background:#B3261E;border-color:#B3261E}
+#plbHeart[aria-pressed=true] svg{fill:#F5EFE3}
 /* the building site */
 .pr-poster{position:relative;overflow:hidden}
 .cg-tape{position:absolute;left:-30%;right:-30%;top:30%;transform:rotate(-14deg);z-index:3;text-align:center;font:800 clamp(11px,1.2vw,15px) 'Work Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#1A1A1A;padding:5px 0;background:repeating-linear-gradient(-45deg,#F2C230 0 18px,#1A1A1A 18px 36px);text-shadow:0 0 3px #F2C230,0 0 3px #F2C230,0 0 6px #F2C230;box-shadow:0 3px 8px rgba(0,0,0,.25)}
@@ -138,6 +182,7 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 .plb-tools button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid #5A6580;background:transparent;color:#F5EFE3;font:600 14px 'Work Sans',sans-serif;cursor:pointer}
 .plb-tools button.solid{background:#F5EFE3;color:#1B2740;border-color:#F5EFE3}
 .plb-tools svg{width:18px;height:18px}
+.plb-tools button[hidden]{display:none}
 .fr-art img{display:block;width:100%;height:100%;object-fit:cover}
 .fr-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .fr-row select,.rq select{min-height:44px;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:15px;background:#fff}
@@ -191,6 +236,7 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 <div class="proom" id="proom" hidden role="main" aria-labelledby="prTitle">
 <header class="bar">
 <div class="grow"><button type="button" class="iconbtn" data-leave aria-label="Back to the shop"><svg><use href="#i-back"/></svg></button><span class="pos2"><span id="prTitle"></span><span id="prPos"></span></span></div>
+<button type="button" class="cg-chip" data-book aria-label="The visitors' book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6zM12 6v14.5"/></svg><span class="lg">Visitors' book</span></button>
 </header>
 <button type="button" class="minimap" id="minimap" data-plan aria-label="The plan of the gallery"></button>
 <button type="button" class="sky-sign" id="skySign" data-sky hidden aria-label="The sky over Ulverston, and how it lights these rooms"></button>
@@ -205,6 +251,8 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 <div class="plb-art"><img id="plbImg" alt=""></div>
 <div class="plb-cap"><b id="plbTitle"></b><span id="plbMeta" class="small"></span>
 <div class="plb-tools">
+<button type="button" data-tool="heart" id="plbHeart" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span id="plbHearts">Heart it</span></button>
+<button type="button" data-tool="share" id="plbShare" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share</button>
 <button type="button" data-tool="frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><rect x="7" y="7" width="10" height="10"/><path d="M3 3l4 4M21 3l-4 4M3 21l4-4M21 21l-4-4"/></svg>Try a frame</button>
 <button type="button" data-tool="wall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l9-5 9 5v13"/><rect x="8" y="9" width="8" height="6"/><path d="M5 21h14"/></svg>On my wall</button>
 <button type="button" data-tool="down" id="plbDown" hidden>Take it down</button>
@@ -258,6 +306,12 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 <div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow" style="margin:0" id="rqTitle">Order a print</p><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="rqBody"></div>
 </div>
+</div>
+
+<div class="overlay bk-wrap" id="book" hidden role="dialog" aria-modal="true" aria-label="The visitors' book">
+<button type="button" class="iconbtn bk-x" data-close aria-label="Close the book"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="bk" id="bk"><div class="pg l" id="pgL"></div><div class="pg r" id="pgR"></div></div>
+<div class="bk-nav"><button type="button" class="navbtn" data-turn="-1" aria-label="Turn back a page"><svg width="20" height="20"><use href="#i-back"/></svg></button><span id="bkPage" class="small"></span><button type="button" class="navbtn" data-turn="1" aria-label="Turn the page"><svg width="20" height="20" style="transform:scaleX(-1)"><use href="#i-back"/></svg></button></div>
 </div>
 
 <div class="overlay sheet-wrap" id="plan" hidden role="dialog" aria-modal="true" aria-label="The plan of the gallery">
@@ -373,6 +427,109 @@ function placeholderWall(ri, k, si, name){
     '<div class="pr-hang" style="--arw:1.333"><span class="spot" style="--w:.55"></span><span class="cg-ph" role="img" aria-label="' + esc('A sketch: ' + d[0]) + '"><svg viewBox="0 0 200 150" aria-hidden="true">' + d[1] + '</svg></span></div>' +
     '<div class="plate pr-plate ph"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(name) + '</span><b>Space for a picture</b><span class="pr-cap">' + esc(d[0]) + '</span>' +
     (G.manage ? '<a href="' + esc(G.manage) + '" target="_blank" rel="noopener">Add one in the app</a>' : '') + '</div></div>';
+}
+
+// ---- the visitors' book, hearts and sharing
+var LECTERN = '<button type="button" class="cg-lectern" data-book aria-label="The visitors\u2019 book: read it, and sign it before you go"><svg viewBox="0 0 160 170" aria-hidden="true"><path d="M70 74 L62 158 H98 L90 74 Z" fill="%236B4A2E"/><rect x="48" y="156" width="64" height="10" rx="3" fill="%235A3D24"/><path d="M14 52 L146 52 L132 80 L28 80 Z" fill="%237E5A38"/><path d="M28 80 L132 80 L130 86 L30 86 Z" fill="%235A3D24"/><path d="M24 50 Q52 34 80 46 Q108 34 136 50 L130 62 Q106 50 80 60 Q54 50 30 62 Z" fill="%23FBF6EA" stroke="%23C9BCA2" stroke-width="1.5"/><path d="M80 46 V60" stroke="%23C9BCA2" stroke-width="1.5"/><path d="M38 50 q14 -6 32 -2 M40 55 q12 -4 28 -1 M92 48 q16 -4 32 2 M94 53 q12 -3 26 1" stroke="%23A39885" stroke-width="1.2" fill="none"/><path d="M110 40 L122 14" stroke="%231B2740" stroke-width="3" stroke-linecap="round"/></svg><span><span class="lg">Visitors\u2019 book: sign before you go</span><span class="sm">Sign the book</span></span></button>'.replace(/%23/g, '#');
+function vid(){ var v = null; try { v = localStorage.getItem('cg-vid'); } catch (e) {} if (!v || !/^[a-z0-9]{8,32}$/.test(v)) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); try { localStorage.setItem('cg-vid', v); } catch (e) {} } return v; }
+function me(){ try { return JSON.parse(localStorage.getItem('cg-me') || '{}'); } catch (e) { return {}; } }
+function myHearts(){ try { return JSON.parse(localStorage.getItem('cg-h-' + SLUG) || '[]'); } catch (e) { return []; } }
+function setMyHearts(a){ try { localStorage.setItem('cg-h-' + SLUG, JSON.stringify(a)); } catch (e) {} }
+function paintHeart(){
+  var b = document.getElementById('plbHeart'), on = BIG && myHearts().indexOf(BIG.key) >= 0, n = (G.hearts || {})[BIG && BIG.key] || 0;
+  b.setAttribute('aria-pressed', !!on);
+  document.getElementById('plbHearts').textContent = n ? (on ? 'Hearted' : 'Heart it') + ' \u00b7 ' + n : (on ? 'Hearted' : 'Heart it');
+  document.getElementById('plbShare').hidden = !G.share;
+}
+function toggleHeart(p){
+  var mine = myHearts(), on = mine.indexOf(p.key) < 0;
+  setMyHearts(on ? mine.concat([p.key]) : mine.filter(function(k){ return k !== p.key; }));
+  G.hearts = G.hearts || {}; G.hearts[p.key] = Math.max(0, (G.hearts[p.key] || 0) + (on ? 1 : -1)); paintHeart();
+  fetch('/api/c/' + encodeURIComponent(SLUG) + '/heart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: G.k, key: p.key, on: on, visitor: vid(), name: me().name || '' }) })
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (j) { G.hearts[p.key] = j.hearts; paintHeart(); } }).catch(function(){});
+}
+// a picture card to share: the picture and a line about the gallery. Never the gallery's own link.
+function shareCard(p){
+  var img = new Image(); img.onload = function(){
+    var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+    x.fillStyle = '#F3EEE4'; x.fillRect(0, 0, W, H);
+    var mw = 880, mh = 900, k = Math.min(mw / img.width, mh / img.height), w = img.width * k, h = img.height * k, ix = (W - w) / 2, iy = 110 + (mh - h) / 2;
+    x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(ix - 34, iy - 26, w + 68, h + 68);
+    x.fillStyle = '#2B2621'; x.fillRect(ix - 40, iy - 40, w + 80, h + 80);
+    x.fillStyle = '#FBF8F2'; x.fillRect(ix - 28, iy - 28, w + 56, h + 56);
+    x.drawImage(img, ix, iy, w, h);
+    x.fillStyle = '#1B2740'; x.textAlign = 'center';
+    x.font = '500 46px Fraunces, Georgia, serif'; x.fillText((p.title || 'A picture').slice(0, 40), W / 2, 1150);
+    x.fillStyle = '#4E473E'; x.font = '400 30px "Work Sans", Arial, sans-serif'; x.fillText('Seen in a celebration gallery at Ulverston Art House', W / 2, 1210);
+    x.fillStyle = '#6B2737'; x.font = '600 28px "Work Sans", Arial, sans-serif'; x.fillText('ulverstonarthouse.co.uk', W / 2, 1270);
+    c.toBlob(function(b){
+      var f = new File([b], (p.title || 'picture').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-uah.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: p.title || 'A picture', text: 'Seen in a celebration gallery at Ulverston Art House. ulverstonarthouse.co.uk' }).catch(function(){}); return; }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      say('Picture card saved. Share it wherever you like.');
+    }, 'image/png');
+  };
+  img.src = p.big;
+}
+var BOOK = { entries: [], spread: 0, signing: false, fav: null };
+function openBook(){
+  show('book'); BOOK.signing = false; paintBook(true);
+  fetch('/api/c/' + encodeURIComponent(SLUG) + '/book?k=' + encodeURIComponent(G.k)).then(function(r){ return r.ok ? r.json() : { entries: [] }; })
+    .then(function(j){ BOOK.entries = j.entries || []; paintBook(true); }).catch(function(){});
+}
+function bookPages(){
+  var per = innerWidth < 700 ? 3 : 4, pages = [{ title: true }];
+  for (var i = 0; i < BOOK.entries.length; i += per) pages.push({ entries: BOOK.entries.slice(i, i + per) });
+  if (pages.length === 1) pages.push({ empty: true });
+  return pages;
+}
+function entryHTML(e){
+  var p = e.favourite ? G.all.filter(function(q){ return q.key === e.favourite; })[0] : null, d = new Date(e.at);
+  return '<div class="bk-e' + (e.hidden ? ' hid' : '') + '"><span class="bk-m">' + esc(e.message) + '</span><span class="bk-who">' + esc(e.name) + '</span><span class="bk-d">' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + (e.hidden ? ' \u00b7 hidden from visitors' : '') + '</span>' +
+    (p ? '<figure><img src="' + esc(p.img) + '" alt="">Favourite</figure>' : '') +
+    (G.id ? '<button type="button" class="own" data-hide="' + e.id + '" data-to="' + (!e.hidden) + '">' + (e.hidden ? 'Show it again' : 'Hide from visitors') + '</button>' : '') + '</div>';
+}
+function pageHTML(pg){
+  if (pg.title) return '<div class="bk-title"><span class="k">Visitors\u2019 book</span><b>' + esc(G.title) + '</b><p>' + (BOOK.entries.length ? BOOK.entries.length + ' message' + (BOOK.entries.length === 1 ? '' : 's') + ' so far' : 'Be the first to write in it') + '</p><button type="button" class="bk-sign" data-sign>Sign the book</button></div>';
+  if (pg.empty) return '<p class="bk-empty">Waiting for the first message.</p>';
+  return pg.entries.map(entryHTML).join('');
+}
+function formHTML(){
+  var m = me(), mine = myHearts(), pics = G.all.slice().sort(function(a, b){ return (mine.indexOf(b.key) >= 0) - (mine.indexOf(a.key) >= 0); }).slice(0, 18);
+  return '<form class="bk-form" data-bkform onsubmit="return false"><b style="font-family:Fraunces,serif;font-weight:500;font-size:22px;color:var(--navy)">Sign the book</b>' +
+    '<input id="bkName" maxlength="60" placeholder="Your name" value="' + esc(m.name || '') + '" aria-label="Your name">' +
+    '<textarea id="bkMsg" maxlength="800" placeholder="Write a few words for ' + esc(G.recipient || 'them') + '\u2026" aria-label="Your message"></textarea>' +
+    (pics.length ? '<span class="small" style="color:#5A524A">Your favourite picture (if you like)</span><div class="bk-favs">' + pics.map(function(p){ return '<button type="button" data-fav="' + esc(p.key) + '" aria-pressed="' + (BOOK.fav === p.key) + '" aria-label="' + esc(p.title || 'A picture') + '"><img src="' + esc(p.img) + '" alt=""></button>'; }).join('') + '</div>' : '') +
+    '<div style="display:flex;gap:10px;align-items:center"><button type="button" class="bk-sign" data-signed>Sign</button><button type="button" class="link-btn small" data-sign-cancel style="background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit">Not now</button><span class="small" id="bkSay" role="status" style="color:#7A2E2E"></span></div></form>';
+}
+function paintBook(keep){
+  var pages = bookPages(), two = innerWidth >= 700, spreads = two ? Math.ceil(pages.length / 2) : pages.length;
+  if (!keep) {} BOOK.spread = Math.max(0, Math.min(spreads - 1, BOOK.spread));
+  var L = two ? pages[BOOK.spread * 2] : pages[BOOK.spread], R = two ? pages[BOOK.spread * 2 + 1] : null;
+  if (BOOK.signing) { if (two) { R = 'form'; } else { L = 'form'; } }
+  document.getElementById('pgL').innerHTML = L === 'form' ? formHTML() : L ? pageHTML(L) : '';
+  document.getElementById('pgR').innerHTML = R === 'form' ? formHTML() : R ? pageHTML(R) : '';
+  document.getElementById('bkPage').textContent = BOOK.signing ? '' : (spreads > 1 ? 'Page ' + (BOOK.spread + 1) + ' of ' + spreads : '');
+}
+function turn(d){ BOOK.signing = false; BOOK.spread += d; paintBook(true); }
+function signBook(){
+  var name = document.getElementById('bkName').value.trim(), msg = document.getElementById('bkMsg').value.trim(), out = document.getElementById('bkSay');
+  if (!name) { out.textContent = 'Please add your name.'; return; }
+  if (!msg) { out.textContent = 'Please write a few words.'; return; }
+  try { var m = me(); m.name = name; localStorage.setItem('cg-me', JSON.stringify(m)); } catch (e) {}
+  out.textContent = 'Signing\u2026';
+  fetch('/api/c/' + encodeURIComponent(SLUG) + '/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: G.k, name: name, message: msg, favourite: BOOK.fav, visitor: vid() }) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(x){
+      if (!x.ok) { out.textContent = x.j.error || 'That didn\u2019t go in. Please try again.'; return; }
+      BOOK.entries.push(x.j.entry); BOOK.signing = false; BOOK.fav = null;
+      var pages = bookPages(), two = innerWidth >= 700; BOOK.spread = two ? Math.ceil(pages.length / 2) - 1 : pages.length - 1;
+      paintBook(true); say('Thank you. Your message is in the book.');
+    }).catch(function(){ out.textContent = 'Couldn\u2019t reach the gallery. Please try again.'; });
+}
+function hideEntry(id, hidden){
+  fetch('/api/celebrations/' + G.id + '/book/' + id, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ hidden: hidden }) })
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (!j) return; BOOK.entries = BOOK.entries.map(function(e){ return e.id === j.entry.id ? j.entry : e; }); paintBook(true); });
 }
 
 // ---- walls: one large picture, or three smaller ones
@@ -548,7 +705,7 @@ function roomHTML(ri){
   var last = ri === G.rooms.length - 1, si2 = slides.length;
   slides.push('<div class="wall door" style="' + tone(ri, si2) + '" role="group" aria-label="' + esc(last ? 'The way out' : 'A doorway to ' + G.rooms[ri + 1].name) + '">' + shade(si2) + '<span class="floor" style="' + OAK + '"></span>' +
     (G.building ? clutterHTML(99, roomPct(ri) < 1 ? 1 : 0, roomPct(ri)) + boardHTML(r.name, roomPct(ri), 'at-door') : '') +
-    (last ? '<div class="cg-end"><b>Thank you for visiting</b>' + (G.from ? '<span class="cg-note" style="font-size:24px">' + esc(G.from) + '</span>' : '') + '<span class="small muted">This gallery was made at Ulverston Art House, Brogden Street, Ulverston. The pictures are private to this gallery.</span></div>' : notice(ri)) +
+    (last ? LECTERN : '') + (last ? '<div class="cg-end"><b>Thank you for visiting</b>' + (G.from ? '<span class="cg-note" style="font-size:24px">' + esc(G.from) + '</span>' : '') + '<span class="small muted">This gallery was made at Ulverston Art House, Brogden Street, Ulverston. The pictures are private to this gallery.</span></div>' : notice(ri)) +
     doorway(ri, last) + '</div>');
   labels.push(last ? 'The way out' : 'Doorway to ' + G.rooms[ri + 1].name);
   return { html: slides.join(''), labels: labels };
@@ -593,6 +750,7 @@ function openBig(n){
   document.getElementById('plbImg').src = p.big; document.getElementById('plbImg').alt = p.title || '';
   document.getElementById('plbTitle').textContent = p.title || '';
   document.getElementById('plbMeta').textContent = [p.room, p.caption].filter(Boolean).join(' · ');
+  paintHeart();
   var dn = document.getElementById('plbDown'); dn.hidden = !G.building; dn.textContent = 'Take it down'; confirmDown.armed = false;
   show('plb');
 }
@@ -763,7 +921,7 @@ SKY.phase = phaseOf(SKY.elevation); applySky(); loadSky(); setInterval(loadSky, 
 var tick = null;
 document.getElementById('pwalls').addEventListener('scroll', function(){ clearTimeout(tick); tick = setTimeout(pos, 80); }, { passive: true });
 document.addEventListener('click', function(e){
-  var t = e.target.closest('[data-upload],[data-layout],[data-layout-all],#frontDoor,#deskBtn,#cgWay,[data-vgo],[data-room],[data-tool],[data-chev],#frStudio,#frOrder,#owMode,#rqSend,[data-key],[data-close],[data-prgo],[data-leave],[data-big],[data-plb-close],[data-plan],[data-goroom],[data-sky]');
+  var t = e.target.closest('[data-book],[data-turn],[data-sign],[data-sign-cancel],[data-signed],[data-fav],[data-hide],[data-upload],[data-layout],[data-layout-all],#frontDoor,#deskBtn,#cgWay,[data-vgo],[data-room],[data-tool],[data-chev],#frStudio,#frOrder,#owMode,#rqSend,[data-key],[data-close],[data-prgo],[data-leave],[data-big],[data-plb-close],[data-plan],[data-goroom],[data-sky]');
   if (!t) { if (e.target.classList && e.target.classList.contains('sheet-wrap')) e.target.hidden = true; return; }
   if (t.id === 'deskBtn') return G ? vGo(0, true) : OWN ? tryCode() : openKeypad();
   if (t.id === 'cgWay') return vGo(0, true);
@@ -779,6 +937,15 @@ document.addEventListener('click', function(e){
   if (t.hasAttribute('data-plan')) return G && openPlan();
   if (t.dataset.goroom) { hide('plan'); return showRoom(+t.dataset.goroom, 0); }
   if (t.dataset.tool === 'down' && BIG) return takeDown(BIG);
+  if (t.dataset.tool === 'heart' && BIG) return toggleHeart(BIG);
+  if (t.dataset.tool === 'share' && BIG) return shareCard(BIG);
+  if (t.hasAttribute('data-book')) return G && openBook();
+  if (t.dataset.turn) return turn(+t.dataset.turn);
+  if (t.hasAttribute('data-sign')) { BOOK.signing = true; paintBook(true); setTimeout(function(){ var n = document.getElementById('bkName'); (n && n.value ? document.getElementById('bkMsg') : n).focus(); }, 30); return; }
+  if (t.hasAttribute('data-sign-cancel')) { BOOK.signing = false; return paintBook(true); }
+  if (t.hasAttribute('data-signed')) return signBook();
+  if (t.dataset.fav) { BOOK.fav = BOOK.fav === t.dataset.fav ? null : t.dataset.fav; document.querySelectorAll('[data-fav]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.fav === BOOK.fav); }); return; }
+  if (t.dataset.hide) return hideEntry(+t.dataset.hide, t.dataset.to === 'true');
   if (t.dataset.upload) { var u = t.dataset.upload.split(',').map(Number); return pickFiles(u[0], u[1], u[2]); }
   if (t.dataset.layout) { var l = t.dataset.layout.split(',').map(Number); if (t.getAttribute('aria-pressed') === 'true') return; return setLayout(l[0], l[1], l[2], false); }
   if (t.dataset.layoutAll) { var la = t.dataset.layoutAll.split(',').map(Number); return setLayout(la[0], la[1], la[2], true); }
@@ -796,6 +963,13 @@ addEventListener('keydown', function(e){
     else if (e.key === 'Backspace') { press('clear'); e.preventDefault(); }
     else if (e.key === 'Enter') { tryCode(); e.preventDefault(); }
     else if (e.key === 'Escape') hide('keypad');
+    return;
+  }
+  if (!document.getElementById('book').hidden) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) { if (e.key === 'Escape') { BOOK.signing = false; paintBook(true); } return; }
+    if (e.key === 'Escape') hide('book');
+    if (e.key === 'ArrowRight') turn(1);
+    if (e.key === 'ArrowLeft') turn(-1);
     return;
   }
   if (e.key === 'Escape') { var top = ['request', 'framer', 'onwall', 'plan', 'skycard', 'plb'].filter(function(id){ return !document.getElementById(id).hidden; })[0]; if (top) { hide(top); if (top === 'onwall') stopCamera(); } return; }

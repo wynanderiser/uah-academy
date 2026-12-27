@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.38.0';
+const APP_VERSION = '1.39.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2798,6 +2798,10 @@ const CG_CSS = `<style>
 .cg-pic.dragging{opacity:.4}
 .cg-pics.over{outline:2px dashed var(--navy,#1B2740);outline-offset:4px;border-radius:8px}
 .cg-imgwrap{position:relative;display:block}
+.cg-hearts{position:absolute;right:4px;top:4px;background:#B3261E;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px}
+.cg-entry{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line,#E5DED0);padding-top:8px}
+.cg-entry.hid{opacity:.5}
+.cg-entry-m{font-family:Georgia,serif;font-size:15px;white-space:pre-wrap}
 .cg-onposter{position:absolute;left:4px;bottom:4px;background:#1B2740;color:#F5EFE3;font-size:10px;font-weight:700;padding:2px 6px;border-radius:8px}
 .cg-tools{display:flex;justify-content:space-between;gap:2px}
 .cg-tool{flex:1;min-height:36px;border:1px solid var(--line,#E5DED0);background:#fff;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--navy,#1B2740);cursor:pointer;padding:0}
@@ -2867,6 +2871,9 @@ async function screenCelebrateEdit(id, query) {
   }
   if (query && query.get && query.get('cancelled') === '1') { toast('Payment cancelled. Your gallery is saved, just as you left it.'); history.replaceState(null, '', '#/celebrate/' + id); }
   const g = d.gallery, admin = d.admin, st = g.status;
+  let book = { entries: [], hearts: {} };
+  try { book = await api('/api/celebrations/' + id + '/book'); } catch (e) { /* the book can wait */ }
+  const hearts = book.hearts || {};
   state.cg = g;
   const canEdit = st === 'draft' || st === 'paid' || admin, names = g.roomList.map(r => r.name);
   const top = `<div class="topbar">${backBtn(admin ? '#/celebrations-admin' : '#/celebrate', 'Back')}</div>`;
@@ -2874,7 +2881,7 @@ async function screenCelebrateEdit(id, query) {
   const head = `<div class="lesson-hero"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="small muted">${esc(g.shapeName)} · ${g.rooms} rooms</span><span class="cg-pill${st === 'live' ? ' live' : ''}">${esc(g.statusText)}</span></div><h1>${esc(g.recipient ? 'A gallery for ' + g.recipient : 'Your gallery')}</h1></div>${cgPlan(S, g.shape, g.rooms, names, -1)}`;
   const dis = canEdit ? '' : 'disabled';
   const coverKey = g.cover || ((g.roomList.find(r => r.pieces.length) || { pieces: [{}] }).pieces[0].key);
-  const pic = (p, ri, i, n) => `<div class="cg-pic" data-key="${esc(p.key)}" ${canEdit ? 'draggable="true"' : ''}><span class="cg-imgwrap"><img src="${esc(p.thumb)}" alt="" loading="lazy" draggable="false">${p.key === coverKey ? '<span class="cg-onposter">On the poster</span>' : ''}</span><input class="input" data-cg-title value="${esc(p.title)}" placeholder="Title" maxlength="80" aria-label="Title for this picture" ${dis}>${canEdit ? `<span class="cg-tools">
+  const pic = (p, ri, i, n) => `<div class="cg-pic" data-key="${esc(p.key)}" ${canEdit ? 'draggable="true"' : ''}><span class="cg-imgwrap"><img src="${esc(p.thumb)}" alt="" loading="lazy" draggable="false">${hearts[p.key] ? `<span class="cg-hearts" title="${esc((hearts[p.key].names || []).join(', '))}">♥ ${hearts[p.key].n}</span>` : ''}${p.key === coverKey ? '<span class="cg-onposter">On the poster</span>' : ''}</span><input class="input" data-cg-title value="${esc(p.title)}" placeholder="Title" maxlength="80" aria-label="Title for this picture" ${dis}>${canEdit ? `<span class="cg-tools">
       <button type="button" class="cg-tool" data-act="cg-move" data-key="${esc(p.key)}" data-d="-1" aria-label="Move earlier" ${i === 0 && ri === 0 ? 'disabled' : ''}>${icon('back')}</button>
       <button type="button" class="cg-tool" data-act="cg-cover" data-key="${esc(p.key)}" aria-pressed="${p.key === coverKey}" aria-label="Use on the welcome poster" title="Use on the welcome poster"><svg viewBox="0 0 24 24" width="16" height="16" fill="${p.key === coverKey ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
       <button type="button" class="cg-tool" data-act="cg-move" data-key="${esc(p.key)}" data-d="1" aria-label="Move later" ${i === n - 1 && ri === g.roomList.length - 1 ? 'disabled' : ''}><span style="display:inline-flex;transform:scaleX(-1)">${icon('back')}</span></button></span>
@@ -2899,9 +2906,11 @@ async function screenCelebrateEdit(id, query) {
       <label class="small">Dedication<textarea class="input" name="dedication" rows="3" maxlength="400" placeholder="A few words they'll read as they arrive" ${dis}>${esc(g.dedication || '')}</textarea></label>
       <label class="small">Handwritten note on the poster<input class="input" name="note" value="${esc(g.note || '')}" maxlength="60" placeholder="e.g. Happy 60th, Mum" ${dis}></label>
       <label class="small">From<input class="input" name="from_name" value="${esc(g.from_name || '')}" maxlength="60" placeholder="e.g. With love from all of us" ${dis}></label>
+      <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="share" ${g.share ? 'checked' : ''} ${dis} style="width:20px;height:20px"> Let visitors share a picture as a card (it shows the picture and Ulverston Art House, never the gallery's link or code)</label>
       <label class="small">Door code (numbers only, 3 to 8)<input class="input" name="door_code" value="${esc(g.door_code || '')}" inputmode="numeric" pattern="[0-9]{3,8}" maxlength="8" placeholder="e.g. a birthday, 1406" ${dis}></label>
       ${canEdit ? '<button class="btn outline small" type="submit">Save</button><div class="small" data-msg></div>' : ''}
     </form>
+    ${book.entries && book.entries.length ? `<div class="card pad section" style="gap:10px;margin-top:12px"><b>The visitors' book · ${book.entries.length}</b>${book.entries.map(e => `<div class="cg-entry${e.hidden ? ' hid' : ''}"><span class="cg-entry-m">${esc(e.message)}</span><span class="small"><b>${esc(e.name)}</b> · ${esc(new Date(e.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}${e.hidden ? ' · hidden' : ''} · <button class="link-btn small" data-act="cg-hide" data-entry="${e.id}" data-to="${!e.hidden}">${e.hidden ? 'Show it again' : 'Hide from visitors'}</button></span></div>`).join('')}</div>` : ''}
     <h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">The rooms, in the order they're walked</h2>
     ${canEdit ? '<p class="small muted" style="margin:0 0 8px">Choose the room for each picture. Use the arrows or drag to change the order, and the star to choose the picture on the welcome poster.</p>' : ''}
     ${g.roomList.map(room).join('')}
@@ -2916,6 +2925,7 @@ function cgSync() {
   const g = state.cg; if (!g) return;
   const f = app.querySelector('[data-form="cg-save"]');
   if (f) ['recipient', 'title', 'dedication', 'note', 'from_name', 'door_code'].forEach(k => { if (f[k]) g[k] = f[k].value; });
+  if (f && f.share) g.share = f.share.checked;
   app.querySelectorAll('.cg-room').forEach(r => { const room = g.roomList[+r.dataset.room]; if (!room) return; room.name = r.querySelector('[data-cg-room]').value;
     r.querySelectorAll('.cg-pic').forEach(el => { const p = room.pieces.find(x => x.key === el.dataset.key); if (p) p.title = el.querySelector('[data-cg-title]').value; }); });
 }
@@ -2924,6 +2934,7 @@ function cgBody() {
   ['recipient', 'title', 'dedication', 'note', 'from_name', 'door_code'].forEach(k => { if (g[k] != null) b[k] = g[k]; });
   b.rooms = g.roomList.map(r => ({ name: r.name, pieces: r.pieces.map(p => ({ key: p.key, title: p.title })) }));
   if (g.cover !== undefined) b.cover = g.cover;
+  if (g.share !== undefined) b.share = g.share;
   return b;
 }
 async function cgSave(quiet) {
@@ -3371,6 +3382,7 @@ function screenStudio() {
 // ---------- events ----------
 const ACTIONS = {
   'cg-login': () => askLogin('We\u2019ll email you a code. Your gallery is saved to this account.', () => render()),
+  'cg-hide': async (el) => { try { await api(`/api/celebrations/${state.cg.id}/book/${el.dataset.entry}`, { body: { hidden: el.dataset.to === 'true' } }); render(); } catch (e) { toast(e.message); } },
   'cg-move': (el) => {
     const g = state.cg, at = cgFind(el.dataset.key); if (!at) return;
     const d = Number(el.dataset.d), room = g.roomList[at.ri];
