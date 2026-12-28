@@ -716,14 +716,14 @@ document.getElementById('cgFile').addEventListener('change', function(){
   w.slots.forEach(function(x, i){ if (x == null && i >= HANG.sl) free.push(i); });
   w.slots.forEach(function(x, i){ if (x == null && i < HANG.sl) free.push(i); });
   var extra = Math.max(0, files.length - free.length); files = files.slice(0, free.length);
-  var keep = at(), done = 0, h = HANG;
+  var keep = at(), done = 0, small = 0, h = HANG;
   (function next(){
-    if (!files.length) { say((done ? (done === 1 ? 'Hung.' : done + ' pictures hung.') : '') + (extra ? ' This wall was full, so ' + extra + (extra === 1 ? ' was' : ' were') + ' left out: add ' + (extra === 1 ? 'it' : 'them') + ' on the next wall.' : '')); return refreshGallery(keep); }
+    if (!files.length) { say((done ? (done === 1 ? 'Hung.' : done + ' pictures hung.') : '') + (extra ? ' This wall was full, so ' + extra + (extra === 1 ? ' was' : ' were') + ' left out: add ' + (extra === 1 ? 'it' : 'them') + ' on the next wall.' : '') + (small ? (small === 1 ? ' That picture is' : ' ' + small + ' were') + ' quite small, so may look soft. A bigger copy of the same photo will look sharper.' : '')); return refreshGallery(keep); }
     var f = files.shift(), slot = free.shift();
     say('Hanging ' + (done + 1) + '\u2026');
     fetch('/api/celebrations/' + G.id + '/rooms/' + h.ri + '/pictures?wall=' + h.wi + '&slot=' + slot, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': f.type || 'image/jpeg', 'X-Title': encodeURIComponent(f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 80)) }, body: f })
       .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
-      .then(function(x){ if (!x.ok) { say(x.j.error || 'That picture didn\u2019t go up.'); files = []; } else done++; next(); })
+      .then(function(x){ if (!x.ok) { say(x.j.error || 'That picture didn\u2019t go up.'); files = []; } else { done++; if (x.j.small) small++; } next(); })
       .catch(function(){ say('The upload stopped. Please check your connection.'); refreshGallery(keep); });
   })();
 });

@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.42.0';
+const APP_VERSION = '1.43.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2803,6 +2803,7 @@ const CG_CSS = `<style>
 .cg-pic.dragging{opacity:.4}
 .cg-pics.over{outline:2px dashed var(--navy,#1B2740);outline-offset:4px;border-radius:8px}
 .cg-imgwrap{position:relative;display:block}
+.cg-small{position:absolute;left:4px;top:4px;background:#8A5A00;color:#fff;font:600 10.5px/1 'Work Sans',sans-serif;padding:3px 6px;border-radius:4px}
 .cg-hearts{position:absolute;right:4px;top:4px;background:#B3261E;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px}
 .cg-entry{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line,#E5DED0);padding-top:8px}
 .cg-entry.hid{opacity:.5}
@@ -2834,7 +2835,7 @@ async function screenCelebrate() {
     ${pk.length ? `<h2 class="small" style="margin:6px 0;text-transform:uppercase;letter-spacing:.08em">Offers</h2><div class="cg-shapes" style="margin-bottom:14px">${pk.map(([k, P]) => `<button class="cg-shape" type="button" data-act="cg-package" data-pkg="${k}">${cgPlan(S, P.shape, P.rooms, null, -1).replace('<svg', '<svg aria-hidden="true"')}<b style="font-size:15px">${esc(P.name)} · ${cgPrice(P.pence)}</b><span class="small muted">${esc(P.line)}${P.until ? ' Until ' + esc(new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })) + '.' : ''}</span></button>`).join('')}</div>` : ''}
     <div class="btn-row"><a class="btn primary" href="#/celebrate-new">Make a gallery</a><a class="btn outline" href="${GALLERY_MODE ? '/' : '/celebration-galleries'}">See the shapes in 3D</a></div>
     ${d.galleries.length ? `<h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">Your galleries</h2><section class="list">${d.galleries.map(row).join('')}</section>` : ''}
-    <p class="small muted" style="margin-top:14px">Free to build: you pay when you send it to us. Three rooms £125, four rooms £195, five rooms £295. Every wall holds one, two or three pictures. Online for a year (two years for five rooms). A multimedia gallery, with films and sound clips, is £50 more. For something bigger, a building on several floors, please <a href="mailto:hello@ulverstonarthouse.co.uk">get in touch</a>.</p>
+    <p class="small muted" style="margin-top:14px">Free to build: you pay when you send it to us. Three rooms £39, four rooms £54, five rooms £69. Every wall holds one, two or three pictures. Online for a year (two years for five rooms). A multimedia gallery, with films and sound clips, is £15 more. For something bigger, a building on several floors, please <a href="mailto:hello@ulverstonarthouse.co.uk">get in touch</a>.</p>
     ${GALLERY_MODE ? `<div style="display:flex;justify-content:center;margin-top:18px"><button class="link-btn small" data-act="logout">Log out</button></div>` : ''}</div>`, { title: 'Celebration galleries' });
 }
 
@@ -2888,7 +2889,7 @@ async function screenCelebrateEdit(id, query) {
   const head = `<div class="lesson-hero"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="small muted">${esc(g.shapeName)} · ${g.rooms} rooms</span><span class="cg-pill${st === 'live' ? ' live' : ''}">${esc(g.statusText)}</span></div><h1>${esc(g.recipient ? 'A gallery for ' + g.recipient : 'Your gallery')}</h1></div>${cgPlan(S, g.shape, g.rooms, names, -1)}`;
   const dis = canEdit ? '' : 'disabled';
   const coverKey = g.cover || ((g.roomList.find(r => r.pieces.length) || { pieces: [{}] }).pieces[0].key);
-  const pic = (p, ri, i, n) => `<div class="cg-pic" data-key="${esc(p.key)}" ${canEdit ? 'draggable="true"' : ''}><span class="cg-imgwrap"><img src="${esc(p.thumb)}" alt="" loading="lazy" draggable="false">${hearts[p.key] ? `<span class="cg-hearts" title="${esc((hearts[p.key].names || []).join(', '))}">♥ ${hearts[p.key].n}</span>` : ''}${p.key === coverKey ? '<span class="cg-onposter">On the poster</span>' : ''}</span><input class="input" data-cg-title value="${esc(p.title)}" placeholder="Title" maxlength="80" aria-label="Title for this picture" ${dis}>${canEdit ? `<span class="cg-tools">
+  const pic = (p, ri, i, n) => `<div class="cg-pic" data-key="${esc(p.key)}" ${canEdit ? 'draggable="true"' : ''}><span class="cg-imgwrap"><img src="${esc(p.thumb)}" alt="" loading="lazy" draggable="false">${hearts[p.key] ? `<span class="cg-hearts" title="${esc((hearts[p.key].names || []).join(', '))}">♥ ${hearts[p.key].n}</span>` : ''}${p.key === coverKey ? '<span class="cg-onposter">On the poster</span>' : ''}${p.small ? '<span class="cg-small" title="This picture is small, so it may look soft on a big screen or in a print">Small</span>' : ''}</span><input class="input" data-cg-title value="${esc(p.title)}" placeholder="Title" maxlength="80" aria-label="Title for this picture" ${dis}>${canEdit ? `<span class="cg-tools">
       <button type="button" class="cg-tool" data-act="cg-move" data-key="${esc(p.key)}" data-d="-1" aria-label="Move earlier" ${i === 0 && ri === 0 ? 'disabled' : ''}>${icon('back')}</button>
       <button type="button" class="cg-tool" data-act="cg-cover" data-key="${esc(p.key)}" aria-pressed="${p.key === coverKey}" aria-label="Use on the welcome poster" title="Use on the welcome poster"><svg viewBox="0 0 24 24" width="16" height="16" fill="${p.key === coverKey ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
       <button type="button" class="cg-tool" data-act="cg-move" data-key="${esc(p.key)}" data-d="1" aria-label="Move later" ${i === n - 1 && ri === g.roomList.length - 1 ? 'disabled' : ''}><span style="display:inline-flex;transform:scaleX(-1)">${icon('back')}</span></button></span>
@@ -2903,6 +2904,10 @@ async function screenCelebrateEdit(id, query) {
   const live = st === 'live' ? `<div class="card pad section" style="gap:6px"><b>It's open</b><span class="small">Send this link with the door code <b>${esc(g.door_code)}</b>:</span><a href="${esc(g.link)}" target="_blank" rel="noopener" style="word-break:break-all">${esc(g.link)}</a><div class="btn-row"><button class="btn outline small" data-act="cg-copy" data-link="${esc(g.link)}">Copy the link</button><a class="btn outline small" href="${esc(g.link)}" target="_blank" rel="noopener">Visit it</a></div><span class="small muted">Open until ${esc(new Date(g.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}.</span></div>` : '';
   const sent = st === 'submitted' && !admin ? `<div class="card pad section"><b>Thank you</b><span class="small muted">We're finishing your gallery now: hanging, lighting and a last check. We'll email you the link as soon as the door is open.</span></div>` : '';
   const adminBox = admin && st !== 'paid' ? `<div class="card pad section" style="gap:8px;border:2px dashed var(--line,#E5DED0)"><b>UAH</b>
+      ${st === 'submitted' ? `<span class="small"><b>Before you open it:</b></span>
+      <span class="small">${g.small ? `⚠️ ${g.small} picture${g.small === 1 ? ' is' : 's are'} small (marked below) and may look soft. Ask for a bigger copy, or open it anyway.` : '✓ Every picture is big enough to look sharp.'}</span>
+      <span class="small">${g.recipient && g.door_code ? '✓ It has a recipient and a door code.' : '⚠️ It still needs a recipient and a door code.'}</span>
+      <a class="btn outline small" href="/celebration/${esc(g.slug)}" target="_blank" rel="noopener">Walk through it</a>` : ''}
       ${st === 'submitted' ? `<button class="btn primary small" data-act="cg-publish" data-id="${g.id}">Open the gallery and email the customer</button><button class="btn outline small" data-act="cg-return" data-id="${g.id}">Send back for changes</button>` : ''}
       ${st === 'live' ? `<button class="btn outline small" data-act="cg-unpublish" data-id="${g.id}">Close it again (for changes)</button>` : ''}
       <span class="small muted">You can change any of it before opening. Originals are kept for prints.</span></div>` : '';
@@ -2911,7 +2916,7 @@ async function screenCelebrateEdit(id, query) {
   const inviteBox = canEdit ? `<div class="card pad section" style="gap:8px;margin-top:12px"><b>Group pictures</b>
       ${g.invite ? `<span class="small muted">Anyone with this link can add up to three pictures and a message. Pictures wait in your tray below until you hang them.</span><input class="input" readonly value="${esc(g.invite)}" onclick="this.select()"><div class="btn-row"><button class="btn outline small" data-act="cg-copy" data-link="${esc(g.invite)}">Copy the link</button><button class="btn outline small" data-act="cg-invite" data-on="0">Stop the invitations</button></div>`
         : `<span class="small muted">Invite family and friends to add their own pictures and a message for the visitors' book. You choose what gets hung.</span><button class="btn outline small" data-act="cg-invite" data-on="1" style="align-self:flex-start">Make an invitation link</button>`}
-      ${g.tray.length ? `<b style="margin-top:6px">In your tray · ${g.tray.length}</b><div class="cg-pics">${g.tray.map(t => `<div class="cg-pic"><span class="cg-imgwrap"><img src="${esc(t.thumb)}" alt="" loading="lazy"></span><span class="small">${esc(t.by ? 'From ' + t.by : '')}</span><select class="input cg-moveto" data-tray-room="${esc(t.key)}" aria-label="Which room">${g.roomList.map((r, k) => `<option value="${k}" ${r.pieces.length >= r.most ? 'disabled' : ''}>${esc(r.name)}</option>`).join('')}</select><button class="btn primary small" data-act="cg-hang" data-key="${esc(t.key)}">Hang it</button><button class="link-btn small" type="button" data-act="cg-remove" data-key="${esc(t.key)}">Remove</button></div>`).join('')}</div>` : ''}
+      ${g.tray.length ? `<b style="margin-top:6px">In your tray · ${g.tray.length}</b><div class="cg-pics">${g.tray.map(t => `<div class="cg-pic"><span class="cg-imgwrap"><img src="${esc(t.thumb)}" alt="" loading="lazy">${t.small ? '<span class="cg-small">Small</span>' : ''}</span><span class="small">${esc(t.by ? 'From ' + t.by : '')}</span><select class="input cg-moveto" data-tray-room="${esc(t.key)}" aria-label="Which room">${g.roomList.map((r, k) => `<option value="${k}" ${r.pieces.length >= r.most ? 'disabled' : ''}>${esc(r.name)}</option>`).join('')}</select><button class="btn primary small" data-act="cg-hang" data-key="${esc(t.key)}">Hang it</button><button class="link-btn small" type="button" data-act="cg-remove" data-key="${esc(t.key)}">Remove</button></div>`).join('')}</div>` : ''}
     </div>` : '';
   mount(`${CG_CSS}${top}<div class="body">${head}${walk}${kindBox}${live}${sent}${adminBox}${inviteBox}
     <form class="card pad section" data-form="cg-save" style="gap:8px;margin-top:12px"><b>The welcome</b>
@@ -2999,7 +3004,7 @@ async function screenCelebrationsAdmin() {
   const d = await api('/api/admin/celebrations');
   const order = { submitted: 0, paid: 1, live: 2, draft: 3, closed: 4 };
   const gs = d.galleries.slice().sort((a, b) => (order[a.status] - order[b.status]));
-  const row = (g) => `<a class="row" href="#/celebrate/${g.id}"><span class="grow"><span class="title">${esc(g.recipient ? 'For ' + g.recipient : (g.title || 'Not named yet'))}</span><span class="sub">${esc(g.owner_email || '')} · ${esc(g.shapeName)}, ${g.rooms} rooms · ${g.pictures} picture${g.pictures === 1 ? '' : 's'}${g.comp ? ' · made by UAH' : g.price_pence ? ' · ' + cgPrice(g.price_pence) : ''}</span></span><span class="cg-pill${g.status === 'live' ? ' live' : ''}">${esc(g.statusText)}</span></a>`;
+  const row = (g) => `<a class="row" href="#/celebrate/${g.id}"><span class="grow"><span class="title">${esc(g.recipient ? 'For ' + g.recipient : (g.title || 'Not named yet'))}</span><span class="sub">${esc(g.owner_email || '')} · ${esc(g.shapeName)}, ${g.rooms} rooms · ${g.pictures} picture${g.pictures === 1 ? '' : 's'}${g.small ? ' · ' + g.small + ' small' : ''}${g.comp ? ' · made by UAH' : g.price_pence ? ' · ' + cgPrice(g.price_pence) : ''}</span></span><span class="cg-pill${g.status === 'live' ? ' live' : ''}">${esc(g.statusText)}</span></a>`;
   const waiting = gs.filter(g => g.status === 'submitted').length;
   mount(`${CG_CSS}<div class="topbar">${backBtn('#/account', 'Back')}</div>
     <div class="body"><div class="lesson-hero"><h1>Celebration galleries</h1><p class="muted">${waiting ? waiting + ' waiting for you to finish and open.' : 'Nothing waiting to be finished.'}</p></div>

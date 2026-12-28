@@ -14,9 +14,9 @@
 
   // Levels: what is paid for. Prices in pence.
   const LEVELS = {
-    three: { rooms: 3, name: 'Three Rooms', pence: 12500, months: 12 },
-    four: { rooms: 4, name: 'Four Rooms', pence: 19500, months: 12 },
-    five: { rooms: 5, name: 'Five Rooms', pence: 29500, months: 24 }
+    three: { rooms: 3, name: 'Three Rooms', pence: 3900, months: 12 },
+    four: { rooms: 4, name: 'Four Rooms', pence: 5400, months: 12 },
+    five: { rooms: 5, name: 'Five Rooms', pence: 6900, months: 24 }
   };
   const PER_ROOM = 5;
 
@@ -104,13 +104,13 @@
   // Kinds: a picture gallery, or a multimedia gallery (sound clips on pictures and film walls) for a set amount more, at any size.
   const KINDS = {
     picture: { name: 'Picture gallery', pence: 0, line: 'Pictures on every wall, the visitors\u2019 book, hearts, group pictures and an opening date.' },
-    multimedia: { name: 'Multimedia gallery', pence: 5000, line: 'Everything in a picture gallery, plus a sound clip on any picture and walls that play a film.' }
+    multimedia: { name: 'Multimedia gallery', pence: 1500, line: 'Everything in a picture gallery, plus a sound clip on any picture and walls that play a film.' }
   };
 
   // Packages: a shape and a size at a set price, some for a limited time. Prices in pence; "until" is the last day.
   const PACKAGES = {
-    valentine: { name: 'Valentine\u2019s', shape: 'heart', rooms: 3, pence: 9500, until: '2027-02-14', line: 'The heart: three rooms, up to 36 pictures, for the one you love.' },
-    birthday: { name: 'Birthday', shape: 'honeycomb', rooms: 3, pence: 9500, until: null, line: 'The honeycomb: three rooms, up to 45 pictures, a chapter in every cell.' }
+    valentine: { name: 'Valentine\u2019s', shape: 'heart', rooms: 3, pence: 1900, until: '2027-02-14', line: 'The heart: three rooms, up to 36 pictures, for the one you love.' },
+    birthday: { name: 'Birthday', shape: 'honeycomb', rooms: 3, pence: 1900, until: null, line: 'The honeycomb: three rooms, up to 45 pictures, a chapter in every cell.' }
   };
   function packageOpen(k, now) { const P = PACKAGES[k]; if (!P) return false; if (!P.until) return true; return (now || new Date()).toISOString().slice(0, 10) <= P.until; }
 
