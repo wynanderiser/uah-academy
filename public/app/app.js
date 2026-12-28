@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.43.0';
+const APP_VERSION = '1.44.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2803,6 +2803,11 @@ const CG_CSS = `<style>
 .cg-pic.dragging{opacity:.4}
 .cg-pics.over{outline:2px dashed var(--navy,#1B2740);outline-offset:4px;border-radius:8px}
 .cg-imgwrap{position:relative;display:block}
+.cg-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cg-card{display:flex;flex-direction:column;gap:4px;align-items:center;background:none;border:2px solid transparent;border-radius:10px;padding:3px;cursor:pointer;font:600 12px 'Work Sans',sans-serif;color:inherit}
+.cg-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;display:block}
+.cg-card.on{border-color:var(--ink,#1B2740)}
+@media (max-width:420px){.cg-cards{grid-template-columns:repeat(2,1fr)}}
 .cg-small{position:absolute;left:4px;top:4px;background:#8A5A00;color:#fff;font:600 10.5px/1 'Work Sans',sans-serif;padding:3px 6px;border-radius:4px}
 .cg-hearts{position:absolute;right:4px;top:4px;background:#B3261E;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px}
 .cg-entry{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line,#E5DED0);padding-top:8px}
@@ -2918,7 +2923,23 @@ async function screenCelebrateEdit(id, query) {
         : `<span class="small muted">Invite family and friends to add their own pictures and a message for the visitors' book. You choose what gets hung.</span><button class="btn outline small" data-act="cg-invite" data-on="1" style="align-self:flex-start">Make an invitation link</button>`}
       ${g.tray.length ? `<b style="margin-top:6px">In your tray · ${g.tray.length}</b><div class="cg-pics">${g.tray.map(t => `<div class="cg-pic"><span class="cg-imgwrap"><img src="${esc(t.thumb)}" alt="" loading="lazy">${t.small ? '<span class="cg-small">Small</span>' : ''}</span><span class="small">${esc(t.by ? 'From ' + t.by : '')}</span><select class="input cg-moveto" data-tray-room="${esc(t.key)}" aria-label="Which room">${g.roomList.map((r, k) => `<option value="${k}" ${r.pieces.length >= r.most ? 'disabled' : ''}>${esc(r.name)}</option>`).join('')}</select><button class="btn primary small" data-act="cg-hang" data-key="${esc(t.key)}">Hang it</button><button class="link-btn small" type="button" data-act="cg-remove" data-key="${esc(t.key)}">Remove</button></div>`).join('')}</div>` : ''}
     </div>` : '';
-  mount(`${CG_CSS}${top}<div class="body">${head}${walk}${kindBox}${live}${sent}${adminBox}${inviteBox}
+  const CARD_DESIGNS = [['key', 'The key'], ['birthday', 'Birthday'], ['love', 'With love'], ['celebration', 'Celebration']];
+  const pick = state.cgCard && state.cgCard.id === g.id ? state.cgCard : { id: g.id, design: g.package === 'valentine' ? 'love' : g.package === 'birthday' ? 'birthday' : 'key' };
+  state.cgCard = pick;
+  const cardBox = st === 'live' ? `<div class="card pad section" style="gap:10px;margin-top:12px" id="cgCardBox"><b>Send them a gift card</b>
+      <span class="small muted">A card with your message, the link and the key. We can email it to them, or save it as a picture to send yourself or print.</span>
+      <div class="cg-cards" role="radiogroup" aria-label="Card design">${CARD_DESIGNS.map(([k, n]) => `<button type="button" class="cg-card${pick.design === k ? ' on' : ''}" role="radio" aria-checked="${pick.design === k}" data-act="cg-card-design" data-design="${k}"><img src="/celebration-cards/${k}.jpg" alt="" loading="lazy"><span>${n}</span></button>`).join('')}</div>
+      <form class="section" data-form="cg-card" style="gap:8px">
+        <input class="input" name="to_name" value="${esc(pick.to_name != null ? pick.to_name : (g.recipient || ''))}" placeholder="Their name" maxlength="60" aria-label="Their name">
+        <input class="input" name="to_email" type="email" value="${esc(pick.to_email || '')}" placeholder="Their email address (to send it by email)" maxlength="200" aria-label="Their email address">
+        <textarea class="input" name="message" rows="4" maxlength="800" aria-label="Your message">${esc(pick.message != null ? pick.message : 'I’ve made you something. Here’s your key: open the door and have a wander.')}</textarea>
+        <input class="input" name="from" value="${esc(pick.from != null ? pick.from : (g.from_name || ''))}" placeholder="From" maxlength="60" aria-label="From">
+        <div class="btn-row"><button class="btn primary small" type="submit">Email the card</button><button class="btn outline small" type="button" data-act="cg-card-save">Save it as a picture</button></div>
+        <span class="small muted">The card holds the door code, so only send it to them.</span>
+      </form>
+      ${g.cards && g.cards.length ? `<span class="small">${g.cards.slice().reverse().slice(0, 5).map(c => `Sent to ${esc(c.name || c.to)} on ${esc(new Date(c.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}`).join('<br>')}</span>` : ''}
+    </div>` : '';
+  mount(`${CG_CSS}${top}<div class="body">${head}${walk}${kindBox}${live}${cardBox}${sent}${adminBox}${inviteBox}
     <form class="card pad section" data-form="cg-save" style="gap:8px;margin-top:12px"><b>The welcome</b>
       <label class="small">Who it is for<input class="input" name="recipient" value="${esc(g.recipient || '')}" maxlength="60" placeholder="e.g. Mum" ${dis}></label>
       <label class="small">Title on the poster<input class="input" name="title" value="${esc(g.title || '')}" maxlength="80" placeholder="e.g. Sixty years of Mum" ${dis}></label>
@@ -2998,6 +3019,30 @@ async function cgUpload(input) {
 }
 
 
+function cgCardKeep() {
+  const f = app.querySelector('[data-form="cg-card"]'); if (!f || !state.cgCard) return;
+  ['to_name', 'to_email', 'message', 'from'].forEach(k => { state.cgCard[k] = f[k].value; });
+}
+// the gift card as a picture: the design, the message, the key and the link
+async function cgCardPicture(g, c) {
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = '/celebration-cards/' + (c.design || 'key') + '.jpg'; });
+  const W = 1080, H = 1500, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  x.fillStyle = '#FBF8F2'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, 810);
+  const serif = 'Georgia, \'Times New Roman\', serif', sans = '-apple-system, \'Segoe UI\', Roboto, Arial, sans-serif';
+  const wrap = (t, maxW, font, lh, y0, maxLines) => { x.font = font; const out = []; String(t || '').split(/\n/).forEach(par => { let line = ''; par.split(/\s+/).forEach(w => { const tr = line ? line + ' ' + w : w; if (x.measureText(tr).width > maxW && line) { out.push(line); line = w; } else line = tr; }); out.push(line); }); out.slice(0, maxLines).forEach((l, i) => x.fillText(l, 80, y0 + i * lh)); return y0 + Math.min(out.length, maxLines) * lh; };
+  x.fillStyle = '#1B2740'; x.font = '54px ' + serif; x.fillText(c.to_name ? 'Dear ' + c.to_name + ',' : 'Hello,', 80, 900);
+  x.fillStyle = '#14181F'; let y = wrap(c.message, W - 160, '34px ' + sans, 46, 960, 5);
+  if (c.from) { x.fillStyle = '#4E473E'; x.font = 'italic 38px ' + serif; x.fillText(c.from, 80, y + 20); y += 60; }
+  const ky = Math.max(y + 40, 1190);
+  x.fillStyle = '#1B2740'; x.beginPath(); x.roundRect ? x.roundRect(80, ky, 400, 150, 18) : x.rect(80, ky, 400, 150); x.fill();
+  x.fillStyle = '#F5EFE3'; x.font = '600 24px ' + sans; x.fillText('DOOR CODE', 110, ky + 46);
+  x.fillStyle = '#E7C27A'; x.font = '64px ' + serif; x.fillText(String(g.door_code || '').split('').join(' '), 110, ky + 118);
+  const u = (g.link || '').replace(/^https?:\/\//, ''), cut = u.indexOf('/');
+  x.fillStyle = '#1B2740'; x.font = '600 30px ' + sans; x.fillText('Open the door at', 520, ky + 48);
+  x.fillStyle = '#4E473E'; x.font = '26px ' + sans; x.fillText(cut > 0 ? u.slice(0, cut) : u, 520, ky + 92); if (cut > 0) x.fillText(u.slice(cut), 520, ky + 126);
+  x.fillStyle = '#8A8172'; x.font = '22px ' + sans; x.fillText('Ulverston Art House \u00b7 Celebration galleries', 80, H - 50);
+  return cv;
+}
 async function screenCelebrationsAdmin() {
   if (!loggedIn() || !state.me.isAdmin) return go('/account');
   mount(`<div class="topbar">${backBtn('#/account', 'Back')}</div><div class="body"><p class="muted">Loading…</p></div>`, { title: 'Celebration galleries' });
@@ -3454,6 +3499,16 @@ const ACTIONS = {
     if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again: the link will stop working until reopened'; return; }
     el.disabled = true; try { await api(`/api/admin/celebrations/${el.dataset.id}/unpublish`, { body: {} }); render(); } catch (e) { toast(e.message); el.disabled = false; }
   },
+  'cg-card-design': (el) => { cgCardKeep(); state.cgCard.design = el.dataset.design; app.querySelectorAll('.cg-card').forEach(b => { const on = b.dataset.design === el.dataset.design; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); },
+  'cg-card-save': async () => {
+    cgCardKeep(); const g = state.cg, c = state.cgCard;
+    try {
+      const canvas = await cgCardPicture(g, c);
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', .9)), file = new File([blob], 'gift-card.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Your gallery' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'gift-card.jpg'; document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { toast('The card couldn’t be made here. Please try again.'); }
+  },
   'cg-copy': async (el) => { try { await navigator.clipboard.writeText(el.dataset.link); toast('Link copied.'); } catch (e) { toast(el.dataset.link); } },
   'pc-send': async (el) => {
     if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again: it will be printed, posted and charged'; return; }
@@ -3631,6 +3686,13 @@ document.addEventListener('drop', (e) => {
   cgPlace(key, Number(z.dataset.drop), idx);
 });
 const FORMS = {
+  'cg-card': async (form) => {
+    cgCardKeep(); const c = state.cgCard, b = form.querySelector('[type=submit]');
+    if (!c.to_email) return toast('Add their email address to send it, or save it as a picture instead.');
+    b.disabled = true; b.textContent = 'Sending\u2026';
+    try { const r = await api(`/api/celebrations/${state.cg.id}/card`, { body: { design: c.design, to_name: c.to_name, to_email: c.to_email, message: c.message, from: c.from } }); state.cg = r.gallery; toast('Sent. It\u2019s on its way to ' + (c.to_name || c.to_email) + '.'); c.to_email = ''; render(); }
+    catch (e) { b.disabled = false; b.textContent = 'Email the card'; toast(e.message); }
+  },
   'cg-save': async (form) => {
     const msg = form.querySelector('[data-msg]'); if (msg) msg.textContent = '';
     try { await cgSave(); } catch (e) { if (msg) msg.textContent = e.message; else toast(e.message); }

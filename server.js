@@ -2646,7 +2646,7 @@ async function sendEmail(to, subject, html, opts) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: (opts && opts.from) || 'UAH Academy <academy@mail.ulverstonarthouse.co.uk>', to: [to], subject, html })
+    body: JSON.stringify(Object.assign({ from: (opts && opts.from) || 'UAH Academy <academy@mail.ulverstonarthouse.co.uk>', to: [to], subject, html }, opts && opts.replyTo ? { reply_to: opts.replyTo } : {}))
   });
   if (!r.ok) throw new Error('Resend ' + r.status);
 }
@@ -2662,7 +2662,7 @@ const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan, storag
 const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
 registerSky(app);
 const postcards = registerPostcards(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail, notifyAdmin, siteUrl: SITE_URL });
-const celebrations = registerCelebrations(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail: (to, subject, html) => sendEmail(to, subject, html, { from: GALLERY_FROM }), notifyAdmin, siteUrl: SITE_URL, galleriesUrl: GALLERIES_URL, isGalleriesHost });
+const celebrations = registerCelebrations(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail: (to, subject, html, o) => sendEmail(to, subject, html, Object.assign({ from: GALLERY_FROM }, o || {})), notifyAdmin, siteUrl: SITE_URL, galleriesUrl: GALLERIES_URL, isGalleriesHost });
 const previewInvites = registerPreviewInvites(app, { pool, express, getSessionUser, sendEmail, siteUrl: SITE_URL });
 registerPrivateRooms(app, { express, previewViewer: (req) => previewInvites.previewViewer(req) });
 const journal = registerJournal(app, { pool, getSessionUser, storage, callClaudeMessages, sendEmail, notifyAdmin, siteUrl: SITE_URL, regions: regionsLib });
