@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.46.0';
+const APP_VERSION = '1.47.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2803,6 +2803,10 @@ const CG_CSS = `<style>
 .cg-pic.dragging{opacity:.4}
 .cg-pics.over{outline:2px dashed var(--navy,#1B2740);outline-offset:4px;border-radius:8px}
 .cg-imgwrap{position:relative;display:block}
+.cg-steph{display:flex;align-items:center;gap:10px;font-size:17px}
+.cg-step{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--ink,#1B2740);color:#fff;font-size:14px;flex:none}
+.cg-opts>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.cg-more{margin-top:16px}.cg-more>summary{cursor:pointer;font-weight:600;padding:10px 0;list-style:revert}
 .cg-looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cg-look{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:none;border:2px solid var(--line,#E5DED0);border-radius:12px;padding:6px 6px 10px;cursor:pointer;color:inherit;font:inherit}
 .cg-look.on{border-color:var(--ink,#1B2740)}.cg-look[disabled]{opacity:.55;cursor:not-allowed}
@@ -2871,18 +2875,15 @@ async function screenCelebrateNew(query) {
   const FREE = sel.kind === 'free';
   const L = Object.entries(S.LEVELS), s = S.SHAPES[sel.shape], lk = S.levelFor(sel.rooms), lv = S.LEVELS[lk], P = sel.pkg ? S.PACKAGES[sel.pkg] : null, K = S.KINDS[FREE ? 'picture' : (sel.kind || 'picture')] || S.KINDS.picture, extra = P ? 0 : K.pence, price = FREE ? 0 : P ? P.pence : lv.pence + extra;
   mount(`${CG_CSS}<div class="topbar">${backBtn('#/celebrate', 'Back')}</div>
-    <div class="body"><div class="lesson-hero"><h1>Make a gallery</h1><p class="muted">Pick a shape that suits the occasion, then a size. You can name the rooms later. <a href="/celebration-galleries">See them in 3D</a>.</p></div>
-    <h2 class="small" style="margin:6px 0;text-transform:uppercase;letter-spacing:.08em">Creative adventures</h2>
-    <div class="cg-shapes">${group('creative')}</div>
-    <h2 class="small" style="margin:16px 0 6px;text-transform:uppercase;letter-spacing:.08em">Business models</h2>
-    <div class="cg-shapes">${group('business')}</div>
+    <div class="body"><div class="lesson-hero"><h1>Make a gallery</h1><p class="muted">Choose a shape and a size. Everything else comes next.</p></div>
+    <div class="cg-shapes">${group('creative')}${group('business')}</div>
     <div class="card pad section" style="gap:10px;margin-top:16px">
-      <b style="font-size:18px">${esc(s.name)}</b><span class="small muted">${esc(s.line)}</span>
+      <b style="font-size:18px">${esc(s.name)}</b>
       ${cgPlan(S, sel.shape, sel.rooms, null, -1)}
-      <div class="cg-sizes">${L.map(([k, l]) => `<button class="cg-size" type="button" data-act="cg-size" data-rooms="${l.rooms}" aria-pressed="${sel.rooms === l.rooms}" ${s.sizes.indexOf(l.rooms) < 0 || (FREE && l.rooms !== S.FREE.rooms) ? 'disabled' : ''}><b>${l.rooms} rooms</b><br><span class="small">${FREE && l.rooms === S.FREE.rooms ? 'Free' : cgPrice(P && P.rooms === l.rooms ? P.pence : l.pence + extra)} · up to ${s.sizes.indexOf(l.rooms) >= 0 ? S.maxPictures(sel.shape, l.rooms) : l.rooms * 9} pictures</span></button>`).join('')}</div>
+      <div class="cg-sizes">${L.map(([k, l]) => `<button class="cg-size" type="button" data-act="cg-size" data-rooms="${l.rooms}" aria-pressed="${sel.rooms === l.rooms}" ${s.sizes.indexOf(l.rooms) < 0 || (FREE && l.rooms !== S.FREE.rooms) ? 'disabled' : ''}><b>${l.rooms} rooms</b><br><span class="small">up to ${s.sizes.indexOf(l.rooms) >= 0 ? S.maxPictures(sel.shape, l.rooms) : l.rooms * 9} pictures</span></button>`).join('')}</div>
       ${P ? `<div class="cg-pkg-on"><b>${esc(P.name)} package · ${cgPrice(P.pence)}</b><span class="small">${esc(P.line)}${P.until ? ' Offer ends ' + esc(new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })) + '.' : ''}</span></div>` : ''}
-      ${P ? '' : `<div class="cg-sizes" role="group" aria-label="Kind of gallery"><button class="cg-size" type="button" data-act="cg-kind" data-kind="free" aria-pressed="${FREE}" ${freeOK ? '' : 'disabled'}><b>Free gallery</b><br><span class="small">${freeOK ? 'Opens straight away, for three months.' : 'Comes in three rooms, in any shape but the heart.'}</span></button>${Object.entries(S.KINDS).map(([k, x]) => `<button class="cg-size" type="button" data-act="cg-kind" data-kind="${k}" aria-pressed="${!FREE && (sel.kind || 'picture') === k}"><b>${esc(x.name)}</b>${x.pence ? ` <span class="small">+${cgPrice(x.pence)}</span>` : ''}<br><span class="small">${esc(x.line)}</span></button>`).join('')}</div>`}
-      <span class="small muted">${FREE ? `Free to make and free to open. Add your pictures, walk through it, then open the door yourself: it’s open for three months, and another year is ${cgPrice(S.FREE.extendPence)}. Paid galleries are checked and lit by UAH before they open, and stay open for a year or more.` : `Free to build: add your pictures, arrange them and walk through it as often as you like. You pay ${cgPrice(price)} only when you send it to us to finish. Online for ${lv.months === 24 ? 'two years' : 'a year'}.`}</span>
+      ${P ? '' : `<div class="cg-sizes" role="group" aria-label="Kind of gallery"><button class="cg-size" type="button" data-act="cg-kind" data-kind="free" aria-pressed="${FREE}" ${freeOK ? '' : 'disabled'}><b>Free</b><br><span class="small">${freeOK ? '3 months' : '3 rooms only'}</span></button>${Object.entries(S.KINDS).map(([k, x]) => `<button class="cg-size" type="button" data-act="cg-kind" data-kind="${k}" aria-pressed="${!FREE && (sel.kind || 'picture') === k}"><b>${k === 'multimedia' ? 'Multimedia' : 'Pictures'}</b><br><span class="small">${cgPrice(lv.pence + x.pence)}</span></button>`).join('')}</div>`}
+      <span class="small muted">${FREE ? `You open it yourself, for three months. Another year is ${cgPrice(S.FREE.extendPence)}.` : P ? '' : `Free to build. You pay ${cgPrice(price)} when you send it to us. ${K.pence ? 'Adds sound clips and film walls. ' : ''}Online for ${lv.months === 24 ? 'two years' : 'a year'}.`}</span>
       <button class="btn primary" data-act="cg-create">${FREE ? 'Start my free gallery' : 'Start building, free'}</button>
       ${state.me.isAdmin ? '<button class="btn outline small" data-act="cg-create" data-comp="1">Make one without payment (UAH)</button>' : ''}
     </div></div>`, { title: 'Make a gallery' });
@@ -2961,22 +2962,30 @@ async function screenCelebrateEdit(id, query) {
       <div class="btn-row" role="group" aria-label="Lighting">${[['day', 'Daylight'], ['evening', 'Evening, picture lights']].map(([t, n]) => `<button class="btn ${lk.light === t ? 'primary' : 'outline'} small" data-act="cg-look" data-skin="masters" data-tone="${lk.tone}" data-light="${t}">${n}</button>`).join('')}</div>` : ''}
       <span class="small muted">Walk through it to see the look. The weather over Ulverston lights every look.</span>
     </div>` : '';
-  mount(`${CG_CSS}${top}<div class="body">${head}${walk}${kindBox}${lookBox}${live}${cardBox}${sent}${adminBox}${inviteBox}
-    <form class="card pad section" data-form="cg-save" style="gap:8px;margin-top:12px"><b>The welcome</b>
+  // while it's being built, the page reads as three steps: the look, the welcome, then the walk-through
+  const building = st === 'draft' || (st === 'paid' && !admin);
+  const step = (n, t) => `<b class="cg-steph"><span class="cg-step">${n}</span>${t}</b>`;
+  const stepLook = lookBox.replace('<b>The look</b>', step(1, 'The look')).replace(/<\/div>\s*$/, '') + (g.free || g.package || g.comp || st !== 'draft' ? '' : `<span class="small" style="margin-top:4px"><b>Pictures or multimedia?</b> Multimedia adds sound clips and film walls.</span><div class="btn-row">${['picture', 'multimedia'].map(k => `<button class="btn ${g.kind === k ? 'primary' : 'outline'} small" data-act="cg-kind-now" data-kind="${k}" ${g.kind === k ? 'disabled' : ''}>${k === 'picture' ? 'Pictures' : 'Multimedia'}</button>`).join('')}</div>`) + '</div>';
+  const stepWalk = `<div class="card pad section" style="gap:8px;margin-top:12px">${step(3, 'Walk through and hang your pictures')}<span class="small muted">Go in and put your pictures straight onto the walls: choose one, two or three for each wall${g.kind === 'multimedia' ? ', add sound clips and films' : ''}. Only you can see it until it opens.</span><a class="btn primary" href="/celebration/${esc(g.slug)}" target="_blank" rel="noopener" data-act="cg-walk">Walk through it</a></div>`;
+  mount(`${CG_CSS}${top}<div class="body">${head}${building ? '' : walk + kindBox + lookBox}${live}${cardBox}${sent}${adminBox}${building ? stepLook : inviteBox}
+    <form class="card pad section" data-form="cg-save" style="gap:8px;margin-top:12px">${building ? step(2, 'The welcome') + '<span class="small muted">Who it\u2019s for, and what they read on the poster as they arrive.</span>' : '<b>The welcome</b>'}
       <label class="small">Who it is for<input class="input" name="recipient" value="${esc(g.recipient || '')}" maxlength="60" placeholder="e.g. Mum" ${dis}></label>
       <label class="small">Title on the poster<input class="input" name="title" value="${esc(g.title || '')}" maxlength="80" placeholder="e.g. Sixty years of Mum" ${dis}></label>
       <label class="small">Dedication<textarea class="input" name="dedication" rows="3" maxlength="400" placeholder="A few words they'll read as they arrive" ${dis}>${esc(g.dedication || '')}</textarea></label>
       <label class="small">Handwritten note on the poster<input class="input" name="note" value="${esc(g.note || '')}" maxlength="60" placeholder="e.g. Happy 60th, Mum" ${dis}></label>
       <label class="small">From<input class="input" name="from_name" value="${esc(g.from_name || '')}" maxlength="60" placeholder="e.g. With love from all of us" ${dis}></label>
+      <label class="small">Door code (numbers only, 3 to 8)<input class="input" name="door_code" value="${esc(g.door_code || '')}" inputmode="numeric" pattern="[0-9]{3,8}" maxlength="8" placeholder="e.g. a birthday, 1406" ${dis}></label>
+      <details class="cg-opts"><summary class="small">More options: an opening date, sharing</summary><div class="section" style="gap:8px;margin-top:8px">
       <label class="small">Opening date (optional: the door stays locked until then)<input class="input" type="datetime-local" name="opens_at" value="${esc(localDT(g.opens_at))}" ${dis}></label>
       <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="share" ${g.share ? 'checked' : ''} ${dis} style="width:20px;height:20px"> Let visitors share a picture as a card (it shows the picture and Ulverston Art House, never the gallery's link or code)</label>
-      <label class="small">Door code (numbers only, 3 to 8)<input class="input" name="door_code" value="${esc(g.door_code || '')}" inputmode="numeric" pattern="[0-9]{3,8}" maxlength="8" placeholder="e.g. a birthday, 1406" ${dis}></label>
+      </div></details>
       ${canEdit ? '<button class="btn outline small" type="submit">Save</button><div class="small" data-msg></div>' : ''}
     </form>
+    ${building ? stepWalk + inviteBox : ''}
     ${book.entries && book.entries.length ? `<div class="card pad section" style="gap:10px;margin-top:12px"><b>The visitors' book · ${book.entries.length}</b>${book.entries.map(e => `<div class="cg-entry${e.hidden ? ' hid' : ''}"><span class="cg-entry-m">${esc(e.message)}</span><span class="small"><b>${esc(e.name)}</b> · ${esc(new Date(e.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}${e.hidden ? ' · hidden' : ''} · <button class="link-btn small" data-act="cg-hide" data-entry="${e.id}" data-to="${!e.hidden}">${e.hidden ? 'Show it again' : 'Hide from visitors'}</button></span></div>`).join('')}</div>` : ''}
-    <h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">The rooms, in the order they're walked</h2>
-    ${canEdit ? '<p class="small muted" style="margin:0 0 8px">Choose the room for each picture. Use the arrows or drag to change the order, and the star to choose the picture on the welcome poster.</p>' : ''}
-    ${g.roomList.map(room).join('')}
+    <details class="cg-more" ${building && !g.pictures ? '' : 'open'}><summary>Pictures, room by room${g.pictures ? ' \u00b7 ' + g.pictures : ''}</summary>
+    ${canEdit ? '<p class="small muted" style="margin:0 0 8px">Rename rooms, change the order, or choose the picture on the welcome poster with the star. You can do all of this in the walk-through too.</p>' : ''}
+    ${g.roomList.map(room).join('')}</details>
     ${st === 'draft' && g.free ? `<div class="card pad section" style="gap:8px"><b>All done?</b><span class="small muted">When you’re happy with it, open the door. It opens straight away and stays open for three months. You can’t change it once it’s open, so walk through it first.</span><button class="btn primary" data-act="cg-open-free" data-id="${g.id}">Open the gallery</button></div>
     <p class="small" style="margin-top:4px"><button class="link-btn small" data-act="cg-discard" data-id="${g.id}">Remove this gallery</button></p>` : ''}
     ${st === 'draft' && !g.free ? `<div class="card pad section" style="gap:8px"><b>All done?</b><span class="small muted">When you're happy with it, pay and send it to us. We check every picture, set the lighting and open the door, then email you the link. You can't change it after sending, so walk through it first.</span><button class="btn primary" data-act="cg-pay" data-id="${g.id}">Pay ${cgPrice(g.price_pence)} and send it to UAH</button>${g.packageName ? `<span class="small muted">${esc(g.packageName)} package price.</span>` : ''}</div>
