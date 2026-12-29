@@ -286,9 +286,11 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 #proom.skin-contemporary .sk-panel i{position:absolute;bottom:-9px;width:13px;height:13px;border-radius:50%;background:#2E3236;box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
 #proom.skin-contemporary .sk-panel i::before{content:'';position:absolute;left:50%;bottom:10px;width:4px;height:8px;transform:translateX(-50%);background:#8C9095}
 #proom.skin-contemporary .sk-panel i:first-child{left:6%}#proom.skin-contemporary .sk-panel i:last-child{right:2%}
-#proom.skin-contemporary #pwalls .wall.door .sk-panel,#proom.skin-contemporary #pwalls .wall.entrance .sk-panel{display:none}
+/* the foyer and doorway walls: plain white plaster and the usual floor, so the door, poster and notices stand clear */
+#proom.skin-contemporary #pwalls .wall.door .sk-deco{display:none}
+#proom.skin-contemporary #pwalls .wall.door{background:radial-gradient(ellipse at 50% 30%,#FFFFFE 0,#F5F4F1 55%,#ECEAE5 100%)!important}
+#proom.skin-contemporary #pwalls .wall.door .floor{height:16%!important}
 #proom.skin-contemporary .sky-window{display:none}
-#proom.skin-contemporary #pwalls .wall.door .doorway,#proom.skin-contemporary #pwalls .wall.entrance .doorway{bottom:32%;height:46%}
 #proom.skin-contemporary #pwalls .pr-hang,#proom.skin-contemporary #pwalls .cg-trio,#proom.skin-contemporary #pwalls .pr-plate,#proom.skin-contemporary #pwalls .cg-tools{z-index:2}
 #proom.skin-contemporary #pwalls .pr-frame{background:transparent!important;padding:0!important;box-shadow:4px 4px 0 #CFCBC3,0 12px 24px rgba(0,0,0,.16)!important}
 #proom.skin-contemporary .spot{opacity:calc(var(--w,.5) * .6)}
@@ -299,7 +301,6 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
   #proom.skin-contemporary .floor{height:28%!important}
   #proom.skin-contemporary .sk-panel{left:9%;right:13%;top:12%;bottom:7%;box-shadow:10px 0 0 #D6D6D1,10px 4px 0 #CBCBC5,0 20px 36px rgba(0,0,0,.18)}
   #proom.skin-contemporary .sk-win{width:28%;height:44%}#proom.skin-contemporary .sk-win.w1{left:2%}#proom.skin-contemporary .sk-win.w2{left:36%}#proom.skin-contemporary .sk-win.w3{left:70%}
-  #proom.skin-contemporary #pwalls .wall.door .doorway,#proom.skin-contemporary #pwalls .wall.entrance .doorway{bottom:28%;height:40%}
   #proom.skin-contemporary #pwalls .pr-hang{width:62%;top:calc(var(--top-clear,13%) + 40px)}#proom.skin-contemporary #pwalls .cg-trio{width:70%;gap:6%}
   #proom.skin-contemporary #pwalls .pr-plate{bottom:calc(7% + 14px)}
   #proom.skin-masters #pwalls .pr-frame{border-width:7px}}
