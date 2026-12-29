@@ -2055,7 +2055,7 @@ function buildScene(gl, n, L){
     html += '<div class="sw-cloud sw-' + layer + '" style="height:' + tileH.toFixed(0) + 'px;width:' + (gl.clientWidth + tileW * 2).toFixed(0) + 'px;background-image:url(' + cloudTile(n * 31 + (layer === 'far' ? 7 : 3), L, layer) + ');background-size:' + tileW.toFixed(0) + 'px ' + tileH.toFixed(0) + 'px"></div>';
     layers.push({ layer: layer, tileW: tileW });
   });
-  sc.innerHTML = html + (gl.dataset.view === 'street' ? streetSVG(L, uid) : skyFrontSVG(L, n));
+  sc.innerHTML = html + (gl.dataset.view === 'street' ? streetSVG(L, uid) : gl.dataset.view === 'open' ? '' : skyFrontSVG(L, n));   // 'open': sky only, no hills
   var mot = cloudMotion(L), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!still && sc.animate) layers.forEach(function(ly, i){
     var el = sc.querySelectorAll('.sw-cloud')[i], v = mot.pxPerSec * (ly.layer === 'far' ? .45 : 1) * (h / 230);
