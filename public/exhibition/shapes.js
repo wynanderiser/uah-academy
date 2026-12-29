@@ -102,6 +102,9 @@
   };
 
   // Kinds: a picture gallery, or a multimedia gallery (sound clips on pictures and film walls) for a set amount more, at any size.
+  // Always free: three rooms, open straight away without UAH's check, for three months.
+  // Another year online costs EXTEND_PENCE; a closed free gallery is kept GRACE_DAYS, then removed.
+  const FREE = { rooms: 3, months: 3, extendPence: 500, graceDays: 30, notShapes: ['heart'] };
   const KINDS = {
     picture: { name: 'Picture gallery', pence: 0, line: 'Pictures on every wall, the visitors\u2019 book, hearts, group pictures and an opening date.' },
     multimedia: { name: 'Multimedia gallery', pence: 1500, line: 'Everything in a picture gallery, plus a sound clip on any picture and walls that play a film.' }
@@ -153,5 +156,5 @@
     return o + '</svg>';
   }
 
-  return { LEVELS, SHAPES, KINDS, PACKAGES, PER_ROOM, PER_WALL, wallsFor, maxPictures, packageOpen, levelFor, sizesFor, make, planSVG };
+  return { LEVELS, SHAPES, KINDS, FREE, PACKAGES, PER_ROOM, PER_WALL, wallsFor, maxPictures, packageOpen, levelFor, sizesFor, make, planSVG };
 });
