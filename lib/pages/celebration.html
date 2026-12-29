@@ -114,9 +114,18 @@ body{overflow:hidden}
   .cg-lab{font-size:10.5px;padding:2px 6px}.cg-lab.ph{display:none}
   .cg-cell .cg-snd{width:22px;height:22px}.cg-cell .cg-snd svg{width:12px;height:12px}}
 .pr-hang{z-index:2}
-#pwalls .pr-hang.pano{width:min(88%,calc(52vh * var(--arw)))}
+#pwalls .pr-hang.pano{width:min(80%,calc(50vh * var(--arw)))}
+body:has(#plb:not([hidden])) .cg-curate,body:has(.sheet-wrap:not([hidden])) .cg-curate{display:none}
+/* the frame takes the picture's shape plus its mount; the picture sits inside at the mount's width */
+#pwalls .pr-frame{--mh:56vh;padding:0;aspect-ratio:var(--oa);width:min(100%,calc(var(--mh) * var(--oa)));height:auto;max-height:none;background:var(--mount)}
+#pwalls .pr-frame img{position:absolute;left:var(--mx);top:var(--my);width:calc(100% - 2 * var(--mx));height:calc(100% - 2 * var(--my));object-fit:cover}
+#pwalls .pr-frame.nomount img{box-shadow:none}
+#pwalls .cg-cell .pr-frame{--mh:40vh;padding:0}
+#proom.skin-masters #pwalls .pr-frame.mounted,#proom.skin-contemporary #pwalls .pr-frame.mounted{background:var(--mount)!important}
+@media (max-width:699px){#pwalls .pr-hang .pr-frame{--mh:36vh}#pwalls .cg-cell .pr-frame{--mh:22vh;padding:0}}
+@media (max-width:699px) and (max-height:700px){#pwalls .pr-hang .pr-frame{--mh:25vh}#pwalls .cg-cell .pr-frame{--mh:19vh}}
 #pwalls .cg-trio:has(.cg-cell[style*="flex:2"],.cg-cell[style*="flex:3"],.cg-cell[style*="flex:4"]){width:min(92%,160vh);gap:4%}
-@media (max-width:699px){#pwalls .pr-hang.pano{width:94%}#pwalls .pr-hang.pano .pr-frame{padding:6px}#pwalls .cg-trio:has(.cg-cell[style*="flex:2"],.cg-cell[style*="flex:3"],.cg-cell[style*="flex:4"]){width:96%;gap:4%}}
+@media (max-width:699px){#pwalls .pr-hang.pano{width:94%}#pwalls .cg-trio:has(.cg-cell[style*="flex:2"],.cg-cell[style*="flex:3"],.cg-cell[style*="flex:4"]){width:96%;gap:4%}}
 /* hanging from the wall */
 button.cg-ph{border:0;cursor:pointer;font:inherit}
 .cg-ph-up{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);background:var(--navy);color:#F5EFE3;font:600 13px 'Work Sans',sans-serif;padding:8px 14px;border-radius:18px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.2)}
@@ -204,6 +213,17 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 .bk-empty{font-family:Caveat,cursive;font-size:22px;color:#8A8074;margin:auto;text-align:center}
 @media (max-width:699px){.bk{height:min(620px,74vh)}.pg.r{display:none}.pg.l{border-radius:4px;background:#FBF6EA}}
 #proom .plb{background:rgba(14,18,26,.97)}
+.rq-cost{font:600 22px Fraunces,serif;color:#1B2740;margin-right:4px}
+.cg-curate{position:fixed;right:10px;top:100px;z-index:70;display:inline-flex;align-items:center;gap:6px;background:#FBF8F2;color:#1B2740;border:1.5px solid #1B2740;font:600 12.5px 'Work Sans',sans-serif;padding:6px 13px;border-radius:18px;box-shadow:0 4px 10px rgba(0,0,0,.18);cursor:pointer}
+.cg-curate svg{width:15px;height:15px}
+.cur-sw{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px}
+.cur-sw button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;font:500 11.5px 'Work Sans',sans-serif;color:#1B2740;cursor:pointer;padding:0;width:58px}
+.cur-sw i{display:block;width:44px;height:44px;border-radius:6px;border:1px solid #CFC8BA;position:relative}
+.cur-sw i::after{content:'';position:absolute;inset:11px;background:#7C8FA6;border-radius:1px}
+.cur-sw i.none{background:repeating-linear-gradient(45deg,#fff 0 4px,#eee 4px 8px)}.cur-sw i.none::after{inset:3px}
+.cur-sw button[aria-pressed=true] i{outline:3px solid #B8862C;outline-offset:2px}
+.cur-w{display:flex;gap:8px;margin:6px 0 4px}.cur-w button{flex:1;padding:8px 0;border-radius:18px;border:1.5px solid #1B2740;background:#fff;color:#1B2740;font:600 13px 'Work Sans',sans-serif;cursor:pointer}.cur-w button[aria-pressed=true]{background:#1B2740;color:#F5EFE3}
+.cur-soon{margin:12px 0 0;padding:10px 12px;border:1px dashed #CFC8BA;border-radius:10px;color:#6B6152;font-size:13px}
 .plb-pan{display:none;margin:0;color:#C9C2B4;font:500 12.5px 'Work Sans',sans-serif}
 @media (max-width:699px) and (orientation:portrait){
   .plb-art.pan{display:block;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:0 0 auto;height:min(52vh,420px);margin-top:auto}
@@ -432,6 +452,7 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 </div>
 
 <span class="cg-preview" id="cgPreview" hidden>Preview: only you can see this</span>
+<button type="button" class="cg-curate" id="cgCurate" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Curator’s panel</button>
 <input type="file" id="cgFile" accept="image/*" multiple hidden>
 <div class="cg-say" id="cgSay" role="status" aria-live="polite" hidden></div>
 
@@ -460,6 +481,16 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 <div class="sheet">
 <div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow" style="margin:0" id="rqTitle">Order a print</p><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div id="rqBody"></div>
+</div>
+</div>
+
+<div class="overlay sheet-wrap" id="curSheet" hidden role="dialog" aria-modal="true" aria-labelledby="curTitle" style="z-index:80">
+<div class="sheet">
+<div style="display:flex;justify-content:space-between;align-items:center"><p class="eyebrow" style="margin:0" id="curTitle">Curator’s panel</p><button type="button" class="iconbtn" data-close aria-label="Close" style="color:#1B2740"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p style="margin:6px 0 0;font-family:Fraunces,serif;font-size:22px">How your pictures are presented</p>
+<p class="small muted" style="margin:4px 0 0">Changes show on the walls straight away, for every picture in the gallery.</p>
+<div id="curBody"></div>
+<p class="cur-soon">Frames are coming soon: a choice of mouldings to go round the mount.</p>
 </div>
 </div>
 
@@ -754,9 +785,18 @@ function hideEntry(id, hidden){
 }
 
 // ---- walls: one large picture, or three smaller ones
+// the mount: the curator's choice, or the look's own (Art House: off-white; Period: a thin dark slip; Contemporary: none).
+// Its width is a share of the picture's SHORT side, the same on all four sides, so a panorama isn't swamped.
+function mountFor(){
+  var M = UAHShapes.MOUNTS, m = G && G.mount, skin = (G && G.look && G.look.skin) || 'arthouse';
+  if (m && M.colours[m.colour]) return { colour: M.colours[m.colour][1], k: m.colour === 'none' ? 0 : M.widths[m.width || 'standard'][1], chosen: true };
+  return skin === 'contemporary' ? { colour: null, k: 0 } : skin === 'masters' ? { colour: '#16110C', k: 0.03 } : { colour: M.colours.offwhite[1], k: M.widths.standard[1] };
+}
 function frameBtn(p, big){
-  var ar = (p.w || 4) / (p.h || 3), n = G.all.indexOf(p);
-  return '<button type="button" class="pr-frame" data-big="' + n + '" style="--ar:' + ar.toFixed(4) + '" aria-label="' + esc((p.title || 'This picture') + (p.sound ? ', with a sound clip' : '') + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title || '') + '" loading="lazy" draggable="false">' + (p.sound ? '<span class="cg-snd" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></span>' : '') + '</button>';
+  var ar = (p.w || 4) / (p.h || 3), n = G.all.indexOf(p), m = mountFor(), k = m.k;
+  var W = ar >= 1 ? ar + 2 * k : 1 + 2 * k, H = ar >= 1 ? 1 + 2 * k : 1 / ar + 2 * k;
+  var vars = '--ar:' + ar.toFixed(4) + ';--oa:' + (W / H).toFixed(4) + ';--mx:' + (k / W * 100).toFixed(3) + '%;--my:' + (k / H * 100).toFixed(3) + '%' + (m.colour ? ';--mount:' + m.colour : ';--mount:transparent');
+  return '<button type="button" class="pr-frame' + (m.chosen ? ' mounted' : '') + (k ? '' : ' nomount') + '" data-big="' + n + '" style="' + vars + '" aria-label="' + esc((p.title || 'This picture') + (p.sound ? ', with a sound clip' : '') + '. Open it full screen') + '"><img src="' + esc(p.img) + '" alt="' + esc(p.title || '') + '" loading="lazy" draggable="false">' + (p.sound ? '<span class="cg-snd" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></span>' : '') + '</button>';
 }
 function phBtn(ri, wi, sl, small){
   var d = DOODLES[PH_N++ % DOODLES.length];
@@ -867,6 +907,25 @@ document.getElementById('cgFile').addEventListener('change', function(){
       .catch(function(){ say('The upload stopped. Please check your connection.'); refreshGallery(keep); });
   })();
 });
+function paintCurate(){
+  var M = UAHShapes.MOUNTS, m = G.mount, cur = m ? m.colour : null, wd = m ? m.width : 'standard';
+  document.getElementById('curBody').innerHTML = '<p class="small" style="margin:14px 0 0"><b>The mount</b></p><div class="cur-sw" role="group" aria-label="Mount colour">' +
+    Object.keys(M.colours).map(function(c){ var v = M.colours[c]; return '<button type="button" data-mount="' + c + '" aria-pressed="' + (cur === c) + '"><i class="' + (c === 'none' ? 'none' : '') + '" style="' + (v[1] ? 'background:' + v[1] : '') + '"></i>' + v[0] + '</button>'; }).join('') + '</div>' +
+    (cur && cur !== 'none' ? '<p class="small" style="margin:10px 0 0"><b>Mount width</b></p><div class="cur-w" role="group" aria-label="Mount width">' + Object.keys(M.widths).map(function(w){ return '<button type="button" data-mountw="' + w + '" aria-pressed="' + (wd === w) + '">' + M.widths[w][0] + '</button>'; }).join('') + '</div>' : '') +
+    (m ? '<button type="button" class="link-btn small" data-mount-reset style="background:none;border:0;padding:0;margin-top:10px;color:#1B2740;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px">Back to the look\u2019s own mount</button>' : '<p class="small muted" style="margin:8px 0 0">Now: the look\u2019s own mount.</p>');
+}
+function setMount(m){
+  G.mount = m; paintCurate(); if (CUR >= 0) showRoom(CUR, at(), true);
+  fetch('/api/celebrations/' + G.id + '/curate', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mount: m }) })
+    .then(function(r){ if (!r.ok) say('That change didn\u2019t save. Please try again.'); }).catch(function(){ say('That change didn\u2019t save. Please check your connection.'); });
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest('#cgCurate,[data-mount],[data-mountw],[data-mount-reset]'); if (!t || !G) return;
+  if (t.id === 'cgCurate') { paintCurate(); return show('curSheet'); }
+  if (t.dataset.mount) return setMount({ colour: t.dataset.mount, width: (G.mount && G.mount.width) || 'standard' });
+  if (t.dataset.mountw) return setMount({ colour: (G.mount && G.mount.colour) || 'offwhite', width: t.dataset.mountw });
+  if (t.hasAttribute('data-mount-reset')) return setMount(null);
+});
 function setLayout(ri, wi, layout, all){
   var keep = at();
   fetch('/api/celebrations/' + G.id + '/rooms/' + ri + '/walls/' + wi, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ layout: layout, all: !!all }) })
@@ -898,6 +957,7 @@ function doorway(ri, isExit){
 }
 function welcome(j, quiet){
   G = j;
+  document.getElementById('cgCurate').hidden = !G.building;
   var all = []; G.rooms.forEach(function(r, ri){ r.pieces.forEach(function(p){ p.room = r.name; p.ri = ri; all.push(p); }); });
   G.all = all;
   document.getElementById('prTitle').textContent = G.title;
@@ -1109,10 +1169,10 @@ document.addEventListener('input', function(e){
   var cx = el.offsetLeft + el.offsetWidth / 2, cy = el.offsetTop + el.offsetHeight / 2, w = el.offsetWidth * ow.scale / old, h = el.offsetHeight * ow.scale / old;
   el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = (cx - w / 2) + 'px'; el.style.top = (cy - h / 2) + 'px';
 });
-document.addEventListener('change', function(e){ if (e.target.id === 'owSizeSel') { ow.size = e.target.value; ow.mode === 'camera' && ow.stream ? drawCamera() : drawRoom(''); } if (e.target.name === 'rqKind') paintRequestKind(); });
+document.addEventListener('change', function(e){ if (e.target.id === 'owSizeSel') { ow.size = e.target.value; ow.mode === 'camera' && ow.stream ? drawCamera() : drawRoom(''); } if (e.target.name === 'rqKind' || e.target.id === 'rqSize' || e.target.id === 'rqPaper') paintRequestKind(); });
 // Ordering: a request to the gallery, who print from the original and reply with the price
 var RQ = { p: null };
-var PAPERS = ['Premium Smooth Matte 250gsm', 'Rough Textured 310gsm', 'Lustre Bright White Photo 180gsm', 'Gloss Photo 190gsm'];
+var PAPERS = UAHShapes.PRINT.papers.map(function(x){ return x.name; });
 function openRequest(p, pre){
   RQ.p = p;
   var kinds = [['print', 'Giclée print'], ['framed', 'Framed print'], ['canvas', 'Canvas'], ['postcards', 'Postcards']];
@@ -1133,7 +1193,11 @@ function paintRequestKind(){
   document.getElementById('rqPrint').hidden = k === 'postcards';
   document.getElementById('rqPaperBox').hidden = k === 'canvas';
   document.getElementById('rqFrame').hidden = k !== 'framed';
-  document.getElementById('rqPrice').textContent = { print: 'Giclée prints on smooth matte run from £8 (A4) to £58 (A0). ', framed: 'Framed to order in our studio on Brogden Street. ', canvas: 'Printed and stretched on canvas in Ulverston. ', postcards: 'Postcards of this picture, 6 × 4 in. ' }[k] + 'We print from the original file and reply with the exact price before anything is made.';
+  var pp = k === 'print' ? UAHShapes.printPence(document.getElementById('rqPaper').value, document.getElementById('rqSize').value) : null;
+  var pr = document.getElementById('rqPrice'), btn = document.getElementById('rqSend');
+  btn.textContent = pp ? 'Order this print \u00b7 ' + money(pp) : 'Send the request';
+  if (pp) { pr.innerHTML = '<b class="rq-cost">' + money(pp) + '</b> for one ' + esc(document.getElementById('rqSize').value) + ' giclée print. We print it from the original file, here in Ulverston, and confirm delivery and timing before anything is made.'; return; }
+  pr.textContent = { print: '', framed: 'Framed to order in our studio on Brogden Street. ', canvas: 'Printed and stretched on canvas in Ulverston. ', postcards: 'Postcards of this picture, 6 × 4 in. ' }[k] + 'We print from the original file and reply with the exact price before anything is made.';
 }
 function sendRequest(){
   var b = { k: G.k, key: RQ.p.key, kind: (document.querySelector('input[name=rqKind]:checked') || {}).value, size: document.getElementById('rqSize').value, paper: document.getElementById('rqPaperBox').hidden ? '' : document.getElementById('rqPaper').value, frame: document.getElementById('rqFrame').hidden ? '' : document.getElementById('rqFrame').value, name: document.getElementById('rqName').value, email: document.getElementById('rqEmail').value, note: document.getElementById('rqNote').value };

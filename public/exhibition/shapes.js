@@ -105,6 +105,22 @@
   // Always free: three rooms, open straight away without UAH's check, for three months.
   // Another year online costs EXTEND_PENCE; a closed free gallery is kept GRACE_DAYS, then removed.
   const FREE = { rooms: 3, months: 3, extendPence: 500, graceDays: 30, notShapes: ['heart'] };
+  // Prints ordered from a gallery: the website's giclée prices (in pounds) are the cost, and the
+  // gallery price adds markupPct, rounded up to a whole pound. Change the prices here when the website's change.
+  const PRINT = {
+    markupPct: 30,
+    papers: [
+      { name: 'Premium Smooth Matte 250gsm', prices: { A4: 8, A3: 13, A2: 21, A1: 34, A0: 58 } },
+      { name: 'Rough Textured 310gsm', prices: { A4: 12, A3: 18, A2: 29, A1: 46, A0: 78 } },
+      { name: 'Lustre Bright White Photo 180gsm', prices: { A4: 10, A3: 16, A2: 26, A1: 42, A0: 70 } },
+      { name: 'Gloss Photo 190gsm', prices: { A4: 10, A3: 16, A2: 26, A1: 42, A0: 70 } }
+    ]
+  };
+  // the gallery price of one print, in pence (null if there's no such paper or size)
+  const printPence = (paper, size) => { const p = PRINT.papers.find(x => x.name === paper), c = p && p.prices[size]; return c ? Math.ceil(c * (1 + PRINT.markupPct / 100)) * 100 : null; };
+  // mounts: the colour of the card, and its width as a share of the picture's short side
+  const MOUNTS = { colours: { offwhite: ['Off-white', '#FBF8F2'], white: ['Bright white', '#FFFFFF'], cream: ['Cream', '#EFE5CF'], grey: ['Pale grey', '#D5D2CB'], black: ['Black', '#1E1C1A'], none: ['No mount', null] },
+    widths: { slim: ['Slim', 0.05], standard: ['Standard', 0.09], deep: ['Deep', 0.15] } };
   const KINDS = {
     picture: { name: 'Picture gallery', pence: 0, line: 'Pictures on every wall, the visitors\u2019 book, hearts, group pictures and an opening date.' },
     multimedia: { name: 'Multimedia gallery', pence: 1500, line: 'Everything in a picture gallery, plus a sound clip on any picture and walls that play a film.' }
@@ -156,5 +172,5 @@
     return o + '</svg>';
   }
 
-  return { LEVELS, SHAPES, KINDS, FREE, PACKAGES, PER_ROOM, PER_WALL, wallsFor, maxPictures, packageOpen, levelFor, sizesFor, make, planSVG };
+  return { LEVELS, SHAPES, KINDS, FREE, PRINT, printPence, MOUNTS, PACKAGES, PER_ROOM, PER_WALL, wallsFor, maxPictures, packageOpen, levelFor, sizesFor, make, planSVG };
 });
