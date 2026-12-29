@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.45.0';
+const APP_VERSION = '1.46.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2803,6 +2803,16 @@ const CG_CSS = `<style>
 .cg-pic.dragging{opacity:.4}
 .cg-pics.over{outline:2px dashed var(--navy,#1B2740);outline-offset:4px;border-radius:8px}
 .cg-imgwrap{position:relative;display:block}
+.cg-looks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cg-look{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:none;border:2px solid var(--line,#E5DED0);border-radius:12px;padding:6px 6px 10px;cursor:pointer;color:inherit;font:inherit}
+.cg-look.on{border-color:var(--ink,#1B2740)}.cg-look[disabled]{opacity:.55;cursor:not-allowed}
+.cg-look b{font-size:14px}.cg-look .small{font-size:12px;line-height:1.3}
+.lk-pic{display:block;width:100%;aspect-ratio:4/3;border-radius:8px;position:relative;overflow:hidden}
+.lk-pic i{position:absolute;left:30%;top:22%;width:40%;height:34%;background:#C98F6B}
+.lk-arthouse .lk-pic{background:linear-gradient(180deg,#F3EEE4 0 78%,#B9A27E 78%)}.lk-arthouse .lk-pic i{box-shadow:0 0 0 3px #FBF8F2,0 0 0 5px #2B2621}
+.lk-masters .lk-pic{background:linear-gradient(180deg,#E9DFCC 0 9%,#7F97A5 9% 66%,#E8E0D1 66% 78%,#4A3424 78%)}.lk-masters .lk-pic i{box-shadow:0 0 0 4px #C9993E;background:#6E3B2A}
+.lk-contemporary .lk-pic{background:linear-gradient(180deg,rgba(0,0,0,0) 0 78%,#C3C7C9 78%),repeating-linear-gradient(90deg,#F0EFEC 0 6%,#9DB4C8 6% 30%,#F0EFEC 30% 36%),#F0EFEC}.lk-contemporary .lk-pic::before{content:'';position:absolute;left:20%;right:20%;top:12%;bottom:22%;background:#FBFBF9;box-shadow:3px 0 0 #DADAD5}.lk-contemporary .lk-pic i{z-index:1;box-shadow:2px 2px 0 #CFCBC3}
+@media (max-width:420px){.cg-looks{grid-template-columns:1fr 1fr 1fr}.cg-look .small{display:none}}
 .cg-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .cg-card{display:flex;flex-direction:column;gap:4px;align-items:center;background:none;border:2px solid transparent;border-radius:10px;padding:3px;cursor:pointer;font:600 12px 'Work Sans',sans-serif;color:inherit}
 .cg-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:7px;display:block}
@@ -2943,7 +2953,15 @@ async function screenCelebrateEdit(id, query) {
       </form>
       ${g.cards && g.cards.length ? `<span class="small">${g.cards.slice().reverse().slice(0, 5).map(c => `Sent to ${esc(c.name || c.to)} on ${esc(new Date(c.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}`).join('<br>')}</span>` : ''}
     </div>` : '';
-  mount(`${CG_CSS}${top}<div class="body">${head}${walk}${kindBox}${live}${cardBox}${sent}${adminBox}${inviteBox}
+  const lk = g.look || { skin: 'arthouse' };
+  const LOOKS = [['arthouse', 'Art House', 'Our own: light walls, drawn with a light hand.'], ['masters', 'Masters', 'Painted walls, panelling, gilt frames and picture lights.'], ['contemporary', 'Contemporary', 'Freestanding white walls and tall windows onto the real sky.']];
+  const lookBox = canEdit ? `<div class="card pad section" style="gap:10px;margin-top:12px"><b>The look</b>
+      <div class="cg-looks" role="radiogroup" aria-label="The look of the rooms">${LOOKS.map(([k, n, line]) => { const locked = g.free && k !== 'arthouse'; return `<button type="button" class="cg-look lk-${k}${lk.skin === k ? ' on' : ''}" role="radio" aria-checked="${lk.skin === k}" data-act="cg-look" data-skin="${k}" ${locked ? 'disabled' : ''}><span class="lk-pic" aria-hidden="true"><i></i></span><b>${n}</b><span class="small">${locked ? 'With paid galleries' : line}</span></button>`; }).join('')}</div>
+      ${lk.skin === 'masters' ? `<div class="btn-row" role="group" aria-label="Wall colour">${[['blue', 'Blue-grey'], ['red', 'Deep red'], ['green', 'Green']].map(([t, n]) => `<button class="btn ${lk.tone === t ? 'primary' : 'outline'} small" data-act="cg-look" data-skin="masters" data-tone="${t}">${n}</button>`).join('')}</div>
+      <div class="btn-row" role="group" aria-label="Lighting">${[['day', 'Daylight'], ['evening', 'Evening, picture lights']].map(([t, n]) => `<button class="btn ${lk.light === t ? 'primary' : 'outline'} small" data-act="cg-look" data-skin="masters" data-tone="${lk.tone}" data-light="${t}">${n}</button>`).join('')}</div>` : ''}
+      <span class="small muted">Walk through it to see the look. The weather over Ulverston lights every look.</span>
+    </div>` : '';
+  mount(`${CG_CSS}${top}<div class="body">${head}${walk}${kindBox}${lookBox}${live}${cardBox}${sent}${adminBox}${inviteBox}
     <form class="card pad section" data-form="cg-save" style="gap:8px;margin-top:12px"><b>The welcome</b>
       <label class="small">Who it is for<input class="input" name="recipient" value="${esc(g.recipient || '')}" maxlength="60" placeholder="e.g. Mum" ${dis}></label>
       <label class="small">Title on the poster<input class="input" name="title" value="${esc(g.title || '')}" maxlength="80" placeholder="e.g. Sixty years of Mum" ${dis}></label>
@@ -3511,6 +3529,9 @@ const ACTIONS = {
   'cg-unpublish': async (el) => {
     if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again: the link will stop working until reopened'; return; }
     el.disabled = true; try { await api(`/api/admin/celebrations/${el.dataset.id}/unpublish`, { body: {} }); render(); } catch (e) { toast(e.message); el.disabled = false; }
+  },
+  'cg-look': async (el) => {
+    try { await cgSave(true); const r = await api('/api/celebrations/' + state.cg.id, { method: 'PATCH', body: { look: { skin: el.dataset.skin, tone: el.dataset.tone, light: el.dataset.light } } }); state.cg = r.gallery; render(); } catch (e) { toast(e.message); }
   },
   'cg-card-design': (el) => { cgCardKeep(); state.cgCard.design = el.dataset.design; app.querySelectorAll('.cg-card').forEach(b => { const on = b.dataset.design === el.dataset.design; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); },
   'cg-card-save': async () => {

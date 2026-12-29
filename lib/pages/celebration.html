@@ -251,6 +251,49 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 @keyframes sndpulse{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.snd-rec.on i{animation:none}}
 #sndTime{font-variant-numeric:tabular-nums}
+/* ===== Looks (skins). Art House is the default and adds nothing. ===== */
+.sk-deco{position:absolute;inset:0;pointer-events:none}
+/* Masters: a painted wall, a deep cornice, a picture rail, panelled dado, dark boards, gilt frames, picture lights */
+#proom.skin-masters{--mw0:#6E8796;--mw1:#8DA4B1;--mw2:#7890A0}
+#proom.skin-masters.tone-red{--mw0:#5E1F24;--mw1:#7E2C31;--mw2:#6A2328}
+#proom.skin-masters.tone-green{--mw0:#3F5544;--mw1:#5A7360;--mw2:#4B6351}
+#proom.skin-masters #pwalls .wall{background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,rgba(0,0,0,0) 2px 6px),linear-gradient(180deg,var(--mw0) 0,var(--mw1) 26%,var(--mw1) 60%,var(--mw2) 100%)!important}
+#proom.skin-masters .sk-deco::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 65% at 50% 42%,rgba(0,0,0,0) 45%,rgba(12,9,6,.34) 100%)}
+#proom.skin-masters.light-evening .sk-deco::before{background:radial-gradient(ellipse 65% 60% at 50% 40%,rgba(0,0,0,0) 30%,rgba(8,6,4,.62) 100%)}
+#proom.skin-masters .sk-cornice{position:absolute;left:0;right:0;top:0;height:6.5%;background:linear-gradient(180deg,#F4EDE0 0,#E6DAC4 30%,#C9B997 46%,#F1E8D8 56%,#D7C9AE 72%,#B7A47F 86%,#8F7E5E 100%);box-shadow:0 6px 12px rgba(0,0,0,.28)}
+#proom.skin-masters .sk-rail{position:absolute;left:0;right:0;top:9.5%;height:5px;background:linear-gradient(180deg,#E9D49C,#8E6A2A);box-shadow:0 2px 3px rgba(0,0,0,.25)}
+#proom.skin-masters .sk-dado{position:absolute;left:0;right:0;bottom:16%;height:9%;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 3%,rgba(120,100,70,.28) 3% calc(3% + 2px),rgba(0,0,0,0) calc(3% + 2px) calc(30% - 2px),rgba(255,255,255,.5) calc(30% - 2px) 30%),linear-gradient(180deg,#EFE7D8 0,#E4D9C5 100%);border-top:4px solid #D3C4A6;box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 -2px 4px rgba(0,0,0,.18)}
+#proom.skin-masters .floor{filter:brightness(.52) saturate(1.35) sepia(.2) hue-rotate(-8deg)}
+#proom.skin-masters #pwalls .pr-frame{background:#16110C!important;padding:clamp(3px,.5vw,6px)!important;border:clamp(9px,1.4vw,18px) solid #B8862C;border-image:linear-gradient(135deg,#6E4C14,#F3D98E 20%,#B8862C 40%,#F7E6A6 58%,#94681F 78%,#E7C66F) 1;box-shadow:0 18px 34px rgba(0,0,0,.5)!important}
+#proom.skin-masters #pwalls .pr-frame::before{content:'';position:absolute;left:28%;right:28%;top:calc(-1 * clamp(9px,1.4vw,18px) - 12px);height:7px;border-radius:4px;background:linear-gradient(180deg,#F1D58E,#8E6420);box-shadow:0 10px 26px 8px rgba(255,214,140,.38)}
+#proom.skin-masters .spot{--spot-rgb:255,214,150;opacity:calc(var(--w,.5) * 1.6)}
+#proom.skin-masters .plate,#proom.skin-masters .cg-notice,#proom.skin-masters .cg-end{background:#1D1813;color:#EADBB4;border-color:#B8862C}
+#proom.skin-masters .plate .small,#proom.skin-masters .cg-notice .k{color:#C9A563!important}
+#proom.skin-masters .plate b,#proom.skin-masters .cg-notice b,#proom.skin-masters .cg-end b{color:#F3E3B8}
+#proom.skin-masters .plate .pr-cap,#proom.skin-masters .cg-notice .n,#proom.skin-masters .cg-end .small{color:#CDBB93}
+#proom.skin-masters .cg-lab{background:#1D1813;color:#EADBB4;border-color:#B8862C}
+/* Contemporary: whitewashed brick, tall factory windows onto the real sky, a freestanding white wall, polished concrete */
+#proom.skin-contemporary #pwalls .wall{background-color:#EFEEEB!important;background-image:repeating-linear-gradient(0deg,rgba(90,85,80,.10) 0 2px,rgba(0,0,0,0) 2px 24px),repeating-linear-gradient(90deg,rgba(90,85,80,.07) 0 2px,rgba(0,0,0,0) 2px 52px),linear-gradient(180deg,#F4F3F0,#E6E4DF)!important}
+#proom.skin-contemporary .sk-win{position:absolute;top:4%;height:56%;width:26%;background:#4A5058;padding:5px;box-sizing:border-box;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+#proom.skin-contemporary .sk-win.w1{left:2%}#proom.skin-contemporary .sk-win.w2{left:37%}#proom.skin-contemporary .sk-win.w3{left:72%}
+#proom.skin-contemporary .sk-win .sw-glass{inset:5px}
+#proom.skin-contemporary .sk-win::after{content:'';position:absolute;inset:5px;background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 calc(25% - 2px),#4A5058 calc(25% - 2px) 25%),repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 calc(20% - 2px),#4A5058 calc(20% - 2px) 20%)}
+#proom.skin-contemporary .sk-panel{position:absolute;left:20%;right:22%;top:12%;bottom:16%;background:linear-gradient(90deg,#FDFDFB,#F3F3F0);box-shadow:10px 0 0 #DADAD5,0 22px 40px rgba(0,0,0,.14)}
+#proom.skin-contemporary .sk-panel i{position:absolute;bottom:-5px;width:12px;height:12px;border-radius:50%;background:#2E3236;box-shadow:0 1px 0 rgba(255,255,255,.4) inset}
+#proom.skin-contemporary .sk-panel i:first-child{left:5%}#proom.skin-contemporary .sk-panel i:last-child{right:3%}
+#proom.skin-contemporary #pwalls .wall.door .sk-panel,#proom.skin-contemporary #pwalls .wall.entrance .sk-panel{display:none}
+#proom.skin-contemporary .sky-window{display:none}
+#proom.skin-contemporary .floor{background:linear-gradient(180deg,#D2D5D6 0,#BFC3C5 60%,#B3B7B9 100%)!important;box-shadow:inset 0 10px 18px rgba(255,255,255,.45)}
+#proom.skin-contemporary #pwalls .pr-frame{background:transparent!important;padding:0!important;box-shadow:4px 4px 0 #CFCBC3,0 12px 24px rgba(0,0,0,.16)!important}
+#proom.skin-contemporary .spot{opacity:calc(var(--w,.5) * .6)}
+#proom.skin-contemporary #pwalls .pr-hang{width:min(46%,calc(40vh * var(--arw,1.4)));top:42%}
+#proom.skin-contemporary #pwalls .cg-trio{width:min(54%,100vh)}
+@media (max-width:699px){
+  #proom.skin-contemporary .sk-panel{left:8%;right:10%;top:13%}
+  #proom.skin-contemporary #pwalls .pr-hang{width:64%;top:calc(var(--top-clear,13%) + 40px)}#proom.skin-contemporary #pwalls .cg-trio{width:74%;gap:6%}
+  #proom.skin-contemporary .sk-win{width:28%;height:40%}#proom.skin-contemporary .sk-win.w1{left:2%}#proom.skin-contemporary .sk-win.w2{left:36%}#proom.skin-contemporary .sk-win.w3{left:70%}
+  #proom.skin-masters #pwalls .pr-frame{border-width:7px}}
+
 .cg-own{display:inline-block;margin-top:10px;background:#1B2740;color:#F5EFE3;text-decoration:none;font:600 13px 'Work Sans',sans-serif;padding:7px 14px;border-radius:20px;white-space:nowrap}
 .cg-report{display:block;margin:10px auto 0;color:#6B6152;text-decoration:underline;background:none;border:0;font:inherit;font-size:12.5px;cursor:pointer}
 .btn[hidden]{display:none}
@@ -474,7 +517,19 @@ var TONES = [
 var OAK = 'background:#A8977C url(/exhibition/oak-floor.webp) center bottom / cover no-repeat';
 var WIN = '<span class="sky-window" aria-hidden="true"><span class="sw-glass"></span><span class="sw-bars"></span><span class="sw-sill"></span></span>';
 function tone(ri, si){ var t = TONES[ri % TONES.length][si % 2], lx = [46, 54, 50, 42, 58][si % 5]; return 'background:radial-gradient(ellipse at ' + lx + '% 28%,' + t[0] + ' 0,' + t[1] + ' 55%,' + t[2] + ' 100%)'; }
-function shade(si){ return '<span class="shade" style="background:linear-gradient(' + (si % 2 ? 'to left' : 'to right') + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>'; }
+function shade(si){ return '<span class="shade" style="background:linear-gradient(' + (si % 2 ? 'to left' : 'to right') + ',rgba(0,0,0,.07),rgba(0,0,0,0) 45%)"></span><span class="sky-tint" aria-hidden="true"></span><span class="sky-beam" aria-hidden="true"></span>' + skinDeco(); }
+// the room's look: Art House needs nothing extra; Masters adds a cornice, a picture rail and panelling;
+// Contemporary adds tall windows onto the live sky and a freestanding white wall for the pictures
+function skinDeco(){
+  var k = G && G.look && G.look.skin;
+  if (k === 'masters') return '<span class="sk-deco" aria-hidden="true"><span class="sk-cornice"></span><span class="sk-rail"></span><span class="sk-dado"></span></span>';
+  if (k === 'contemporary') return '<span class="sk-deco" aria-hidden="true"><span class="sk-win w1"><span class="sw-glass"></span></span><span class="sk-win w2"><span class="sw-glass"></span></span><span class="sk-win w3"><span class="sw-glass"></span></span><span class="sk-panel"><i></i><i></i></span></span>';
+  return '';
+}
+function applyLook(){
+  var pr = document.getElementById('proom'), L = (G && G.look) || { skin: 'arthouse' };
+  pr.className = pr.className.replace(/\s*(skin|tone|light)-\S+/g, '') + ' skin-' + L.skin + ' tone-' + (L.tone || 'house') + ' light-' + (L.light || 'day');
+}
 
 var DOOR = 'A celebration gallery', NOTYET = '';
 fetch('/api/c/' + encodeURIComponent(SLUG)).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
@@ -868,7 +923,7 @@ function goIn(ri, at0){
   setTimeout(function(){ document.getElementById('pwalls').focus(); }, 50);
 }
 function showRoom(ri, start, instant){
-  var pw = document.getElementById('pwalls');
+  var pw = document.getElementById('pwalls'); applyLook();
   ri = Math.max(-1, Math.min(G.rooms.length - 1, ri));
   function put(){
     var h = roomHTML(ri); CUR = ri; LABELS = h.labels;
