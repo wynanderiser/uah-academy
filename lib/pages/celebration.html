@@ -251,6 +251,10 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 @keyframes sndpulse{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.snd-rec.on i{animation:none}}
 #sndTime{font-variant-numeric:tabular-nums}
+.cg-price{display:inline-flex;align-items:center;gap:5px;font:600 13px 'Work Sans',sans-serif;color:#1B2740;margin-top:2px}
+.cg-lab .cg-price{font-size:inherit;margin:0 0 0 4px}
+.cg-price.sold{color:#7A1F24}.cg-price.sold i{width:9px;height:9px;border-radius:50%;background:#C0262D;display:inline-block}
+#proom.skin-masters .cg-price{color:#E7C27A}
 /* ===== Looks (skins). Art House is the default and adds nothing. ===== */
 .sk-deco{position:absolute;inset:0;pointer-events:none}
 /* Masters: a painted wall, a deep cornice, a picture rail, panelled dado, dark boards, gilt frames, picture lights */
@@ -389,6 +393,7 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 <div class="plb-art"><img id="plbImg" alt=""></div>
 <div class="plb-cap"><b id="plbTitle"></b><span id="plbMeta" class="small"></span>
 <div class="plb-tools">
+<button type="button" class="solid" id="plbBuy" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Buy</span></button>
 <button type="button" class="solid" id="plbListen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><span>Listen</span></button>
 <button type="button" id="plbSnd" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Add a sound clip</span></button>
 <audio id="plbAudio" preload="none"></audio>
@@ -542,7 +547,7 @@ function applyLook(){
   pr.className = pr.className.replace(/\s*(skin|tone|light)-\S+/g, '') + ' skin-' + L.skin + ' tone-' + (L.tone || 'house') + ' light-' + (L.light || 'day');
 }
 
-var DOOR = 'A celebration gallery', NOTYET = '';
+var DOOR = 'A celebration gallery', NOTYET = '', PUBLIC = false;
 fetch('/api/c/' + encodeURIComponent(SLUG)).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
   if (!j) return;
   DOOR = j.door;
@@ -550,7 +555,14 @@ fetch('/api/c/' + encodeURIComponent(SLUG)).then(function(r){ return r.ok ? r.js
   document.getElementById('kpTitle').textContent = j.door;
   document.getElementById('frontDoor').setAttribute('aria-label', j.door + ': enter your code at the desk to open it');
   document.title = j.door + ' · Ulverston Art House';
-  OWN = !!j.own; PREVIEW = !!j.preview;
+  OWN = !!j.own; PREVIEW = !!j.preview; PUBLIC = !!j.public;
+  if (PUBLIC) {
+    // a public gallery: open to everyone, no code
+    DOOR = j.title || j.door; document.getElementById('doorName').textContent = DOOR; document.title = DOOR + ' \u00b7 Ulverston Art House';
+    document.getElementById('frontDoor').setAttribute('aria-label', DOOR + ': open to everyone. Go in');
+    document.getElementById('deskK').textContent = 'Open to everyone';
+    document.getElementById('deskBtn').textContent = 'Walk in';
+  }
   if (j.opensAt) {
     var when = new Date(j.opensAt).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
     document.getElementById('deskK').textContent = 'Not quite yet';
@@ -563,7 +575,8 @@ fetch('/api/c/' + encodeURIComponent(SLUG)).then(function(r){ return r.ok ? r.js
   document.getElementById('cgPreview').hidden = !PREVIEW;
   if (OWN) document.getElementById('deskT').textContent = PREVIEW ? 'Your preview. No code needed.' : 'Welcome back. No code needed.';
   var kept = null; try { kept = sessionStorage.getItem('cg-code-' + SLUG); } catch (e) {}
-  if (OWN || kept) { code = kept || ''; tryCode(true); }
+  if (OWN || kept || PUBLIC) { code = kept || ''; tryCode(true); }
+  try { if (/[?&]bought=1/.test(location.search)) setTimeout(function(){ say('Thank you. Ulverston Art House will be in touch about delivery.'); }, 1500); } catch (e) {}
 }).catch(function(){});
 
 // ---- the venue: start in the shop; the code is entered once, at the desk
@@ -595,7 +608,7 @@ function press(k){
   paintKeypad('');
 }
 function tryCode(quiet){
-  if (!code && !OWN) return paintKeypad('Enter the code first.');
+  if (!code && !OWN && !PUBLIC) return paintKeypad('Enter the code first.');
   fetch('/api/c/' + encodeURIComponent(SLUG) + '/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) })
     .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
     .then(function(x){
@@ -747,11 +760,14 @@ function oneHTML(ri, wi, c, roomName){
   }
   var p = c.p, ar = (p.w || 4) / (p.h || 3);
   return '<div class="pr-hang" style="--arw:' + Math.min(2.2, Math.max(.6, ar)).toFixed(3) + '"><span class="spot" style="--w:.55"></span>' + frameBtn(p) + '</div>' +
-    '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(roomName) + '</span>' + (p.title ? '<b>' + esc(p.title) + '</b>' : '') + (p.caption ? '<span class="pr-cap">' + esc(p.caption) + '</span>' : '') + '</div>';
+    '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(roomName) + '</span>' + (p.title ? '<b>' + esc(p.title) + '</b>' : '') + (p.caption ? '<span class="pr-cap">' + esc(p.caption) + '</span>' : '') + saleTag(p) + '</div>';
 }
+function money(pence){ return '\u00a3' + (pence % 100 ? (pence / 100).toFixed(2) : (pence / 100).toLocaleString('en-GB')); }
+// a price on the label, and the gallery's red dot when it has sold
+function saleTag(p){ return p && p.sale ? '<span class="cg-price' + (p.sale.sold ? ' sold' : '') + '">' + (p.sale.sold ? '<i aria-hidden="true"></i>Sold' : money(p.sale.pence)) + '</span>' : ''; }
 function trioHTML(ri, wi, cells){
   return '<div class="cg-trio n' + cells.length + '">' + cells.map(function(c){
-    return '<div class="cg-cell"><span class="spot" style="--w:.9"></span>' + (c.ph ? phBtn(ri, wi, c.sl, true) + '<span class="cg-lab ph">Space for a picture</span>' : frameBtn(c.p) + (c.p.title ? '<span class="cg-lab">' + esc(c.p.title) + '</span>' : '')) + '</div>';
+    return '<div class="cg-cell"><span class="spot" style="--w:.9"></span>' + (c.ph ? phBtn(ri, wi, c.sl, true) + '<span class="cg-lab ph">Space for a picture</span>' : frameBtn(c.p) + (c.p.title || c.p.sale ? '<span class="cg-lab">' + esc(c.p.title || '') + (c.p.sale ? ' ' + saleTag(c.p) : '') + '</span>' : '')) + '</div>';
   }).join('') + '</div>';
 }
 function wallTools(ri, wi, layout, film){
@@ -968,6 +984,7 @@ function openBig(n){
   document.getElementById('plbMeta').textContent = [p.room, p.caption].filter(Boolean).join(' · ');
   paintHeart();
   stopListen();
+  var bb = document.getElementById('plbBuy'); bb.hidden = !(p.sale && !p.sale.sold) || G.building; if (p.sale) bb.querySelector('span').textContent = 'Buy \u00b7 ' + money(p.sale.pence);
   var li = document.getElementById('plbListen'); li.hidden = !p.sound; li.querySelector('span').textContent = 'Listen' + (p.secs ? ' (' + clock(p.secs) + ')' : '');
   var sb = document.getElementById('plbSnd'); sb.hidden = !(G.building && G.kind === 'multimedia'); sb.querySelector('span').textContent = p.sound ? 'Change the sound' : 'Add a sound clip';
   var dn = document.getElementById('plbDown'); dn.hidden = !G.building; dn.textContent = 'Take it down'; confirmDown.armed = false;
@@ -1147,6 +1164,13 @@ function toggleListen(){
   if (a.getAttribute('src') !== BIG.sound) a.src = BIG.sound;
   a.play().then(function(){ li.querySelector('span').textContent = 'Pause'; }).catch(function(){ say('That sound won\u2019t play here. Try another browser.'); });
 }
+document.getElementById('plbBuy').addEventListener('click', function(){
+  if (!BIG || !BIG.sale) return; var b = this; b.disabled = true;
+  fetch('/api/c/' + encodeURIComponent(SLUG) + '/buy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: BIG.key }) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(x){ if (x.ok && x.j.url) { location.href = x.j.url; return; } b.disabled = false; say(x.j.error || 'That didn\u2019t work. Please try again.'); })
+    .catch(function(){ b.disabled = false; say('Couldn\u2019t reach the gallery. Please try again.'); });
+});
 document.getElementById('plbAudio').addEventListener('ended', function(){ document.getElementById('plbListen').querySelector('span').textContent = 'Listen again'; });
 var SND = { rec: null, chunks: [], blob: null, secs: 0, t: null, stream: null };
 function sndMsg(m){ document.getElementById('snMsg').textContent = m || ''; }
@@ -1256,7 +1280,7 @@ document.addEventListener('click', function(e){
   var t = e.target.closest('[data-book],[data-turn],[data-sign],[data-sign-cancel],[data-signed],[data-fav],[data-hide],[data-upload],[data-layout],[data-layout-all],#frontDoor,#deskBtn,#cgWay,[data-vgo],[data-room],[data-tool],[data-chev],#frStudio,#frOrder,#owMode,#rqSend,[data-key],[data-close],[data-prgo],[data-leave],[data-big],[data-plb-close],[data-plan],[data-goroom],[data-sky]');
   if (!t) { if (e.target.classList && e.target.classList.contains('sheet-wrap')) e.target.hidden = true; return; }
   if (t.id === 'deskBtn' && t.disabled) return;
-  if (t.id === 'deskBtn') return G ? vGo(0, true) : OWN ? tryCode() : openKeypad();
+  if (t.id === 'deskBtn') return G ? vGo(0, true) : (OWN || PUBLIC) ? tryCode() : openKeypad();
   if (t.id === 'cgWay') return vGo(0, true);
   if (t.id === 'frontDoor' && NOTYET && !G) return say(NOTYET);
   if (t.id === 'frontDoor') return G ? openDoor() : OWN ? tryCode() : (vGo(1, true), openKeypad());

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The showcase · Ulverston Art House</title>
+<meta name="description" content="Public galleries from Ulverston Art House: artists' work, open to everyone, with pieces for sale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#11457d;--panel:#0f3d70;--ink:#f2f7ff;--soft:#c6daf2;--line:rgba(220,236,255,.28);--grid:rgba(255,255,255,.07)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif}
+a{color:var(--ink)}
+header,main{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:48px;padding-bottom:24px}
+.kicker{font-weight:600;color:var(--soft);margin:0 0 10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:'Archivo Narrow',Archivo,sans-serif;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
+header p{color:var(--soft);max-width:62ch;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;padding-bottom:60px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;text-decoration:none;transition:transform .2s}
+.card:hover,.card:focus-visible{transform:translateY(-3px)}
+.card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pic{aspect-ratio:4/3;background:#0b2140;display:flex;align-items:center;justify-content:center;position:relative}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pick{position:absolute;left:10px;top:10px;background:#E7C27A;color:#1B2740;font:700 12px Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:12px}
+.txt{padding:14px 16px 16px}
+.txt b{display:block;font-family:'Archivo Narrow',sans-serif;font-size:22px;line-height:1.15}
+.txt span{display:block;color:var(--soft);font-size:14px;margin-top:4px}
+.empty{color:var(--soft);padding:30px 0 80px}
+.cta{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:24px;background:#fff;color:#0f3d70;font-weight:600;text-decoration:none;margin-top:16px}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <p class="kicker"><span>Ulverston Art House · The showcase</span><a href="/app/#/celebrate-new">Show your own work</a></p>
+  <h1>Galleries open to everyone</h1>
+  <p>Artists’ own galleries, each checked by Ulverston Art House. Walk round, heart what you love, and buy straight from the wall: every sale goes through our shop on Brogden Street.</p>
+</header>
+<main>
+  <div class="grid" id="grid" aria-live="polite"></div>
+</main>
+<script>
+(function(){
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var grid = document.getElementById('grid');
+  fetch('/api/showcase').then(function(r){ return r.json(); }).then(function(j){
+    var g = (j && j.galleries) || [];
+    if (!g.length) { grid.outerHTML = '<div class="empty">The first galleries are being hung. <br><a class="cta" href="/app/#/celebrate-new">Show your own work</a></div>'; return; }
+    grid.innerHTML = g.map(function(x){
+      return '<a class="card" href="/celebration/' + encodeURIComponent(x.slug) + '"><span class="pic">' + (x.cover ? '<img src="' + esc(x.cover) + '" alt="" loading="lazy">' : '') + (x.pick ? '<span class="pick">UAH pick</span>' : '') + '</span>' +
+        '<span class="txt"><b>' + esc(x.title || 'A gallery') + '</b><span>' + (x.by ? 'By ' + esc(x.by) + ' \u00b7 ' : '') + x.pictures + ' picture' + (x.pictures === 1 ? '' : 's') + (x.forSale ? ' \u00b7 ' + x.forSale + ' for sale' : '') + '</span></span></a>';
+    }).join('');
+  }).catch(function(){ grid.innerHTML = '<div class="empty">The showcase couldn’t load. Please try again.</div>'; });
+})();
+</script>
+</body>
+</html>

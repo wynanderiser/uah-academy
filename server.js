@@ -84,7 +84,7 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
         if (session.payment_status === 'paid') await postcards.onPaid(session);
         return res.json({ received: true });
       }
-      if (session.metadata && (session.metadata.celebrationId || session.metadata.celebrationExtend)) {
+      if (session.metadata && (session.metadata.celebrationId || session.metadata.celebrationExtend || session.metadata.celebrationSale)) {
         if (session.payment_status === 'paid') await celebrations.onPaid(session);
         return res.json({ received: true });
       }
@@ -190,7 +190,7 @@ app.use((req, res, next) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'no-cache');
     return res.end(GALLERY_APP_HTML);
   }
-  if (/^\/(api|app|celebration|celebration-invite|exhibition|frame-studio|fonts|icons)(\/|$)/.test(p)) return next();
+  if (/^\/(api|app|celebration|celebration-invite|exhibition|frame-studio|fonts|icons|showcase)(\/|$)/.test(p)) return next();
   if (/\.(css|js|mjs|png|jpe?g|webp|svg|ico|woff2?|json|webmanifest|txt)$/i.test(p)) return next();
   // an Academy page: go to the Academy
   move(302, (process.env.SITE_URL || 'https://academy.ulverstonarthouse.co.uk').replace(/\/$/, '') + (req.originalUrl || req.url));
@@ -2662,7 +2662,7 @@ const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan, storag
 const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
 registerSky(app);
 const postcards = registerPostcards(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail, notifyAdmin, siteUrl: SITE_URL });
-const celebrations = registerCelebrations(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail: (to, subject, html, o) => sendEmail(to, subject, html, Object.assign({ from: GALLERY_FROM }, o || {})), notifyAdmin, siteUrl: SITE_URL, galleriesUrl: GALLERIES_URL, isGalleriesHost });
+const celebrations = registerCelebrations(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail: (to, subject, html, o) => sendEmail(to, subject, html, Object.assign({ from: GALLERY_FROM }, o || {})), notifyAdmin, siteUrl: SITE_URL, galleriesUrl: GALLERIES_URL, isGalleriesHost, hasActivePlan });
 const previewInvites = registerPreviewInvites(app, { pool, express, getSessionUser, sendEmail, siteUrl: SITE_URL });
 registerPrivateRooms(app, { express, previewViewer: (req) => previewInvites.previewViewer(req) });
 const journal = registerJournal(app, { pool, getSessionUser, storage, callClaudeMessages, sendEmail, notifyAdmin, siteUrl: SITE_URL, regions: regionsLib });
