@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.48.0';
+const APP_VERSION = '1.49.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2901,6 +2901,7 @@ async function screenCelebrateEdit(id, query) {
   }
   if (query && query.get && query.get('cancelled') === '1') { toast('Payment cancelled. Your gallery is saved, just as you left it.'); history.replaceState(null, '', '#/celebrate/' + id); }
   const g = d.gallery, admin = d.admin, st = g.status;
+  const pub = g.visibility === 'public';
   let book = { entries: [], hearts: {} };
   try { book = await api('/api/celebrations/' + id + '/book'); } catch (e) { /* the book can wait */ }
   const hearts = book.hearts || {};
@@ -2967,7 +2968,6 @@ async function screenCelebrateEdit(id, query) {
     </div>` : '';
   // while it's being built, the page reads as three steps: the look, the welcome, then the walk-through
   const building = st === 'draft' || (st === 'paid' && !admin);
-  const pub = g.visibility === 'public';
   const step = (n, t) => `<b class="cg-steph"><span class="cg-step">${n}</span>${t}</b>`;
   const stepLook = lookBox.replace('<b>The look</b>', step(1, 'The look')).replace(/<\/div>\s*$/, '') + (g.free || g.package || g.comp || st !== 'draft' ? '' : `<span class="small" style="margin-top:4px"><b>Pictures or multimedia?</b> Multimedia adds sound clips and film walls.</span><div class="btn-row">${['picture', 'multimedia'].map(k => `<button class="btn ${g.kind === k ? 'primary' : 'outline'} small" data-act="cg-kind-now" data-kind="${k}" ${g.kind === k ? 'disabled' : ''}>${k === 'picture' ? 'Pictures' : 'Multimedia'}</button>`).join('')}</div>`) + '</div>';
   const stepWalk = `<div class="card pad section" style="gap:8px;margin-top:12px">${step(3, 'Walk through and hang your pictures')}<span class="small muted">Go in and put your pictures straight onto the walls: choose one, two or three for each wall${g.kind === 'multimedia' ? ', add sound clips and films' : ''}. Only you can see it until it opens.</span><a class="btn primary" href="/celebration/${esc(g.slug)}" target="_blank" rel="noopener" data-act="cg-walk">Walk through it</a></div>`;
@@ -2997,7 +2997,8 @@ async function screenCelebrateEdit(id, query) {
     ${st === 'draft' && !g.free ? `<div class="card pad section" style="gap:8px"><b>All done?</b><span class="small muted">When you're happy with it, pay and send it to us. We check every picture, set the lighting and open the door, then email you the link. You can't change it after sending, so walk through it first.</span><button class="btn primary" data-act="cg-pay" data-id="${g.id}">Pay ${cgPrice(g.price_pence)} and send it to UAH</button>${g.packageName ? `<span class="small muted">${esc(g.packageName)} package price.</span>` : ''}</div>
     <p class="small" style="margin-top:4px"><button class="link-btn small" data-act="cg-discard" data-id="${g.id}">Remove this gallery</button></p>` : ''}
     ${st === 'paid' ? `<div class="card pad section" style="gap:8px"><b>All done?</b><span class="small muted">Send it to us and we'll finish it: we check every picture, set the lighting and open the door. You can't change it after sending, so look it over first.</span><button class="btn primary" data-act="cg-submit" data-id="${g.id}">Send it to UAH to finish</button></div>` : ''}
-    <p class="small muted">Your pictures stay private. Only someone with the link and the door code can see them.</p></div>`, { title: 'Your gallery' });
+    ${st === 'live' && !admin ? `<p class="small" style="margin-top:4px"><button class="link-btn small" data-act="cg-delete-all" data-id="${g.id}">Delete this gallery and everything in it</button></p>` : ''}
+    <p class="small muted">${pub ? 'This gallery is open to everyone once UAH has checked it.' : 'Your pictures stay private. Only someone with the link and the door code can see them.'}</p></div>`, { title: 'Your gallery' });
 }
 
 function cgSync() {
@@ -3511,6 +3512,10 @@ const ACTIONS = {
     const inp = app.querySelector(`[data-sale-price="${el.dataset.key}"]`), v = inp.value.trim();
     try { const r = await api(`/api/celebrations/${state.cg.id}/pictures/${el.dataset.key}/sale`, { body: { pence: v === '' ? null : Math.round(parseFloat(v) * 100) } }); state.cg = r.gallery; toast(v === '' ? 'No longer for sale.' : 'For sale at \u00a3' + v + '.'); render(); }
     catch (e) { toast(e.message); }
+  },
+  'cg-delete-all': async (el) => {
+    if (!confirm('Delete this gallery for good? Its pictures, visitors\u2019 book and hearts are all removed, and the link stops working. This can\u2019t be undone.')) return;
+    try { await api(`/api/celebrations/${el.dataset.id}?everything=1`, { method: 'DELETE' }); toast('Deleted.'); go('/celebrate'); } catch (e) { toast(e.message); }
   },
   'cg-pick': async (el) => { try { const r = await api(`/api/admin/celebrations/${state.cg.id}/pick`, { body: { on: el.dataset.on === '1' } }); state.cg = r.gallery; render(); } catch (e) { toast(e.message); } },
   'cg-kind-now': async (el) => { try { await cgSave(true); const r = await api('/api/celebrations/' + state.cg.id, { method: 'PATCH', body: { kind: el.dataset.kind } }); state.cg = r.gallery; render(); } catch (e) { toast(e.message); } },
