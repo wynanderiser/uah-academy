@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.49.0';
+const APP_VERSION = '1.50.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2828,6 +2828,9 @@ const CG_CSS = `<style>
 .cg-entry{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line,#E5DED0);padding-top:8px}
 .cg-entry.hid{opacity:.5}
 .cg-entry-m{font-family:Georgia,serif;font-size:15px;white-space:pre-wrap}
+.cg-poster-pick{display:flex;flex-direction:column;gap:8px;padding:12px;border:1.5px dashed #B8862C;border-radius:10px;background:#FBF6EA}
+.cg-poster-pick.done{flex-direction:row;align-items:center;gap:10px;border-style:solid;border-color:var(--line-soft,#e4ded2);background:none;padding:8px}
+.cg-poster-pick.done img{width:52px;height:52px;object-fit:cover;border-radius:6px;flex-shrink:0}
 .cg-onposter{position:absolute;left:4px;bottom:4px;background:#1B2740;color:#F5EFE3;font-size:10px;font-weight:700;padding:2px 6px;border-radius:8px}
 .cg-tools{display:flex;justify-content:space-between;gap:2px}
 .cg-tool{flex:1;min-height:36px;border:1px solid var(--line,#E5DED0);background:#fff;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--navy,#1B2740);cursor:pointer;padding:0}
@@ -2959,7 +2962,7 @@ async function screenCelebrateEdit(id, query) {
       ${g.cards && g.cards.length ? `<span class="small">${g.cards.slice().reverse().slice(0, 5).map(c => `Sent to ${esc(c.name || c.to)} on ${esc(new Date(c.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}`).join('<br>')}</span>` : ''}
     </div>` : '';
   const lk = g.look || { skin: 'arthouse' };
-  const LOOKS = [['arthouse', 'Art House', 'Our own: light walls, drawn with a light hand.'], ['masters', 'Masters', 'Painted walls, panelling, gilt frames and picture lights.'], ['contemporary', 'Contemporary', 'Freestanding white walls and tall windows onto the real sky.']];
+  const LOOKS = [['arthouse', 'Art House', 'Our own: light walls, drawn with a light hand.'], ['masters', 'Period', 'Painted walls, panelling, gilt frames and picture lights.'], ['contemporary', 'Contemporary', 'Freestanding white walls and tall windows onto the real sky.']];
   const lookBox = canEdit ? `<div class="card pad section" style="gap:10px;margin-top:12px"><b>The look</b>
       <div class="cg-looks" role="radiogroup" aria-label="The look of the rooms">${LOOKS.map(([k, n, line]) => { const locked = g.free && k !== 'arthouse'; return `<button type="button" class="cg-look lk-${k}${lk.skin === k ? ' on' : ''}" role="radio" aria-checked="${lk.skin === k}" data-act="cg-look" data-skin="${k}" ${locked ? 'disabled' : ''}><span class="lk-pic" aria-hidden="true"><i></i></span><b>${n}</b><span class="small">${locked ? 'With paid galleries' : line}</span></button>`; }).join('')}</div>
       ${lk.skin === 'masters' ? `<div class="btn-row" role="group" aria-label="Wall colour">${[['blue', 'Blue-grey'], ['red', 'Deep red'], ['green', 'Green']].map(([t, n]) => `<button class="btn ${lk.tone === t ? 'primary' : 'outline'} small" data-act="cg-look" data-skin="masters" data-tone="${t}">${n}</button>`).join('')}</div>
@@ -2970,15 +2973,19 @@ async function screenCelebrateEdit(id, query) {
   const building = st === 'draft' || (st === 'paid' && !admin);
   const step = (n, t) => `<b class="cg-steph"><span class="cg-step">${n}</span>${t}</b>`;
   const stepLook = lookBox.replace('<b>The look</b>', step(1, 'The look')).replace(/<\/div>\s*$/, '') + (g.free || g.package || g.comp || st !== 'draft' ? '' : `<span class="small" style="margin-top:4px"><b>Pictures or multimedia?</b> Multimedia adds sound clips and film walls.</span><div class="btn-row">${['picture', 'multimedia'].map(k => `<button class="btn ${g.kind === k ? 'primary' : 'outline'} small" data-act="cg-kind-now" data-kind="${k}" ${g.kind === k ? 'disabled' : ''}>${k === 'picture' ? 'Pictures' : 'Multimedia'}</button>`).join('')}</div>`) + '</div>';
-  const stepWalk = `<div class="card pad section" style="gap:8px;margin-top:12px">${step(3, 'Walk through and hang your pictures')}<span class="small muted">Go in and put your pictures straight onto the walls: choose one, two or three for each wall${g.kind === 'multimedia' ? ', add sound clips and films' : ''}. Only you can see it until it opens.</span><a class="btn primary" href="/celebration/${esc(g.slug)}" target="_blank" rel="noopener" data-act="cg-walk">Walk through it</a></div>`;
+  // before the first walk-through: one picture for the welcome poster (it also hangs in the first room)
+  const posterBox = canEdit && !g.cover ? `<div class="cg-poster-pick"><b>First, the poster picture</b><span class="small muted">Choose one picture for the welcome poster, the first thing visitors see. It also hangs in ${esc((g.roomList[0] || {}).name || 'the first room')}, and you can change it later.</span>
+    <label class="btn primary small" style="align-self:flex-start">Choose the poster picture<input type="file" accept="image/*" hidden data-change="cg-poster"></label><div class="small" data-cg-poster-msg hidden></div></div>` : '';
+  const posterDone = canEdit && g.cover ? (() => { const cp = g.roomList.flatMap(r => r.pieces).find(p => p.key === g.cover); return cp ? `<div class="cg-poster-pick done"><img src="${esc(cp.thumb)}" alt=""><span class="small"><b>On the poster:</b> ${esc(cp.title || 'your picture')}. To change it, tap the star on another picture.</span></div>` : ''; })() : '';
+  const stepWalk = `<div class="card pad section" style="gap:8px;margin-top:12px">${step(3, 'Walk through and hang your pictures')}${posterBox || posterDone}<span class="small muted">Go in and put your pictures straight onto the walls: choose one, two or three for each wall${g.kind === 'multimedia' ? ', add sound clips and films' : ''}. Only you can see it until it opens.</span><a class="btn primary" href="/celebration/${esc(g.slug)}" target="_blank" rel="noopener" data-act="cg-walk">Walk through it</a></div>`;
   mount(`${CG_CSS}${top}<div class="body">${head}${building ? '' : walk + kindBox + lookBox}${live}${cardBox}${sent}${adminBox}${building ? stepLook : inviteBox}
     <form class="card pad section" data-form="cg-save" style="gap:8px;margin-top:12px">${building ? step(2, 'The welcome') + '<span class="small muted">Who it\u2019s for, and what they read on the poster as they arrive.</span>' : '<b>The welcome</b>'}
       ${building && !g.package ? `<div class="btn-row" role="group" aria-label="Who can visit">${[['private', 'Private, with a door code'], ['public', 'Public, open to everyone']].map(([v, n]) => `<button type="button" class="btn ${pub === (v === 'public') ? 'primary' : 'outline'} small" data-act="cg-vis-now" data-vis="${v}" ${pub === (v === 'public') ? 'disabled' : ''}>${n}</button>`).join('')}</div>` : ''}
       <label class="small">${pub ? 'Whose work it is (shown as \u201cBy \u2026\u201d)' : 'Who it is for'}<input class="input" name="recipient" value="${esc(g.recipient || '')}" maxlength="60" placeholder="${pub ? 'e.g. Jo Smith' : 'e.g. Mum'}" ${dis}></label>
       <label class="small">${pub ? 'Exhibition title' : 'Title on the poster'}<input class="input" name="title" value="${esc(g.title || '')}" maxlength="80" placeholder="${pub ? 'e.g. Light on the Bay' : 'e.g. Sixty years of Mum'}" ${dis}></label>
-      <label class="small">Dedication<textarea class="input" name="dedication" rows="3" maxlength="400" placeholder="A few words they'll read as they arrive" ${dis}>${esc(g.dedication || '')}</textarea></label>
-      <label class="small">Handwritten note on the poster<input class="input" name="note" value="${esc(g.note || '')}" maxlength="60" placeholder="e.g. Happy 60th, Mum" ${dis}></label>
-      <label class="small">From<input class="input" name="from_name" value="${esc(g.from_name || '')}" maxlength="60" placeholder="e.g. With love from all of us" ${dis}></label>
+      <label class="small">${pub ? 'A few words about the exhibition' : 'Dedication'}<textarea class="input" name="dedication" rows="3" maxlength="400" placeholder="${pub ? 'What visitors read as they arrive' : 'A few words they\u2019ll read as they arrive'}" ${dis}>${esc(g.dedication || '')}</textarea></label>
+      <label class="small">${pub ? 'A line under the title' : 'Handwritten note on the poster'}<input class="input" name="note" value="${esc(g.note || '')}" maxlength="60" placeholder="${pub ? 'e.g. A look beyond 35mm' : 'e.g. Happy 60th, Mum'}" ${dis}></label>
+      ${pub ? '' : `<label class="small">From<input class="input" name="from_name" value="${esc(g.from_name || '')}" maxlength="60" placeholder="e.g. With love from all of us" ${dis}></label>`}
       ${pub ? '' : `<label class="small">Door code (numbers only, 3 to 8)<input class="input" name="door_code" value="${esc(g.door_code || '')}" inputmode="numeric" pattern="[0-9]{3,8}" maxlength="8" placeholder="e.g. a birthday, 1406" ${dis}></label>`}
       <details class="cg-opts"><summary class="small">More options: an opening date, sharing</summary><div class="section" style="gap:8px;margin-top:8px">
       <label class="small">Opening date (optional: the door stays locked until then)<input class="input" type="datetime-local" name="opens_at" value="${esc(localDT(g.opens_at))}" ${dis}></label>
@@ -3040,6 +3047,23 @@ async function cgPlace(key, toRoom, toIndex) {
   try { const r = await api('/api/celebrations/' + g.id, { method: 'PATCH', body: cgBody() }); state.cg = r.gallery; } catch (e) { toast(e.message); }
   render();
 }
+// the poster picture: it goes into the first room with space, then onto the poster
+async function cgPoster(input) {
+  const f = (input.files || [])[0], g = state.cg; if (!f || !g) return;
+  const msg = app.querySelector('[data-cg-poster-msg]'); if (msg) { msg.hidden = false; msg.textContent = 'Adding it\u2026'; }
+  try { await cgSave(true); } catch (e) { toast(e.message); return; }
+  const ri = Math.max(0, g.roomList.findIndex(r => r.pieces.length < r.capacity));
+  try {
+    const res = await fetch(`/api/celebrations/${g.id}/rooms/${ri}/pictures`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': f.type || 'image/jpeg', 'X-Title': encodeURIComponent(f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 80)) }, body: f });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) { toast(j.error || 'That picture didn\u2019t go in.'); if (msg) msg.hidden = true; return; }
+    state.cg = j.gallery; state.cg.cover = j.key;
+    const r = await api('/api/celebrations/' + g.id, { method: 'PATCH', body: cgBody() }); state.cg = r.gallery;
+    if (j.small) toast('It\u2019s on the poster. It\u2019s a little small, so it may look soft when printed large.');
+  } catch (e) { toast('The upload stopped. Please check your connection.'); }
+  render();
+}
+
 async function cgUpload(input) {
   const files = [...(input.files || [])], ri = input.dataset.room, g = state.cg; if (!files.length || !g) return;
   const box = input.closest('.cg-room'), prog = box.querySelector('[data-cg-progress]');
@@ -3870,6 +3894,7 @@ document.addEventListener('change', async (e) => {
     return;
   }
   if (el.dataset.change === 'cg-upload') { cgUpload(el); return; }
+  if (el.dataset.change === 'cg-poster') { cgPoster(el); return; }
   if (el.dataset.change === 'cg-moveto') { cgPlace(el.dataset.key, Number(el.value)); return; }
   if (el.dataset.change === 'print-file') { uploadPrintFile(el, el.dataset.admin === '1'); return; }
   if (el.dataset.change === 'postcards') {

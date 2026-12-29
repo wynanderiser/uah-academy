@@ -114,6 +114,9 @@ body{overflow:hidden}
   .cg-lab{font-size:10.5px;padding:2px 6px}.cg-lab.ph{display:none}
   .cg-cell .cg-snd{width:22px;height:22px}.cg-cell .cg-snd svg{width:12px;height:12px}}
 .pr-hang{z-index:2}
+#pwalls .pr-hang.pano{width:min(88%,calc(52vh * var(--arw)))}
+#pwalls .cg-trio:has(.cg-cell[style*="flex:2"],.cg-cell[style*="flex:3"],.cg-cell[style*="flex:4"]){width:min(92%,160vh);gap:4%}
+@media (max-width:699px){#pwalls .pr-hang.pano{width:94%}#pwalls .pr-hang.pano .pr-frame{padding:6px}#pwalls .cg-trio:has(.cg-cell[style*="flex:2"],.cg-cell[style*="flex:3"],.cg-cell[style*="flex:4"]){width:96%;gap:4%}}
 /* hanging from the wall */
 button.cg-ph{border:0;cursor:pointer;font:inherit}
 .cg-ph-up{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);background:var(--navy);color:#F5EFE3;font:600 13px 'Work Sans',sans-serif;padding:8px 14px;border-radius:18px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.2)}
@@ -201,6 +204,12 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 .bk-empty{font-family:Caveat,cursive;font-size:22px;color:#8A8074;margin:auto;text-align:center}
 @media (max-width:699px){.bk{height:min(620px,74vh)}.pg.r{display:none}.pg.l{border-radius:4px;background:#FBF6EA}}
 #proom .plb{background:rgba(14,18,26,.97)}
+.plb-pan{display:none;margin:0;color:#C9C2B4;font:500 12.5px 'Work Sans',sans-serif}
+@media (max-width:699px) and (orientation:portrait){
+  .plb-art.pan{display:block;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:0 0 auto;height:min(52vh,420px);margin-top:auto}
+  .plb-art.pan::-webkit-scrollbar{display:none}
+  .plb-art.pan img{max-width:none;max-height:none;height:100%;width:auto;display:block}
+  .plb-pan:not([hidden]){display:block}}
 #plbHeart svg{fill:none}
 #plbHeart[aria-pressed=true]{background:#B3261E;border-color:#B3261E}
 #plbHeart[aria-pressed=true] svg{fill:#F5EFE3}
@@ -390,7 +399,7 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 </div>
 <div class="plb" id="plb" hidden role="dialog" aria-modal="true" aria-labelledby="plbTitle">
 <button type="button" class="iconbtn plb-x" data-plb-close aria-label="Close" style="color:#F5EFE3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-<div class="plb-art"><img id="plbImg" alt=""></div>
+<div class="plb-art" id="plbArt"><img id="plbImg" alt=""></div><p class="plb-pan" id="plbPan" hidden>Swipe along the picture, or turn your phone sideways</p>
 <div class="plb-cap"><b id="plbTitle"></b><span id="plbMeta" class="small"></span>
 <div class="plb-tools">
 <button type="button" class="solid" id="plbBuy" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Buy</span></button>
@@ -759,7 +768,8 @@ function oneHTML(ri, wi, c, roomName){
     return '<div class="pr-hang" style="--arw:1.333"><span class="spot" style="--w:.55"></span>' + phBtn(ri, wi, 0, false) + '</div>';
   }
   var p = c.p, ar = (p.w || 4) / (p.h || 3);
-  return '<div class="pr-hang" style="--arw:' + Math.min(2.2, Math.max(.6, ar)).toFixed(3) + '"><span class="spot" style="--w:.55"></span>' + frameBtn(p) + '</div>' +
+  // a panorama (twice as wide as it is tall, or more) is given more of the wall
+  return '<div class="pr-hang' + (ar >= 2 ? ' pano' : '') + '" style="--arw:' + Math.min(4, Math.max(.6, ar)).toFixed(3) + '"><span class="spot" style="--w:.55"></span>' + frameBtn(p) + '</div>' +
     '<div class="plate pr-plate"><span class="small" style="letter-spacing:.12em;text-transform:uppercase;color:var(--oxblood);font-weight:600">' + esc(roomName) + '</span>' + (p.title ? '<b>' + esc(p.title) + '</b>' : '') + (p.caption ? '<span class="pr-cap">' + esc(p.caption) + '</span>' : '') + saleTag(p) + '</div>';
 }
 function money(pence){ return '\u00a3' + (pence % 100 ? (pence / 100).toFixed(2) : (pence / 100).toLocaleString('en-GB')); }
@@ -767,7 +777,9 @@ function money(pence){ return '\u00a3' + (pence % 100 ? (pence / 100).toFixed(2)
 function saleTag(p){ return p && p.sale ? '<span class="cg-price' + (p.sale.sold ? ' sold' : '') + '">' + (p.sale.sold ? '<i aria-hidden="true"></i>Sold' : money(p.sale.pence)) + '</span>' : ''; }
 function trioHTML(ri, wi, cells){
   return '<div class="cg-trio n' + cells.length + '">' + cells.map(function(c){
-    return '<div class="cg-cell"><span class="spot" style="--w:.9"></span>' + (c.ph ? phBtn(ri, wi, c.sl, true) + '<span class="cg-lab ph">Space for a picture</span>' : frameBtn(c.p) + (c.p.title || c.p.sale ? '<span class="cg-lab">' + esc(c.p.title || '') + (c.p.sale ? ' ' + saleTag(c.p) : '') + '</span>' : '')) + '</div>';
+    // each picture takes a share of the wall in proportion to its width, so a row hangs at one height
+    var ar = c.ph ? 1.333 : Math.min(4, Math.max(.5, (c.p.w || 4) / (c.p.h || 3)));
+    return '<div class="cg-cell" style="flex:' + ar.toFixed(3) + ' 1 0"><span class="spot" style="--w:.9"></span>' + (c.ph ? phBtn(ri, wi, c.sl, true) + '<span class="cg-lab ph">Space for a picture</span>' : frameBtn(c.p) + (c.p.title || c.p.sale ? '<span class="cg-lab">' + esc(c.p.title || '') + (c.p.sale ? ' ' + saleTag(c.p) : '') + '</span>' : '')) + '</div>';
   }).join('') + '</div>';
 }
 function wallTools(ri, wi, layout, film){
@@ -980,6 +992,10 @@ function leave(toDoor, out){
 function openBig(n){
   var p = G.all[n]; if (!p) return; BIG = p;
   document.getElementById('plbImg').src = p.big; document.getElementById('plbImg').alt = p.title || '';
+  // a panorama on an upright phone fills the height, and the visitor swipes along it
+  var art = document.getElementById('plbArt'), wide = (p.w || 4) / (p.h || 3) >= 2;
+  art.classList.toggle('pan', wide); document.getElementById('plbPan').hidden = !wide;
+  if (wide) requestAnimationFrame(function(){ art.scrollLeft = (art.scrollWidth - art.clientWidth) / 2; });
   document.getElementById('plbTitle').textContent = p.title || '';
   document.getElementById('plbMeta').textContent = [p.room, p.caption].filter(Boolean).join(' · ');
   paintHeart();
