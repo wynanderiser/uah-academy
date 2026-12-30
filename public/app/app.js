@@ -2873,7 +2873,7 @@ async function screenCelebrateNew(query) {
   if (!loggedIn()) return cgNeedLogin();
   const S = await loadShapes();
   const sel = state.cgPick || (state.cgPick = { shape: 'honeycomb', rooms: 3 });
-  if (query && query.get && S.SHAPES[query.get('shape')]) { sel.shape = query.get('shape'); const n = Number(query.get('rooms')); if (n) sel.rooms = n; sel.pkg = null; history.replaceState(null, '', '#/celebrate-new'); }
+  if (query && query.get && S.SHAPES[query.get('shape')]) { sel.shape = query.get('shape'); const n = Number(query.get('rooms')); if (n) sel.rooms = n; sel.pkg = null; const t = query.get('tier'); if (['free', 'picture', 'multimedia'].indexOf(t) >= 0) sel.kind = t; if (n > 3) sel.kind = 'multimedia'; history.replaceState(null, '', '#/celebrate-new'); }
   if (query && query.get && S.PACKAGES[query.get('package')] && S.packageOpen(query.get('package'))) { const P = S.PACKAGES[query.get('package')]; sel.shape = P.shape; sel.rooms = P.rooms; sel.pkg = query.get('package'); history.replaceState(null, '', '#/celebrate-new'); }
   if (sel.pkg && !(S.PACKAGES[sel.pkg] && S.PACKAGES[sel.pkg].shape === sel.shape && S.PACKAGES[sel.pkg].rooms === sel.rooms && S.packageOpen(sel.pkg))) sel.pkg = null;
   if (S.SHAPES[sel.shape].sizes.indexOf(sel.rooms) < 0) sel.rooms = S.SHAPES[sel.shape].sizes[0];

@@ -32,7 +32,7 @@ header p{margin:0;color:var(--soft);max-width:62ch}
     <h1>A gallery that grows to fit every occasion</h1>
   </div>
   <p>A private online exhibition, built by hand around someone you love: their photos, their art, or a whole life of memories, hung on walls lit by the real sky over Ulverston. Its shape is chosen for the occasion, and it starts at three rooms and grows from there, floor by floor if needed.</p>
-  <div class="ctas"><a class="cta" href="/app/#/celebrate-new">Make a gallery</a><a class="cta ghost" href="#how">How it works</a></div>
+  <div class="ctas"><a class="cta" href="/app/#/celebrate-new">Make a gallery</a></div>
 <style>
 .cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;background:#fff;color:#0f3d70;font:600 16px Archivo,sans-serif;text-decoration:none;border:0;cursor:pointer}
 .cta:hover{background:#E8F1FB}.cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -83,52 +83,37 @@ header p{margin:0;color:var(--soft);max-width:62ch}
 .cap p{grid-column:1/-1;margin:0;color:var(--soft);max-width:70ch}
 @media(max-width:600px){.cap{grid-template-columns:minmax(0,1fr)}.cap .facts{text-align:left}}
 .levels-h{max-width:1240px;margin:0 auto;padding:10px 20px 14px}
+.cmp{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+.cmp[hidden]{display:none}
+.cmp span{display:block}.cmp b{font-family:'Archivo Narrow',sans-serif;font-size:18px}
+.spec{margin:18px 0 0;border-top:1px solid var(--line);padding-top:14px;padding-bottom:50px}
+.spec h3{margin:0 0 8px;font:600 20px 'Archivo Narrow',sans-serif}
+.spec table{width:100%;border-collapse:collapse;font-size:15px}
+.spec th,.spec td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.spec th{font:600 17px 'Archivo Narrow',sans-serif;white-space:nowrap}
+.spec td span{display:block;color:var(--soft);font-size:14px}
+.spec .on{color:#ffd98a;font-weight:600}
+.spec .offer{margin:12px 0 0;padding:10px 14px;border:1px solid #ffd98a;border-radius:10px;font-size:15px}
+.spec .small{color:var(--soft);font-size:14px;margin:12px 0 0}
+.spec a{color:inherit}
+@media(max-width:600px){.spec table,.spec tbody,.spec tr,.spec th,.spec td{display:block}.spec th{padding-bottom:2px;border:0}.spec td{padding-top:0}}
 .levels-h h2{font-size:30px}
 </style>
 <section class="shapes" aria-labelledby="occName">
   <div class="stage" id="st-shape" tabindex="0" role="img" aria-label="A blueprint of the gallery's shape for the chosen occasion. The arrow keys turn it.">
     <canvas></canvas>
-    <span class="tag">Creative adventures: a shape for every occasion. Notes in the margin are examples.</span>
+    <span class="tag" id="occTag">Free on the left, paid on the right. Notes in the margin are examples.</span>
     <div class="views"><button type="button" data-v="plan" aria-pressed="false">Plan</button><button type="button" data-v="3d" aria-pressed="true">3D</button></div>
   </div>
   <div class="occ" id="occ" role="group" aria-label="Choose the occasion"></div>
-  <div class="cap" aria-live="polite"><h2 id="occName"></h2><span class="facts" id="occFacts"></span><p id="occLine"></p><a class="cta" id="occGo" href="/app/#/celebrate-new">Start with this shape</a></div>
+  <div class="cap" aria-live="polite"><h2 id="occName"></h2><span class="facts" id="occFacts"></span><p id="occLine"></p><p class="cmp" id="occCmp" hidden></p><a class="cta" id="occGo" href="/app/#/celebrate-new">Start with this shape</a></div>
+  <div class="spec" id="occSpec" aria-live="polite"></div>
 </section>
-<style>
-.offers{max-width:1240px;margin:26px auto 0;padding:0 20px}
-.offers h2,.feat h2{font-size:30px}
-.offer-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:12px}
-.offer{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
-.offer svg{width:110px;height:auto}
-.offer b{font-family:'Archivo Narrow',sans-serif;font-size:22px;display:block}
-.offer .price{font-family:'Archivo Narrow',sans-serif;font-size:28px;font-weight:700}
-.offer p{margin:2px 0 8px;color:var(--soft);font-size:14px}
-.offer .until{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd98a;font-weight:600}
-</style>
-<section class="offers" id="offers" hidden aria-labelledby="offersH"><h2 id="offersH">Offers</h2><div class="offer-row" id="offerRow"></div></section>
 
 
-<div class="levels-h"><h2>Business models: choose the size</h2><p style="margin:6px 0 0;color:var(--soft);max-width:70ch">Straightforward layouts with set prices, for galleries that sell, showcase or simply need to be ready on time.</p></div>
-<main class="levels" id="levels"></main>
-<p class="sample">Every wall holds one, two or three pictures, so each wall stays unhurried. Any gallery can stay open longer: another year is \u00a35.</p>
 
-<style>
-.how{max-width:1240px;margin:28px auto 0;padding:28px 20px 60px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.how h2{grid-column:1/-1;font-size:30px}
-.step b{display:block;font-family:'Archivo Narrow',sans-serif;font-size:20px}
-.step p{margin:4px 0 0;color:var(--soft);font-size:15px}
-.how .contact{grid-column:1/-1;margin:8px 0 0;font-size:16px}
-@media(max-width:860px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.how{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="how" id="how">
-  <h2>How it comes together</h2>
-  <div class="step"><b>Choose the shape</b><p>A birthday, a wedding, an anniversary, Valentine’s, a thank-you or a whole life. Pick the shape that suits it and the number of rooms. It’s free to start.</p></div>
-  <div class="step"><b>Build it yourself</b><p>Hang pictures right on the walls, one, two or three to a wall, a dedication and a door code. Walk through it as often as you like.</p></div>
-  <div class="step"><b>Open the door</b><p>Free for three months, or longer with a Celebration. It opens straight away, with doorways, a dedication poster and a window onto the real Ulverston sky.</p></div>
-  <div class="step"><b>Give the key</b><p>A private link and a simple door code to send on the day. Framed prints of a favourite can follow.</p></div>
-  <p class="contact"><a class="cta" href="/app/#/celebrate-new">Make a gallery</a></p><p class="contact">Online galleries go up to five rooms. For a big occasion, from £39, ask in the gallery at 2–4 Brogden Street, Ulverston, or through the contact page on our website.</p>
-</section>
+
+
 
 <script src="/exhibition/shapes.js"></script>
 <script>
@@ -170,53 +155,27 @@ header p{margin:0;color:var(--soft);max-width:62ch}
   const rect = (x, z, w, d) => [[x, z], [x + w, z], [x + w, z + d], [x, z + d]];
   const ngon = (cx, cz, R, n, rot) => Array.from({ length: n }, (_, i) => { const a = (rot || 0) + i * 2 * Math.PI / n; return [cx + R * Math.cos(a), cz + R * Math.sin(a)]; });
   const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const SHP = window.UAHShapes;
+  // a shape as the app makes it, moved by (dx, dz), with names for its rooms
+  function fromShape(shape, n, names, dx, dz) {
+    const m = SHP.make(shape, n), mv = p => [p[0] + (dx || 0), p[1] + (dz || 0)];
+    return { rooms: m.rooms.map((poly, i) => ({ poly: poly.map(mv), name: (names || [])[i] || '', works: 5 })), doors: m.doors.map(mv), plinths: (m.plinths || []).map(mv), poster: [], windows: [] };
+  }
   const OCCASIONS = (function(){
-    const R = 3.2, S3 = Math.sqrt(3), hexAt = (q, r) => [1.5 * R * q, S3 * R * (r + q / 2)];
-    const hexRoom = (q, r, name) => { const c = hexAt(q, r); return { poly: ngon(c[0], c[1], R, 6, 0), name, works: 5, c }; };
-    const link = (a, b) => { const m = mid(a.c, b.c); return [m[0], m[1]]; };
-    // Birthday: a honeycomb, one cell for every chapter, today at the heart
-    const ring = [[1, -1, 'Childhood'], [1, 0, 'Teens'], [0, 1, 'Twenties'], [-1, 1, 'Thirties'], [-1, 0, 'Forties'], [0, -1, 'Fifties']].map(([q, r, n]) => hexRoom(q, r, n));
-    const heart = hexRoom(0, 0, 'Today');
-    const bdDoors = ring.slice(0, -1).map((h, i) => link(h, ring[i + 1])).concat([link(ring[5], heart), [ring[0].c[0], ring[0].c[1] - S3 / 2 * R]]);
-    // Wedding: two wings, two stories, meeting in a rotunda
-    const Rr = 4.4, ap12 = Rr * Math.cos(Math.PI / 12), a6 = R * Math.cos(Math.PI / 6), cor = 1.8;
-    const rot = { poly: ngon(0, 0, Rr, 12, Math.PI / 12), name: 'The wedding', works: 5 };
-    const ph = (cx, name) => ({ poly: ngon(cx, 0, R, 6, Math.PI / 6), name, works: 5 });
-    const x1 = ap12 + cor + a6, x2 = x1 + 2 * a6;
-    const wed = [rot, ph(-x1, 'How you met'), ph(-x2, 'Your story'), ph(x1, 'The proposal'), ph(x2, 'Their story'),
-      { poly: rect(-ap12 - cor, -.8, cor, 1.6), name: '', works: 0 }, { poly: rect(ap12, -.8, cor, 1.6), name: '', works: 0 }];
-    const wedDoors = [[-ap12, 0], [-ap12 - cor, 0], [ap12, 0], [ap12 + cor, 0], [-x1 - a6, 0], [x1 + a6, 0], [-x2 - a6, 0]];
-    // Anniversary: four octagons joined by little square vestibules, a loop of years
-    const Ro = 3.1, apo = Ro * Math.cos(Math.PI / 8), lk = 1.6, D = 2 * apo + lk;
-    const oct = (x, z, name) => ({ poly: ngon(x, z, Ro, 8, Math.PI / 8), name, works: 5 });
-    const ann = [oct(0, 0, 'The beginning'), oct(D, 0, 'Home'), oct(D, D, 'Family'), oct(0, D, 'Today'),
-      { poly: rect(apo, -lk / 2, lk, lk), name: '', works: 0 }, { poly: rect(D - lk / 2, apo, lk, lk), name: '', works: 0 }, { poly: rect(apo, D - lk / 2, lk, lk), name: '', works: 0 }];
-    const annDoors = [[apo, 0], [apo + lk, 0], [D, apo], [D, apo + lk], [apo + lk, D], [apo, D], [0, D + apo], [0, -apo]];
-    const annPl = [[apo + lk / 2, 0], [D, apo + lk / 2], [apo + lk / 2, D]];
-    // A life story: a long winding path of cells
-    const life = [[0, 0, 'Early days'], [1, 0, 'School'], [2, -1, 'Work'], [3, -1, 'Family'], [4, -2, 'Travels'], [5, -2, 'Legacy']].map(([q, r, n]) => hexRoom(q, r, n));
-    const lifeDoors = life.slice(0, -1).map((h, i) => link(h, life[i + 1])).concat([[life[0].c[0] + S3 / 2 * R * Math.cos(5 * Math.PI / 6), life[0].c[1] + S3 / 2 * R * Math.sin(5 * Math.PI / 6)]]);
-    // Showcase: a long hall with hexagonal bays along one side
-    const Rb = 2.8, ab = Rb * Math.sqrt(3) / 2, bayX = [3.5, 10, 16.5];
-    const show = [{ poly: rect(0, 0, 20, 6), name: 'Main hall', works: 5 }].concat(bayX.map((x, i) => ({ poly: ngon(x, -ab, Rb, 6, 0), name: ['Bay one', 'Bay two', 'Bay three'][i], works: 5 })));
-    const showDoors = bayX.map(x => [x, 0]).concat([[10, 6]]);
+    // first: the free gallery, with a paid one beside it
+    const free = fromShape('classic', 3, ['', 'Free', ''], 0, 4), paid = fromShape('classic', 5, ['', 'Paid', '', '', ''], 24, 0);
+    const both = { rooms: free.rooms.concat(paid.rooms), doors: free.doors.concat(paid.doors), plinths: free.plinths.concat(paid.plinths), poster: [], windows: [] };
+    const one = (id, label, shape, n, names, note, line) => ({ id, label, shape, line, name: SHP.SHAPES[shape].name, model: Object.assign(fromShape(shape, n, names), { note }) });
     return [
-      { id: 'birthday', label: 'Birthday', name: 'The honeycomb', facts: '7 rooms · up to 105 pictures', line: 'A cell for every chapter of a life, with today at the heart of it. Add a cell for every decade still to come.',
-        model: { note: { text: 'Happy 60th, Mum', room: 0 }, rooms: [heart].concat(ring), doors: bdDoors, plinths: [[0, 0]], poster: [], windows: [] } },
-      { id: 'wedding', label: 'Wedding', name: 'Two wings and a rotunda', facts: '5 rooms · up to 78 pictures', line: 'Two stories walk towards each other, one wing each, and meet in a round hall: the wedding itself.',
-        model: { note: { text: 'Anna & Sam, 14 June', room: 0 }, rooms: wed, doors: wedDoors, plinths: [[0, 0]], poster: [], windows: [] } },
-      { id: 'anniversary', label: 'Anniversary', name: 'Octagons and links', facts: '4 rooms · up to 72 pictures', line: 'A loop of grand octagonal rooms, one for each part of the years together, joined by small vestibules that each hold a keepsake.',
-        model: { note: { text: 'Forty years, and counting', room: 3 }, rooms: ann, doors: annDoors, plinths: annPl, poster: [], windows: [] } },
-      { id: 'life', label: 'A life story', name: 'The long path', facts: '6 rooms · up to 90 pictures', line: 'A winding path of rooms from the early days to the legacy, to be walked slowly. Right for a memorial or a retirement.',
-        model: { note: { text: 'Remembering Grandad', room: 5 }, rooms: life, doors: lifeDoors, plinths: [], poster: [], windows: [] } },
-      { id: 'thanks', label: 'Thank you', name: 'The four seasons', facts: '4 rooms · up to 36 pictures', line: 'A year in four rooms, with a surprise in every doorway. Made first for a friend whose help built a gallery.',
-        model: Object.assign(LEVELS_SEASONS(), { note: { text: 'Thank you, for everything', room: 0 } }) },
-      (function(){ const H = window.UAHShapes && UAHShapes.make('heart', 3); if (!H) return null; const nm = ['You', 'Me', 'Us'];
-        return { id: 'valentine', label: 'Valentine\u2019s', name: 'The heart', facts: '3 rooms · up to 36 pictures', line: 'Two rooms, one for each of you, meeting in the middle and leading down into a third: the two of you together.',
-          model: { note: { text: 'Be mine, always', room: 2 }, rooms: H.rooms.map((poly, i) => ({ poly, name: nm[i], works: 5 })), doors: H.doors, plinths: H.plinths, poster: [], windows: [] } }; })(),
-      { id: 'showcase', label: 'Artist showcase', name: 'The long gallery', facts: '4 spaces · up to 54 works', line: 'A long hall for the main body of work, with three hexagonal bays for the pieces that deserve a room to themselves. Every work can be bought.',
-        model: { note: { text: 'New work, opening night', room: 0 }, rooms: show, doors: showDoors, plinths: [[10, 3]], poster: [], windows: [] } }
-    ].filter(Boolean);
+      { id: 'compare', label: 'Free or paid', shape: 'classic', compare: true, name: 'Start free, open it longer when you like', line: 'Every gallery starts the same way: free to build and walk through. The free one opens for three months. Paid galleries stay longer, and can grow.', model: both },
+      one('birthday', 'Birthday', 'honeycomb', 5, ['Today', 'Childhood', 'Teens', 'Twenties', 'Thirties'], { text: 'Happy 60th, Mum', room: 0 }, 'A cell for every chapter of a life, with today at the heart of it.'),
+      one('wedding', 'Wedding', 'wedding', 5, ['The wedding', 'How you met', 'Your story', 'The proposal', 'Their story'], { text: 'Anna & Sam, 14 June', room: 0 }, 'Two stories walk towards each other, one wing each, and meet in a round hall: the wedding itself.'),
+      one('anniversary', 'Anniversary', 'octagons', 4, ['The beginning', 'Home', 'Family', 'Today'], { text: 'Forty years, and counting', room: 3 }, 'A loop of grand octagonal rooms, one for each part of the years together, joined by small vestibules that each hold a keepsake.'),
+      one('life', 'A life story', 'path', 5, ['Early days', 'School', 'Work', 'Family', 'Legacy'], { text: 'Remembering Grandad', room: 4 }, 'A winding path of rooms from the early days to the legacy, to be walked slowly. Right for a memorial or a retirement.'),
+      one('thanks', 'Thank you', 'classic', 4, ['Winter', 'Spring', 'Summer', 'Autumn'], { text: 'Thank you, for everything', room: 0 }, 'A year in four rooms, with a surprise in every doorway.'),
+      one('valentine', 'Valentine\u2019s', 'heart', 3, ['You', 'Me', 'Us'], { text: 'Be mine, always', room: 2 }, 'Two rooms, one for each of you, meeting in the middle and leading down into a third: the two of you together.'),
+      one('showcase', 'Artist showcase', 'long', 5, ['Main hall', 'Bay one', 'Bay two', 'Bay three', ''], { text: 'New work, opening night', room: 0 }, 'A long hall for the main body of work, with bays for the pieces that deserve a room to themselves.')
+    ];
   })();
   function LEVELS_SEASONS(){ return { rooms: [[0, 0, 6, 5, 'Winter', 5], [6, 0, 6, 5, 'Spring', 5], [6, 5, 6, 5, 'Summer', 5], [0, 5, 6, 5, 'Autumn', 5]], doors: [[3, 0, 'x'], [6, 2.5, 'z'], [9, 5, 'x'], [6, 7.5, 'z'], [3, 10, 'x']], windows: [], plinths: [[5.1, 1.4], [10.6, 5.9], [6.9, 8.6], [1.6, 9.1]], poster: [] }; }
 
@@ -304,23 +263,7 @@ header p{margin:0;color:var(--soft);max-width:62ch}
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  document.getElementById('levels').innerHTML = LEVELS.map(L => `
-    <article class="level">
-      <div class="stage" id="st-${L.id}" tabindex="0" role="img" aria-label="${L.name}: a floor plan of ${L.unit}. Press 3D to raise the walls; the arrow keys turn it.">
-        <canvas></canvas>
-        <span class="tag">${L.tag}</span>
-        <div class="views"><button type="button" data-v="plan" aria-pressed="true">Plan</button><button type="button" data-v="3d" aria-pressed="false">3D</button></div>
-      </div>
-      <div class="body">
-        <h2>${L.name}</h2>
-        <div class="price"><b>${L.price}</b><span>${L.unit}</span></div>
-        <p>${L.line}</p>
-        <ul>${L.inc.map(i => `<li${/^Online for/.test(i) ? ' class="online"' : ''}>${i}</li>`).join('')}</ul>
-        ${{ three: '<a class="cta" href="/app/#/celebrate-new?shape=classic&rooms=3">Make one · free or £9</a>', seasons: '<a class="cta" href="/app/#/celebrate-new?shape=classic&rooms=4">Make one · £19</a>', grand: '<a class="cta" href="/app/#/celebrate-new?shape=classic&rooms=5">Make one · £19</a>' }[L.id] || '<a class="cta ghost" href="mailto:hello@ulverstonarthouse.co.uk?subject=A%20gallery%20building">Tell us about it</a>'}
-      </div>
-    </article>`).join('');
-
-  const views = LEVELS.map((L, i) => {
+  const views = [].map((L, i) => {
     const el = document.getElementById('st-' + L.id), cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
     const m = build(L), v = { yaw: 0, pitch: Math.PI / 2, g: 0, toYaw: null, toPitch: null, toG: null, auto: false, drag: null, m, el, cv, ctx, mode: 'plan' };
     return v;
@@ -332,7 +275,29 @@ header p{margin:0;color:var(--soft);max-width:62ch}
   views.unshift(shape);
   const occBox = document.getElementById('occ');
   occBox.innerHTML = OCCASIONS.map((o, i) => `<button type="button" data-occ="${o.id}" aria-pressed="${i ? 'false' : 'true'}">${o.label}</button>`).join('');
-  function caption(o) { document.getElementById('occName').textContent = o.name; document.getElementById('occFacts').textContent = o.facts; document.getElementById('occLine').textContent = o.line; const pk = { valentine: 'valentine' }[o.id]; if (pk && window.UAHShapes && UAHShapes.packageOpen(pk)) { document.getElementById('occGo').href = '/app/#/celebrate-new?package=' + pk; document.getElementById('occGo').textContent = 'Start with this shape · ' + UAHShapes.PACKAGES[pk].name + ' offer £' + UAHShapes.PACKAGES[pk].pence / 100; return; } document.getElementById('occGo').textContent = 'Start with this shape'; const go = { birthday: 'honeycomb&rooms=5', valentine: 'heart&rooms=3', wedding: 'wedding&rooms=5', anniversary: 'octagons&rooms=4', life: 'path&rooms=5', thanks: 'classic&rooms=4', showcase: 'long&rooms=4' }[o.id]; document.getElementById('occGo').href = '/app/#/celebrate-new?shape=' + (go || 'classic&rooms=3'); }
+  const money = p => '\u00a3' + (p / 100);
+  function caption(o) {
+    const T = SHP.TIERS, sizes = SHP.sizesFor(o.shape), noFree = SHP.FREE.notShapes.indexOf(o.shape) >= 0;
+    const pk = Object.keys(SHP.PACKAGES).find(k => SHP.PACKAGES[k].shape === o.shape && SHP.packageOpen(k));
+    document.getElementById('occName').textContent = o.name;
+    document.getElementById('occLine').textContent = o.line;
+    document.getElementById('occTag').textContent = o.compare ? 'Free on the left, paid on the right. Drag to turn it.' : 'Shown at its largest. Notes in the margin are examples.';
+    const cmp = document.getElementById('occCmp'); cmp.hidden = !o.compare;
+    cmp.innerHTML = '<span><b>Free:</b> three rooms, online for 3 months</span><span><b>Paid:</b> up to five rooms, every look and shape, sound and film, online for up to two years</span>';
+    const lo = sizes[0], hi = sizes[sizes.length - 1];
+    document.getElementById('occFacts').textContent = (lo === hi ? lo + ' rooms' : lo + ' to ' + hi + ' rooms') + ' \u00b7 up to ' + SHP.maxPictures(o.shape, hi) + ' pictures';
+    // one row per size: how long it can stay online, and what that costs
+    const rows = sizes.map(n => {
+      const opts = n === 3 ? [noFree ? null : ['Free', T.free.online], [money(T.celebration.pence), T.celebration.online], [money(T.plus.pence), T.plus.online + ', with sound and film']] : [[money(T.plus.pence), T.plus.online + ', with sound and film']];
+      return '<tr><th>' + n + ' rooms<span style="display:block;font:400 14px Archivo,sans-serif;color:var(--soft)">up to ' + SHP.maxPictures(o.shape, n) + ' pictures</span></th><td>' + opts.filter(Boolean).map(x => '<div><b>' + x[0] + '</b> <span class="on" style="display:inline">' + x[1] + '</span></div>').join('') + '</td></tr>';
+    }).join('');
+    document.getElementById('occSpec').innerHTML = '<h3>' + (o.compare ? 'What each gallery gets' : 'Sizes and prices for ' + o.name.toLowerCase()) + '</h3><table><tbody>' + rows + '</tbody></table>' +
+      (pk ? '<p class="offer"><b>' + SHP.PACKAGES[pk].name + ' offer, ' + money(SHP.PACKAGES[pk].pence) + ':</b> ' + SHP.PACKAGES[pk].line + '</p>' : '') +
+      '<p class="small">Every gallery is free to build and walk through. Paid galleries get every look and shape and a mount for each picture. Any gallery can stay another year for ' + money(SHP.FREE.extendPence) + '. Bigger than five rooms? Weddings, events and collectives from ' + money(SHP.OCCASIONS.fromPence) + ': <a href="mailto:hello@ulverstonarthouse.co.uk?subject=A%20big%20occasion%20gallery">tell us about it</a>.</p>';
+    const go = document.getElementById('occGo');
+    go.href = pk ? '/app/#/celebrate-new?package=' + pk : '/app/#/celebrate-new?shape=' + o.shape + '&rooms=' + lo + (o.compare ? '&tier=free' : '');
+    go.textContent = pk ? 'Start with this shape \u00b7 ' + SHP.PACKAGES[pk].name + ' offer ' + money(SHP.PACKAGES[pk].pence) : o.compare ? 'Start free' : 'Start with this shape';
+  }
   caption(OCCASIONS[0]);
   occBox.addEventListener('click', e => {
     const b = e.target.closest('[data-occ]'); if (!b) return;
@@ -462,16 +427,6 @@ header p{margin:0;color:var(--soft);max-width:62ch}
   document.fonts && document.fonts.ready.then(() => views.forEach(draw));
 }
 </script>
-<script>
-(function(){
-  // offers, from the same list the app uses
-  var S = window.UAHShapes; if (!S) return;
-  var open = Object.keys(S.PACKAGES).filter(function(k){ return S.packageOpen(k); });
-  if (!open.length) return;
-  document.getElementById('offerRow').innerHTML = open.map(function(k){ var P = S.PACKAGES[k];
-    return '<article class="offer">' + S.planSVG(P.shape, P.rooms, { labels: false, attrs: 'aria-hidden="true"' }) + '<div>' + (P.until ? '<span class="until">Until ' + new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + '</span>' : '') + '<b>' + P.name + '</b><span class="price">\u00a3' + (P.pence / 100) + '</span><p>' + P.line + '</p><a class="cta" href="/app/#/celebrate-new?package=' + k + '">Start building, free</a></div></article>'; }).join('');
-  document.getElementById('offers').hidden = false;
-})();
-</script>
+
 </body>
 </html>
