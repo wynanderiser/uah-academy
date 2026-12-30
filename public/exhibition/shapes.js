@@ -14,9 +14,9 @@
 
   // Levels: what is paid for. Prices in pence.
   const LEVELS = {
-    three: { rooms: 3, name: 'Three Rooms', pence: 3900, months: 12 },
-    four: { rooms: 4, name: 'Four Rooms', pence: 5400, months: 12 },
-    five: { rooms: 5, name: 'Five Rooms', pence: 6900, months: 24 }
+    three: { rooms: 3, name: 'Three Rooms', pence: 900, months: 12 },
+    four: { rooms: 4, name: 'Four Rooms', pence: 1900, months: 24 },
+    five: { rooms: 5, name: 'Five Rooms', pence: 1900, months: 24 }
   };
   const PER_ROOM = 5;
 
@@ -123,14 +123,26 @@
     widths: { slim: ['Slim', 0.05], standard: ['Standard', 0.09], deep: ['Deep', 0.15] } };
   const KINDS = {
     picture: { name: 'Picture gallery', pence: 0, line: 'Pictures on every wall, the visitors\u2019 book, hearts, group pictures and an opening date.' },
-    multimedia: { name: 'Multimedia gallery', pence: 1500, line: 'Everything in a picture gallery, plus a sound clip on any picture and walls that play a film.' }
+    multimedia: { name: 'Multimedia gallery', pence: 1000, line: 'Everything in a picture gallery, plus a sound clip on any picture and walls that play a film.' }
   };
 
   // Packages: a shape and a size at a set price, some for a limited time. Prices in pence; "until" is the last day.
   const PACKAGES = {
-    valentine: { name: 'Valentine\u2019s', shape: 'heart', rooms: 3, pence: 1900, until: '2027-02-14', line: 'The heart: three rooms, up to 36 pictures, for the one you love.' },
-    birthday: { name: 'Birthday', shape: 'honeycomb', rooms: 3, pence: 1900, until: null, line: 'The honeycomb: three rooms, up to 45 pictures, a chapter in every cell.' }
+    valentine: { name: 'Valentine\u2019s', shape: 'heart', rooms: 3, pence: 1500, until: '2027-02-14', line: 'The heart: three rooms with sound and film, online for two years, for the one you love.' },
+    birthday: { name: 'Birthday', shape: 'honeycomb', rooms: 3, pence: 1500, until: null, line: 'The honeycomb: three rooms with sound and film, online for two years, a chapter in every cell.' }
   };
+  // The tiers, as people choose them. Free (above), then two paid tiers; the offers are a Celebration Plus
+  // in a set shape for less. Bigger occasions are a conversation, not a tier.
+  const TIERS = {
+    free: { name: 'Free', pence: 0, months: 3, rooms: [3], kind: 'picture', online: 'Online for 3 months' },
+    celebration: { name: 'Celebration', pence: 900, months: 12, rooms: [3], kind: 'picture', online: 'Online for a year' },
+    plus: { name: 'Celebration Plus', pence: 1900, months: 24, rooms: [3, 4, 5], kind: 'multimedia', online: 'Online for two years' }
+  };
+  const OCCASIONS = { fromPence: 3900, line: 'Weddings, events and collectives: more rooms, more floors, and our help to put it together.' };
+  // which tier a gallery is, what it costs and how long it stays online (packages: the Plus tier at the offer price)
+  function tierOf(g) { if (g.free) return 'free'; if (g.package) return 'plus'; const L = LEVELS[g.level]; return g.kind === 'multimedia' || (L && L.rooms > 3) ? 'plus' : 'celebration'; }
+  function priceFor(g) { if (g.free || g.comp) return 0; if (g.package && PACKAGES[g.package]) return PACKAGES[g.package].pence; return TIERS[tierOf(g)].pence; }
+  function monthsFor(g) { return TIERS[tierOf(g)].months; }
   function packageOpen(k, now) { const P = PACKAGES[k]; if (!P) return false; if (!P.until) return true; return (now || new Date()).toISOString().slice(0, 10) <= P.until; }
 
   // Walls: a room's shape decides how many walls it has for pictures (one wall is the doorway out).
@@ -172,5 +184,5 @@
     return o + '</svg>';
   }
 
-  return { LEVELS, SHAPES, KINDS, FREE, PRINT, printPence, MOUNTS, PACKAGES, PER_ROOM, PER_WALL, wallsFor, maxPictures, packageOpen, levelFor, sizesFor, make, planSVG };
+  return { LEVELS, SHAPES, KINDS, FREE, TIERS, OCCASIONS, tierOf, priceFor, monthsFor, PRINT, printPence, MOUNTS, PACKAGES, PER_ROOM, PER_WALL, wallsFor, maxPictures, packageOpen, levelFor, sizesFor, make, planSVG };
 });

@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.51.0';
+const APP_VERSION = '1.52.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2828,6 +2828,13 @@ const CG_CSS = `<style>
 .cg-entry{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line,#E5DED0);padding-top:8px}
 .cg-entry.hid{opacity:.5}
 .cg-entry-m{font-family:Georgia,serif;font-size:15px;white-space:pre-wrap}
+.cg-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cg-tier{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;border-radius:12px;border:1.5px solid var(--line,#E5DED0);background:var(--card,#fff);color:inherit;cursor:pointer;font:inherit}
+.cg-tier[aria-pressed=true]{border-color:#1B2740;box-shadow:0 0 0 2px #1B2740 inset}
+.cg-tier:disabled{opacity:.45;cursor:default}
+.cg-online{font:600 17px Fraunces,Georgia,serif;color:#1B2740;line-height:1.2}
+.cg-tier b{font-size:14px}.cg-tprice{font-weight:600;color:#B8862C}
+@media (max-width:520px){.cg-tiers{grid-template-columns:1fr}.cg-tier{display:grid;grid-template-columns:1fr auto;column-gap:10px}.cg-tier .cg-online{grid-column:1/-1}.cg-tier .small{grid-column:1/-1}}
 .cg-poster-pick{display:flex;flex-direction:column;gap:8px;padding:12px;border:1.5px dashed #B8862C;border-radius:10px;background:#FBF6EA}
 .cg-poster-pick.done{flex-direction:row;align-items:center;gap:10px;border-style:solid;border-color:var(--line-soft,#e4ded2);background:none;padding:8px}
 .cg-poster-pick.done img{width:52px;height:52px;object-fit:cover;border-radius:6px;flex-shrink:0}
@@ -2854,11 +2861,11 @@ async function screenCelebrate() {
   const pk = Object.entries(S.PACKAGES).filter(([k]) => S.packageOpen(k));
   const row = (g) => `<a class="row" href="#/celebrate/${g.id}"><span class="grow"><span class="title">${esc(g.recipient ? 'For ' + g.recipient : (g.title || g.shapeName))}</span><span class="sub">${esc(g.shapeName)} · ${g.rooms} rooms · ${g.pictures} picture${g.pictures === 1 ? '' : 's'}</span></span><span class="cg-pill${g.status === 'live' ? ' live' : ''}">${esc(g.statusText)}</span></a>`;
   mount(`${CG_CSS}<div class="topbar">${backBtn(GALLERY_MODE ? '/' : '#/account', 'Back')}</div>
-    <div class="body"><div class="lesson-hero"><h1>Celebration galleries</h1><p class="muted">A private online gallery made for one person: a birthday, a wedding, an anniversary, a life remembered. You choose the size and shape, add your pictures and a dedication, and walk through it, all free. When it's ready, you pay and we finish it and open the door. They walk in with a code you choose.</p></div>
+    <div class="body"><div class="lesson-hero"><h1>Celebration galleries</h1><p class="muted">A private online gallery made for one person: a birthday, a wedding, an anniversary, a life remembered. You choose the size and shape, add your pictures and a dedication, and walk through it, all free. Then open the door yourself: free for three months, or longer with a Celebration gallery. They walk in with a code you choose.</p></div>
     ${pk.length ? `<h2 class="small" style="margin:6px 0;text-transform:uppercase;letter-spacing:.08em">Offers</h2><div class="cg-shapes" style="margin-bottom:14px">${pk.map(([k, P]) => `<button class="cg-shape" type="button" data-act="cg-package" data-pkg="${k}">${cgPlan(S, P.shape, P.rooms, null, -1).replace('<svg', '<svg aria-hidden="true"')}<b style="font-size:15px">${esc(P.name)} · ${cgPrice(P.pence)}</b><span class="small muted">${esc(P.line)}${P.until ? ' Until ' + esc(new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })) + '.' : ''}</span></button>`).join('')}</div>` : ''}
     <div class="btn-row"><a class="btn primary" href="#/celebrate-new">Make a gallery</a><a class="btn outline" href="${GALLERY_MODE ? '/' : '/celebration-galleries'}">See the shapes in 3D</a></div>
     ${d.galleries.length ? `<h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">Your galleries</h2><section class="list">${d.galleries.map(row).join('')}</section>` : ''}
-    <p class="small muted" style="margin-top:14px">Free to build: you pay when you send it to us. Three rooms £39, four rooms £54, five rooms £69. Every wall holds one, two or three pictures. Online for a year (two years for five rooms). For something bigger, a building on several floors, please <a href="mailto:hello@ulverstonarthouse.co.uk">get in touch</a>.</p>
+    <p class="small muted" style="margin-top:14px">Free: three rooms, online for 3 months. Celebration, \u00a39: online for a year, every look and shape. Celebration Plus, \u00a319: up to five rooms, sound and film, online for two years. For a wedding, an event or a collective, from \u00a339: please <a href="mailto:hello@ulverstonarthouse.co.uk">tell us about it</a>.</p>
     ${GALLERY_MODE ? `<div style="display:flex;justify-content:center;margin-top:18px"><button class="link-btn small" data-act="logout">Log out</button></div>` : ''}</div>`, { title: 'Celebration galleries' });
 }
 
@@ -2877,21 +2884,28 @@ async function screenCelebrateNew(query) {
   if (sel.kind === 'free' && !freeOK) sel.kind = 'picture';
   if (sel.kind === 'free') sel.rooms = S.FREE.rooms;
   const FREE = sel.kind === 'free';
-  const L = Object.entries(S.LEVELS), s = S.SHAPES[sel.shape], lk = S.levelFor(sel.rooms), lv = S.LEVELS[lk], P = sel.pkg ? S.PACKAGES[sel.pkg] : null, K = S.KINDS[FREE ? 'picture' : (sel.kind || 'picture')] || S.KINDS.picture, extra = P ? 0 : K.pence, price = FREE ? 0 : P ? P.pence : lv.pence + extra;
+  const L = Object.entries(S.LEVELS), s = S.SHAPES[sel.shape], lk = S.levelFor(sel.rooms), lv = S.LEVELS[lk], P = sel.pkg ? S.PACKAGES[sel.pkg] : null, price = S.priceFor({ free: FREE, package: sel.pkg, level: lk, kind: sel.kind === 'multimedia' || sel.rooms > 3 ? 'multimedia' : 'picture' });
   mount(`${CG_CSS}<div class="topbar">${backBtn('#/celebrate', 'Back')}</div>
     <div class="body"><div class="lesson-hero"><h1>Make a gallery</h1><p class="muted">Choose a shape and a size. Everything else comes next.</p></div>
     <div class="cg-shapes">${group('creative')}${group('business')}</div>
     <div class="card pad section" style="gap:10px;margin-top:16px">
       <b style="font-size:18px">${esc(s.name)}</b>
       ${cgPlan(S, sel.shape, sel.rooms, null, -1)}
-      <div class="cg-sizes">${L.map(([k, l]) => `<button class="cg-size" type="button" data-act="cg-size" data-rooms="${l.rooms}" aria-pressed="${sel.rooms === l.rooms}" ${s.sizes.indexOf(l.rooms) < 0 || (FREE && l.rooms !== S.FREE.rooms) ? 'disabled' : ''}><b>${l.rooms} rooms</b><br><span class="small">up to ${s.sizes.indexOf(l.rooms) >= 0 ? S.maxPictures(sel.shape, l.rooms) : l.rooms * 9} pictures</span></button>`).join('')}</div>
+      <div class="cg-sizes">${L.map(([k, l]) => `<button class="cg-size" type="button" data-act="cg-size" data-rooms="${l.rooms}" aria-pressed="${sel.rooms === l.rooms}" ${s.sizes.indexOf(l.rooms) < 0 || (P && l.rooms !== P.rooms) ? 'disabled' : ''}><b>${l.rooms} rooms</b><br><span class="small">${l.rooms > 3 && !P && sel.kind !== 'multimedia' ? 'with Plus' : 'up to ' + (s.sizes.indexOf(l.rooms) >= 0 ? S.maxPictures(sel.shape, l.rooms) : l.rooms * 9) + ' pictures'}</span></button>`).join('')}</div>
       ${P ? `<div class="cg-pkg-on"><b>${esc(P.name)} package · ${cgPrice(P.pence)}</b><span class="small">${esc(P.line)}${P.until ? ' Offer ends ' + esc(new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })) + '.' : ''}</span></div>` : ''}
       ${P ? '' : `<div class="cg-sizes" role="group" aria-label="Who is it for" style="grid-template-columns:1fr 1fr"><button class="cg-size" type="button" data-act="cg-vis" data-vis="private" aria-pressed="${sel.vis !== 'public'}"><b>Someone special</b><br><span class="small">Private, with a door code</span></button><button class="cg-size" type="button" data-act="cg-vis" data-vis="public" aria-pressed="${sel.vis === 'public'}"><b>Everyone</b><br><span class="small">Public, to show your work</span></button></div>`}
-      ${P ? '' : `<div class="cg-sizes" role="group" aria-label="Kind of gallery"><button class="cg-size" type="button" data-act="cg-kind" data-kind="free" aria-pressed="${FREE}" ${freeOK ? '' : 'disabled'}><b>Free</b><br><span class="small">${freeOK ? '3 months' : '3 rooms only'}</span></button>${Object.entries(S.KINDS).map(([k, x]) => `<button class="cg-size" type="button" data-act="cg-kind" data-kind="${k}" aria-pressed="${!FREE && (sel.kind || 'picture') === k}"><b>${k === 'multimedia' ? 'Multimedia' : 'Pictures'}</b><br><span class="small">${cgPrice(lv.pence + x.pence)}</span></button>`).join('')}</div>`}
-      <span class="small muted">${FREE ? `You open it yourself, for three months. Another year is ${cgPrice(S.FREE.extendPence)}.` : P ? '' : `Free to build. You pay ${cgPrice(price)} when you send it to us. ${K.pence ? 'Adds sound clips and film walls. ' : ''}Online for ${lv.months === 24 ? 'two years' : 'a year'}.`}</span>
+      ${P ? '' : `<div class="cg-tiers" role="group" aria-label="Choose a gallery">${[['free', S.TIERS.free, freeOK ? 'Three rooms, the Art House look' : 'Not in this shape'], ['picture', S.TIERS.celebration, 'Three rooms, every look and shape, a mount for each picture'], ['multimedia', S.TIERS.plus, 'Up to five rooms, sound clips and film walls']].map(([k, T, line]) => `<button class="cg-tier" type="button" data-act="cg-kind" data-kind="${k}" aria-pressed="${k === 'free' ? FREE : !FREE && (sel.kind || 'picture') === k}" ${k === 'free' && !freeOK ? 'disabled' : ''}><span class="cg-online">${esc(T.online)}</span><b>${esc(T.name)}</b><span class="cg-tprice">${T.pence ? cgPrice(T.pence) : 'Free'}</span><span class="small">${esc(line)}</span></button>`).join('')}</div>`}
+      ${P ? `<span class="small muted">${esc(S.TIERS.plus.online)}, with sound clips and film walls. Free to build: you pay ${cgPrice(P.pence)} when you open it.</span>` : `<span class="small muted">${FREE ? `You open it yourself. Another year is ${cgPrice(S.FREE.extendPence)}.` : `Free to build. You pay ${cgPrice(price)} when you open it${sel.vis === 'public' ? ', then we check it and open it to everyone' : ', and it opens straight away'}.`}</span>`}
       <button class="btn primary" data-act="cg-create">${FREE ? 'Start my free gallery' : 'Start building, free'}</button>
       ${state.me.isAdmin ? '<button class="btn outline small" data-act="cg-create" data-comp="1">Make one without payment (UAH)</button>' : ''}
     </div></div>`, { title: 'Make a gallery' });
+}
+
+// the tier a gallery is, and (while it's being built, three rooms, no offer) a switch between the two paid tiers
+function cgTier(S, g) { return S.TIERS[S.tierOf(g)]; }
+function cgTierSwitch(S, g, st) {
+  if (g.free || g.package || g.comp || st !== 'draft' || g.rooms > 3) return '';
+  return `<span class="small" style="margin-top:4px"><b>Celebration or Celebration Plus?</b> Plus adds sound clips and film walls, and stays online for two years.</span><div class="btn-row">${[['picture', S.TIERS.celebration], ['multimedia', S.TIERS.plus]].map(([k, T]) => `<button class="btn ${g.kind === k ? 'primary' : 'outline'} small" data-act="cg-kind-now" data-kind="${k}" ${g.kind === k ? 'disabled' : ''}>${esc(T.name)} \u00b7 ${cgPrice(T.pence)}</button>`).join('')}</div>`;
 }
 
 async function screenCelebrateEdit(id, query) {
@@ -2899,8 +2913,8 @@ async function screenCelebrateEdit(id, query) {
   const S = await loadShapes();
   let d = await api('/api/celebrations/' + id);
   if (query && query.get('paid') === '1' && d.gallery.status === 'draft') {
-    mount(`<div class="body"><p class="muted">Payment received. Sending your gallery to us…</p></div>`);
-    for (let i = 0; i < 6 && d.gallery.status === 'draft'; i++) { await new Promise(r => setTimeout(r, 1500)); d = await api('/api/celebrations/' + id); }
+    mount(`<div class="body"><p class="muted">Payment received. Opening your gallery…</p></div>`);
+    for (let i = 0; i < 6 && (d.gallery.status === 'draft' || d.gallery.status === 'paid'); i++) { await new Promise(r => setTimeout(r, 1500)); d = await api('/api/celebrations/' + id); }
   }
   if (query && query.get && query.get('cancelled') === '1') { toast('Payment cancelled. Your gallery is saved, just as you left it.'); history.replaceState(null, '', '#/celebrate/' + id); }
   const g = d.gallery, admin = d.admin, st = g.status;
@@ -2939,7 +2953,7 @@ async function screenCelebrateEdit(id, query) {
       ${st === 'live' ? `<button class="btn outline small" data-act="cg-unpublish" data-id="${g.id}">Close it again (for changes)</button>` : ''}
       <span class="small muted">You can change any of it before opening. Originals are kept for prints.</span></div>` : '';
   const localDT = (v) => { if (!v) return ''; const d = new Date(v); const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
-  const kindBox = `<div class="card pad section" style="gap:6px;margin-top:12px"><b>${g.free ? 'Free gallery' : esc(g.kindName)}${g.packageName ? ' · ' + esc(g.packageName) + ' offer' : ''}</b>${g.free ? '<span class="small muted">Three rooms of pictures, opened by you and open for three months. Films, sound clips and UAH\u2019s check come with paid galleries.</span>' : ''}${st === 'draft' && !g.package && !g.comp && !g.free ? `<div class="btn-row">${['picture', 'multimedia'].map(k => `<button class="btn ${g.kind === k ? 'primary' : 'outline'} small" data-act="cg-kind-now" data-kind="${k}" ${g.kind === k ? 'disabled' : ''}>${k === 'picture' ? 'Picture gallery' : 'Multimedia gallery'}</button>`).join('')}</div><span class="small muted">Price when you send it: ${cgPrice(g.price_pence)}. Multimedia adds a sound clip on any picture and walls that play a film.</span>` : ''}</div>`;
+  const kindBox = `<div class="card pad section" style="gap:6px;margin-top:12px"><b>${esc(cgTier(S, g).name)}${g.packageName ? ' · ' + esc(g.packageName) + ' offer' : ''}</b><span class="small muted">${esc(cgTier(S, g).online)}.${g.free ? ' Three rooms of pictures, the Art House look. Every look, a mount for each picture and longer online come with a Celebration gallery.' : ''}</span>${cgTierSwitch(S, g, st)}</div>`;
   const inviteBox = canEdit ? `<div class="card pad section" style="gap:8px;margin-top:12px"><b>Group pictures</b>
       ${g.invite ? `<span class="small muted">Anyone with this link can add up to three pictures and a message. Pictures wait in your tray below until you hang them.</span><input class="input" readonly value="${esc(g.invite)}" onclick="this.select()"><div class="btn-row"><button class="btn outline small" data-act="cg-copy" data-link="${esc(g.invite)}">Copy the link</button><button class="btn outline small" data-act="cg-invite" data-on="0">Stop the invitations</button></div>`
         : `<span class="small muted">Invite family and friends to add their own pictures and a message for the visitors' book. You choose what gets hung.</span><button class="btn outline small" data-act="cg-invite" data-on="1" style="align-self:flex-start">Make an invitation link</button>`}
@@ -2972,7 +2986,7 @@ async function screenCelebrateEdit(id, query) {
   // while it's being built, the page reads as three steps: the look, the welcome, then the walk-through
   const building = st === 'draft' || (st === 'paid' && !admin);
   const step = (n, t) => `<b class="cg-steph"><span class="cg-step">${n}</span>${t}</b>`;
-  const stepLook = lookBox.replace('<b>The look</b>', step(1, 'The look')).replace(/<\/div>\s*$/, '') + (g.free || g.package || g.comp || st !== 'draft' ? '' : `<span class="small" style="margin-top:4px"><b>Pictures or multimedia?</b> Multimedia adds sound clips and film walls.</span><div class="btn-row">${['picture', 'multimedia'].map(k => `<button class="btn ${g.kind === k ? 'primary' : 'outline'} small" data-act="cg-kind-now" data-kind="${k}" ${g.kind === k ? 'disabled' : ''}>${k === 'picture' ? 'Pictures' : 'Multimedia'}</button>`).join('')}</div>`) + '</div>';
+  const stepLook = lookBox.replace('<b>The look</b>', step(1, 'The look')).replace(/<\/div>\s*$/, '') + cgTierSwitch(S, g, st) + '</div>';
   // before the first walk-through: one picture for the welcome poster (it also hangs in the first room)
   const posterBox = canEdit && !g.cover ? `<div class="cg-poster-pick"><b>First, the poster picture</b><span class="small muted">Choose one picture for the welcome poster, the first thing visitors see. It also hangs in ${esc((g.roomList[0] || {}).name || 'the first room')}, and you can change it later.</span>
     <label class="btn primary small" style="align-self:flex-start">Choose the poster picture<input type="file" accept="image/*" hidden data-change="cg-poster"></label><div class="small" data-cg-poster-msg hidden></div></div>` : '';
@@ -3001,9 +3015,9 @@ async function screenCelebrateEdit(id, query) {
     ${g.roomList.map(room).join('')}</details>
     ${st === 'draft' && g.free ? `<div class="card pad section" style="gap:8px"><b>All done?</b>${pub ? `<span class="small muted">Send it to us to check. We look it over and open it to everyone, usually within a day. You can\u2019t change it once it\u2019s sent, so walk through it first.</span><button class="btn primary" data-act="cg-open-free" data-id="${g.id}" data-public="1">Send it to UAH to check</button>` : `<span class="small muted">When you\u2019re happy with it, open the door. It opens straight away and stays open for three months. You can\u2019t change it once it\u2019s open, so walk through it first.</span><button class="btn primary" data-act="cg-open-free" data-id="${g.id}">Open the gallery</button>`}</div>
     <p class="small" style="margin-top:4px"><button class="link-btn small" data-act="cg-discard" data-id="${g.id}">Remove this gallery</button></p>` : ''}
-    ${st === 'draft' && !g.free ? `<div class="card pad section" style="gap:8px"><b>All done?</b><span class="small muted">When you're happy with it, pay and send it to us. We check every picture, set the lighting and open the door, then email you the link. You can't change it after sending, so walk through it first.</span><button class="btn primary" data-act="cg-pay" data-id="${g.id}">Pay ${cgPrice(g.price_pence)} and send it to UAH</button>${g.packageName ? `<span class="small muted">${esc(g.packageName)} package price.</span>` : ''}</div>
+    ${st === 'draft' && !g.free ? `<div class="card pad section" style="gap:8px"><b>All done?</b><span class="small muted">${pub ? 'When you\u2019re happy with it, pay and send it to us to check. We look it over and open it to everyone, usually within a day.' : 'When you\u2019re happy with it, pay and the door opens straight away. We\u2019ll email you the link.'} ${esc(cgTier(S, g).online)}. You can\u2019t change it once it\u2019s open, so walk through it first.</span><button class="btn primary" data-act="cg-pay" data-id="${g.id}">Pay ${cgPrice(S.priceFor(g))} and ${pub ? 'send it to UAH to check' : 'open it'}</button>${g.packageName ? `<span class="small muted">${esc(g.packageName)} offer price.</span>` : ''}</div>
     <p class="small" style="margin-top:4px"><button class="link-btn small" data-act="cg-discard" data-id="${g.id}">Remove this gallery</button></p>` : ''}
-    ${st === 'paid' ? `<div class="card pad section" style="gap:8px"><b>All done?</b><span class="small muted">Send it to us and we'll finish it: we check every picture, set the lighting and open the door. You can't change it after sending, so look it over first.</span><button class="btn primary" data-act="cg-submit" data-id="${g.id}">Send it to UAH to finish</button></div>` : ''}
+    ${st === 'paid' ? `<div class="card pad section" style="gap:8px"><b>All done?</b><span class="small muted">${pub ? 'Send it to us to check. We look it over and open it to everyone.' : 'When you\u2019re happy with it, open the door.'} You can\u2019t change it once it\u2019s open, so walk through it first.</span><button class="btn primary" data-act="cg-submit" data-id="${g.id}" data-label="${pub ? 'Send it to UAH to check' : 'Open the gallery'}">${pub ? 'Send it to UAH to check' : 'Open the gallery'}</button></div>` : ''}
     ${st === 'live' && !admin ? `<p class="small" style="margin-top:4px"><button class="link-btn small" data-act="cg-delete-all" data-id="${g.id}">Delete this gallery and everything in it</button></p>` : ''}
     <p class="small muted">${pub ? 'This gallery is open to everyone once UAH has checked it.' : 'Your pictures stay private. Only someone with the link and the door code can see them.'}</p></div>`, { title: 'Your gallery' });
 }
@@ -3525,8 +3539,8 @@ const ACTIONS = {
   'cg-cover': async (el) => { cgSync(); state.cg.cover = el.dataset.key; try { const r = await api('/api/celebrations/' + state.cg.id, { method: 'PATCH', body: cgBody() }); state.cg = r.gallery; toast('That one goes on the welcome poster.'); } catch (e) { toast(e.message); } render(); },
   'cg-walk': async () => { try { await cgSave(true); } catch (e) { /* the walk shows what was last saved */ } },
   'cg-shape': (el) => { state.cgPick.shape = el.dataset.shape; screenCelebrateNew(); },
-  'cg-size': (el) => { state.cgPick.rooms = Number(el.dataset.rooms); screenCelebrateNew(); },
-  'cg-kind': (el) => { state.cgPick.kind = el.dataset.kind; screenCelebrateNew(); },
+  'cg-size': (el) => { const p = state.cgPick; p.rooms = Number(el.dataset.rooms); if (p.rooms > 3) p.kind = 'multimedia'; screenCelebrateNew(); },
+  'cg-kind': (el) => { const p = state.cgPick; p.kind = el.dataset.kind; if (p.kind !== 'multimedia') p.rooms = 3; screenCelebrateNew(); },
   'cg-vis': (el) => { state.cgPick.vis = el.dataset.vis; screenCelebrateNew(); },
   'cg-vis-now': async (el) => {
     if (el.dataset.vis === 'public' && !confirm('Make it public? Anyone will be able to walk in, without a code, once UAH has checked it.')) return;
@@ -3557,7 +3571,7 @@ const ACTIONS = {
     el.disabled = true;
     try {
       const S = await loadShapes(), p = state.cgPick;
-      const body = p.pkg && el.dataset.comp !== '1' ? { package: p.pkg } : p.kind === 'free' && el.dataset.comp !== '1' ? { shape: p.shape, free: true } : { shape: p.shape, level: S.levelFor(p.rooms), kind: p.kind === 'free' ? 'picture' : (p.kind || 'picture'), comp: el.dataset.comp === '1' };
+      const body = p.pkg && el.dataset.comp !== '1' ? { package: p.pkg } : p.kind === 'free' && el.dataset.comp !== '1' ? { shape: p.shape, free: true } : { shape: p.shape, level: S.levelFor(p.rooms), kind: p.kind === 'multimedia' || p.rooms > 3 ? 'multimedia' : 'picture', comp: el.dataset.comp === '1' };
       if (!p.pkg && p.vis === 'public') body.visibility = 'public';
       const r = await api('/api/celebrations', { body });
       go('/celebrate/' + r.gallery.id);
@@ -3576,9 +3590,9 @@ const ACTIONS = {
     try { await cgSave(true); await api(`/api/celebrations/${state.cg.id}/pictures/${el.dataset.key}`, { method: 'DELETE' }); render(); } catch (e) { toast(e.message); }
   },
   'cg-submit': async (el) => {
-    if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again to send it'; return; }
+    if (el.dataset.sure !== '1') { el.dataset.sure = '1'; el.textContent = 'Tap again to be sure'; return; }
     el.disabled = true;
-    try { await cgSave(true); await api(`/api/celebrations/${el.dataset.id}/submit`, { body: {} }); toast('Sent. Thank you!'); render(); } catch (e) { toast(e.message); el.disabled = false; el.dataset.sure = ''; el.textContent = 'Send it to UAH to finish'; }
+    try { await cgSave(true); const r = await api(`/api/celebrations/${el.dataset.id}/submit`, { body: {} }); toast(r.opened ? 'It\u2019s open. Send them the link and the code, or a gift card.' : 'Sent. We\u2019ll email you when it\u2019s open.'); render(); } catch (e) { toast(e.message); el.disabled = false; el.dataset.sure = ''; el.textContent = el.dataset.label || 'Open the gallery'; }
   },
   'cg-publish': async (el) => { el.disabled = true; try { await cgSave(true); await api(`/api/admin/celebrations/${el.dataset.id}/publish`, { body: {} }); toast('Open, and the customer has been emailed.'); render(); } catch (e) { toast(e.message); el.disabled = false; } },
   'cg-return': async (el) => { el.disabled = true; try { await api(`/api/admin/celebrations/${el.dataset.id}/return`, { body: {} }); toast('Sent back: the customer can change it again.'); render(); } catch (e) { toast(e.message); el.disabled = false; } },
