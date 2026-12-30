@@ -230,6 +230,12 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 .cur-pic{display:flex;gap:10px;align-items:center;margin:12px 0 0;padding:8px;border:1px solid #E4DED2;border-radius:10px}
 .cur-pic img{width:64px;height:48px;object-fit:cover;border-radius:4px;flex-shrink:0}
 .cur-link{display:inline;background:none;border:0;padding:0;margin-top:10px;color:#1B2740;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+.cur-strip{display:flex;gap:8px;margin:12px 0 0}
+.cur-strip button{padding:0;border:0;background:none;cursor:pointer;border-radius:5px}
+.cur-strip img{display:block;width:62px;height:46px;object-fit:cover;border-radius:5px;opacity:.6}
+.cur-strip button[aria-pressed=true] img{opacity:1;outline:3px solid #B8862C;outline-offset:2px}
+.cur-lock{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;background:#F6F1E6;border-radius:10px;color:#4E473E;font-size:13px;line-height:1.4}
+.cur-lock svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;color:#B8862C}
 .cur-soon{margin:12px 0 0;padding:10px 12px;border:1px dashed #CFC8BA;border-radius:10px;color:#6B6152;font-size:13px}
 .plb-pan{display:none;margin:0;color:#C9C2B4;font:500 12.5px 'Work Sans',sans-serif}
 @media (max-width:699px) and (orientation:portrait){
@@ -915,38 +921,56 @@ document.getElementById('cgFile').addEventListener('change', function(){
       .catch(function(){ say('The upload stopped. Please check your connection.'); refreshGallery(keep); });
   })();
 });
-var CURP = null, LASTP = null; // the picture the panel is set for (null: the whole gallery), and the last one opened
+var CURP = null, CURALL = false; // the picture the panel is set for; CURALL: set for every picture instead
+// the pictures on the wall in view, in order from left to right
+function onWall(){
+  var vw = window.innerWidth, out = [];
+  document.querySelectorAll('#pwalls .pr-frame').forEach(function(f){ var r = f.getBoundingClientRect(); if (r.width && r.left >= -4 && r.right <= vw + 4) { var p = G.all[+f.dataset.big]; if (p && out.indexOf(p) < 0) out.push(p); } });
+  return out;
+}
 function paintCurate(){
-  var M = UAHShapes.MOUNTS, p = CURP, m = p ? p.mount : G.mount, eff = p ? (p.mount || G.mount) : G.mount;
-  var cur = eff ? eff.colour : null, wd = eff ? eff.width : 'standard', own = G.all.filter(function(x){ return x.mount; }).length;
-  document.getElementById('curSub').textContent = p ? 'Changes show on the wall straight away, for this picture only.' : 'Changes show on the walls straight away, for every picture without its own mount.';
+  var M = UAHShapes.MOUNTS, free = !!G.free, p = CURALL ? null : CURP, wall = onWall();
+  if (p && wall.indexOf(p) < 0) wall.unshift(p);
+  var eff = p ? (p.mount || G.mount) : G.mount, cur = eff ? eff.colour : null, wd = eff ? eff.width : 'standard';
+  var own = G.all.filter(function(x){ return x.mount; }).length, locked = free && !!p;
+  var lock = function(t){ return '<p class="cur-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' + t + '</p>'; };
+  document.getElementById('curSub').textContent = p ? (locked ? 'Curate each picture on its own.' : 'Changes show on the wall straight away, for this picture only.') : 'Changes show on the walls straight away, for every picture' + (own ? ' without its own mount.' : '.');
   document.getElementById('curBody').innerHTML =
-    '<div class="cur-scope" role="tablist" aria-label="What to change"><button type="button" role="tab" data-curscope="all" aria-selected="' + !p + '">Every picture</button>' +
-      (LASTP ? '<button type="button" role="tab" aria-selected="' + !!p + '" data-curscope="one">This picture</button>' : '<span class="cur-hint">To set one picture on its own, open it and tap Mount.</span>') + '</div>' +
-    (p ? '<div class="cur-pic"><img src="' + esc(p.img) + '" alt=""><span><b>' + esc(p.title || 'Untitled') + '</b><br><span class="small muted">' + (p.mount ? 'Its own mount' : 'Follows the gallery\u2019s mount') + '</span></span></div>' : '') +
+    '<div class="cur-scope" role="tablist" aria-label="What to change">' +
+      (CURP ? '<button type="button" role="tab" aria-selected="' + !!p + '" data-curscope="one">This picture</button>' : '') +
+      '<button type="button" role="tab" aria-selected="' + !p + '" data-curscope="all">Every picture</button>' +
+      (CURP ? '' : '<span class="cur-hint">Go to a wall, or open a picture, to set one on its own.</span>') + '</div>' +
+    (p ? (wall.length > 1 ? '<div class="cur-strip" role="group" aria-label="Pictures on this wall">' + wall.map(function(x){ return '<button type="button" data-curpick="' + G.all.indexOf(x) + '" aria-pressed="' + (x === p) + '" aria-label="' + esc(x.title || 'Untitled') + '"><img src="' + esc(x.img) + '" alt=""></button>'; }).join('') + '</div>' : '') +
+      '<div class="cur-pic"><img src="' + esc(p.img) + '" alt=""><span><b>' + esc(p.title || 'Untitled') + '</b><br><span class="small muted">' + (locked ? 'Follows the gallery\u2019s mount' : p.mount ? 'Its own mount' : 'Follows the gallery\u2019s mount') + '</span></span></div>' : '') +
+    (locked ? lock('A mount for each picture comes with a paid gallery. In this free gallery, choose one mount for every picture.') + '<button type="button" class="cur-link" data-curscope="all">Choose the mount for every picture</button>' :
     '<p class="small" style="margin:14px 0 0"><b>The mount</b></p><div class="cur-sw" role="group" aria-label="Mount colour">' +
     Object.keys(M.colours).map(function(c){ var v = M.colours[c]; return '<button type="button" data-mount="' + c + '" aria-pressed="' + (cur === c) + '"><i class="' + (c === 'none' ? 'none' : '') + '" style="' + (v[1] ? 'background:' + v[1] : '') + '"></i>' + v[0] + '</button>'; }).join('') + '</div>' +
-    (cur && cur !== 'none' ? '<p class="small" style="margin:10px 0 0"><b>Mount width</b></p><div class="cur-w" role="group" aria-label="Mount width">' + Object.keys(M.widths).map(function(w){ return '<button type="button" data-mountw="' + w + '" aria-pressed="' + (wd === w) + '">' + M.widths[w][0] + '</button>'; }).join('') + '</div>' : '') +
+    (cur && cur !== 'none' ? '<p class="small" style="margin:10px 0 0"><b>Mount width</b></p>' + (free ? lock('Slim and deep mounts come with a paid gallery.') : '<div class="cur-w" role="group" aria-label="Mount width">' + Object.keys(M.widths).map(function(w){ return '<button type="button" data-mountw="' + w + '" aria-pressed="' + (wd === w) + '">' + M.widths[w][0] + '</button>'; }).join('') + '</div>') : '') +
     (p ? (p.mount ? '<button type="button" class="cur-link" data-mount-reset>Give it the gallery\u2019s mount again</button>' : '')
-       : (m ? '<button type="button" class="cur-link" data-mount-reset>Back to the look\u2019s own mount</button>' : '<p class="small muted" style="margin:8px 0 0">Now: the look\u2019s own mount.</p>') +
-         (own ? '<p class="small" style="margin:10px 0 0">' + own + ' picture' + (own === 1 ? ' has its' : 's have their') + ' own mount. <button type="button" class="cur-link" data-mount-every style="margin:0">Give every picture this one</button></p>' : ''));
+       : (G.mount ? '<button type="button" class="cur-link" data-mount-reset>Back to the look\u2019s own mount</button>' : '<p class="small muted" style="margin:8px 0 0">Now: the look\u2019s own mount.</p>') +
+         (own ? '<p class="small" style="margin:10px 0 0">' + own + ' picture' + (own === 1 ? ' has its' : 's have their') + ' own mount. <button type="button" class="cur-link" data-mount-every style="margin:0">Give every picture this one</button></p>' : '')));
+  document.querySelector('#curSheet .cur-soon').textContent = free ? 'With a paid gallery, frames are coming soon too: a choice of mouldings to go round the mount.' : 'Frames are coming soon: a choice of mouldings to go round the mount.';
 }
-function openCurate(p){ CURP = p || null; if (p) LASTP = p; paintCurate(); show('curSheet'); }
+// the panel opens on a picture: the one that's open, or the first on the wall in view
+function openCurate(p){ CURP = p || onWall()[0] || null; CURALL = !CURP; paintCurate(); show('curSheet'); }
 function saveMount(body){
   fetch('/api/celebrations/' + G.id + '/curate', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-    .then(function(r){ if (!r.ok) say('That change didn\u2019t save. Please try again.'); }).catch(function(){ say('That change didn\u2019t save. Please check your connection.'); });
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) say(j.error || 'That change didn\u2019t save. Please try again.'); }); }).catch(function(){ say('That change didn\u2019t save. Please check your connection.'); });
 }
 function setMount(m, every){
-  if (CURP) { if (m) CURP.mount = m; else delete CURP.mount; saveMount({ key: CURP.key, mount: m }); }
+  var p = CURALL ? null : CURP;
+  if (p) { if (m) p.mount = m; else delete p.mount; saveMount({ key: p.key, mount: m }); }
   else { G.mount = m; if (every) G.all.forEach(function(x){ delete x.mount; }); saveMount({ mount: m, everyPicture: !!every }); }
-  paintCurate(); if (CUR >= 0) showRoom(CUR, at(), true);
+  if (CUR >= 0) showRoom(CUR, at(), true);
+  paintCurate();
 }
 document.addEventListener('click', function(e){
-  var t = e.target.closest('#cgCurate,#plbMount,[data-mount],[data-mountw],[data-mount-reset],[data-mount-every],[data-curscope]'); if (!t || !G) return;
-  var eff = (CURP && (CURP.mount || G.mount)) || G.mount;
+  var t = e.target.closest('#cgCurate,#plbMount,[data-mount],[data-mountw],[data-mount-reset],[data-mount-every],[data-curscope],[data-curpick]'); if (!t || !G) return;
+  var eff = (!CURALL && CURP && (CURP.mount || G.mount)) || G.mount;
   if (t.id === 'cgCurate') return openCurate(null);
   if (t.id === 'plbMount') { var p = BIG; hide('plb'); return openCurate(p); }
-  if (t.dataset.curscope) { CURP = t.dataset.curscope === 'one' ? LASTP : null; paintCurate(); return; }
+  if (t.dataset.curscope) { CURALL = t.dataset.curscope === 'all'; paintCurate(); return; }
+  if (t.dataset.curpick) { CURP = G.all[+t.dataset.curpick]; CURALL = false; paintCurate(); return; }
   if (t.dataset.mount) return setMount({ colour: t.dataset.mount, width: (eff && eff.width) || 'standard' });
   if (t.dataset.mountw) return setMount({ colour: (eff && eff.colour) || 'offwhite', width: t.dataset.mountw });
   if (t.hasAttribute('data-mount-every')) return setMount(G.mount || null, true);
