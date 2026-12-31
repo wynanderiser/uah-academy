@@ -237,6 +237,10 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 .cur-lock{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;background:#F6F1E6;border-radius:10px;color:#4E473E;font-size:13px;line-height:1.4}
 .cur-lock svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;color:#B8862C}
 .cur-soon{margin:12px 0 0;padding:10px 12px;border:1px dashed #CFC8BA;border-radius:10px;color:#6B6152;font-size:13px}
+.cg-fly{position:fixed;z-index:60;pointer-events:auto;cursor:pointer}
+.cg-fly-skip{position:fixed;z-index:61;font:600 13px 'Work Sans',sans-serif;color:#0f3d70;background:#fff;border:0;border-radius:16px;padding:6px 14px;cursor:pointer}
+.fly-opt{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;color:#1B2740}
+.fly-opt input{width:18px;height:18px;accent-color:#1B2740}
 .plb-pan{display:none;margin:0;color:#C9C2B4;font:500 12.5px 'Work Sans',sans-serif}
 @media (max-width:699px) and (orientation:portrait){
   .plb-art.pan{display:block;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex:0 0 auto;height:min(52vh,420px);margin-top:auto}
@@ -1071,6 +1075,142 @@ function goIn(ri, at0){
   showRoom(ri, at0 || 0, true);
   setTimeout(function(){ document.getElementById('pwalls').focus(); }, 50);
 }
+
+// ---- passing through a door: a short blueprint fly-through of the room, settling on its first wall.
+// It plays the first time through each door; after that only if the visitor turns it on in the plan.
+var FLOWN = {};
+function flyOn(){ try { return localStorage.getItem('cgFlyAll') === '1'; } catch (e) { return false; } }
+function goThrough(ri){
+  if (ri < 0 || reduced() || !window.UAHShapes || (FLOWN[ri] && !flyOn())) return showRoom(ri, 0);
+  FLOWN[ri] = true;
+  try { flyInto(ri); } catch (e) { showRoom(ri, 0); }
+}
+function flyInto(ri){
+  var S = window.UAHShapes, m = S.make(G.shape, G.size); if (!m || !m.rooms[ri]) return showRoom(ri, 0);
+  var P = m.rooms[ri], n = P.length, H = 3.1, EYE = 1.6;
+  var onEdge = function(d, poly){ for (var i = 0; i < poly.length; i++) { var a = poly[i], b = poly[(i + 1) % poly.length], ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez), t = ((d[0] - a[0]) * ex + (d[1] - a[1]) * ez) / (L * L); if (t > 0.02 && t < 0.98 && Math.abs((d[0] - a[0]) * ez - (d[1] - a[1]) * ex) / L < 0.08) return i; } return -1; };
+  // the way in: the door shared with the room before (or, for the first room, a door no other room shares)
+  var entry = -1, door = null;
+  m.doors.forEach(function(d){ if (entry >= 0) return; var e = onEdge(d, P); if (e < 0) return; var prev = ri > 0 ? onEdge(d, m.rooms[ri - 1]) >= 0 : !m.rooms.some(function(q, k){ return k !== ri && onEdge(d, q) >= 0; }); if (prev) { entry = e; door = d; } });
+  if (entry < 0) { entry = 0; var a0 = P[0], b0 = P[1]; door = [(a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2]; }
+  var cx = 0, cz = 0; P.forEach(function(q){ cx += q[0] / n; cz += q[1] / n; });
+  // the walls, in order round the room from the way in; more edges than walls: keep them evenly spread
+  var nw = (G.rooms[ri].walls || []).length || S.wallsFor(G.shape, G.size, ri), others = [];
+  for (var k = 1; k < n; k++) others.push((entry + k) % n);
+  var wallEdges = others.length <= nw ? others : Array.apply(null, Array(nw)).map(function(_, i){ return others[Math.round(i * (others.length - 1) / Math.max(1, nw - 1))]; });
+  // what hangs where: each wall's pictures spaced along its edge, at eye level
+  var room = G.rooms[ri], pics = [];
+  wallEdges.forEach(function(e, wi){
+    var w = room.walls && room.walls[wi]; if (!w) return;
+    var a = P[e], b = P[(e + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L;
+    var nx = -uz, nz = ux; if ((cx - (a[0] + b[0]) / 2) * nx + (cz - (a[1] + b[1]) / 2) * nz < 0) { nx = -nx; nz = -nz; }
+    var put = function(t, pw, ph, item){ var x0 = a[0] + ux * (t - pw / 2) + nx * .03, z0 = a[1] + uz * (t - pw / 2) + nz * .03, x1 = a[0] + ux * (t + pw / 2) + nx * .03, z1 = a[1] + uz * (t + pw / 2) + nz * .03, y0 = 1.55 - ph / 2;
+      pics.push({ c: [[x0, y0 + ph, z0], [x1, y0 + ph, z1], [x0, y0, z0], [x1, y0, z1]], item: item, wall: wi }); };
+    if (w.film) return put(L / 2, Math.min(L * .7, 2.2), Math.min(L * .7, 2.2) * .56, { film: true });
+    var sl = w.slots || [], k = sl.length || 1;
+    sl.forEach(function(idx, j){ var pc = idx == null ? null : room.pieces[idx]; if (!pc) return; var ar = (pc.w || 4) / (pc.h || 3), pw = Math.min(L / (k + .6), k === 1 ? 1.6 : .85) * (ar < 1 ? ar : 1), ph = pw / ar; put(L * (j + 1) / (k + 1), pw, Math.min(ph, 1.4), pc); });
+  });
+  pics.forEach(function(q){ if (q.item && q.item.img) { var im = new Image(); im.src = q.item.img; q.im = im; } });
+  // ---- the camera: fade in at the doorway, walk to the middle, glimpse each wall in turn, then settle on the first
+  var e0 = wallEdges[0], A = P[e0], B = P[(e0 + 1) % n], mx = (A[0] + B[0]) / 2, mz = (A[1] + B[1]) / 2, WL = Math.hypot(B[0] - A[0], B[1] - A[1]);
+  var inx = cx - door[0], inz = cz - door[1], il = Math.hypot(inx, inz) || 1; inx /= il; inz /= il;
+  var fx = cx - mx, fz = cz - mz, fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;
+  var host0 = document.getElementById('pwalls').getBoundingClientRect(), Fw = Math.max(host0.width, host0.height * .9) * .62;
+  var firstPic = pics.filter(function(q){ return q.wall === 0; })[0], pw0 = firstPic ? Math.hypot(firstPic.c[1][0] - firstPic.c[0][0], firstPic.c[1][2] - firstPic.c[0][2]) : WL * .5;
+  var back = Math.max(.9, Math.min(fl * 2.2, pw0 * Fw / (host0.width * (host0.width < 700 ? .86 : .46))));
+  var yaw = function(dx, dz){ return Math.atan2(dx, dz); };
+  var dy = function(a, b){ var d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+  // stand a little back from the middle, away from the door, so each wall is seen whole
+  var sx = cx - inx * Math.min(.8, fl * .25), sz = cz - inz * Math.min(.8, fl * .25);
+  var wallMid = function(wi){ var e = wallEdges[wi], a = P[e], b = P[(e + 1) % n]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+  var look = function(wi){ var m2 = wallMid(wi); return yaw(m2[0] - sx, m2[1] - sz); };
+  // the walls to glimpse: those with something on them, last to second, so the turn ends at the first
+  var hasArt = function(wi){ return pics.some(function(q){ return q.wall === wi; }); };
+  var seq = []; for (var w2 = wallEdges.length - 1; w2 >= 1; w2--) if (hasArt(w2) || !pics.length) seq.push(w2);
+  var keys = [{ d: 0, x: door[0] - inx * 1.2, z: door[1] - inz * 1.2, y: yaw(inx, inz), hy: .5 }];
+  var add = function(d, x, z, y, hy){ var prev = keys[keys.length - 1]; keys.push({ d: d, x: x, z: z, y: prev.y + dy(prev.y, y), hy: hy == null ? .5 : hy }); };
+  var HY_END = host0.width < 700 ? .33 : .44, glimpse = seq.length ? Math.min(.95, 3.2 / seq.length) : 0;
+  add(1300, sx, sz, seq.length ? look(seq[0]) : yaw(-fx, -fz));
+  seq.forEach(function(wi, k){ if (k) add(glimpse * 520, sx, sz, look(wi)); add(glimpse * 480, sx, sz, look(wi)); });
+  add(1500, mx + fx * back, mz + fz * back, yaw(-fx, -fz), HY_END);
+  add(500, mx + fx * back, mz + fz * back, yaw(-fx, -fz), HY_END);
+  var DUR = 0; keys.forEach(function(k){ DUR += k.d; k.at = DUR; });
+  var ease = function(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  function cam(ms){
+    for (var i = 1; i < keys.length; i++) { if (ms <= keys[i].at || i === keys.length - 1) { var a = keys[i - 1], b = keys[i], u = b.d ? ease(Math.max(0, Math.min(1, (ms - a.at) / b.d))) : 1; return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, yaw: a.y + (b.y - a.y) * u, hy: a.hy + (b.hy - a.hy) * u }; } }
+  }
+  // the whole building in lines, for the blueprint at the edges; this room brighter
+  var segs = [];
+  m.rooms.forEach(function(poly, k){ var mine = k === ri; for (var i = 0; i < poly.length; i++) { var a = poly[i], b = poly[(i + 1) % poly.length]; segs.push({ a: [a[0], 0, a[1]], b: [b[0], 0, b[1]], on: mine }); segs.push({ a: [a[0], H, a[1]], b: [b[0], H, b[1]], on: mine }); segs.push({ a: [a[0], 0, a[1]], b: [a[0], H, a[1]], on: mine }); } });
+  var arches = [];
+  m.doors.forEach(function(d){ var e = onEdge(d, P), poly = P; if (e < 0) { m.rooms.some(function(q){ var x = onEdge(d, q); if (x >= 0) { e = x; poly = q; return true; } }); } if (e < 0) return;
+    var a = poly[e], b = poly[(e + 1) % poly.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, hw = .55, on = poly === P, pts = [];
+    pts.push([d[0] - ux * hw, 0, d[1] - uz * hw]);
+    for (var i = 0; i <= 12; i++) { var ang = Math.PI * (1 - i / 12); pts.push([d[0] + ux * Math.cos(ang) * hw, 2.0 + Math.sin(ang) * hw * .6, d[1] + uz * Math.cos(ang) * hw]); }
+    pts.push([d[0] + ux * hw, 0, d[1] + uz * hw]);
+    for (var j = 1; j < pts.length; j++) segs.push({ a: pts[j - 1], b: pts[j], on: on });
+    if (on) arches.push(pts); });
+  // the room's own colours
+  var skin = (G.look && G.look.skin) || 'arthouse', COL = { arthouse: ['#d9d5cc', '#b88a57', '#ece9e3'], masters: ['#5b1d22', '#5e4027', '#3d1417'], contemporary: ['#f1efea', '#8f8b84', '#fafaf8'] }[skin] || ['#d9d5cc', '#b88a57', '#ece9e3'];
+  var shade = function(hex, f){ var v = parseInt(hex.slice(1), 16), r = Math.round(((v >> 16) & 255) * f), g = Math.round(((v >> 8) & 255) * f), bb = Math.round((v & 255) * f); return 'rgb(' + Math.min(255, r) + ',' + Math.min(255, g) + ',' + Math.min(255, bb) + ')'; };
+  // the canvases: the room in colour, and the blueprint drawn separately and kept to the edges
+  var host = document.getElementById('pwalls'), box = host.getBoundingClientRect(), cv = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.className = 'cg-fly'; cv.setAttribute('aria-hidden', 'true'); cv.style.left = box.left + 'px'; cv.style.top = box.top + 'px'; cv.style.width = box.width + 'px'; cv.style.height = box.height + 'px'; cv.style.opacity = '0';
+  cv.width = Math.round(box.width * dpr); cv.height = Math.round(box.height * dpr); document.body.appendChild(cv);
+  var bp = document.createElement('canvas'); bp.width = cv.width; bp.height = cv.height; var bx = bp.getContext('2d');
+  var skip = document.createElement('button'); skip.type = 'button'; skip.className = 'cg-fly-skip'; skip.textContent = 'Skip'; skip.style.top = (box.top + 10) + 'px'; skip.style.left = (box.right - 74) + 'px'; document.body.appendChild(skip);
+  var ctx = cv.getContext('2d'), W = cv.width, Hh = cv.height, F = Math.max(W, Hh * .9) * .62, done = false, T0 = performance.now(), HY = .5, NEAR = .08;
+  function proj(c, q){ var dx = q[0] - c.x, dz = q[2] - c.z, s2 = Math.sin(c.yaw), co = Math.cos(c.yaw); return [dx * co - dz * s2, q[1] - EYE, dx * s2 + dz * co]; }
+  function scr(v){ return [W / 2 + v[0] / v[2] * F, Hh * HY - v[1] / v[2] * F]; }
+  // keep only what's in front of the eye (so floors and walls can be filled from inside the room)
+  function clip(vs){ var out = []; for (var i = 0; i < vs.length; i++) { var a = vs[i], b = vs[(i + 1) % vs.length], ain = a[2] >= NEAR, bin = b[2] >= NEAR; if (ain) out.push(a); if (ain !== bin) { var t = (NEAR - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NEAR]); } } return out; }
+  function poly(g, c, pts, fillStyle){ var v = clip(pts.map(function(q){ return proj(c, q); })); if (v.length < 3) return; g.fillStyle = fillStyle; g.beginPath(); v.map(scr).forEach(function(q, i){ i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fill(); }
+  function line(g, c, a, b){ var u = proj(c, a), v = proj(c, b); if (u[2] < NEAR && v[2] < NEAR) return; if (u[2] < NEAR) { var t = (NEAR - u[2]) / (v[2] - u[2]); u = [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t, NEAR]; } if (v[2] < NEAR) { var t2 = (NEAR - v[2]) / (u[2] - v[2]); v = [v[0] + (u[0] - v[0]) * t2, v[1] + (u[1] - v[1]) * t2, NEAR]; } var A2 = scr(u), B2 = scr(v); g.moveTo(A2[0], A2[1]); g.lineTo(B2[0], B2[1]); }
+  function quad(c, pts){ var r = pts.map(function(q){ return proj(c, q); }); if (r.some(function(v){ return v[2] < .15; })) return null; return r.map(scr); }
+  function frame(now){
+    if (done) return;
+    var ms = now - T0, t = Math.min(1, ms / DUR), c = cam(Math.min(ms, DUR)); HY = c.hy;
+    cv.style.opacity = String(Math.min(1, ms / 600));
+    // 1. the real room, in colour: ceiling, floor, then the walls, farthest first, lit by how they face you
+    ctx.fillStyle = COL[2]; ctx.fillRect(0, 0, W, Hh);
+    poly(ctx, c, P.map(function(q){ return [q[0], H, q[1]]; }), COL[2]);
+    poly(ctx, c, P.map(function(q){ return [q[0], 0, q[1]]; }), COL[1]);
+    var ws = []; for (var i = 0; i < n; i++) { var a = P[i], b = P[(i + 1) % n], midv = proj(c, [(a[0] + b[0]) / 2, 1.5, (a[1] + b[1]) / 2]); var ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez) || 1, vx = c.x - (a[0] + b[0]) / 2, vz = c.z - (a[1] + b[1]) / 2, vl = Math.hypot(vx, vz) || 1, lit = Math.abs((-ez / L) * (vx / vl) + (ex / L) * (vz / vl)); ws.push({ i: i, a: a, b: b, d: midv[2], f: .82 + .18 * lit }); }
+    ws.sort(function(p1, p2){ return p2.d - p1.d; }).forEach(function(w){ poly(ctx, c, [[w.a[0], H, w.a[1]], [w.b[0], H, w.b[1]], [w.b[0], 0, w.b[1]], [w.a[0], 0, w.a[1]]], shade(COL[0], w.f)); });
+    // a soft line where the walls meet the floor
+    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 1 * dpr; ctx.beginPath(); for (var k2 = 0; k2 < n; k2++) { var a3 = P[k2], b3 = P[(k2 + 1) % n]; line(ctx, c, [a3[0], 0, a3[1]], [b3[0], 0, b3[1]]); line(ctx, c, [a3[0], 0, a3[1]], [a3[0], H, a3[1]]); } ctx.stroke();
+    // the pictures, framed, as they hang
+    pics.forEach(function(q){
+      var r = quad(c, q.c); if (!r) return; var tl = r[0], tr = r[1], bl = r[2], br = r[3];
+      ctx.save(); ctx.beginPath(); ctx.moveTo(tl[0], tl[1]); ctx.lineTo(tr[0], tr[1]); ctx.lineTo(br[0], br[1]); ctx.lineTo(bl[0], bl[1]); ctx.closePath();
+      if (q.item.film) { ctx.fillStyle = '#10151d'; ctx.fill(); var mx2 = (tl[0] + br[0]) / 2, my2 = (tl[1] + br[1]) / 2, sz = Math.abs(br[1] - tl[1]) * .14; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.moveTo(mx2 - sz * .6, my2 - sz); ctx.lineTo(mx2 + sz, my2); ctx.lineTo(mx2 - sz * .6, my2 + sz); ctx.fill(); ctx.restore(); return; }
+      ctx.fillStyle = '#fbf8f2'; ctx.fill(); ctx.clip();
+      if (q.im && q.im.complete && q.im.naturalWidth) { var iw = q.im.naturalWidth, ih = q.im.naturalHeight, m3 = .07; ctx.setTransform((tr[0] - tl[0]) / iw * (1 - 2 * m3), (tr[1] - tl[1]) / iw * (1 - 2 * m3), (bl[0] - tl[0]) / ih * (1 - 2 * m3), (bl[1] - tl[1]) / ih * (1 - 2 * m3), tl[0] + (tr[0] - tl[0]) * m3 + (bl[0] - tl[0]) * m3, tl[1] + (tr[1] - tl[1]) * m3 + (bl[1] - tl[1]) * m3); ctx.drawImage(q.im, 0, 0); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+      ctx.restore(); ctx.strokeStyle = 'rgba(30,24,18,.75)'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.moveTo(tl[0], tl[1]); ctx.lineTo(tr[0], tr[1]); ctx.lineTo(br[0], br[1]); ctx.lineTo(bl[0], bl[1]); ctx.closePath(); ctx.stroke();
+    });
+    // 2. the blueprint, kept to the edges and drawing back as you go in
+    var p = ease(t), diag = Math.hypot(W, Hh) / 2, r0 = diag * (.28 + .9 * p), r1 = r0 + diag * .55;
+    if (r0 < diag * 1.15) {
+      bx.globalCompositeOperation = 'source-over'; bx.fillStyle = '#0f3d70'; bx.fillRect(0, 0, W, Hh);
+      bx.lineWidth = 1 * dpr; bx.strokeStyle = 'rgba(170,205,245,.16)'; bx.beginPath(); for (var gg = -12; gg <= 30; gg += 1.5) { line(bx, c, [gg, 0, -12], [gg, 0, 30]); line(bx, c, [-12, 0, gg], [30, 0, gg]); } bx.stroke();
+      [false, true].forEach(function(on){ bx.strokeStyle = on ? 'rgba(242,247,255,.95)' : 'rgba(198,218,242,.4)'; bx.lineWidth = (on ? 1.6 : 1) * dpr; bx.beginPath(); segs.forEach(function(sg){ if (sg.on === on) line(bx, c, sg.a, sg.b); }); bx.stroke(); });
+      bx.strokeStyle = 'rgba(170,225,255,.9)'; bx.lineWidth = 1.2 * dpr; pics.forEach(function(q){ var r = quad(c, q.c); if (!r) return; bx.beginPath(); bx.moveTo(r[0][0], r[0][1]); bx.lineTo(r[1][0], r[1][1]); bx.lineTo(r[3][0], r[3][1]); bx.lineTo(r[2][0], r[2][1]); bx.closePath(); bx.stroke(); });
+      var gr = bx.createRadialGradient(W / 2, Hh * HY, r0, W / 2, Hh * HY, r1); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+      bx.globalCompositeOperation = 'destination-in'; bx.fillStyle = gr; bx.fillRect(0, 0, W, Hh);
+      ctx.drawImage(bp, 0, 0);
+    }
+    if (ms < DUR) return requestAnimationFrame(frame);
+    finish();
+  }
+  // the real room is put in place underneath, then the fly-through fades away over it
+  function finish(){
+    if (done) return; done = true; skip.remove(); showRoom(ri, 0, true);
+    cv.style.transition = 'opacity .7s ease'; requestAnimationFrame(function(){ cv.style.opacity = '0'; }); setTimeout(function(){ cv.remove(); }, 760);
+  }
+  skip.addEventListener('click', finish); cv.addEventListener('click', finish);
+  requestAnimationFrame(frame);
+}
+
 function showRoom(ri, start, instant){
   var pw = document.getElementById('pwalls'); applyLook();
   ri = Math.max(-1, Math.min(G.rooms.length - 1, ri));
@@ -1130,6 +1270,7 @@ function openPlan(){
   var S = window.UAHShapes, names = G.rooms.map(function(r){ return r.name; });
   document.getElementById('planBody').innerHTML = '<p style="margin:6px 0 0;font-family:Fraunces,serif;font-size:22px">' + esc(G.title) + '</p>' +
     '<div class="cg-plan">' + S.planSVG(G.shape, G.size, Object.assign({ names: names, here: CUR, attrs: 'role="img" aria-label="The plan, with the room you are in lit up"' }, PLAN_INK)) + '</div>' +
+    '<label class="fly-opt"><input type="checkbox" id="flyAll"' + (flyOn() ? ' checked' : '') + '> Fly through every door, every time</label>' +
     '<div class="plan-rooms"><button type="button" data-goroom="-1"' + (CUR === -1 ? ' aria-current="true"' : '') + '>Welcome</button>' + names.map(function(n, k){ return '<button type="button" data-goroom="' + k + '"' + (k === CUR ? ' aria-current="true"' : '') + '>' + esc(n) + '</button>'; }).join('') + '</div>';
   show('plan');
 }
@@ -1220,7 +1361,7 @@ document.addEventListener('input', function(e){
   var cx = el.offsetLeft + el.offsetWidth / 2, cy = el.offsetTop + el.offsetHeight / 2, w = el.offsetWidth * ow.scale / old, h = el.offsetHeight * ow.scale / old;
   el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = (cx - w / 2) + 'px'; el.style.top = (cy - h / 2) + 'px';
 });
-document.addEventListener('change', function(e){ if (e.target.id === 'owSizeSel') { ow.size = e.target.value; ow.mode === 'camera' && ow.stream ? drawCamera() : drawRoom(''); } if (e.target.name === 'rqKind' || e.target.id === 'rqSize' || e.target.id === 'rqPaper') paintRequestKind(); });
+document.addEventListener('change', function(e){ if (e.target.id === 'flyAll') { try { localStorage.setItem('cgFlyAll', e.target.checked ? '1' : '0'); } catch (x) {} } if (e.target.id === 'owSizeSel') { ow.size = e.target.value; ow.mode === 'camera' && ow.stream ? drawCamera() : drawRoom(''); } if (e.target.name === 'rqKind' || e.target.id === 'rqSize' || e.target.id === 'rqPaper') paintRequestKind(); });
 // Ordering: a request to the gallery, who print from the original and reply with the price
 var RQ = { p: null };
 var PAPERS = UAHShapes.PRINT.papers.map(function(x){ return x.name; });
@@ -1416,7 +1557,7 @@ document.addEventListener('click', function(e){
   if (t.id === 'frontDoor' && NOTYET && !G) return say(NOTYET);
   if (t.id === 'frontDoor') return G ? openDoor() : OWN ? tryCode() : (vGo(1, true), openKeypad());
   if (t.dataset.vgo) return vGo(vAt() + +t.dataset.vgo, true);
-  if (t.dataset.room) return showRoom(+t.dataset.room, 0);
+  if (t.dataset.room) return +t.dataset.room > CUR ? goThrough(+t.dataset.room) : showRoom(+t.dataset.room, 0);
   if (t.dataset.key) return press(t.dataset.key);
   if (t.hasAttribute('data-close')) { var ov = t.closest('.overlay'); ov.hidden = true; if (ov.id === 'book') BOOK.bye = false; if (ov.id === 'onwall') stopCamera(); if (ov.id === 'sndSheet') stopRec(); return; }
   if (t.dataset.prgo) return go(+t.dataset.prgo);
