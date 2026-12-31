@@ -23,6 +23,7 @@ a{color:var(--ink)}
 header{max-width:1240px;margin:0 auto;padding:56px 20px 28px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
 header h1{font-size:clamp(34px,5vw,52px);font-weight:700}
 header p{margin:0;color:var(--soft);max-width:62ch}
+header p+p{margin-top:10px;color:var(--ink);font-weight:600}
 .kicker{font-weight:600;color:var(--soft);margin:0 0 10px}
 @media(max-width:760px){header{grid-template-columns:minmax(0,1fr);padding-top:36px}}
 </style>
@@ -31,7 +32,10 @@ header p{margin:0;color:var(--soft);max-width:62ch}
     <p class="kicker" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>Ulverston Art House · Celebration galleries</span><a href="/app/#/celebrate" style="color:inherit">Your galleries</a></p>
     <h1>A gallery that grows to fit every occasion</h1>
   </div>
-  <p>A private online exhibition, built by hand around someone you love: their photos, their art, or a whole life of memories, hung on walls lit by the real sky over Ulverston. Its shape is chosen for the occasion, and it starts at three rooms and grows from there, floor by floor if needed.</p>
+  <div class="intro">
+    <p>A bespoke online exhibition with a ‘curator’s panel’ for full control over presentation. A unique surprise gift of celebration photographs or a professional exhibition hung on walls lit by the live weather over Ulverston.</p>
+    <p>Choose your favourite starting block for free. The rest is up to you.</p>
+  </div>
   <div class="ctas"><a class="cta" href="/app/#/celebrate-new">Make a gallery</a></div>
 <style>
 .cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:24px;background:#fff;color:#0f3d70;font:600 16px Archivo,sans-serif;text-decoration:none;border:0;cursor:pointer}
@@ -123,7 +127,7 @@ header p{margin:0;color:var(--soft);max-width:62ch}
     <span class="tag" id="occTag">Notes in the margin are examples.</span>
     <div class="views"><button type="button" data-v="plan" aria-pressed="false">Plan</button><button type="button" data-v="3d" aria-pressed="true">3D</button></div>
   </div>
-  <p class="lead">Start free. If they love it, keep it longer or make it bigger.</p>
+  <p class="lead">Start free with a 3 month presentation.</p>
   <div class="steps" id="steps">
     <div class="stp"><span class="n">1</span><div><b>Start free</b><p>Three rooms, online for 3 months. Free to build, free to open.</p></div></div>
     <div class="stp"><span class="n">2</span><div><b>Choose your style</b><div class="occ" data-g="shape" role="group" aria-label="Choose your style"></div><p class="hint" id="shapeHint"></p></div></div>
