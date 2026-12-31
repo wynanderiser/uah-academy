@@ -117,6 +117,12 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
 .occ button[aria-pressed=true] .op{opacity:1}
 .spec .offer{margin:12px 0 0;padding:10px 14px;border:1px solid #ffd98a;border-radius:10px;font-size:15px}
 .spec .small{color:var(--soft);font-size:14px;margin:12px 0 0}
+.spec .terms{margin:16px 0 0;font-size:15px;color:var(--soft)}
+.spec .terms p{margin:0 0 6px;color:var(--ink);font-weight:600;font-size:16px}
+.spec .terms ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.spec .terms li{padding-left:16px;position:relative}
+.spec .terms li::before{content:"";position:absolute;left:0;top:.65em;width:8px;height:1.5px;background:#ffd98a}
+.spec .terms b{color:var(--ink);font-weight:600}
 .spec a{color:inherit}
 @media(max-width:600px){.spec table,.spec tbody,.spec tr,.spec th,.spec td{display:block}.spec th{padding-bottom:2px;border:0}.spec td{padding-top:0}}
 .levels-h h2{font-size:30px}
@@ -343,7 +349,12 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
     ].filter(Boolean);
     document.getElementById('occCmp').hidden = true;
     document.getElementById('occSpec').innerHTML = '<table><tbody>' + rows.map(r => '<tr' + (r[2] ? ' class="hl"' : '') + '><th>' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>').join('') + '</tbody></table>' +
-      '<p class="small">Every gallery is free to build and walk through, and you only pay when you open it. Open galleries can move up later: you pay the difference. Any gallery can stay another year for ' + money(SHP.FREE.extendPence) + '. Bigger than five rooms? Weddings, events and collectives from ' + money(SHP.OCCASIONS.fromPence) + ': <a href="mailto:hello@ulverstonarthouse.co.uk?subject=A%20big%20occasion%20gallery">tell us about it</a>.</p>';
+      '<div class="small terms"><p>Every gallery is free to build and walk through for 3 months.</p><ul>' +
+      '<li><b>Keep it</b> online for a year for ' + money(SHP.TIERS.celebration.pence) + '.</li>' +
+      '<li><b>Grow it</b> to five rooms, with sound and film, online for two years, for ' + money(SHP.TIERS.plus.pence) + '.</li>' +
+      '<li><b>Move up at any time,</b> even once it\u2019s open. You only pay the difference.</li>' +
+      '<li><b>Another year</b> for any gallery is ' + money(SHP.FREE.extendPence) + '.</li>' +
+      '<li><b>Bigger than five rooms?</b> Weddings, events and collectives start from ' + money(SHP.OCCASIONS.fromPence) + ': <a href="mailto:hello@ulverstonarthouse.co.uk?subject=A%20big%20occasion%20gallery">tell us about it</a>.</li></ul></div>';
     const go = document.getElementById('occGo');
     go.href = '/app/#/celebrate-new?shape=' + st.shape + '&rooms=' + n + '&tier=' + ({ free: 'free', celebration: 'picture', plus: 'multimedia' })[st.tier] + (sell ? '&vis=public' : '');
     go.textContent = st.tier === 'free' ? 'Start free' : 'Start \u00b7 ' + money(T.pence);
