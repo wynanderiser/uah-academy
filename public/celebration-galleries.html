@@ -78,11 +78,19 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
 .shapes .stage{aspect-ratio:21/9;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 @media(max-width:700px){.shapes .stage{aspect-ratio:4/3}.shapes .tag{display:none}}
 .occ{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.inside{grid-column:1/-1;margin-top:22px}
+.inside-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.inside-h h3{margin:0;font:600 20px 'Archivo Narrow',sans-serif}.inside-h a{color:#ffd98a;font-weight:600}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,1fr);gap:10px;overflow-x:auto;padding:10px 0 6px;scroll-snap-type:x mandatory}
+.strip a{display:flex;flex-direction:column;gap:6px;color:var(--ink);text-decoration:none;scroll-snap-align:start}
+.strip img{width:100%;aspect-ratio:600/1076;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;background:#0b2440}
+.strip span{font-size:13px;line-height:1.3}.strip i{display:block;font-style:normal;color:#ffd98a;font-size:12px}
+.strip a:hover img,.strip a:focus-visible img{border-color:#ffd98a}
 .lead{font:600 clamp(20px,2.4vw,26px)/1.25 'Archivo Narrow',sans-serif;margin:18px 0 0}
 .steps{display:grid;gap:14px;margin-top:14px}
 @media(min-width:1000px){
   .shapes{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);column-gap:32px;align-items:start}
-  .shapes .stage{grid-column:1;grid-row:1/span 2;position:sticky;top:16px}
+  .shapes .stage{grid-column:1;grid-row:1/span 2}
   .shapes .lead{grid-column:2;grid-row:1;margin-top:0}
   .shapes .steps{grid-column:2;grid-row:2;margin-top:6px}
   .shapes .cap,.shapes .spec{grid-column:1/-1}
@@ -139,6 +147,18 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
     <div class="stp"><span class="n">2</span><div><b>Choose your style</b><div class="occ" data-g="shape" role="group" aria-label="Choose your style"></div><p class="hint" id="shapeHint"></p></div></div>
     <div class="stp"><span class="n">3</span><div><b>Show or sell</b><div class="occ" data-g="use" role="group" aria-label="Show or sell"><button type="button" data-v="show" aria-pressed="true">Show it</button><button type="button" data-v="sell" aria-pressed="false">Sell from the walls</button></div><p class="hint" id="useHint"></p></div></div>
     <div class="stp"><span class="n">4</span><div><b>Grow it when you’re ready</b><div class="occ" data-g="tier" role="group" aria-label="How long, and how big"></div></div></div>
+  </div>
+  <div class="inside" aria-labelledby="insideH">
+    <div class="inside-h"><h3 id="insideH">Step inside</h3><a href="/showcase">Visit galleries open to everyone</a></div>
+    <div class="strip">
+      <a href="/exhibition/galleries/welcome.webp" target="_blank" rel="noopener"><img src="/exhibition/galleries/welcome.webp" alt="The welcome: a dedication poster beside the first doorway" loading="lazy"><span>The welcome</span></a>
+      <a href="/exhibition/galleries/trio.webp" target="_blank" rel="noopener"><img src="/exhibition/galleries/trio.webp" alt="A wall of three framed pictures with their labels" loading="lazy"><span>Three on a wall</span></a>
+      <a href="/exhibition/galleries/masters.webp" target="_blank" rel="noopener"><img src="/exhibition/galleries/masters.webp" alt="The Period look: a gilt frame on a deep red wall" loading="lazy"><span>The Period look <i>Keep it</i></span></a>
+      <a href="/exhibition/galleries/contemporary.webp" target="_blank" rel="noopener"><img src="/exhibition/galleries/contemporary.webp" alt="The Contemporary look: a picture on a white board, tall windows behind" loading="lazy"><span>The Contemporary look <i>Keep it</i></span></a>
+      <a href="/exhibition/galleries/film.webp" target="_blank" rel="noopener"><img src="/exhibition/galleries/film.webp" alt="A wall that plays a film" loading="lazy"><span>A film wall <i>Grow it</i></span></a>
+      <a href="/exhibition/galleries/listen.webp" target="_blank" rel="noopener"><img src="/exhibition/galleries/listen.webp" alt="A picture opened up, with Listen, Heart it, Share and Order a print" loading="lazy"><span>A sound clip <i>Grow it</i></span></a>
+      <a href="/exhibition/galleries/book.webp" target="_blank" rel="noopener"><img src="/exhibition/galleries/book.webp" alt="The visitors' book, open to sign" loading="lazy"><span>The visitors’ book</span></a>
+    </div>
   </div>
   <div class="cap" aria-live="polite"><h2 id="occName"></h2><span class="facts" id="occFacts"></span><p id="occLine"></p><p class="cmp" id="occCmp" hidden></p><a class="cta" id="occGo" href="/app/#/celebrate-new">Start with this shape</a></div>
   <div class="spec" id="occSpec" aria-live="polite"></div>
@@ -326,7 +346,7 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
     stepsEl.querySelector('[data-g="tier"]').innerHTML = ['free', 'celebration', 'plus'].map(k => `<button type="button" data-v="${k}" aria-pressed="${st.tier === k}" ${big && k !== 'plus' ? 'disabled' : ''}>${T[k].name}<span class="op">${T[k].pence ? money(T[k].pence) : 'Free'}</span></button>`).join('');
     stepsEl.querySelector('[data-g="use"]').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.use));
     document.getElementById('shapeHint').textContent = big ? 'The ' + STYLES.find(x => x[0] === st.shape)[1].toLowerCase() + ' style needs five rooms, so it\u2019s Grow it.' : '';
-    document.getElementById('useHint').textContent = st.use === 'sell' ? 'Sell originals and prints through UAH, with prices on the labels and red dots when they\u2019re sold. You\u2019ll need a UAH seller account, \u00a32.50 a month.' : 'For family and friends with a door code, or open to everyone as a portfolio.';
+    document.getElementById('useHint').textContent = st.use === 'sell' ? 'Sell originals and prints through UAH, with prices on the labels and red dots when they\u2019re sold. You\u2019ll need a UAH seller account, \u00a32.50 a month, and your gallery stays open while it\u2019s active.' : 'For family and friends with a door code, or open to everyone as a portfolio.';
   }
   const money = p => '\u00a3' + (p / 100);
   function caption(n) {
@@ -336,12 +356,12 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
     document.getElementById('occLine').textContent = S[2];
     document.getElementById('occTag').textContent = media && sell ? 'Gold: film walls and sound clips. Red dots: sold. Notes in the margin are examples.' : media ? 'Gold: film walls and sound clips. Notes in the margin are examples.' : sell ? 'Red dots: sold. Notes in the margin are examples.' : 'Notes in the margin are examples.';
     const rows = [
-      ['Online for', sell && st.tier === 'free' ? 'as long as your seller account is active' : T.online.replace('Online for ', ''), true],
+      ['Online for', sell ? 'as long as your seller account is active' : T.online.replace('Online for ', ''), true],
       ['Rooms', n + ' rooms'],
       ['Storage', 'Up to ' + pics + ' photos, each up to 30 MB' + (media ? ', plus a sound clip of up to two minutes on any picture' : '')],
       media ? ['Film walls', 'Walls that play a film from YouTube, Vimeo or Rumble'] : null,
       ['Looks', st.tier === 'free' ? 'The Art House look, one mount for every picture' : 'Art House, Period or Contemporary, and a mount for each picture'],
-      sell ? ['Selling', 'A price on each label and a Buy button, sold through UAH at shop commission. Needs a UAH seller account, \u00a32.50 a month'] : ['Who sees it', 'Family and friends with a door code, or everyone'],
+      sell ? ['Selling', 'A price on each label and a Buy button, sold through UAH at shop commission. Needs a UAH seller account, \u00a32.50 a month'] : ['Who sees it', 'Family and friends with a door code, or everyone. Your photos stay private: nothing shows without the door code'],
       sell ? ['Who sees it', 'Everyone: UAH checks it, then it\u2019s listed in the showcase'] : null,
       media ? ['While it\u2019s open', 'Keep adding pictures and rooms'] : null,
       ['Every gallery', 'The visitors\u2019 book, hearts, group pictures and gift cards'],
@@ -349,7 +369,7 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
     ].filter(Boolean);
     document.getElementById('occCmp').hidden = true;
     document.getElementById('occSpec').innerHTML = '<table><tbody>' + rows.map(r => '<tr' + (r[2] ? ' class="hl"' : '') + '><th>' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>').join('') + '</tbody></table>' +
-      '<div class="small terms"><p>Every gallery is free to build and walk through for 3 months.</p><ul>' +
+      '<div class="small terms"><p>Every gallery is free to build, and free to open for 3 months.</p><ul>' +
       '<li><b>Keep it</b> online for a year for ' + money(SHP.TIERS.celebration.pence) + '.</li>' +
       '<li><b>Grow it</b> to five rooms, with sound and film, online for two years, for ' + money(SHP.TIERS.plus.pence) + '.</li>' +
       '<li><b>Move up at any time,</b> even once it\u2019s open. You only pay the difference.</li>' +
