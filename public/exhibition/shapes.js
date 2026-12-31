@@ -14,7 +14,7 @@
 
   // Levels: what is paid for. Prices in pence.
   const LEVELS = {
-    three: { rooms: 3, name: 'Three Rooms', pence: 900, months: 12 },
+    three: { rooms: 3, name: 'Three Rooms', pence: 500, months: 12 },
     four: { rooms: 4, name: 'Four Rooms', pence: 1900, months: 24 },
     five: { rooms: 5, name: 'Five Rooms', pence: 1900, months: 24 }
   };
@@ -123,7 +123,7 @@
     widths: { slim: ['Slim', 0.05], standard: ['Standard', 0.09], deep: ['Deep', 0.15] } };
   const KINDS = {
     picture: { name: 'Picture gallery', pence: 0, line: 'Pictures on every wall, the visitors\u2019 book, hearts, group pictures and an opening date.' },
-    multimedia: { name: 'Multimedia gallery', pence: 1000, line: 'Everything in a picture gallery, plus a sound clip on any picture and walls that play a film.' }
+    multimedia: { name: 'Multimedia gallery', pence: 1400, line: 'Everything in a picture gallery, plus a sound clip on any picture and walls that play a film.' }
   };
 
   // Packages: a shape and a size at a set price, some for a limited time. Prices in pence; "until" is the last day.
@@ -135,7 +135,7 @@
   // in a set shape for less. Bigger occasions are a conversation, not a tier.
   const TIERS = {
     free: { name: 'Free', pence: 0, months: 3, rooms: [3], kind: 'picture', online: 'Online for 3 months' },
-    celebration: { name: 'Celebration', pence: 900, months: 12, rooms: [3], kind: 'picture', online: 'Online for a year' },
+    celebration: { name: 'Celebration', pence: 500, months: 12, rooms: [3], kind: 'picture', online: 'Online for a year' },
     plus: { name: 'Celebration Plus', pence: 1900, months: 24, rooms: [3, 4, 5], kind: 'multimedia', online: 'Online for two years' }
   };
   const OCCASIONS = { fromPence: 3900, line: 'Weddings, events and collectives: more rooms, more floors, and our help to put it together.' };

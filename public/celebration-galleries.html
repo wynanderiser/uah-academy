@@ -93,6 +93,10 @@ header p{margin:0;color:var(--soft);max-width:62ch}
 .spec th{font:600 17px 'Archivo Narrow',sans-serif;white-space:nowrap}
 .spec td span{display:block;color:var(--soft);font-size:14px}
 .spec .on{color:#ffd98a;font-weight:600}
+.spec tr.hl th,.spec tr.hl td{color:#ffd98a;font-weight:700}.spec tr.hl td{font:700 20px 'Archivo Narrow',sans-serif}
+#occFacts .pr{font:700 30px 'Archivo Narrow',sans-serif;color:#fff;margin-right:4px}
+.occ button .op{display:inline-block;margin-left:8px;opacity:.75;font-weight:500}
+.occ button[aria-pressed=true] .op{opacity:1}
 .spec .offer{margin:12px 0 0;padding:10px 14px;border:1px solid #ffd98a;border-radius:10px;font-size:15px}
 .spec .small{color:var(--soft);font-size:14px;margin:12px 0 0}
 .spec a{color:inherit}
@@ -162,19 +166,18 @@ header p{margin:0;color:var(--soft);max-width:62ch}
     return { rooms: m.rooms.map((poly, i) => ({ poly: poly.map(mv), name: (names || [])[i] || '', works: 5 })), doors: m.doors.map(mv), plinths: (m.plinths || []).map(mv), poster: [], windows: [] };
   }
   const OCCASIONS = (function(){
-    // first: the free gallery, with a paid one beside it
-    const free = fromShape('classic', 3, ['', 'Free', ''], 0, 4), paid = fromShape('classic', 5, ['', 'Paid', '', '', ''], 24, 0);
-    const both = { rooms: free.rooms.concat(paid.rooms), doors: free.doors.concat(paid.doors), plinths: free.plinths.concat(paid.plinths), poster: [], windows: [] };
-    const one = (id, label, shape, n, names, note, line) => ({ id, label, shape, line, name: SHP.SHAPES[shape].name, model: Object.assign(fromShape(shape, n, names), { note }) });
+    // each tab is one model you can start from: a shape, a size and a tier (or an offer)
+    const one = (id, label, shape, n, tier, names, note, line, pkg) => ({ id, label, shape, n, tier, pkg: pkg && SHP.packageOpen(pkg) ? pkg : null, line, name: SHP.SHAPES[shape].name,
+      model: Object.assign(fromShape(shape, n, names), { note, media: tier === 'plus' || !!(pkg && SHP.packageOpen(pkg)) }) });
     return [
-      { id: 'compare', label: 'Free or paid', shape: 'classic', compare: true, name: 'Start free, open it longer when you like', line: 'Every gallery starts the same way: free to build and walk through. The free one opens for three months. Paid galleries stay longer, and can grow.', model: both },
-      one('birthday', 'Birthday', 'honeycomb', 5, ['Today', 'Childhood', 'Teens', 'Twenties', 'Thirties'], { text: 'Happy 60th, Mum', room: 0 }, 'A cell for every chapter of a life, with today at the heart of it.'),
-      one('wedding', 'Wedding', 'wedding', 5, ['The wedding', 'How you met', 'Your story', 'The proposal', 'Their story'], { text: 'Anna & Sam, 14 June', room: 0 }, 'Two stories walk towards each other, one wing each, and meet in a round hall: the wedding itself.'),
-      one('anniversary', 'Anniversary', 'octagons', 4, ['The beginning', 'Home', 'Family', 'Today'], { text: 'Forty years, and counting', room: 3 }, 'A loop of grand octagonal rooms, one for each part of the years together, joined by small vestibules that each hold a keepsake.'),
-      one('life', 'A life story', 'path', 5, ['Early days', 'School', 'Work', 'Family', 'Legacy'], { text: 'Remembering Grandad', room: 4 }, 'A winding path of rooms from the early days to the legacy, to be walked slowly. Right for a memorial or a retirement.'),
-      one('thanks', 'Thank you', 'classic', 4, ['Winter', 'Spring', 'Summer', 'Autumn'], { text: 'Thank you, for everything', room: 0 }, 'A year in four rooms, with a surprise in every doorway.'),
-      one('valentine', 'Valentine\u2019s', 'heart', 3, ['You', 'Me', 'Us'], { text: 'Be mine, always', room: 2 }, 'Two rooms, one for each of you, meeting in the middle and leading down into a third: the two of you together.'),
-      one('showcase', 'Artist showcase', 'long', 5, ['Main hall', 'Bay one', 'Bay two', 'Bay three', ''], { text: 'New work, opening night', room: 0 }, 'A long hall for the main body of work, with bays for the pieces that deserve a room to themselves.')
+      one('free', 'Free', 'classic', 3, 'free', ['Room one', 'Room two', 'Room three'], { text: 'Our first gallery', room: 0 }, 'Three calm rooms in a row, free to build and free to open. A good way to try it.'),
+      one('life', 'A life story', 'path', 3, 'celebration', ['Early days', 'Family', 'Legacy'], { text: 'Remembering Grandad', room: 2 }, 'A winding path of rooms from the early days to the legacy, to be walked slowly. Right for a memorial or a retirement.'),
+      one('anniversary', 'Anniversary', 'octagons', 3, 'celebration', ['The beginning', 'Home', 'Today'], { text: 'Forty years, and counting', room: 2 }, 'Grand octagonal rooms, one for each part of the years together, joined by small vestibules that each hold a keepsake.'),
+      one('birthday', 'Birthday', 'honeycomb', 3, 'plus', ['Today', 'Childhood', 'Teens'], { text: 'Happy 60th, Mum', room: 0 }, 'A cell for every chapter of a life, with today at the heart of it.', 'birthday'),
+      one('valentine', 'Valentine\u2019s', 'heart', 3, 'celebration', ['You', 'Me', 'Us'], { text: 'Be mine, always', room: 2 }, 'Two rooms, one for each of you, meeting in the middle and leading down into a third: the two of you together.', 'valentine'),
+      one('thanks', 'Thank you', 'classic', 4, 'plus', ['Winter', 'Spring', 'Summer', 'Autumn'], { text: 'Thank you, for everything', room: 0 }, 'A year in four rooms, with a surprise in every doorway.'),
+      one('wedding', 'Wedding', 'wedding', 5, 'plus', ['The wedding', 'How you met', 'Your story', 'The proposal', 'Their story'], { text: 'Anna & Sam, 14 June', room: 0 }, 'Two stories walk towards each other, one wing each, and meet in a round hall: the wedding itself.'),
+      one('showcase', 'Artist showcase', 'long', 5, 'plus', ['Main hall', 'Bay one', 'Bay two', 'Bay three', ''], { text: 'New work, opening night', room: 0 }, 'A long hall for the main body of work, with bays for the pieces that deserve a room to themselves.')
     ];
   })();
   function LEVELS_SEASONS(){ return { rooms: [[0, 0, 6, 5, 'Winter', 5], [6, 0, 6, 5, 'Spring', 5], [6, 5, 6, 5, 'Summer', 5], [0, 5, 6, 5, 'Autumn', 5]], doors: [[3, 0, 'x'], [6, 2.5, 'z'], [9, 5, 'x'], [6, 7.5, 'z'], [3, 10, 'x']], windows: [], plinths: [[5.1, 1.4], [10.6, 5.9], [6.9, 8.6], [1.6, 9.1]], poster: [] }; }
@@ -217,8 +220,17 @@ header p{margin:0;color:var(--soft);max-width:62ch}
           const pw = Math.min(len - 1.1, .6 + ((j * 37 + t * 13) % 5) * .12), ph = .55 + ((j * 53 + t * 7) % 4) * .13, y0 = 1.55 - ph / 2;
           const off = (p) => [p[0] + nn[0] * .04, p[1], p[2] + nn[1] * .04, p[3]];
           const q = [pt(t - pw / 2, y0), pt(t + pw / 2, y0), pt(t + pw / 2, y0 + ph), pt(t - pw / 2, y0 + ph)].map(off);
-          for (let k = 0; k < 4; k++) add(q[k], q[(k + 1) % 4], 'art');
-          arts.push(q);
+          const nth = arts.length, film = L0.media && nth % 4 === 1, snd = L0.media && nth % 4 === 3;
+          if (film) {
+            const fw = Math.min(len - 1.1, 1.5), q2 = [pt(t - fw / 2, 1.0), pt(t + fw / 2, 1.0), pt(t + fw / 2, 2.0), pt(t - fw / 2, 2.0)].map(off);
+            for (let k = 0; k < 4; k++) add(q2[k], q2[(k + 1) % 4], 'film');
+            const tri = [pt(t - .14, 1.32), pt(t + .2, 1.5), pt(t - .14, 1.68)].map(off); for (let k = 0; k < 3; k++) add(tri[k], tri[(k + 1) % 3], 'film');
+            q2.film = true; arts.push(q2);
+          } else {
+            for (let k = 0; k < 4; k++) add(q[k], q[(k + 1) % 4], 'art');
+            if (snd) { const cx = t + pw / 2 + .16; [[.1, .14], [.2, .26]].forEach(([r0, h0]) => { add(off(pt(cx, y0 + ph / 2 - h0)), off(pt(cx + r0, y0 + ph / 2)), 'film'); add(off(pt(cx + r0, y0 + ph / 2)), off(pt(cx, y0 + ph / 2 + h0)), 'film'); }); }
+            arts.push(q);
+          }
         });
         winGaps.forEach(([g0, g1]) => {
           const big = g1 - g0 > 3, y0 = big ? .5 : 1.1, y1 = big ? 2.6 : 2.5, m2 = (g0 + g1) / 2;
@@ -259,7 +271,7 @@ header p{margin:0;color:var(--soft);max-width:62ch}
   const WARM = ['#E9B872', '#D98A6B', '#F2D3A8', '#C7A2C9', '#9CC0DE', '#F4E1B8', '#B8D2A6', '#E7A9A0'];
   const STYLE = {
     wall: ['rgba(242,247,255,.95)', 1.6, []], door: ['rgba(242,247,255,.95)', 1.6, []], art: ['rgba(170,225,255,.95)', 1.2, []],
-    win: ['rgba(242,247,255,.8)', 1.1, []], plinth: ['rgba(242,247,255,.85)', 1.1, []], dim: ['rgba(198,218,242,.8)', 1, [4, 4]], shaft: ['rgba(170,225,255,.9)', 1.2, [6, 4]]
+    win: ['rgba(242,247,255,.8)', 1.1, []], plinth: ['rgba(242,247,255,.85)', 1.1, []], dim: ['rgba(198,218,242,.8)', 1, [4, 4]], shaft: ['rgba(170,225,255,.9)', 1.2, [6, 4]], film: ['rgba(255,217,138,1)', 1.8, []]
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -274,30 +286,34 @@ header p{margin:0;color:var(--soft);max-width:62ch}
   const shape = { yaw: -0.65, pitch: 0.62, g: 1, toYaw: null, toPitch: null, toG: null, auto: !reduce.matches, drag: null, m: OCCASIONS[0].m, el: shapeEl, cv: shapeCv, ctx: shapeCv.getContext('2d'), mode: '3d', pending: null };
   views.unshift(shape);
   const occBox = document.getElementById('occ');
-  occBox.innerHTML = OCCASIONS.map((o, i) => `<button type="button" data-occ="${o.id}" aria-pressed="${i ? 'false' : 'true'}">${o.label}</button>`).join('');
+  const priceOf = o => o.pkg ? SHP.PACKAGES[o.pkg].pence : SHP.TIERS[o.tier].pence;
+  occBox.innerHTML = OCCASIONS.map((o, i) => `<button type="button" data-occ="${o.id}" aria-pressed="${i ? 'false' : 'true'}">${o.label}${priceOf(o) ? `<span class="op">\u00a3${priceOf(o) / 100}</span>` : ''}</button>`).join('');
   const money = p => '\u00a3' + (p / 100);
   function caption(o) {
-    const T = SHP.TIERS, sizes = SHP.sizesFor(o.shape), noFree = SHP.FREE.notShapes.indexOf(o.shape) >= 0;
-    const pk = Object.keys(SHP.PACKAGES).find(k => SHP.PACKAGES[k].shape === o.shape && SHP.packageOpen(k));
+    const T = SHP.TIERS[o.pkg ? 'plus' : o.tier], media = o.pkg || o.tier === 'plus', price = priceOf(o), pics = SHP.maxPictures(o.shape, o.n), P = o.pkg && SHP.PACKAGES[o.pkg];
     document.getElementById('occName').textContent = o.name;
+    document.getElementById('occFacts').innerHTML = '<b class="pr">' + (price ? money(price) : 'Free') + '</b>' + (P ? ' ' + esc(P.name) + ' offer' : price ? ' \u00b7 ' + esc(T.name) : '');
     document.getElementById('occLine').textContent = o.line;
-    document.getElementById('occTag').textContent = o.compare ? 'Free on the left, paid on the right. Drag to turn it.' : 'Shown at its largest. Notes in the margin are examples.';
-    const cmp = document.getElementById('occCmp'); cmp.hidden = !o.compare;
-    cmp.innerHTML = '<span><b>Free:</b> three rooms, online for 3 months</span><span><b>Paid:</b> up to five rooms, every look and shape, sound and film, online for up to two years</span>';
-    const lo = sizes[0], hi = sizes[sizes.length - 1];
-    document.getElementById('occFacts').textContent = (lo === hi ? lo + ' rooms' : lo + ' to ' + hi + ' rooms') + ' \u00b7 up to ' + SHP.maxPictures(o.shape, hi) + ' pictures';
-    // one row per size: how long it can stay online, and what that costs
-    const rows = sizes.map(n => {
-      const opts = n === 3 ? [noFree ? null : ['Free', T.free.online], [money(T.celebration.pence), T.celebration.online], [money(T.plus.pence), T.plus.online + ', with sound and film']] : [[money(T.plus.pence), T.plus.online + ', with sound and film']];
-      return '<tr><th>' + n + ' rooms<span style="display:block;font:400 14px Archivo,sans-serif;color:var(--soft)">up to ' + SHP.maxPictures(o.shape, n) + ' pictures</span></th><td>' + opts.filter(Boolean).map(x => '<div><b>' + x[0] + '</b> <span class="on" style="display:inline">' + x[1] + '</span></div>').join('') + '</td></tr>';
-    }).join('');
-    document.getElementById('occSpec').innerHTML = '<h3>' + (o.compare ? 'What each gallery gets' : 'Sizes and prices for ' + o.name.toLowerCase()) + '</h3><table><tbody>' + rows + '</tbody></table>' +
-      (pk ? '<p class="offer"><b>' + SHP.PACKAGES[pk].name + ' offer, ' + money(SHP.PACKAGES[pk].pence) + ':</b> ' + SHP.PACKAGES[pk].line + '</p>' : '') +
-      '<p class="small">Every gallery is free to build and walk through. Paid galleries get every look and shape and a mount for each picture. Any gallery can stay another year for ' + money(SHP.FREE.extendPence) + '. Bigger than five rooms? Weddings, events and collectives from ' + money(SHP.OCCASIONS.fromPence) + ': <a href="mailto:hello@ulverstonarthouse.co.uk?subject=A%20big%20occasion%20gallery">tell us about it</a>.</p>';
+    document.getElementById('occTag').textContent = media ? 'Gold: film walls and sound clips. Notes in the margin are examples.' : 'Notes in the margin are examples.';
+    const rows = [
+      ['Online for', T.online.replace('Online for ', ''), true],
+      ['Rooms', o.n + ' rooms'],
+      ['Storage', 'Up to ' + pics + ' photos, each up to 30 MB' + (media ? ', plus a sound clip of up to two minutes on any picture' : '')],
+      media ? ['Film walls', 'Walls that play a film from YouTube, Vimeo or Rumble'] : null,
+      ['Looks', o.tier === 'free' ? 'The Art House look, one mount for every picture' : 'Art House, Period or Contemporary, and a mount for each picture'],
+      ['Every gallery', 'A private link and door code, the visitors\u2019 book, hearts, group pictures and gift cards'],
+      o.tier === 'free' ? ['By the way out', 'A small \u201cMake your own\u201d sign'] : null
+    ].filter(Boolean);
+    const sizes = SHP.sizesFor(o.shape), more = sizes.filter(n => n > o.n);
+    document.getElementById('occCmp').hidden = true;
+    document.getElementById('occSpec').innerHTML = '<table><tbody>' + rows.map(r => '<tr' + (r[2] ? ' class="hl"' : '') + '><th>' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>').join('') + '</tbody></table>' +
+      (more.length ? '<p class="small">This shape also comes with ' + more.join(' or ') + ' rooms, with sound and film, online for two years: ' + money(SHP.TIERS.plus.pence) + '.</p>' : '') +
+      '<p class="small">Every gallery is free to build and walk through, and you only pay when you open it. Any gallery can stay another year for ' + money(SHP.FREE.extendPence) + '. Bigger than five rooms? Weddings, events and collectives from ' + money(SHP.OCCASIONS.fromPence) + ': <a href="mailto:hello@ulverstonarthouse.co.uk?subject=A%20big%20occasion%20gallery">tell us about it</a>.</p>';
     const go = document.getElementById('occGo');
-    go.href = pk ? '/app/#/celebrate-new?package=' + pk : '/app/#/celebrate-new?shape=' + o.shape + '&rooms=' + lo + (o.compare ? '&tier=free' : '');
-    go.textContent = pk ? 'Start with this shape \u00b7 ' + SHP.PACKAGES[pk].name + ' offer ' + money(SHP.PACKAGES[pk].pence) : o.compare ? 'Start free' : 'Start with this shape';
+    go.href = P ? '/app/#/celebrate-new?package=' + o.pkg : '/app/#/celebrate-new?shape=' + o.shape + '&rooms=' + o.n + '&tier=' + ({ free: 'free', celebration: 'picture', plus: 'multimedia' })[o.tier];
+    go.textContent = o.tier === 'free' ? 'Start free' : 'Start with this one \u00b7 ' + money(price);
   }
+  function esc(v) { return String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   caption(OCCASIONS[0]);
   occBox.addEventListener('click', e => {
     const b = e.target.closest('[data-occ]'); if (!b) return;
@@ -331,7 +347,14 @@ header p{margin:0;color:var(--soft);max-width:62ch}
     // and the pictures fill with colour
     if (g > .05) {
       ctx.globalAlpha = Math.min(1, g * 1.2) * .9;
-      m.arts.forEach((q, i) => { ctx.fillStyle = WARM[i % WARM.length]; ctx.beginPath(); q.forEach((p, k) => { const r = P(p); k ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1]); }); ctx.closePath(); ctx.fill(); });
+      m.arts.forEach((q, i) => {
+        const pts = q.map(P); ctx.beginPath(); pts.forEach((r, k) => k ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1])); ctx.closePath();
+        if (!q.film) { ctx.fillStyle = WARM[i % WARM.length]; ctx.fill(); return; }
+        // a film wall: a dark screen, a gold edge and a play mark
+        ctx.fillStyle = 'rgba(8,22,40,.92)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,217,138,1)'; ctx.lineWidth = 1.8; ctx.setLineDash([]); ctx.stroke();
+        const c = pts.reduce((a, r) => [a[0] + r[0] / 4, a[1] + r[1] / 4], [0, 0]), sz = Math.max(3, Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) * .14);
+        ctx.fillStyle = 'rgba(255,217,138,1)'; ctx.beginPath(); ctx.moveTo(c[0] - sz * .6, c[1] - sz); ctx.lineTo(c[0] + sz, c[1]); ctx.lineTo(c[0] - sz * .6, c[1] + sz); ctx.closePath(); ctx.fill();
+      });
       ctx.globalAlpha = 1;
     }
     ['dim', 'win', 'plinth', 'art', 'wall', 'door', 'shaft'].forEach(kind => {
