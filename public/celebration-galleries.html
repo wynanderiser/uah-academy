@@ -73,7 +73,21 @@ header p{margin:0;color:var(--soft);max-width:62ch}
 .shapes{max-width:1240px;margin:0 auto;padding:0 20px 34px}
 .shapes .stage{aspect-ratio:21/9;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
 @media(max-width:700px){.shapes .stage{aspect-ratio:4/3}.shapes .tag{display:none}}
-.occ{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.occ{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.lead{font:600 clamp(20px,2.4vw,26px)/1.25 'Archivo Narrow',sans-serif;margin:18px 0 0}
+.steps{display:grid;gap:14px;margin-top:14px}
+@media(min-width:1000px){
+  .shapes{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);column-gap:32px;align-items:start}
+  .shapes .stage{grid-column:1;grid-row:1/span 2;position:sticky;top:16px}
+  .shapes .lead{grid-column:2;grid-row:1;margin-top:0}
+  .shapes .steps{grid-column:2;grid-row:2;margin-top:6px}
+  .shapes .cap,.shapes .spec{grid-column:1/-1}
+  .stp{padding:10px 0}
+}
+.stp{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.stp .n{width:30px;height:30px;border-radius:50%;border:1.5px solid #ffd98a;color:#ffd98a;display:grid;place-items:center;font:700 15px 'Archivo Narrow',sans-serif}
+.stp b{font:600 19px 'Archivo Narrow',sans-serif}.stp p{margin:4px 0 0;color:var(--soft)}
+.stp .hint{font-size:14px;margin-top:8px}.stp .hint:empty{display:none}
 .occ button{font:600 15px Archivo,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
 .occ button[aria-pressed=true]{background:#fff;color:#0f3d70;border-color:#fff}
 .occ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -106,10 +120,16 @@ header p{margin:0;color:var(--soft);max-width:62ch}
 <section class="shapes" aria-labelledby="occName">
   <div class="stage" id="st-shape" tabindex="0" role="img" aria-label="A blueprint of the gallery's shape for the chosen occasion. The arrow keys turn it.">
     <canvas></canvas>
-    <span class="tag" id="occTag">Free on the left, paid on the right. Notes in the margin are examples.</span>
+    <span class="tag" id="occTag">Notes in the margin are examples.</span>
     <div class="views"><button type="button" data-v="plan" aria-pressed="false">Plan</button><button type="button" data-v="3d" aria-pressed="true">3D</button></div>
   </div>
-  <div class="occ" id="occ" role="group" aria-label="Choose the occasion"></div>
+  <p class="lead">Start free. If they love it, keep it longer or make it bigger.</p>
+  <div class="steps" id="steps">
+    <div class="stp"><span class="n">1</span><div><b>Start free</b><p>Three rooms, online for 3 months. Free to build, free to open.</p></div></div>
+    <div class="stp"><span class="n">2</span><div><b>Choose your style</b><div class="occ" data-g="shape" role="group" aria-label="Choose your style"></div><p class="hint" id="shapeHint"></p></div></div>
+    <div class="stp"><span class="n">3</span><div><b>Show or sell</b><div class="occ" data-g="use" role="group" aria-label="Show or sell"><button type="button" data-v="show" aria-pressed="true">Show it</button><button type="button" data-v="sell" aria-pressed="false">Sell from the walls</button></div><p class="hint" id="useHint"></p></div></div>
+    <div class="stp"><span class="n">4</span><div><b>Grow it when you’re ready</b><div class="occ" data-g="tier" role="group" aria-label="How long, and how big"></div></div></div>
+  </div>
   <div class="cap" aria-live="polite"><h2 id="occName"></h2><span class="facts" id="occFacts"></span><p id="occLine"></p><p class="cmp" id="occCmp" hidden></p><a class="cta" id="occGo" href="/app/#/celebrate-new">Start with this shape</a></div>
   <div class="spec" id="occSpec" aria-live="polite"></div>
 </section>
@@ -165,21 +185,24 @@ header p{margin:0;color:var(--soft);max-width:62ch}
     const m = SHP.make(shape, n), mv = p => [p[0] + (dx || 0), p[1] + (dz || 0)];
     return { rooms: m.rooms.map((poly, i) => ({ poly: poly.map(mv), name: (names || [])[i] || '', works: 5 })), doors: m.doors.map(mv), plinths: (m.plinths || []).map(mv), poster: [], windows: [] };
   }
-  const OCCASIONS = (function(){
-    // each tab is one model you can start from: a shape, a size and a tier (or an offer)
-    const one = (id, label, shape, n, tier, names, note, line, pkg) => ({ id, label, shape, n, tier, pkg: pkg && SHP.packageOpen(pkg) ? pkg : null, line, name: SHP.SHAPES[shape].name,
-      model: Object.assign(fromShape(shape, n, names), { note, media: tier === 'plus' || !!(pkg && SHP.packageOpen(pkg)) }) });
-    return [
-      one('free', 'Free', 'classic', 3, 'free', ['Room one', 'Room two', 'Room three'], { text: 'Our first gallery', room: 0 }, 'Three calm rooms in a row, free to build and free to open. A good way to try it.'),
-      one('life', 'A life story', 'path', 3, 'celebration', ['Early days', 'Family', 'Legacy'], { text: 'Remembering Grandad', room: 2 }, 'A winding path of rooms from the early days to the legacy, to be walked slowly. Right for a memorial or a retirement.'),
-      one('anniversary', 'Anniversary', 'octagons', 3, 'celebration', ['The beginning', 'Home', 'Today'], { text: 'Forty years, and counting', room: 2 }, 'Grand octagonal rooms, one for each part of the years together, joined by small vestibules that each hold a keepsake.'),
-      one('birthday', 'Birthday', 'honeycomb', 3, 'plus', ['Today', 'Childhood', 'Teens'], { text: 'Happy 60th, Mum', room: 0 }, 'A cell for every chapter of a life, with today at the heart of it.', 'birthday'),
-      one('valentine', 'Valentine\u2019s', 'heart', 3, 'celebration', ['You', 'Me', 'Us'], { text: 'Be mine, always', room: 2 }, 'Two rooms, one for each of you, meeting in the middle and leading down into a third: the two of you together.', 'valentine'),
-      one('thanks', 'Thank you', 'classic', 4, 'plus', ['Winter', 'Spring', 'Summer', 'Autumn'], { text: 'Thank you, for everything', room: 0 }, 'A year in four rooms, with a surprise in every doorway.'),
-      one('wedding', 'Wedding', 'wedding', 5, 'plus', ['The wedding', 'How you met', 'Your story', 'The proposal', 'Their story'], { text: 'Anna & Sam, 14 June', room: 0 }, 'Two stories walk towards each other, one wing each, and meet in a round hall: the wedding itself.'),
-      one('showcase', 'Artist showcase', 'long', 5, 'plus', ['Main hall', 'Bay one', 'Bay two', 'Bay three', ''], { text: 'New work, opening night', room: 0 }, 'A long hall for the main body of work, with bays for the pieces that deserve a room to themselves.')
-    ];
-  })();
+  // the styles: the shapes the app builds, by what they look like
+  const STYLES = [
+    ['classic', 'Rectangle', 'Rooms side by side in a row: calm, simple, easy to walk.', 'Our first gallery'],
+    ['long', 'Long hall', 'One long hall for the main body of work, with bays off it.', 'New work, opening night'],
+    ['honeycomb', 'Honeycomb', 'Hexagonal rooms around a centre: a cell for every chapter.', 'Happy 60th, Mum'],
+    ['octagons', 'Octagon', 'Grand eight-sided rooms joined by small vestibules.', 'Forty years, and counting'],
+    ['path', 'Winding path', 'A trail of rooms, one after another, to be walked slowly.', 'Remembering Grandad'],
+    ['heart', 'Heart', 'Two rooms, one for each of you, meeting in a third.', 'Be mine, always'],
+    ['wedding', 'Wedding', 'Two wings, one for each story, meeting in a round hall.', 'Anna & Sam, 14 June']
+  ].filter(x => SHP.SHAPES[x[0]]);
+  const st = { shape: 'classic', use: 'show', tier: 'free' };
+  // how many rooms the choice gives: Grow it is the shape at its largest; the others three (or the smallest the shape allows)
+  function sizeNow() { const z = SHP.sizesFor(st.shape); return st.tier === 'plus' ? z[z.length - 1] : z[0]; }
+  function current() {
+    const n = sizeNow(), S = STYLES.find(x => x[0] === st.shape), names = (SHP.SHAPES[st.shape].names || {})[n] || [];
+    const model = Object.assign(fromShape(st.shape, n, names), { note: { text: S[3], room: 0 }, media: st.tier === 'plus', sale: st.use === 'sell' });
+    return { m: build(model), n };
+  }
   function LEVELS_SEASONS(){ return { rooms: [[0, 0, 6, 5, 'Winter', 5], [6, 0, 6, 5, 'Spring', 5], [6, 5, 6, 5, 'Summer', 5], [0, 5, 6, 5, 'Autumn', 5]], doors: [[3, 0, 'x'], [6, 2.5, 'z'], [9, 5, 'x'], [6, 7.5, 'z'], [3, 10, 'x']], windows: [], plinths: [[5.1, 1.4], [10.6, 5.9], [6.9, 8.6], [1.6, 9.1]], poster: [] }; }
 
   // ---------- shapes: a room is any polygon; rooms join wherever a door sits on a shared wall
@@ -229,6 +252,7 @@ header p{margin:0;color:var(--soft);max-width:62ch}
           } else {
             for (let k = 0; k < 4; k++) add(q[k], q[(k + 1) % 4], 'art');
             if (snd) { const cx = t + pw / 2 + .16; [[.1, .14], [.2, .26]].forEach(([r0, h0]) => { add(off(pt(cx, y0 + ph / 2 - h0)), off(pt(cx + r0, y0 + ph / 2)), 'film'); add(off(pt(cx + r0, y0 + ph / 2)), off(pt(cx, y0 + ph / 2 + h0)), 'film'); }); }
+            if (L0.sale && nth % 3 === 0) q.sold = true;
             arts.push(q);
           }
         });
@@ -282,44 +306,51 @@ header p{margin:0;color:var(--soft);max-width:62ch}
   });
   // the shapes stage opens in 3D, already standing, and turning
   const shapeEl = document.getElementById('st-shape'), shapeCv = shapeEl.querySelector('canvas');
-  OCCASIONS.forEach(o => { o.m = build(o.model); });
-  const shape = { yaw: -0.65, pitch: 0.62, g: 1, toYaw: null, toPitch: null, toG: null, auto: !reduce.matches, drag: null, m: OCCASIONS[0].m, el: shapeEl, cv: shapeCv, ctx: shapeCv.getContext('2d'), mode: '3d', pending: null };
+  const first = current();
+  const shape = { yaw: -0.65, pitch: 0.62, g: 1, toYaw: null, toPitch: null, toG: null, auto: !reduce.matches, drag: null, m: first.m, el: shapeEl, cv: shapeCv, ctx: shapeCv.getContext('2d'), mode: '3d', pending: null };
   views.unshift(shape);
-  const occBox = document.getElementById('occ');
-  const priceOf = o => o.pkg ? SHP.PACKAGES[o.pkg].pence : SHP.TIERS[o.tier].pence;
-  occBox.innerHTML = OCCASIONS.map((o, i) => `<button type="button" data-occ="${o.id}" aria-pressed="${i ? 'false' : 'true'}">${o.label}${priceOf(o) ? `<span class="op">\u00a3${priceOf(o) / 100}</span>` : ''}</button>`).join('');
+  const stepsEl = document.getElementById('steps');
+  function paintSteps() {
+    const T = SHP.TIERS, big = SHP.sizesFor(st.shape)[0] > 3;
+    stepsEl.querySelector('[data-g="shape"]').innerHTML = STYLES.map(x => `<button type="button" data-v="${x[0]}" aria-pressed="${st.shape === x[0]}">${x[1]}</button>`).join('');
+    stepsEl.querySelector('[data-g="tier"]').innerHTML = ['free', 'celebration', 'plus'].map(k => `<button type="button" data-v="${k}" aria-pressed="${st.tier === k}" ${big && k !== 'plus' ? 'disabled' : ''}>${T[k].name}<span class="op">${T[k].pence ? money(T[k].pence) : 'Free'}</span></button>`).join('');
+    stepsEl.querySelector('[data-g="use"]').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.use));
+    document.getElementById('shapeHint').textContent = big ? 'The ' + STYLES.find(x => x[0] === st.shape)[1].toLowerCase() + ' style needs five rooms, so it\u2019s Grow it.' : '';
+    document.getElementById('useHint').textContent = st.use === 'sell' ? 'Sell originals and prints through UAH, with prices on the labels and red dots when they\u2019re sold. You\u2019ll need a UAH seller account, \u00a32.50 a month.' : 'For family and friends with a door code, or open to everyone as a portfolio.';
+  }
   const money = p => '\u00a3' + (p / 100);
-  function caption(o) {
-    const T = SHP.TIERS[o.pkg ? 'plus' : o.tier], media = o.pkg || o.tier === 'plus', price = priceOf(o), pics = SHP.maxPictures(o.shape, o.n), P = o.pkg && SHP.PACKAGES[o.pkg];
-    document.getElementById('occName').textContent = o.name;
-    document.getElementById('occFacts').innerHTML = '<b class="pr">' + (price ? money(price) : 'Free') + '</b>' + (P ? ' ' + esc(P.name) + ' offer' : price ? ' \u00b7 ' + esc(T.name) : '');
-    document.getElementById('occLine').textContent = o.line;
-    document.getElementById('occTag').textContent = media ? 'Gold: film walls and sound clips. Notes in the margin are examples.' : 'Notes in the margin are examples.';
+  function caption(n) {
+    const T = SHP.TIERS[st.tier], S = STYLES.find(x => x[0] === st.shape), media = st.tier === 'plus', sell = st.use === 'sell', pics = SHP.maxPictures(st.shape, n);
+    document.getElementById('occName').textContent = S[1] + ' \u00b7 ' + T.name;
+    document.getElementById('occFacts').innerHTML = '<b class="pr">' + (T.pence ? money(T.pence) : 'Free') + '</b>';
+    document.getElementById('occLine').textContent = S[2];
+    document.getElementById('occTag').textContent = media && sell ? 'Gold: film walls and sound clips. Red dots: sold. Notes in the margin are examples.' : media ? 'Gold: film walls and sound clips. Notes in the margin are examples.' : sell ? 'Red dots: sold. Notes in the margin are examples.' : 'Notes in the margin are examples.';
     const rows = [
-      ['Online for', T.online.replace('Online for ', ''), true],
-      ['Rooms', o.n + ' rooms'],
+      ['Online for', sell && st.tier === 'free' ? 'as long as your seller account is active' : T.online.replace('Online for ', ''), true],
+      ['Rooms', n + ' rooms'],
       ['Storage', 'Up to ' + pics + ' photos, each up to 30 MB' + (media ? ', plus a sound clip of up to two minutes on any picture' : '')],
       media ? ['Film walls', 'Walls that play a film from YouTube, Vimeo or Rumble'] : null,
-      ['Looks', o.tier === 'free' ? 'The Art House look, one mount for every picture' : 'Art House, Period or Contemporary, and a mount for each picture'],
-      ['Every gallery', 'A private link and door code, the visitors\u2019 book, hearts, group pictures and gift cards'],
-      o.tier === 'free' ? ['By the way out', 'A small \u201cMake your own\u201d sign'] : null
+      ['Looks', st.tier === 'free' ? 'The Art House look, one mount for every picture' : 'Art House, Period or Contemporary, and a mount for each picture'],
+      sell ? ['Selling', 'A price on each label and a Buy button, sold through UAH at shop commission. Needs a UAH seller account, \u00a32.50 a month'] : ['Who sees it', 'Family and friends with a door code, or everyone'],
+      sell ? ['Who sees it', 'Everyone: UAH checks it, then it\u2019s listed in the showcase'] : null,
+      media ? ['While it\u2019s open', 'Keep adding pictures and rooms'] : null,
+      ['Every gallery', 'The visitors\u2019 book, hearts, group pictures and gift cards'],
+      st.tier === 'free' ? ['By the way out', 'A small \u201cMake your own\u201d sign'] : null
     ].filter(Boolean);
-    const sizes = SHP.sizesFor(o.shape), more = sizes.filter(n => n > o.n);
     document.getElementById('occCmp').hidden = true;
     document.getElementById('occSpec').innerHTML = '<table><tbody>' + rows.map(r => '<tr' + (r[2] ? ' class="hl"' : '') + '><th>' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>').join('') + '</tbody></table>' +
-      (more.length ? '<p class="small">This shape also comes with ' + more.join(' or ') + ' rooms, with sound and film, online for two years: ' + money(SHP.TIERS.plus.pence) + '.</p>' : '') +
-      '<p class="small">Every gallery is free to build and walk through, and you only pay when you open it. Any gallery can stay another year for ' + money(SHP.FREE.extendPence) + '. Bigger than five rooms? Weddings, events and collectives from ' + money(SHP.OCCASIONS.fromPence) + ': <a href="mailto:hello@ulverstonarthouse.co.uk?subject=A%20big%20occasion%20gallery">tell us about it</a>.</p>';
+      '<p class="small">Every gallery is free to build and walk through, and you only pay when you open it. Open galleries can move up later: you pay the difference. Any gallery can stay another year for ' + money(SHP.FREE.extendPence) + '. Bigger than five rooms? Weddings, events and collectives from ' + money(SHP.OCCASIONS.fromPence) + ': <a href="mailto:hello@ulverstonarthouse.co.uk?subject=A%20big%20occasion%20gallery">tell us about it</a>.</p>';
     const go = document.getElementById('occGo');
-    go.href = P ? '/app/#/celebrate-new?package=' + o.pkg : '/app/#/celebrate-new?shape=' + o.shape + '&rooms=' + o.n + '&tier=' + ({ free: 'free', celebration: 'picture', plus: 'multimedia' })[o.tier];
-    go.textContent = o.tier === 'free' ? 'Start free' : 'Start with this one \u00b7 ' + money(price);
+    go.href = '/app/#/celebrate-new?shape=' + st.shape + '&rooms=' + n + '&tier=' + ({ free: 'free', celebration: 'picture', plus: 'multimedia' })[st.tier] + (sell ? '&vis=public' : '');
+    go.textContent = st.tier === 'free' ? 'Start free' : 'Start \u00b7 ' + money(T.pence);
   }
   function esc(v) { return String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
-  caption(OCCASIONS[0]);
-  occBox.addEventListener('click', e => {
-    const b = e.target.closest('[data-occ]'); if (!b) return;
-    const o = OCCASIONS.find(x => x.id === b.dataset.occ);
-    occBox.querySelectorAll('[data-occ]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-    caption(o);
+  paintSteps(); caption(first.n);
+  stepsEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b || b.disabled) return;
+    const g = b.closest('[data-g]').dataset.g; st[g] = b.dataset.v;
+    if (SHP.sizesFor(st.shape)[0] > 3) st.tier = 'plus';
+    paintSteps(); const o = current(); caption(o.n);
     // the walls sink, the plan redraws in the new shape, and the walls rise again
     if (reduce.matches || shape.mode === 'plan') { shape.m = o.m; draw(shape); return; }
     shape.pending = o.m; shape.toG = 0; shape.toYaw = null; shape.toPitch = null;
@@ -349,7 +380,7 @@ header p{margin:0;color:var(--soft);max-width:62ch}
       ctx.globalAlpha = Math.min(1, g * 1.2) * .9;
       m.arts.forEach((q, i) => {
         const pts = q.map(P); ctx.beginPath(); pts.forEach((r, k) => k ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1])); ctx.closePath();
-        if (!q.film) { ctx.fillStyle = WARM[i % WARM.length]; ctx.fill(); return; }
+        if (!q.film) { ctx.fillStyle = WARM[i % WARM.length]; ctx.fill(); if (q.sold) { const r = pts[1]; ctx.fillStyle = '#e5484d'; ctx.beginPath(); ctx.arc(r[0] + 5, r[1] - 3, 3.2, 0, Math.PI * 2); ctx.fill(); } return; }
         // a film wall: a dark screen, a gold edge and a play mark
         ctx.fillStyle = 'rgba(8,22,40,.92)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,217,138,1)'; ctx.lineWidth = 1.8; ctx.setLineDash([]); ctx.stroke();
         const c = pts.reduce((a, r) => [a[0] + r[0] / 4, a[1] + r[1] / 4], [0, 0]), sz = Math.max(3, Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) * .14);

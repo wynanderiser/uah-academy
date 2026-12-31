@@ -84,7 +84,7 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
         if (session.payment_status === 'paid') await postcards.onPaid(session);
         return res.json({ received: true });
       }
-      if (session.metadata && (session.metadata.celebrationId || session.metadata.celebrationExtend || session.metadata.celebrationSale)) {
+      if (session.metadata && (session.metadata.celebrationId || session.metadata.celebrationExtend || session.metadata.celebrationSale || session.metadata.celebrationUpgrade)) {
         if (session.payment_status === 'paid') await celebrations.onPaid(session);
         return res.json({ received: true });
       }
