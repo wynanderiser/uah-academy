@@ -55,6 +55,13 @@
   .cost h3{font-size:22px;margin-bottom:12px;}
   .cost table{width:100%;border-collapse:collapse;font-size:15.5px;} .cost td{padding:7px 0;border-bottom:1px solid #eee5d6;} .cost td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:12px;}
   .cost p{margin:12px 0 0;font-size:14.5px;color:var(--ink-soft);}
+  .sums{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px;}
+  .sum{background:#fff;border:1px solid var(--line);padding:24px 26px;}
+  .sum h3{font-size:19px;margin:0 0 6px;}
+  .sum .fig{font-family:var(--serif);font-size:40px;line-height:1.1;color:var(--navy);margin:4px 0 10px;} .sum .fig small{font-family:var(--sans);font-size:15px;color:var(--ink-soft);font-weight:500;}
+  .sum p{margin:0;font-size:15px;color:var(--ink-soft);} .sum .fig + p{max-width:34ch;}
+  .sums-note{margin:22px 0 0;max-width:78ch;font-size:15px;color:var(--ink-soft);}
+  @media (max-width:900px){.sums{grid-template-columns:1fr;}}
   .why{margin-top:24px;padding:24px 28px;background:var(--navy);color:var(--cream);border-left:4px solid var(--brass);} .why h3{font-size:22px;margin-bottom:8px;color:#fff;} .why p{margin:0;max-width:72ch;color:rgba(237,228,211,.86);}
   .tiers{display:grid;grid-template-columns:repeat(3,1fr);margin-top:44px;border:1px solid rgba(201,162,39,.3);}
   .tier{padding:28px;} .tier + .tier{border-left:1px solid rgba(201,162,39,.3);}
@@ -138,30 +145,14 @@ try{fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){return r.
 <section class="band" id="costs" aria-labelledby="costT">
   <div class="wrap">
     <p class="eyebrow">What it costs</p>
-    <h2 id="costT">Everything in one place, no surprises.</h2>
-    <div class="costs">
-      <div class="cost"><h3>Selling</h3><table>
-        <tr><td>Shop sales, Shop plus</td><td>5% commission</td></tr>
-        <tr><td>Shop sales, Shop</td><td>7% commission</td></tr>
-        <tr><td>Sales to hotels, Shop plus</td><td>25% commission</td></tr>
-        <tr><td>Sales to hotels, artists we invite for a specific hotel</td><td>35% commission</td></tr></table>
-        <p>Each original has one price, set by you, wherever it sells. Commission comes out of that price. Hotel sales carry more because we find the hotel, gather the work, frame where needed, and deliver it. The hotel collection is part of Shop plus; now and then we invite an artist from outside it for a particular hotel.</p></div>
-      <div class="cost"><h3>Renting to hotels</h3><table>
-        <tr><td>Your share of the rental fee, Shop plus</td><td>60%</td></tr>
-        <tr><td>Your share, artists we invite for a specific hotel</td><td>50%</td></tr></table>
-        <p>Hotels can rent work as well as buy it. Your piece earns while it hangs, and comes back to the gallery between placements.</p></div>
-      <div class="cost"><h3>Members' discounts</h3><table>
-        <tr><td>Framing your own artwork</td><td>10% off</td></tr>
-        <tr><td>After a course, a first sale, or a piece in the hotel collection</td><td>15% off</td></tr>
-        <tr><td>After two courses, £500 sold, or a hotel placement</td><td>20% off</td></tr>
-        <tr><td>Giclée printing of your work, A4 to A0</td><td>20% off</td></tr></table>
-        <p>It rises by whichever route suits you, and a level once reached is yours while you're a member. Show your member code at the gallery.</p></div>
-      <div class="cost"><h3>Getting paid</h3><table>
-        <tr><td>Shop sales</td><td>after the buyer has their piece</td></tr>
-        <tr><td>Hotel sales and rentals</td><td>after the hotel pays</td></tr></table>
-        <p>Paid to you by UAH, with each sale and its commission shown clearly.</p></div>
+    <h2 id="costT">Simple, with no surprises.</h2>
+    <div class="sums">
+      <div class="sum"><h3>Shop plus</h3><p class="fig">&pound;2.50<small> a month</small></p><p>Free during the beta. Cancel any time.</p></div>
+      <div class="sum"><h3>When a piece sells</h3><p class="fig">5%<small> commission</small></p><p>You set one price and we take the commission from it (7% with a Shop on its own). You're paid once the buyer has their piece.</p></div>
+      <div class="sum"><h3>Framing and printing</h3><p class="fig">10%<small> off framing</small></p><p>Framing your own work, rising to 20% as you sell. And 20% off gicl&eacute;e prints of your work.</p></div>
     </div>
-    <div class="why"><h3>Why £2.50 a month?</h3><p>We've kept Shop plus as close to cost as we can. It covers what it takes to run it: hosting, the AI behind the Art Expert and the curator, the link to your shop, and the ongoing work to grow and improve it. UAH earns its living the way a gallery always has, from framing, printing, and a small commission when your work sells. Your success is our success.</p></div>
+    <p class="sums-note">Hotels can buy or rent work from the collection, and those sales have their own terms. We go through them with you when you join the hotel collection.</p>
+    <p class="sums-note" style="margin-top:8px"><b>Why &pound;2.50?</b> It's kept close to what Shop plus costs us to run. UAH earns its living the way a gallery always has: from framing, printing and a small commission when your work sells.</p>
   </div>
 </section>
 
