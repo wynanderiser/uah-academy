@@ -222,6 +222,10 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 .cur-sw i::after{content:'';position:absolute;inset:11px;background:#7C8FA6;border-radius:1px}
 .cur-sw i.none{background:repeating-linear-gradient(45deg,#fff 0 4px,#eee 4px 8px)}.cur-sw i.none::after{inset:3px}
 .cur-sw button[aria-pressed=true] i{outline:3px solid #B8862C;outline-offset:2px}
+.cur-sw button{position:relative}.cur-sw button[aria-pressed=true]{font-weight:700}
+.cur-sw button[aria-pressed=true]::before,.cur-strip button[aria-pressed=true]::before{content:"\2713";position:absolute;top:-7px;right:2px;z-index:2;width:20px;height:20px;border-radius:50%;background:#1B2740;color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center}
+.cur-strip button{position:relative}
+.cur-w button[aria-pressed=true]::before{content:"\2713  ";font-weight:700}
 .cur-w{display:flex;gap:8px;margin:6px 0 4px}.cur-w button{flex:1;padding:8px 0;border-radius:18px;border:1.5px solid #1B2740;background:#fff;color:#1B2740;font:600 13px 'Work Sans',sans-serif;cursor:pointer}.cur-w button[aria-pressed=true]{background:#1B2740;color:#F5EFE3}
 .cur-scope{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:12px 0 0}
 .cur-scope button{padding:7px 14px;border-radius:18px;border:1.5px solid #1B2740;background:#fff;color:#1B2740;font:600 13px 'Work Sans',sans-serif;cursor:pointer}

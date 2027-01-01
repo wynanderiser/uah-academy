@@ -153,6 +153,8 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
 .stp .hint{font-size:14px;margin-top:8px}.stp .hint:empty{display:none}
 .occ button{font:600 15px Archivo,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
 .occ button[aria-pressed=true]{background:#fff;color:#0f3d70;border-color:#fff}
+.occ button[aria-pressed=true]::before{content:"\2713";display:inline-block;margin-right:6px;font-weight:700}
+.occ button[aria-pressed=true]{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
 .occ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;margin-top:16px;align-items:baseline}
 .cap h2{font-size:clamp(26px,3.4vw,36px)}

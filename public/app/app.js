@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.53.0';
+const APP_VERSION = '1.54.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2831,6 +2831,23 @@ const CG_CSS = `<style>
 .cg-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cg-tier{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;border-radius:12px;border:1.5px solid var(--line,#E5DED0);background:var(--card,#fff);color:inherit;cursor:pointer;font:inherit}
 .cg-tier[aria-pressed=true]{border-color:#1B2740;box-shadow:0 0 0 2px #1B2740 inset}
+.cg-shape,.cg-size,.cg-tier,.cg-look{position:relative}
+.cg-shape[aria-pressed=true],.cg-size[aria-pressed=true],.cg-tier[aria-pressed=true],.cg-look.on{border-color:#1B2740;box-shadow:0 0 0 2px #1B2740 inset;background:#EEF1F7}
+.cg-shape[aria-pressed=true]::after,.cg-size[aria-pressed=true]::after,.cg-tier[aria-pressed=true]::after,.cg-look.on::after{content:"\\2713";position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:#1B2740;color:#fff;font:700 13px/22px system-ui,sans-serif;text-align:center;z-index:2}
+.cg-size[disabled],.cg-tier:disabled,.cg-look[disabled]{opacity:.45;border-style:dashed;box-shadow:none;background:none}
+.btn.choice{background:#fff}
+.cg-choice3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cg-choice3 .btn{width:100%;padding:6px 6px;flex-direction:column;gap:0;line-height:1.2;position:relative;min-height:52px}
+.cg-choice3 .btn.choice[aria-pressed=true]::before{position:absolute;left:10px;top:50%;transform:translateY(-50%);margin:0}
+.cg-size{padding-right:34px}
+.btn.choice[aria-pressed=true]{background:#1B2740;color:#F5EFE3;border-color:#1B2740;opacity:1;cursor:default}
+.btn.choice[aria-pressed=true]::before{content:"\\2713";margin-right:6px;font-weight:700}
+.btn.choice[disabled]{border-style:dashed}
+.cg-step-h{display:flex;align-items:center;gap:10px;margin:18px 0 6px;font-weight:600;font-size:16px}
+.cg-step-h span{width:26px;height:26px;border-radius:50%;background:#1B2740;color:#fff;display:grid;place-items:center;font-size:13px;flex-shrink:0}
+.card .cg-step-h{margin:10px 0 0}
+.cg-summary{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#F6F1E6;font-size:14px;line-height:1.45}
+.cg-summary span{font-weight:600;color:#6B6152;margin-right:2px}
 .cg-tier:disabled{opacity:.45;cursor:default}
 .cg-online{font:600 17px Fraunces,Georgia,serif;color:#1B2740;line-height:1.2}
 .cg-tier b{font-size:14px}.cg-tprice{font-weight:600;color:#B8862C}
@@ -2883,18 +2900,23 @@ async function screenCelebrateNew(query) {
   const freeOK = !sel.pkg && S.SHAPES[sel.shape].sizes.indexOf(S.FREE.rooms) >= 0 && S.FREE.notShapes.indexOf(sel.shape) < 0;
   if (sel.kind === 'free' && !freeOK) sel.kind = 'picture';
   if (sel.kind === 'free') sel.rooms = S.FREE.rooms;
-  const FREE = sel.kind === 'free';
+  if (S.SHAPES[sel.shape] && S.SHAPES[sel.shape].sizes.indexOf(3) < 0 && sel.kind !== 'multimedia') { sel.kind = 'multimedia'; sel.rooms = Math.max.apply(null, S.SHAPES[sel.shape].sizes); }
+  const FREE = sel.kind === 'free', keepOK = !S.SHAPES[sel.shape] || S.SHAPES[sel.shape].sizes.indexOf(3) >= 0;
   const L = Object.entries(S.LEVELS), s = S.SHAPES[sel.shape], lk = S.levelFor(sel.rooms), lv = S.LEVELS[lk], P = sel.pkg ? S.PACKAGES[sel.pkg] : null, price = S.priceFor({ free: FREE, package: sel.pkg, level: lk, kind: sel.kind === 'multimedia' || sel.rooms > 3 ? 'multimedia' : 'picture' });
   mount(`${CG_CSS}<div class="topbar">${backBtn('#/celebrate', 'Back')}</div>
-    <div class="body"><div class="lesson-hero"><h1>Make a gallery</h1><p class="muted">Choose a shape and a size. Everything else comes next.</p></div>
+    <div class="body"><div class="lesson-hero"><h1>Make a gallery</h1><p class="muted">Three choices, and you can change any of them later.</p></div>
+    <p class="cg-step-h"><span>1</span>Choose your style</p>
     <div class="cg-shapes">${group('creative')}${group('business')}</div>
     <div class="card pad section" style="gap:10px;margin-top:16px">
       <b style="font-size:18px">${esc(s.name)}</b>
       ${cgPlan(S, sel.shape, sel.rooms, null, -1)}
-      <div class="cg-sizes">${L.map(([k, l]) => `<button class="cg-size" type="button" data-act="cg-size" data-rooms="${l.rooms}" aria-pressed="${sel.rooms === l.rooms}" ${s.sizes.indexOf(l.rooms) < 0 || (P && l.rooms !== P.rooms) ? 'disabled' : ''}><b>${l.rooms} rooms</b><br><span class="small">${l.rooms > 3 && !P && sel.kind !== 'multimedia' ? 'with Plus' : 'up to ' + (s.sizes.indexOf(l.rooms) >= 0 ? S.maxPictures(sel.shape, l.rooms) : l.rooms * 9) + ' pictures'}</span></button>`).join('')}</div>
       ${P ? `<div class="cg-pkg-on"><b>${esc(P.name)} package · ${cgPrice(P.pence)}</b><span class="small">${esc(P.line)}${P.until ? ' Offer ends ' + esc(new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })) + '.' : ''}</span></div>` : ''}
+      ${P ? '' : `<p class="cg-step-h"><span>2</span>Who it\u2019s for</p>`}
       ${P ? '' : `<div class="cg-sizes" role="group" aria-label="Who is it for" style="grid-template-columns:1fr 1fr"><button class="cg-size" type="button" data-act="cg-vis" data-vis="private" aria-pressed="${sel.vis !== 'public'}"><b>Someone special</b><br><span class="small">Private, with a door code</span></button><button class="cg-size" type="button" data-act="cg-vis" data-vis="public" aria-pressed="${sel.vis === 'public'}"><b>Everyone</b><br><span class="small">Public, to show your work</span></button></div>`}
-      ${P ? '' : `<div class="cg-tiers" role="group" aria-label="Choose a gallery">${[['free', S.TIERS.free, freeOK ? 'Three rooms, any style, the Art House look' : 'This style needs more rooms'], ['picture', S.TIERS.celebration, 'Three rooms, every look, a mount for each picture'], ['multimedia', S.TIERS.plus, 'Up to five rooms, sound clips and film walls, and keep adding while it\u2019s open']].map(([k, T, line]) => `<button class="cg-tier" type="button" data-act="cg-kind" data-kind="${k}" aria-pressed="${k === 'free' ? FREE : !FREE && (sel.kind || 'picture') === k}" ${k === 'free' && !freeOK ? 'disabled' : ''}><span class="cg-online">${esc(T.online)}</span><b>${esc(T.name)}</b><span class="cg-tprice">${T.pence ? cgPrice(T.pence) : 'Free'}</span><span class="small">${esc(line)}</span></button>`).join('')}</div>`}
+      ${P ? '' : `<p class="cg-step-h"><span>3</span>How long, and how big</p>`}
+      ${P ? '' : `<div class="cg-tiers" role="group" aria-label="Choose a gallery">${[['free', S.TIERS.free, freeOK ? 'Three rooms, any style, the Art House look' : 'This style needs more rooms'], ['picture', S.TIERS.celebration, keepOK ? 'Three rooms, every look, a mount for each picture' : 'This style needs more rooms'], ['multimedia', S.TIERS.plus, 'Up to five rooms, sound clips and film walls, and keep adding while it\u2019s open']].map(([k, T, line]) => `<button class="cg-tier" type="button" data-act="cg-kind" data-kind="${k}" aria-pressed="${k === 'free' ? FREE : !FREE && (sel.kind || 'picture') === k}" ${(k === 'free' && !freeOK) || (k === 'picture' && !keepOK) ? 'disabled' : ''}><span class="cg-online">${esc(T.online)}</span><b>${esc(T.name)}</b><span class="cg-tprice">${T.pence ? cgPrice(T.pence) : 'Free'}</span><span class="small">${esc(line)}</span></button>`).join('')}</div>`}
+      ${!P && sel.kind === 'multimedia' && s.sizes.length > 1 ? `<span class="small" style="margin-top:4px"><b>How many rooms?</b> Grow it can have up to ${Math.max.apply(null, s.sizes)}.</span><div class="cg-sizes" role="group" aria-label="How many rooms">${L.filter(([k, l]) => s.sizes.indexOf(l.rooms) >= 0).map(([k, l]) => `<button class="cg-size" type="button" data-act="cg-size" data-rooms="${l.rooms}" aria-pressed="${sel.rooms === l.rooms}"><b>${l.rooms} rooms</b><br><span class="small">up to ${S.maxPictures(sel.shape, l.rooms)} pictures</span></button>`).join('')}</div>` : ''}
+      ${P ? '' : `<p class="cg-summary"><span>Your gallery:</span> ${esc(s.name)} \u00b7 ${sel.vis === 'public' ? 'for everyone' : 'for someone special'} \u00b7 ${sel.rooms} rooms \u00b7 <b>${esc(S.TIERS[FREE ? 'free' : sel.kind === 'multimedia' ? 'plus' : 'celebration'].name)}${price ? ', ' + cgPrice(price) : ', free'}</b>, ${esc(S.TIERS[FREE ? 'free' : sel.kind === 'multimedia' ? 'plus' : 'celebration'].online.toLowerCase())}</p>`}
       ${P ? `<span class="small muted">${esc(S.TIERS.plus.online)}, with sound clips and film walls. Free to build: you pay ${cgPrice(P.pence)} when you open it.</span>` : `<span class="small muted">${FREE ? `You open it yourself. Another year is ${cgPrice(S.FREE.extendPence)}.` : `Free to build. You pay ${cgPrice(price)} when you open it${sel.vis === 'public' ? ', then we check it and open it to everyone' : ', and it opens straight away'}.`}</span>`}
       <button class="btn primary" data-act="cg-create">${FREE ? 'Start my free gallery' : 'Start building, free'}</button>
       ${state.me.isAdmin ? '<button class="btn outline small" data-act="cg-create" data-comp="1">Make one without payment (UAH)</button>' : ''}
@@ -2914,7 +2936,7 @@ function cgTier(S, g) { return S.TIERS[S.tierOf(g)]; }
 function cgTierSwitch(S, g, st) {
   if (g.package || g.comp || st !== 'draft') return '';
   const now = S.tierOf(g), big = g.rooms > 3;
-  return `<span class="small" style="margin-top:4px"><b>Try it, Keep it or Grow it?</b> You pay when you open it. Grow it adds rooms, sound clips and film walls.</span><div class="btn-row">${['free', 'celebration', 'plus'].map(k => { const T = S.TIERS[k]; return `<button class="btn ${now === k ? 'primary' : 'outline'} small" data-act="cg-tier" data-id="${g.id}" data-to="${k}" ${now === k || (big && k !== 'plus') ? 'disabled' : ''}>${esc(T.name)} \u00b7 ${T.pence ? cgPrice(T.pence) : 'free'}</button>`; }).join('')}</div>`;
+  return `<span class="small" style="margin-top:4px"><b>Try it, Keep it or Grow it?</b> You pay when you open it. Grow it adds rooms, sound clips and film walls.</span><div class="btn-row cg-choice3" role="group" aria-label="Try it, Keep it or Grow it">${['free', 'celebration', 'plus'].map(k => { const T = S.TIERS[k]; return `<button class="btn outline choice small" aria-pressed="${now === k}" data-act="cg-tier" data-id="${g.id}" data-to="${k}" ${big && k !== 'plus' ? 'disabled' : ''}>${esc(T.name)}<span style="display:block;font-weight:400;font-size:12px">${T.pence ? cgPrice(T.pence) : 'free'}</span></button>`; }).join('')}</div>${big ? '<span class="small muted">Try it and Keep it have three rooms, so with more rooms it\u2019s Grow it.</span>' : ''}`;
 }
 
 async function screenCelebrateEdit(id, query) {
@@ -2989,8 +3011,8 @@ async function screenCelebrateEdit(id, query) {
   const LOOKS = [['arthouse', 'Art House', 'Our own: light walls, drawn with a light hand.'], ['masters', 'Period', 'Painted walls, panelling, gilt frames and picture lights.'], ['contemporary', 'Contemporary', 'Freestanding white walls and tall windows onto the real sky.']];
   const lookBox = canEdit ? `<div class="card pad section" style="gap:10px;margin-top:12px"><b>The look</b>
       <div class="cg-looks" role="radiogroup" aria-label="The look of the rooms">${LOOKS.map(([k, n, line]) => { const locked = g.free && k !== 'arthouse'; return `<button type="button" class="cg-look lk-${k}${lk.skin === k ? ' on' : ''}" role="radio" aria-checked="${lk.skin === k}" data-act="cg-look" data-skin="${k}" ${locked ? 'disabled' : ''}><span class="lk-pic" aria-hidden="true"><i></i></span><b>${n}</b><span class="small">${locked ? 'With paid galleries' : line}</span></button>`; }).join('')}</div>
-      ${lk.skin === 'masters' ? `<div class="btn-row" role="group" aria-label="Wall colour">${[['blue', 'Blue-grey'], ['red', 'Deep red'], ['green', 'Green']].map(([t, n]) => `<button class="btn ${lk.tone === t ? 'primary' : 'outline'} small" data-act="cg-look" data-skin="masters" data-tone="${t}">${n}</button>`).join('')}</div>
-      <div class="btn-row" role="group" aria-label="Lighting">${[['day', 'Daylight'], ['evening', 'Evening, picture lights']].map(([t, n]) => `<button class="btn ${lk.light === t ? 'primary' : 'outline'} small" data-act="cg-look" data-skin="masters" data-tone="${lk.tone}" data-light="${t}">${n}</button>`).join('')}</div>` : ''}
+      ${lk.skin === 'masters' ? `<div class="btn-row" role="group" aria-label="Wall colour">${[['blue', 'Blue-grey'], ['red', 'Deep red'], ['green', 'Green']].map(([t, n]) => `<button class="btn outline choice small" aria-pressed="${lk.tone === t}" data-act="cg-look" data-skin="masters" data-tone="${t}">${n}</button>`).join('')}</div>
+      <div class="btn-row" role="group" aria-label="Lighting">${[['day', 'Daylight'], ['evening', 'Evening, picture lights']].map(([t, n]) => `<button class="btn outline choice small" aria-pressed="${lk.light === t}" data-act="cg-look" data-skin="masters" data-tone="${lk.tone}" data-light="${t}">${n}</button>`).join('')}</div>` : ''}
       <span class="small muted">Walk through it to see the look. The weather over Ulverston lights every look.</span>
     </div>` : '';
   // while it's being built, the page reads as three steps: the look, the welcome, then the walk-through
@@ -3004,7 +3026,7 @@ async function screenCelebrateEdit(id, query) {
   const stepWalk = `<div class="card pad section" style="gap:8px;margin-top:12px">${step(3, 'Walk through and hang your pictures')}${posterBox || posterDone}<span class="small muted">Go in and put your pictures straight onto the walls: choose one, two or three for each wall${g.kind === 'multimedia' ? ', add sound clips and films' : ''}. Only you can see it until it opens.</span><a class="btn primary" href="/celebration/${esc(g.slug)}" target="_blank" rel="noopener" data-act="cg-walk">Walk through it</a></div>`;
   mount(`${CG_CSS}${top}<div class="body">${head}${building ? '' : walk + kindBox + lookBox}${live}${cardBox}${sent}${adminBox}${building ? stepLook : inviteBox}
     <form class="card pad section" data-form="cg-save" style="gap:8px;margin-top:12px">${building ? step(2, 'The welcome') + '<span class="small muted">Who it\u2019s for, and what they read on the poster as they arrive.</span>' : '<b>The welcome</b>'}
-      ${building && !g.package ? `<div class="btn-row" role="group" aria-label="Who can visit">${[['private', 'Private, with a door code'], ['public', 'Public, open to everyone']].map(([v, n]) => `<button type="button" class="btn ${pub === (v === 'public') ? 'primary' : 'outline'} small" data-act="cg-vis-now" data-vis="${v}" ${pub === (v === 'public') ? 'disabled' : ''}>${n}</button>`).join('')}</div>` : ''}
+      ${building && !g.package ? `<div class="btn-row" role="group" aria-label="Who can visit">${[['private', 'Private, with a door code'], ['public', 'Public, open to everyone']].map(([v, n]) => `<button type="button" class="btn outline choice small" aria-pressed="${pub === (v === 'public')}" data-act="cg-vis-now" data-vis="${v}">${n}</button>`).join('')}</div>` : ''}
       <label class="small">${pub ? 'Whose work it is (shown as \u201cBy \u2026\u201d)' : 'Who it is for'}<input class="input" name="recipient" value="${esc(g.recipient || '')}" maxlength="60" placeholder="${pub ? 'e.g. Jo Smith' : 'e.g. Mum'}" ${dis}></label>
       <label class="small">${pub ? 'Exhibition title' : 'Title on the poster'}<input class="input" name="title" value="${esc(g.title || '')}" maxlength="80" placeholder="${pub ? 'e.g. Light on the Bay' : 'e.g. Sixty years of Mum'}" ${dis}></label>
       <label class="small">${pub ? 'A few words about the exhibition' : 'Dedication'}<textarea class="input" name="dedication" rows="3" maxlength="400" placeholder="${pub ? 'What visitors read as they arrive' : 'A few words they\u2019ll read as they arrive'}" ${dis}>${esc(g.dedication || '')}</textarea></label>
@@ -3550,9 +3572,10 @@ const ACTIONS = {
   'cg-walk': async () => { try { await cgSave(true); } catch (e) { /* the walk shows what was last saved */ } },
   'cg-shape': (el) => { state.cgPick.shape = el.dataset.shape; screenCelebrateNew(); },
   'cg-size': (el) => { const p = state.cgPick; p.rooms = Number(el.dataset.rooms); if (p.rooms > 3) p.kind = 'multimedia'; screenCelebrateNew(); },
-  'cg-kind': (el) => { const p = state.cgPick; p.kind = el.dataset.kind; if (p.kind !== 'multimedia') p.rooms = 3; screenCelebrateNew(); },
+  'cg-kind': (el) => { const p = state.cgPick; p.kind = el.dataset.kind; p.rooms = p.kind === 'multimedia' ? Math.max.apply(null, (window.UAHShapes && window.UAHShapes.SHAPES[p.shape] || { sizes: [3] }).sizes) : 3; screenCelebrateNew(); },
   'cg-vis': (el) => { state.cgPick.vis = el.dataset.vis; screenCelebrateNew(); },
   'cg-vis-now': async (el) => {
+    if (el.getAttribute('aria-pressed') === 'true') return;
     if (el.dataset.vis === 'public' && !confirm('Make it public? Anyone will be able to walk in, without a code, once UAH has checked it.')) return;
     try { await cgSave(true); const r = await api('/api/celebrations/' + state.cg.id, { method: 'PATCH', body: { visibility: el.dataset.vis } }); state.cg = r.gallery; render(); } catch (e) { toast(e.message); }
   },
@@ -3566,6 +3589,7 @@ const ACTIONS = {
     try { await api(`/api/celebrations/${el.dataset.id}?everything=1`, { method: 'DELETE' }); toast('Deleted.'); go('/celebrate'); } catch (e) { toast(e.message); }
   },
   'cg-tier': async (el) => {
+    if (el.getAttribute('aria-pressed') === 'true') return;
     el.disabled = true;
     try { const r = await api(`/api/celebrations/${el.dataset.id}/tier`, { body: { to: el.dataset.to } }); if (r.url) { location.href = r.url; return; } state.cg = r.gallery; toast('It\u2019s now ' + (r.gallery.free ? 'Try it' : el.textContent.split(' \u00b7 ')[0]) + '.'); render(); }
     catch (e) { toast(e.message); el.disabled = false; }
