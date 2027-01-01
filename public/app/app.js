@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.59.0';
+const APP_VERSION = '1.60.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -1266,18 +1266,20 @@ function updatePrice(form) {
   state.pricing = { ...state.pricing, stage: form.stage.value };
   const kind = form.kind.value;
   form.querySelectorAll('[data-kind]').forEach(el => { const k = el.dataset.kind; el.hidden = !(k === kind || (k === 'print' && kind !== 'original')); });
-  const fee = shopPlus() ? 0.05 : 0.07;
+  // Shop plus: no commission, only the card fee at cost (about 1.5% + 20p); a Shop on its own: 7%
+  const fee = shopPlus() ? 0.015 : 0.07, fixed = shopPlus() ? 0.2 : 0;
+  const feeWords = shopPlus() ? 'the card fee (no commission with Shop plus)' : `${Math.round(fee * 100)}% commission`;
   const stageName = (PRICE_GUIDE.stages.find(x => x.key === form.stage.value) || {}).name || '';
   if (kind !== 'original') {
     const extras = num(form.extras.value);
     const ed = kind === 'limited' ? form.edition.value : null;
     const [lo, hi, cost] = printRange(form.size.value, form.stage.value, extras, ed);
     const mid = round5((lo + hi) / 2);
-    const keep = mid * (1 - fee) - cost - extras;
+    const keep = mid * (1 - fee) - fixed - cost - extras;
     out.innerHTML = `<span class="eyebrow">Suggested price per print</span>
       <span class="big">${money(lo)} – ${money(hi)}</span>
       <span class="small muted">${esc(form.size.value)} ${kind === 'limited' ? `limited edition of ${esc(ed)}` : 'open edition'}, ${esc(stageName)}. Printing costs about ${money(cost)} a print at UAH${anyMember() ? ' with your 20% members\' discount' : ''}${extras ? `, plus ${money(extras)} of other costs` : ''}.</span>
-      <span class="small muted">Sold at ${money(mid)} on the UAH marketplace, you'd keep about ${money(keep)} a print after ${Math.round(fee * 100)}% commission and printing${kind === 'limited' ? `, or about ${money(keep * Number(ed))} if the whole run sells` : ''}.</span>`;
+      <span class="small muted">Sold at ${money(mid)} on the UAH marketplace, you'd keep about ${money(keep)} a print after ${feeWords} and printing${kind === 'limited' ? `, or about ${money(keep * Number(ed))} if the whole run sells` : ''}.</span>`;
     out.dataset.prints = mid; refreshUseButtons();
     return;
   }
@@ -1292,7 +1294,7 @@ function updatePrice(form) {
   out.innerHTML = `<span class="eyebrow">Suggested range</span>
     <span class="big">${money(lo)} – ${money(hi)}</span>
     <span class="small muted">${Math.round(w)} × ${Math.round(h)} cm, ${esc((MEDIUMS.find(m => m[0] === form.medium.value) || [0, ''])[1].toLowerCase())}, ${esc((PRICE_GUIDE.stages.find(x => x.key === form.stage.value) || {}).name || '')}${extra ? `, including ${money(extra)} of materials and framing` : ''}.</span>
-    <span class="small muted">Sold at ${money(mid)} on the UAH marketplace, you'd receive about ${money(mid * (1 - fee))} after ${Math.round(fee * 100)}% commission${shopPlus() ? ' (the Shop plus rate)' : ''}.</span>`;
+    <span class="small muted">Sold at ${money(mid)} on the UAH marketplace, you'd receive about ${money(mid * (1 - fee) - fixed)} after ${feeWords}.</span>`;
   out.dataset.original = mid; refreshUseButtons();
 }
 // ---------- portfolio: the home screen ----------
@@ -1434,7 +1436,7 @@ function drawPiece(pf) {
         <h2 id="sellT" style="font-size:19px;margin:0">${icon('tag').replace('<svg', '<svg style="width:20px;height:20px;color:var(--oxblood);vertical-align:-3px;margin-right:6px"')}Sell this piece</h2>
         ${p.sale && (p.sale.original || p.sale.prints) ? `<p style="margin:0;font-weight:600">${esc(saleLine({ original: p.sale.original, prints: p.sale.prints }))}${p.sale.shopUrl && !(p.sale.shop && p.sale.shop.status === 'listed') ? ` · <a href="${esc(p.sale.shopUrl)}" target="_blank" rel="noopener">On the UAH shop</a>` : ''}</p>` : ''}
         <div data-shop-row></div>
-        <p class="small muted" style="margin:0">${p.sale ? 'Shown with this piece in the community when it\'s shared.' : 'Not sure what to ask? Start with the pricing guide, then list it on the UAH web shop'}${!p.sale && member() ? ': members pay 5% commission' : ''}${p.sale ? '' : '.'}</p>
+        <p class="small muted" style="margin:0">${p.sale ? 'Shown with this piece in the community when it\'s shared.' : 'Not sure what to ask? Start with the pricing guide, then list it on the UAH web shop'}${!p.sale && shopPlus() ? ', with no commission on Shop plus' : ''}${p.sale ? '' : '.'}</p>
         <div class="btn-row">
           <a class="btn primary small" href="#/pricing?piece=${p.id}">${icon('tag')}${p.sale ? 'Change price' : 'Price it'}</a>
           <a class="btn outline small" href="${MARKETPLACE_URL}" target="_blank" rel="noopener">Sell now</a>
@@ -1611,7 +1613,7 @@ function screenShopPlus() {
         ${bridge ? `<div class="note">${icon('check')}<span><b>You have Shop plus free until ${esc(fmtDate(bridge.until))}</b>, for finishing ${esc(bridge.course)}. To carry on after that, choose a plan below: nothing is charged before your free months end.</span></div>` : ''}</div>
       <ul class="ticks">
         <li>${icon('check')}<span><b>Your shop, opened in one tap</b>: price a piece once and send it. We check it and put it live</span></li>
-        <li>${icon('check')}<span><b>5% commission</b> on shop sales, instead of 7%</span></li>
+        <li>${icon('check')}<span><b>0% commission</b> on shop sales, instead of 7%: you only pay the card fee, at cost</span></li>
         <li>${icon('check')}<span><b>The hotel collection</b>: offer work to hotels, and rise from First Walls to Landmark</span></li>
         <li>${icon('check')}<span><b>Sell from your gallery walls</b>, with prices on the labels and red dots</span></li>
         <li>${icon('check')}<span><b>The pricing guide and the Art Expert</b>, with 10 conversations a month</span></li>
@@ -1774,7 +1776,7 @@ function rewardsCard() {
     ${r.next ? `<div class="reward-next"><span class="s"><b>${r.next.discount}% off as ${/^[AEIOU]/.test(r.next.name) ? 'an' : 'a'} ${esc(r.next.name)}</b>: any one of these</span>
       <ul>${r.next.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ul></div>` : `<span class="s">${r.featuredArtist ? "You're a featured artist, at the top level." : "You've reached the top level, and it's yours to keep while you're a member."} Thank you for being part of it.</span>`}
     <span class="s">Show your code at the counter in Ulverston.</span>
-    <span class="s">${shopPlus() ? `Selling through UAH? With Shop plus you pay ${r.commission || 5}% commission on the marketplace, and get 20% off giclée printing of your own work. Give your code when you register as a seller.` : 'Selling your work? <a href="#/shop-plus" style="color:inherit">Shop plus</a> gives you 5% commission on the UAH shop and 20% off giclée printing.'}</span>
+    <span class="s">${shopPlus() ? `Selling through UAH? With Shop plus you pay no commission on the marketplace (just the card fee, at cost), and get 20% off giclée printing of your own work. Give your code when you register as a seller.` : 'Selling your work? With <a href="#/shop-plus" style="color:inherit">Shop plus</a> there\u2019s no commission on the UAH shop, and 20% off giclée printing.'}</span>
     <button class="btn ghost-light small" data-act="framing">How it works</button>
   </section>`;
 }
@@ -3386,7 +3388,7 @@ function shopSendSheet(id) {
         <textarea id="shD" name="description" rows="4" maxlength="1500" placeholder="Where it was painted, what drew you to it, the paper or board…">${esc(shop.description || '')}</textarea></div>
       <div class="note" data-open-shop hidden><span><b>First, your shop.</b> You don't have a shop on the UAH website yet. We'll open one for you now, using your app email, so you only ever sign in once.
         <span class="field" style="display:flex;margin-top:8px"><label for="shN">Shop name</label><input id="shN" name="storeName" maxlength="80" value="${esc((state.me && state.me.artistName) || '')}"></span></span></div>
-      <p class="small muted">Commission is taken when it sells${shopPlus() ? ': 5% with Shop plus' : ''}.</p>
+      <p class="small muted">${shopPlus() ? 'No commission with Shop plus: only the card fee, at cost, when it sells.' : 'Commission of 7% is taken when it sells. With Shop plus there\u2019s none.'}</p>
       <p class="small muted" role="alert" data-msg></p>
       <button class="btn primary block" type="submit">Send for approval</button>
     </form>`, { label: 'Send to the UAH shop' });
