@@ -2843,6 +2843,12 @@ const CG_CSS = `<style>
 .btn.choice[aria-pressed=true]{background:#1B2740;color:#F5EFE3;border-color:#1B2740;opacity:1;cursor:default}
 .btn.choice[aria-pressed=true]::before{content:"\\2713";margin-right:6px;font-weight:700}
 .btn.choice[disabled]{border-style:dashed}
+.cg-style-on{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid #1B2740;border-radius:14px;padding:10px 14px 10px 10px}
+.cg-style-on .cg-shape.mini{width:96px;flex-shrink:0;padding:4px;pointer-events:none;box-shadow:none;background:none;border:0}
+.cg-style-on .cg-shape.mini b,.cg-style-on .cg-shape.mini::after{display:none}
+.cg-style-on>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.cg-style-on>div b{font-size:17px}
+.cg-style-on .link-btn{padding:6px 0 0;font-weight:600;text-decoration:underline}
 .cg-step-h{display:flex;align-items:center;gap:10px;margin:18px 0 6px;font-weight:600;font-size:16px}
 .cg-step-h span{width:26px;height:26px;border-radius:50%;background:#1B2740;color:#fff;display:grid;place-items:center;font-size:13px;flex-shrink:0}
 .card .cg-step-h{margin:10px 0 0}
@@ -2882,7 +2888,7 @@ async function screenCelebrate() {
     ${pk.length ? `<h2 class="small" style="margin:6px 0;text-transform:uppercase;letter-spacing:.08em">Offers</h2><div class="cg-shapes" style="margin-bottom:14px">${pk.map(([k, P]) => `<button class="cg-shape" type="button" data-act="cg-package" data-pkg="${k}">${cgPlan(S, P.shape, P.rooms, null, -1).replace('<svg', '<svg aria-hidden="true"')}<b style="font-size:15px">${esc(P.name)} · ${cgPrice(P.pence)}</b><span class="small muted">${esc(P.line)}${P.until ? ' Until ' + esc(new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })) + '.' : ''}</span></button>`).join('')}</div>` : ''}
     <div class="btn-row"><a class="btn primary" href="#/celebrate-new">Make a gallery</a><a class="btn outline" href="${GALLERY_MODE ? '/' : '/celebration-galleries'}">See the shapes in 3D</a></div>
     ${d.galleries.length ? `<h2 class="small" style="margin:18px 0 6px;text-transform:uppercase;letter-spacing:.08em">Your galleries</h2><section class="list">${d.galleries.map(row).join('')}</section>` : ''}
-    <p class="small muted" style="margin-top:14px">Free: three rooms, online for 3 months. Celebration, \u00a35: online for a year, every look and shape. Celebration Plus, \u00a319: up to five rooms, sound and film, online for two years. For a wedding, an event or a collective, from \u00a339: please <a href="mailto:hello@ulverstonarthouse.co.uk">tell us about it</a>.</p>
+    <p class="small muted" style="margin-top:14px">Try it, free: three rooms, online for 3 months. Keep it, \u00a35: online for a year, every look. Grow it, \u00a312: up to five rooms, sound and film, online for two years. For a wedding, an event or a collective, from \u00a339: please <a href="mailto:hello@ulverstonarthouse.co.uk">tell us about it</a>.</p>
     ${GALLERY_MODE ? `<div style="display:flex;justify-content:center;margin-top:18px"><button class="link-btn small" data-act="logout">Log out</button></div>` : ''}</div>`, { title: 'Celebration galleries' });
 }
 
@@ -2890,8 +2896,8 @@ async function screenCelebrateNew(query) {
   if (!loggedIn()) return cgNeedLogin();
   const S = await loadShapes();
   const sel = state.cgPick || (state.cgPick = { shape: 'honeycomb', rooms: 3 });
-  if (query && query.get && S.SHAPES[query.get('shape')]) { sel.shape = query.get('shape'); const n = Number(query.get('rooms')); if (n) sel.rooms = n; sel.pkg = null; const t = query.get('tier'); if (['free', 'picture', 'multimedia'].indexOf(t) >= 0) sel.kind = t; if (n > 3) sel.kind = 'multimedia'; if (query.get('vis') === 'public') sel.vis = 'public'; history.replaceState(null, '', '#/celebrate-new'); }
-  if (query && query.get && S.PACKAGES[query.get('package')] && S.packageOpen(query.get('package'))) { const P = S.PACKAGES[query.get('package')]; sel.shape = P.shape; sel.rooms = P.rooms; sel.pkg = query.get('package'); history.replaceState(null, '', '#/celebrate-new'); }
+  if (query && query.get && S.SHAPES[query.get('shape')]) { sel.shape = query.get('shape'); const n = Number(query.get('rooms')); if (n) sel.rooms = n; sel.pkg = null; const t = query.get('tier'); if (['free', 'picture', 'multimedia'].indexOf(t) >= 0) sel.kind = t; if (n > 3) sel.kind = 'multimedia'; if (query.get('vis') === 'public') sel.vis = 'public'; sel.styleSet = true; history.replaceState(null, '', '#/celebrate-new'); }
+  if (query && query.get && S.PACKAGES[query.get('package')] && S.packageOpen(query.get('package'))) { const P = S.PACKAGES[query.get('package')]; sel.shape = P.shape; sel.rooms = P.rooms; sel.pkg = query.get('package'); sel.styleSet = true; history.replaceState(null, '', '#/celebrate-new'); }
   if (sel.pkg && !(S.PACKAGES[sel.pkg] && S.PACKAGES[sel.pkg].shape === sel.shape && S.PACKAGES[sel.pkg].rooms === sel.rooms && S.packageOpen(sel.pkg))) sel.pkg = null;
   if (S.SHAPES[sel.shape].sizes.indexOf(sel.rooms) < 0) sel.rooms = S.SHAPES[sel.shape].sizes[0];
   const shapeBtn = (k) => { const s = S.SHAPES[k]; const n = s.sizes.indexOf(sel.rooms) >= 0 ? sel.rooms : s.sizes[0];
@@ -2906,9 +2912,9 @@ async function screenCelebrateNew(query) {
   mount(`${CG_CSS}<div class="topbar">${backBtn('#/celebrate', 'Back')}</div>
     <div class="body"><div class="lesson-hero"><h1>Make a gallery</h1><p class="muted">Three choices, and you can change any of them later.</p></div>
     <p class="cg-step-h"><span>1</span>Choose your style</p>
-    <div class="cg-shapes">${group('creative')}${group('business')}</div>
+    ${sel.styleSet ? `<div class="cg-style-on">${shapeBtn(sel.shape).replace('class="cg-shape"', 'class="cg-shape mini" tabindex="-1" aria-hidden="true"').replace('data-act="cg-shape"', '')}<div><span class="small muted">Your style</span><b>${esc(S.SHAPES[sel.shape].name)}</b>${sel.pkg ? '' : `<button type="button" class="link-btn small" data-act="cg-style-open" aria-expanded="false">Change style</button>`}</div></div>` : `<div class="cg-shapes">${group('creative')}${group('business')}</div>`}
     <div class="card pad section" style="gap:10px;margin-top:16px">
-      <b style="font-size:18px">${esc(s.name)}</b>
+      ${sel.styleSet ? '' : `<b style="font-size:18px">${esc(s.name)}</b>`}
       ${cgPlan(S, sel.shape, sel.rooms, null, -1)}
       ${P ? `<div class="cg-pkg-on"><b>${esc(P.name)} package · ${cgPrice(P.pence)}</b><span class="small">${esc(P.line)}${P.until ? ' Offer ends ' + esc(new Date(P.until + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })) + '.' : ''}</span></div>` : ''}
       ${P ? '' : `<p class="cg-step-h"><span>2</span>Who it\u2019s for</p>`}
@@ -3570,7 +3576,8 @@ const ACTIONS = {
   },
   'cg-cover': async (el) => { cgSync(); state.cg.cover = el.dataset.key; try { const r = await api('/api/celebrations/' + state.cg.id, { method: 'PATCH', body: cgBody() }); state.cg = r.gallery; toast('That one goes on the welcome poster.'); } catch (e) { toast(e.message); } render(); },
   'cg-walk': async () => { try { await cgSave(true); } catch (e) { /* the walk shows what was last saved */ } },
-  'cg-shape': (el) => { state.cgPick.shape = el.dataset.shape; screenCelebrateNew(); },
+  'cg-shape': (el) => { state.cgPick.shape = el.dataset.shape; state.cgPick.styleSet = true; screenCelebrateNew(); },
+  'cg-style-open': () => { state.cgPick.styleSet = false; screenCelebrateNew(); },
   'cg-size': (el) => { const p = state.cgPick; p.rooms = Number(el.dataset.rooms); if (p.rooms > 3) p.kind = 'multimedia'; screenCelebrateNew(); },
   'cg-kind': (el) => { const p = state.cgPick; p.kind = el.dataset.kind; p.rooms = p.kind === 'multimedia' ? Math.max.apply(null, (window.UAHShapes && window.UAHShapes.SHAPES[p.shape] || { sizes: [3] }).sizes) : 3; screenCelebrateNew(); },
   'cg-vis': (el) => { state.cgPick.vis = el.dataset.vis; screenCelebrateNew(); },
