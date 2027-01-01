@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.56.1';
+const APP_VERSION = '1.57.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -344,7 +344,7 @@ function installBanner() {
   if (!canInstall() || store.get('install-dismissed')) return '';
   return `<div class="banner">
     <img src="icons/icon-192.png" alt="">
-    <div class="grow"><b>Get the app</b><span>Open UAH Academy from its own icon.</span></div>
+    <div class="grow"><b>Add to your home screen</b><span>Open Ulverston Art House from its own icon.</span></div>
     <button class="btn small primary" data-act="install">Install</button>
     <button class="icon-btn" data-act="dismiss-install" aria-label="Not now">${icon('close')}</button>
   </div>`;
@@ -473,7 +473,7 @@ function screenWelcome() {
         <a class="btn brass block" href="#/sideshoots">Try your first side-shoot free</a>
         <a class="btn ghost-light block" href="#/login">I already have an account</a>
         ${betaOn() ? `<a class="fine" href="#/plan" style="color:#F0D58A">Free beta: ${betaInfo().left > 0 ? plural(betaInfo().left, 'place') + ' left. Join now' : 'join the waiting list'}</a>` : '<span class="fine">No card needed to start</span>'}
-        ${canInstall() ? `<button class="btn ghost-light block" data-act="install" style="border:none;min-height:44px;font-size:14.5px;text-decoration:underline;text-underline-offset:3px">${icon('phone')}Install the app on this device</button>` : ''}
+        ${canInstall() ? `<button class="btn ghost-light block" data-act="install" style="border:none;min-height:44px;font-size:14.5px;text-decoration:underline;text-underline-offset:3px">${icon('phone')}Add to your home screen</button>` : ''}
       </div>
     </div>`, { cls: 'welcome', title: 'Welcome' });
 }
@@ -1624,7 +1624,7 @@ async function screenAccount(query, seq) {
         <span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis">${esc(me.email)}</b><span class="small muted">${plural(me.portfolioPieces || 0, 'piece')} in your portfolio</span></span></div>
       ${me.isAdmin ? '' : rewardsCard()}
       <section class="list" aria-label="Your plan">${planRow}${allowanceRow}${me.isAdmin ? `<a class="row" href="#/catalogue-admin"><span class="grow"><span class="title">Hospitality catalogue</span><span class="sub">Pieces offered for hotels and businesses</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/hotel-admin"><span class="grow"><span class="title">Hotel page and enquiries</span><span class="sub">The public page for hotels, its preview and enquiries</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/ripple-admin"><span class="grow"><span class="title">Community rewards</span><span class="sub">Community choices, the numbers behind them, the weekly note</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/card-orders"><span class="grow"><span class="title">Card orders</span><span class="sub">Print them yourself, or send them to Prodigi</span></span>${icon('chev', 'chev')}</a><a class="row" href="/exhibition-preview"><span class="grow"><span class="title">Exhibition preview</span><span class="sub">South Lakes Art Collective: the page and gallery screens, for showing the committee</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/celebrations-admin"><span class="grow"><span class="title">Celebration galleries</span><span class="sub">Galleries customers have ordered: finish, open and send</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/preview-invites"><span class="grow"><span class="title">Share the preview</span><span class="sub">Email someone a private link to the exhibition preview</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/journal-admin"><span class="grow"><span class="title">The journal</span><span class="sub">Sienna and Umber's drafts: edit, publish or discard</span></span>${icon('chev', 'chev')}</a><button class="row" type="button" data-act="admin-bio"><span class="grow"><span class="title">Shop bios</span><span class="sub">Add or change the bio on any artist's shop page</span></span>${icon('chev', 'chev')}</button><a class="row" href="#/postcards"><span class="grow"><span class="title">Postcards</span><span class="sub">Prodigi: settings, test orders and every postcard sold</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/print-files"><span class="grow"><span class="title">Print files</span><span class="sub">Download members' files for printing, and enlargement requests</span></span>${icon('chev', 'chev')}</a><a class="row" href="#/shop-requests"><span class="grow"><span class="title">Shop requests</span><span class="sub">Approve pieces for the UAH shop</span></span>${icon('chev', 'chev')}</a><button class="row" data-act="code-check"><span class="grow"><span class="title">Check a member code</span><span class="sub">At the counter, before giving the framing discount</span></span>${icon('chev', 'chev')}</button>` : ''}</section>
-      ${canInstall() ? `<section class="list" aria-label="The app"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Get the app</span><span class="sub">Open UAH Academy from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
+      ${canInstall() ? `<section class="list" aria-label="Home screen"><button class="row" data-act="install">${icon('phone').replace('<svg', '<svg style="width:22px;height:22px;color:var(--navy)"')}<span class="grow"><span class="title">Add to your home screen</span><span class="sub">Open Ulverston Art House from its own icon</span></span>${icon('chev', 'chev')}</button></section>` : ''}
       ${shopMe && shopMe.on ? `<section class="list" aria-label="Your UAH shop">${shopMe.seller
         ? `<a class="row" href="${esc(shopMe.storeUrl || MARKETPLACE_URL)}" target="_blank" rel="noopener"><span class="grow"><span class="title">Your UAH shop: ${esc(shopMe.storeName || '')}</span><span class="sub">Linked to this app. Price pieces here and send them to it.</span></span>${icon('chev', 'chev')}</a>
           <button class="row" type="button" data-act="shop-bio"><span class="grow"><span class="title">Your shop bio</span><span class="sub">${shopMe.bio ? esc(shopMe.bio.slice(0, 80)) + (shopMe.bio.length > 80 ? '…' : '') : 'A few lines about you, shown on your shop page'}</span></span>${icon('chev', 'chev')}</button>`
@@ -1738,7 +1738,7 @@ function helpSheet() {
     <p>UAH Academy is run by Ulverston Art House, a gallery and framing studio in Cumbria. We're happy to help with anything, from a lesson to your plan.</p>
     <div class="card pad section"><b>Ulverston Art House</b><span class="muted">2–4 Brogden Street, Ulverston, Cumbria LA12 7AH</span>
       <a href="https://ulverstonarthouse.co.uk" target="_blank" rel="noopener">ulverstonarthouse.co.uk</a></div>
-    <p class="small muted">Questions about the Academy itself are also answered on the <a href="/uah-side-shoots-gallery.html#prices">Academy page</a>.</p>`, { label: 'Help and contact' });
+    <p class="small muted">Questions about the Academy itself are also answered on the <a href="/academy#prices">Academy page</a>.</p>`, { label: 'Help and contact' });
 }
 function deleteAccountSheet() {
   openSheet(`<div class="head"><h2>Delete your account?</h2><button class="icon-btn" data-act="close-sheet" aria-label="Close">${icon('close')}</button></div>

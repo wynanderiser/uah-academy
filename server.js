@@ -195,6 +195,11 @@ app.use((req, res, next) => {
   // an Academy page: go to the Academy
   move(302, (process.env.SITE_URL || 'https://academy.ulverstonarthouse.co.uk').replace(/\/$/, '') + (req.originalUrl || req.url));
 });
+// The three front doors: the Academy (here, and at /academy), Celebration galleries and Sell.
+const sendAcademyPage = (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'uah-side-shoots-gallery.html'))); };
+app.get('/', sendAcademyPage);
+app.get('/academy', sendAcademyPage);
+app.get('/learn', sendAcademyPage);
 app.use(express.static(path.join(__dirname, 'public')));
 // The public page for hotels and businesses.
 const sendHotelPage = (req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=300'); res.end(require('fs').readFileSync(path.join(__dirname, 'public', 'hospitality.html'))); };

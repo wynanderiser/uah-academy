@@ -68,9 +68,20 @@
 </style>
 </head>
 <body>
+<div class="uah-areas" role="navigation" aria-label="Ulverston Art House" data-here="sell"><a class="ua-home" href="https://ulverstonarthouse.co.uk/">Ulverston Art House</a><span class="ua-links"><a href="/academy" data-area="academy">Academy</a><a href="/celebration-galleries" data-area="galleries">Galleries</a><a href="/sell" data-area="sell">Sell</a><a class="ua-in" href="/app/">Sign in</a></span></div>
+<style>.uah-areas{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;background:#1B2740;color:#F5EFE3;padding:9px max(16px,calc((100vw - 1160px)/2));font:500 14px/1.3 'Work Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;position:relative;z-index:50}
+.uah-areas a{color:inherit!important;text-decoration:none!important;background:none;border:0;box-shadow:none;text-transform:none;letter-spacing:normal;font-size:14px}.uah-areas .ua-home{font-family:Georgia,'Fraunces',serif;font-size:15px;letter-spacing:.01em}
+.uah-areas .ua-links{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.uah-areas .ua-links a{padding:6px 10px;border-radius:999px}
+.uah-areas .ua-links a:hover{background:rgba(255,255,255,.1)}.uah-areas .ua-links a[aria-current=page]{background:#F5EFE3!important;color:#1B2740!important;font-weight:600}
+.uah-areas .ua-links .ua-in{border:1px solid rgba(245,239,227,.45);margin-left:6px}
+@media (max-width:600px){.uah-areas{padding:7px 10px;justify-content:center}.uah-areas .ua-home{display:none}.uah-areas .ua-links a{padding:5px 8px}.uah-areas .ua-in{margin-left:0}}
+@media print{.uah-areas{display:none}}</style>
+<script>(function(){var n=document.currentScript.previousElementSibling.previousElementSibling,h=n.getAttribute('data-here');n.querySelectorAll('[data-area]').forEach(function(a){if(a.getAttribute('data-area')===h)a.setAttribute('aria-current','page');});
+try{fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.loggedIn){var s=n.querySelector('.ua-in');s.textContent='Your account';}}).catch(function(){});}catch(e){}})();</script>
+
 <header><div class="wrap">
   <a class="wordmark" href="https://ulverstonarthouse.co.uk/">Ulverston Art House<span>Sell your art</span></a>
-  <nav aria-label="Main"><a href="#choose">Two ways to sell</a><a href="#costs">What it costs</a><a href="#hotels">Hotels</a><a href="#faq">Questions</a><a class="btn btn-brass" href="/app/">Get the app</a></nav>
+  <nav aria-label="Main"><a href="#choose">Two ways to sell</a><a href="#costs">What it costs</a><a href="#hotels">Hotels</a><a href="#faq">Questions</a></nav>
 </div></header>
 <main>
 <section class="band dark hero" aria-labelledby="heroT">
@@ -78,7 +89,7 @@
     <p class="eyebrow">For artists, whatever stage you're at</p>
     <h1 id="heroT">Your art, from app to <em>high street.</em></h1>
     <p class="lede">Your own shop on the Ulverston Art House website, a working gallery behind you, and a way into hotels that would otherwise be out of reach. All from one app, with one sign-in.</p>
-    <div class="actions"><a class="btn btn-brass" href="/app/">Get the app: free in the beta</a><a class="btn btn-line" href="#choose">Compare the two ways to sell</a></div>
+    <div class="actions"><a class="btn btn-brass" href="/app/">Start selling: free in the beta</a><a class="btn btn-line" href="#choose">Compare the two ways to sell</a></div>
     <div class="promise">
       <div><b>Price it once</b><span>Set your price in the app and send the piece to your shop. We check it and put it live.</span></div>
       <div><b>A real gallery</b><span>2–4 Brogden Street, Ulverston: framing, giclée printing and people who know your work.</span></div>
@@ -107,7 +118,7 @@
       </tbody>
     </table>
     </div>
-    <div class="compare-actions"><a class="btn btn-outline" href="https://ulverstonarthouse.co.uk/my-account/">Just open a shop</a><a class="btn btn-ink" href="/app/">Get the app</a></div>
+    <div class="compare-actions"><a class="btn btn-outline" href="https://ulverstonarthouse.co.uk/my-account/">Just open a shop</a><a class="btn btn-ink" href="/app/">Join and start selling</a></div>
   </div>
 </section>
 
@@ -116,7 +127,7 @@
     <p class="eyebrow">How it works with the app</p>
     <h2 id="howT">Four steps, one sign-in.</h2>
     <ol class="steps">
-      <li><h3>Get the app</h3><p>It installs from this website, with no app store. Sign in with your email: no password to remember.</p></li>
+      <li><h3>Join</h3><p>Sign in with your email on any phone or computer: no password to remember, and nothing to install.</p></li>
       <li><h3>Open your shop</h3><p>One tap in the app opens your shop on the UAH website, or links the one you already have with the same email.</p></li>
       <li><h3>Price and send</h3><p>Use the pricing guide, set your price, and send the piece to your shop. We check it and put it live. Change the price in the app and the shop follows.</p></li>
       <li><h3>Go further</h3><p>Share it with the community, offer it to hotels, sell prints made in Ulverston, or turn it into cards.</p></li>
@@ -186,8 +197,8 @@
 <section class="close cream" aria-labelledby="closeT">
   <div class="wrap">
     <h2 id="closeT">Start with one piece.</h2>
-    <p class="lede" style="margin-left:auto;margin-right:auto">Get the app, open your shop, and send your first piece today.</p>
-    <div class="actions"><a class="btn btn-ink" href="/app/">Get the app</a><a class="btn btn-outline" href="https://ulverstonarthouse.co.uk/my-account/">Just open a shop</a></div>
+    <p class="lede" style="margin-left:auto;margin-right:auto">Sign in, open your shop, and send your first piece today.</p>
+    <div class="actions"><a class="btn btn-ink" href="/app/">Start selling</a><a class="btn btn-outline" href="https://ulverstonarthouse.co.uk/my-account/">Just open a shop</a></div>
   </div>
 </section>
 </main>

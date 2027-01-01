@@ -8,7 +8,7 @@
 <meta property="og:title" content="UAH Academy — It’s all about you">
 <meta property="og:description" content="Build your portfolio, share your work, sell your work: all in one app, built by a real gallery. Join the free beta: the first 50 members get everything free until 31 March 2027.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://academy.ulverstonarthouse.co.uk/uah-side-shoots-gallery.html">
+<meta property="og:url" content="https://academy.ulverstonarthouse.co.uk/academy">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="UAH Academy — Build your portfolio, share your work, sell your work">
 <meta name="twitter:description" content="Build your portfolio, share your work, sell your work: all in one app, built by a real gallery. Join the free beta: the first 50 members get everything free until 31 March 2027.">
@@ -393,6 +393,17 @@
 </style>
 </head>
 <body>
+<div class="uah-areas" role="navigation" aria-label="Ulverston Art House" data-here="academy"><a class="ua-home" href="https://ulverstonarthouse.co.uk/">Ulverston Art House</a><span class="ua-links"><a href="/academy" data-area="academy">Academy</a><a href="/celebration-galleries" data-area="galleries">Galleries</a><a href="/sell" data-area="sell">Sell</a><a class="ua-in" href="/app/">Sign in</a></span></div>
+<style>.uah-areas{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;background:#1B2740;color:#F5EFE3;padding:9px max(16px,calc((100vw - 1160px)/2));font:500 14px/1.3 'Work Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;position:relative;z-index:50}
+.uah-areas a{color:inherit!important;text-decoration:none!important;background:none;border:0;box-shadow:none;text-transform:none;letter-spacing:normal;font-size:14px}.uah-areas .ua-home{font-family:Georgia,'Fraunces',serif;font-size:15px;letter-spacing:.01em}
+.uah-areas .ua-links{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.uah-areas .ua-links a{padding:6px 10px;border-radius:999px}
+.uah-areas .ua-links a:hover{background:rgba(255,255,255,.1)}.uah-areas .ua-links a[aria-current=page]{background:#F5EFE3!important;color:#1B2740!important;font-weight:600}
+.uah-areas .ua-links .ua-in{border:1px solid rgba(245,239,227,.45);margin-left:6px}
+@media (max-width:600px){.uah-areas{padding:7px 10px;justify-content:center}.uah-areas .ua-home{display:none}.uah-areas .ua-links a{padding:5px 8px}.uah-areas .ua-in{margin-left:0}}
+@media print{.uah-areas{display:none}}</style>
+<script>(function(){var n=document.currentScript.previousElementSibling.previousElementSibling,h=n.getAttribute('data-here');n.querySelectorAll('[data-area]').forEach(function(a){if(a.getAttribute('data-area')===h)a.setAttribute('aria-current','page');});
+try{fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.loggedIn){var s=n.querySelector('.ua-in');s.textContent='Your account';}}).catch(function(){});}catch(e){}})();</script>
+
 
 <header class="site-header">
   <div class="wrap">
@@ -404,8 +415,7 @@
       <a href="#courses">Courses</a>
       <a href="#app">The app</a>
       <a href="#prices">Prices</a>
-      <a href="/app/#/login">Log in</a>
-      <a class="btn btn-brass" href="/app/?install">Get the app</a>
+      <a class="btn btn-brass" href="/app/">Start free</a>
     </nav>
   </div>
 </header>
@@ -426,7 +436,7 @@
       <li class="jr-end"><span class="jr-ic"><svg class="jr-end-ic" viewBox="0 0 40 38" aria-hidden="true"><path d="M3 13l3-10h28l3 10"/><path d="M3 13c0 3 2.3 5 5.5 5s5.5-2 5.5-5c0 3 2.6 5 6 5s6-2 6-5c0 3 2.3 5 5.5 5S37 16 37 13"/><path d="M6 18v18h28V18"/><path d="M11 36V25h7v11M22 25h8v6h-8z"/></svg></span><span class="jr-txt"><span class="jr-end-t">The high street</span><span class="jr-d">For exceptional pieces</span></span></li>
     </ol>
     <div class="hero-actions hero-actions-c">
-      <a class="btn btn-brass" href="/app/?install">Get the app</a>
+      <a class="btn btn-brass" href="/app/">Start free</a>
     </div>
     <p class="hero-beta">Free beta: the first 50 members get everything free until 31 March 2027. Then just &pound;2.50 a month. Cancel anytime.</p>
   </div>
@@ -441,7 +451,7 @@
       </div>
       <p>Start with whichever one suits you. Some people come to learn, some to sell their work, or some for the community. Whatever you decide, our tools are here to assist your creative journey.</p>
     </div>
-    <div class="hw-first"><span class="hw-first-l">First</span><span><b>Get the app.</b> Install it on your phone or computer straight from this page and sign in with your email. No password, no card.</span></div>
+    <div class="hw-first"><span class="hw-first-l">First</span><span><b>Sign in.</b> Use your email on your phone or computer, straight from this page. No password, no card, nothing to install.</span></div>
     <ol class="hw-cards">
       <li class="hw-card">
         <div class="hw-top"><span class="hw-ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="15" height="15" rx="1.5"/><rect x="26" y="7" width="15" height="15" rx="1.5"/><rect x="7" y="26" width="15" height="15" rx="1.5"/><path d="M33.5 28v11M28 33.5h11"/></svg></span><span class="hw-n" aria-hidden="true">1</span></div>
@@ -471,7 +481,7 @@
     <div class="hw-end">
       <svg class="hw-end-ic" viewBox="0 0 40 38" aria-hidden="true"><path d="M3 13l3-10h28l3 10"/><path d="M3 13c0 3 2.3 5 5.5 5s5.5-2 5.5-5c0 3 2.6 5 6 5s6-2 6-5c0 3 2.3 5 5.5 5S37 16 37 13"/><path d="M6 18v18h28V18"/><path d="M11 36V25h7v11M22 25h8v6h-8z"/></svg>
       <p><b>And at the end of the road, a real gallery.</b>Ulverston Art House, 2&ndash;4 Brogden Street: framing, gicl&eacute;e printing, and UAH supporting you all the way.</p>
-      <a class="btn btn-brass" href="/app/?install">Get the app</a>
+      <a class="btn btn-brass" href="/app/">Start free</a>
     </div>
   </div>
 </section>
@@ -719,7 +729,7 @@
     </div>
     <p class="pv-note">These are example screens with made-up members, to show how the app works.</p>
     <div class="pv-actions">
-      <a class="btn btn-brass" href="/app/?install">Get the app &mdash; free to install</a>
+      <a class="btn btn-brass" href="/app/">Start free &mdash; no card needed</a>
       <p>Free beta: the first 50 members get everything free until 31 March 2027.</p>
     </div>
   </div>
@@ -1152,7 +1162,7 @@
     <h2 id="closing-title">Start where you're comfortable.</h2>
     <p class="lede">Join the free beta and see how the feedback feels. There's no card needed and nothing to cancel.</p>
     <div class="hero-actions">
-      <a class="btn btn-brass" href="/app/?install">Get the app</a>
+      <a class="btn btn-brass" href="/app/">Start free</a>
       <a class="btn btn-ghost-light" href="#sideshoots">See the side-shoots</a>
     </div>
   </div>
