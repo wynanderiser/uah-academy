@@ -102,9 +102,9 @@
   };
 
   // Kinds: a picture gallery, or a multimedia gallery (sound clips on pictures and film walls) for a set amount more, at any size.
-  // Always free: three rooms, open straight away without UAH's check, for three months.
+  // Always free, the Pop-up: three rooms, open straight away without UAH's check, for three weeks.
   // Another year online costs EXTEND_PENCE; a closed free gallery is kept GRACE_DAYS, then removed.
-  const FREE = { rooms: 3, months: 3, extendPence: 500, graceDays: 30, notShapes: [] };
+  const FREE = { rooms: 3, months: 0, days: 21, extendPence: 500, graceDays: 30, notShapes: [] };
   // Prints ordered from a gallery: the website's giclée prices (in pounds) are the cost, and the
   // gallery price adds markupPct, rounded up to a whole pound. Change the prices here when the website's change.
   const PRINT = {
@@ -134,15 +134,16 @@
   // The tiers, as people choose them. Free (above), then two paid tiers; the offers are a Celebration Plus
   // in a set shape for less. Bigger occasions are a conversation, not a tier.
   const TIERS = {
-    free: { name: 'Try it', pence: 0, months: 3, rooms: [3], kind: 'picture', online: 'Online for 3 months', rank: 0 },
-    celebration: { name: 'Keep it', pence: 500, months: 12, rooms: [3], kind: 'picture', online: 'Online for a year', rank: 1 },
-    plus: { name: 'Grow it', pence: 1200, months: 24, rooms: [3, 4, 5], kind: 'multimedia', online: 'Online for two years', rank: 2 }
+    free: { name: 'Pop-up', pence: 0, months: 0, days: 21, rooms: [3], kind: 'picture', online: 'Online for 3 weeks', rank: 0 },
+    celebration: { name: 'Permanent', pence: 500, months: 12, days: 0, rooms: [3], kind: 'picture', online: 'Online for a year', rank: 1 },
+    plus: { name: 'Permanent + wing', pence: 1200, months: 24, days: 0, rooms: [3, 4, 5], kind: 'multimedia', online: 'Online for two years', rank: 2 }
   };
   const OCCASIONS = { fromPence: 3900, line: 'Weddings, events and collectives: more rooms, more floors, and our help to put it together.' };
   // which tier a gallery is, what it costs and how long it stays online (packages: the Plus tier at the offer price)
   function tierOf(g) { if (g.free) return 'free'; if (g.package) return 'plus'; const L = LEVELS[g.level]; return g.kind === 'multimedia' || (L && L.rooms > 3) ? 'plus' : 'celebration'; }
   function priceFor(g) { if (g.free || g.comp) return 0; if (g.package && PACKAGES[g.package]) return PACKAGES[g.package].pence; return TIERS[tierOf(g)].pence; }
   function monthsFor(g) { return TIERS[tierOf(g)].months; }
+  function daysFor(g) { return TIERS[tierOf(g)].days || 0; }
   // moving an open gallery up a tier costs the difference from what was paid
   function upgradePence(g, to) { const T = TIERS[to]; if (!T || T.rank <= TIERS[tierOf(g)].rank) return null; if (g.comp) return 0; return Math.max(0, T.pence - (g.free ? 0 : (g.price_pence || 0))); }
   function packageOpen(k, now) { const P = PACKAGES[k]; if (!P) return false; if (!P.until) return true; return (now || new Date()).toISOString().slice(0, 10) <= P.until; }
@@ -186,5 +187,5 @@
     return o + '</svg>';
   }
 
-  return { LEVELS, SHAPES, KINDS, FREE, TIERS, OCCASIONS, tierOf, priceFor, monthsFor, upgradePence, PRINT, printPence, MOUNTS, PACKAGES, PER_ROOM, PER_WALL, wallsFor, maxPictures, packageOpen, levelFor, sizesFor, make, planSVG };
+  return { LEVELS, SHAPES, KINDS, FREE, TIERS, OCCASIONS, tierOf, priceFor, monthsFor, daysFor, upgradePence, PRINT, printPence, MOUNTS, PACKAGES, PER_ROOM, PER_WALL, wallsFor, maxPictures, packageOpen, levelFor, sizesFor, make, planSVG };
 });
