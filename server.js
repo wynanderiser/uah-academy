@@ -26,9 +26,14 @@ const { registerHotelOrders } = require('./lib/hotelorders');
 // ============ PLANS ============
 // One plan, two ways to pay. Prices live here (in pence), not in the Stripe dashboard, so a
 // price change is one edit in this file. Existing subscribers keep the price they joined at.
+// Two separate subscriptions, the same price each: the Academy (learn) and Shop plus (sell).
 const PLANS = {
   monthly: { name: 'UAH Academy (monthly)', amount: 250, interval: 'month' },
   yearly:  { name: 'UAH Academy (yearly)', amount: 2500, interval: 'year' }
+};
+const SHOP_PLANS = {
+  monthly: { name: 'UAH Shop plus (monthly)', amount: 250, interval: 'month' },
+  yearly:  { name: 'UAH Shop plus (yearly)', amount: 2500, interval: 'year' }
 };
 const MONTHLY_ALLOWANCE = 10;   // tutor conversations each calendar month, on either plan
 const TOPUP = { name: '10 extra tutor conversations', amount: 200, credits: 10 };
@@ -47,9 +52,18 @@ function betaOpen() {
   return process.env.BETA_MODE !== 'off' && Date.now() <= Date.parse(BETA.until + 'T23:59:59Z');
 }
 
+// The Academy: lessons, side-shoots, the tutor.
 function hasActivePlan(user) {
   return !!user && (user.is_admin || PLAN_ACTIVE_STATUSES.includes(user.subscription_status) || (!!user.beta_member && betaOpen()));
 }
+// Shop plus: the shop from the app, the hotel collection, selling from galleries, 5% commission.
+function hasShopPlus(user) {
+  return !!user && (user.is_admin || PLAN_ACTIVE_STATUSES.includes(user.shop_status) || (!!user.beta_member && betaOpen()));
+}
+// Shared by both: the community, the Art Expert, a portfolio without the free limit, member rewards.
+const hasAnyPlan = (user) => hasActivePlan(user) || hasShopPlus(user);
+// Each subscription brings its own monthly conversations with the tutor and the Art Expert.
+const allowanceLimit = (user) => (hasActivePlan(user) ? MONTHLY_ALLOWANCE : 0) + (hasShopPlus(user) ? MONTHLY_ALLOWANCE : 0);
 const thisPeriod = () => new Date().toISOString().slice(0, 7); // e.g. 2026-12, in UTC
 
 // One "conversation" = one upload plus the back-and-forth that follows it. The first
@@ -122,6 +136,12 @@ async function syncSubscription(subOrId, userIdHint) {
   const cancelling = !!fresh.cancel_at_period_end;
   const userId = userIdHint || parseInt((fresh.metadata && fresh.metadata.userId) || '', 10) || null;
   const params = [fresh.customer, fresh.id, status, plan, periodEnd, cancelling];
+  if (fresh.metadata && fresh.metadata.product === 'shopplus') {
+    if (userId) await pool.query(`UPDATE users SET stripe_customer_id = $1, shop_subscription_id = $2, shop_status = $3, shop_plan = $4, shop_period_end = $5, shop_cancelling = $6 WHERE id = $7`, params.concat([userId]));
+    else await pool.query(`UPDATE users SET shop_subscription_id = $2, shop_status = $3, shop_plan = $4, shop_period_end = $5, shop_cancelling = $6 WHERE stripe_customer_id = $1 AND (shop_subscription_id IS NULL OR shop_subscription_id = $2)`, params);
+    console.log(`Shop plus subscription ${fresh.id}: ${status}${cancelling ? ' (ending at period end)' : ''}, ${plan || 'unknown plan'}`);
+    return;
+  }
   if (userId) {
     await pool.query(
       `UPDATE users SET stripe_customer_id = $1, stripe_subscription_id = $2, subscription_status = $3, subscription_plan = $4,
@@ -504,6 +524,7 @@ async function initSchema() {
     await pool.query(`ALTER TABLE login_tokens ADD COLUMN IF NOT EXISTS code TEXT;`);
     await pool.query(`ALTER TABLE login_tokens ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_member BOOLEAN NOT NULL DEFAULT FALSE;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS shop_subscription_id TEXT, ADD COLUMN IF NOT EXISTS shop_status TEXT DEFAULT 'inactive', ADD COLUMN IF NOT EXISTS shop_plan TEXT, ADD COLUMN IF NOT EXISTS shop_period_end TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS shop_cancelling BOOLEAN DEFAULT FALSE;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_joined_at TIMESTAMPTZ;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_waitlisted_at TIMESTAMPTZ;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS member_code TEXT UNIQUE;`);
@@ -1221,11 +1242,11 @@ async function startConversation(user, scope) {
   if (user.is_admin) return { admin: true };
   const period = thisPeriod();
   let paidFrom = null;
-  if (hasActivePlan(user)) {
+  if (hasAnyPlan(user)) {
     const a = await pool.query(
       `UPDATE users SET allowance_used = CASE WHEN allowance_period = $2 THEN allowance_used + 1 ELSE 1 END, allowance_period = $2
        WHERE id = $1 AND (allowance_period IS DISTINCT FROM $2 OR allowance_used < $3) RETURNING allowance_used`,
-      [user.id, period, MONTHLY_ALLOWANCE]
+      [user.id, period, allowanceLimit(user)]
     );
     if (a.rows.length) paidFrom = 'allowance';
   }
@@ -1281,7 +1302,7 @@ async function refundConversation(user, spend) {
 
 function allowanceFor(user) {
   const used = user.allowance_period === thisPeriod() ? user.allowance_used : 0;
-  const limit = hasActivePlan(user) && !user.is_admin ? MONTHLY_ALLOWANCE : 0;
+  const limit = user.is_admin ? 0 : allowanceLimit(user);
   const now = new Date();
   const refreshes = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
   return { used: Math.min(used, limit), limit, left: Math.max(limit - used, 0), refreshesOn: refreshes.toISOString().slice(0, 10) };
@@ -2108,7 +2129,7 @@ async function memberCode(user) {
 async function rewardsFor(user) {
   const passed = (await pool.query(`SELECT lesson_slug FROM lesson_progress WHERE user_id = $1`, [user.id])).rows.map(r => r.lesson_slug);
   const finished = COURSES.filter(c => c.lessons.every(l => passed.includes(l))).map(c => c.name);
-  const active = hasActivePlan(user);
+  const active = hasAnyPlan(user);
   // Sales and placements through UAH (shop sales are recorded automatically; gallery sales and hotel placements by UAH).
   let ev = { sales: 0, sold: 0, placements: 0 }, included = false;
   try {
@@ -2140,7 +2161,7 @@ async function rewardsFor(user) {
   return {
     active,
     featuredArtist: featured,
-    commission: active ? MEMBER_COMMISSION : STANDARD_COMMISSION,
+    commission: hasShopPlus(user) ? MEMBER_COMMISSION : STANDARD_COMMISSION,
     level: level.name, discount: level.discount,
     code: active ? await memberCode(user) : null,
     coursesFinished: finished,
@@ -2221,7 +2242,7 @@ app.post('/api/beta/join', async (req, res) => {
 const memberCodeParam = (raw) => 'UAH-' + String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^UAH/, '');
 async function memberCodeJson(member) {
   const rewards = await rewardsFor(member);
-  return { code: member.member_code, email: member.email, active: rewards.active, level: rewards.level, discount: rewards.active ? rewards.discount : 0, coursesFinished: rewards.coursesFinished, sold: rewards.sold, routes: rewards.routes, featuredArtist: rewards.featuredArtist, commission: rewards.commission };
+  return { code: member.member_code, email: member.email, active: rewards.active, level: rewards.level, discount: rewards.active ? rewards.discount : 0, coursesFinished: rewards.coursesFinished, sold: rewards.sold, routes: rewards.routes, featuredArtist: rewards.featuredArtist, commission: rewards.commission, academy: hasActivePlan(member), shopPlus: hasShopPlus(member) };
 }
 app.get('/api/admin/member-code/:code', async (req, res) => {
   try {
@@ -2285,6 +2306,14 @@ app.get('/api/auth/me', async (req, res) => {
         renewsOn: user.current_period_end,
         cancelling: !!user.plan_cancelling,
         prices: { monthly: PLANS.monthly.amount / 100, yearly: PLANS.yearly.amount / 100 }
+      },
+      shopPlus: {
+        active: hasShopPlus(user),
+        status: user.is_admin ? 'admin' : (user.shop_status || 'inactive'),
+        interval: user.shop_plan || null,
+        renewsOn: user.shop_period_end,
+        cancelling: !!user.shop_cancelling,
+        prices: { monthly: SHOP_PLANS.monthly.amount / 100, yearly: SHOP_PLANS.yearly.amount / 100 }
       },
       beta: await betaStatus(user),
       rewards: await rewardsFor(user),
@@ -2455,7 +2484,7 @@ app.post('/api/claim-reward', async (req, res) => {
 const ACADEMY_FACTS = `
 - UAH Academy is online art tuition run by Ulverston Art House, a real gallery and framing studio at 2-4 Brogden Street, Ulverston, Cumbria.
 - It's aimed mainly at people who want to improve for their own enjoyment. Exhibiting is available at the top level, but it's always optional, never a requirement.
-- ${betaOpen() ? `The Academy is currently in a free beta: the first ${BETA.places} people to join get everything free until ${BETA.until} (31 March 2027), and there is nothing to pay for during the beta. People join the beta in the UAH Academy app (academy.ulverstonarthouse.co.uk/app) by tapping "Join the free beta"; once the places are taken there is a waiting list. After the beta, membership will be £2.50 a month or £25 a year, and beta members will be offered their first year for £${BETA.founderYearly} as a thank-you.` : `Pricing is one simple membership: £2.50 a month (cancel any time) or £25 a year (two months free). Members join in the UAH Academy app (academy.ulverstonarthouse.co.uk/app).`} Membership includes every lesson, every side-shoot, 10 tutor conversations every month, and a personal portfolio.
+- ${betaOpen() ? `The Academy is currently in a free beta: the first ${BETA.places} people to join get everything free until ${BETA.until} (31 March 2027), and there is nothing to pay for during the beta. People join the beta in the UAH Academy app (academy.ulverstonarthouse.co.uk/app) by tapping "Join the free beta"; once the places are taken there is a waiting list. After the beta there are two separate subscriptions, each £2.50 a month or £25 a year: the Academy (for learning) and Shop plus (for selling). Beta members will be offered their first year of the Academy for £${BETA.founderYearly} as a thank-you.` : `There are two separate subscriptions, each £2.50 a month (cancel any time) or £25 a year (two months free): the Academy, for learning, and Shop plus, for selling. People can have either or both; there is no bundle discount. Both are joined by signing in at academy.ulverstonarthouse.co.uk.`} The Academy includes every lesson, every side-shoot, 10 tutor conversations every month, and a personal portfolio. Shop plus includes sending priced work to your own shop on the UAH website at 5% commission, the pricing guide, the hotel collection, selling from a public gallery, the Art Expert, and 10 conversations a month of its own. Both include the community and the member framing discount.
 - ${betaOpen() ? 'During the beta every side-shoot is free for beta members, with no card needed. Visitors who haven\'t joined can also try one side-shoot without an account.' : 'The first side-shoot is free, with real feedback, no account and no card needed.'} Side-shoots are short themed pieces in groups called Texture, General and Memory Lane.
 - Medium courses, six lessons each: the Drawing course (graphite pencil: marks and pressure, measuring and proportion, light into tone, texture, quick sketching, and a finished A3 drawing) is open now, with no prerequisite, included in the plan. The Watercolour course (water and pigment, washes, hard and soft edges, light to dark, mixing colour, and a finished painting) is also open, with no prerequisite. The Pastel course (soft pastel: the stick and the tooth, coloured grounds, layering light over dark, blend or break, colour without mixing, and a finished pastel on sanded paper) is open too, and so is the Acrylic course (mixing and keeping paint wet, blocking in, light over dark, soft edges fast, thick and thin, and a finished painting on canvas). And the Oil course is open (getting to know oil, the tonal underpainting, block in and build, wet into wet, edges and glazing, and a finished painting), written to be solvent-free. All five medium courses are now open. Finishing any of these courses counts as a finished course for the framing discount. Watercolour kit: a student pan set of about 12 colours (or 7 tubes: lemon yellow, yellow ochre, a warm red, a rose, ultramarine, a cool blue and burnt sienna), a size 8 or 10 round brush, a size 4 round, a 2.5 cm flat or mop, an A4 300 gsm watercolour pad, one sheet of 100% cotton paper for the final painting, a board and masking tape, a white palette, two water jars; roughly £35 to £60. Pastel kit: a set of about 24 to 36 soft pastel half sticks (with darks, greys and earth colours), a few pastel pencils, an A4 pad of tinted pastel paper such as Canson Mi-Teintes, one sheet of sanded pastel paper for lesson 6, a board, tape, glassine, a kneadable eraser and cotton buds; roughly £30 to £60. Pastel dust shouldn't be breathed in: work upright, tap dust off rather than blowing, wipe up with a damp cloth, use fixative only outdoors, and wash hands after. Acrylic kit: six tubes (titanium white, lemon yellow, a warm red, a rose or magenta, ultramarine, burnt sienna) plus a large white, synthetic flat brushes of about 2.5 cm and 1 cm and a size 4 round, a palette knife, a stay-wet palette (or a plate with damp kitchen roll under baking paper), an A4 canvas pad or acrylic paper, one canvas or canvas board of about 30 x 40 cm, water jars, a spray bottle and kitchen roll; roughly £40 to £70. Slow-drying medium, glazing medium and texture paste are optional. Keep brushes wet while working and wash them with soap before the paint dries. Oil kit: titanium white (large), lemon yellow, yellow ochre, a warm red, a rose, ultramarine and burnt sienna (water-mixable oils are fine), bristle flats or filberts around sizes 4, 8 and 12 and a small round, a palette knife, a palette, linseed oil or a solvent-free medium, oil painting paper or canvas boards, one canvas or board of about 30 x 40 cm, vegetable oil, soap and rags for cleaning; roughly £50 to £90. No turps or white spirit is needed. Oily rags can heat up and, rarely, catch fire as they dry: lay them flat outside, or keep them in a sealed tin or a jar of water, before throwing away. Drawing kit: HB, 2B, 4B and 6B pencils, a putty eraser, a sharpener, an A4 cartridge pad, one A3 sheet of good drawing paper and a small sketchbook, roughly £20 to £30. The pathway lessons work in any medium the student enjoys. The Academy pathway runs Beginner, then Intermediate, then Advanced, in order: each level opens once the one before it is finished. Beginner and Intermediate have six lessons each; Advanced has five and its content is still being refined.
 - Lessons are self-paced. The Beginner tier needs no experience: Lesson 1 is drawing one everyday object (an egg, apple or mug) using light and shadow.
@@ -2469,8 +2498,8 @@ const ACADEMY_FACTS = `
 - Art materials: students can use whatever they have. Each course links to matching kits from UAH's partner Artway, and UAH may earn a small commission on kits bought through those links.
 - Students keep full copyright of everything they make. Showing work in the community gallery is optional.
 - The Academy leads toward a planned exhibition series called "The Shape of Things to Come", where Advanced students whose work stands out can be selected to show and sell work in a real venue (always their choice; it is not guaranteed to everyone who finishes). The venue isn't finalised yet; UAH is in conversation with venues in Lancaster, Carlisle and at Rheged.
-- Separately, UAH runs a multi-vendor marketplace on the main UAH website where artists can sell their work. Commission is 7%, or 5% for Academy members. From time to time UAH may run a short promotion, such as a week of 0% commission; only mention one if asked, and say to watch the app for them. Members give their member code when they register as a seller. The app has a "Pricing your work" guide (in Studio, and "Price it" on any piece): three career stages (Starting out, Emerging, Established), guide prices by medium for an unframed piece of roughly A3, and a calculator using width x height in cm x a rate per square cm for the stage x a medium factor, plus materials and framing. After working out a price, an artist can save their own asking price for the original and a "prints from" price on a piece, plus an optional link to its listing on the UAH web shop; these show with the piece in the community, with a "Buy on the UAH shop" button when a link is set. A "Sell now" button goes to the UAH web shop seller sign-in. The Art Expert (in the Studio tab, or "Ask the Art Expert" on any portfolio piece) gives honest, experienced feedback on a member's own work at any stage, not tied to a course or level: the artist says what stage it's at and what they'd like looked at, gets a reading of how it reads, what's working and what to change first, can ask follow-up questions, and can show it a newer photo to hear what has moved on. A new look uses one of the ten monthly tutor conversations; questions and comparisons on the same piece within a day are included. Each portfolio piece has "Details for buyers": its colours (measured from the photo), shape, and tags for subject, style, mood and the kinds of space it suits, suggested by AI from the photo and editable by the artist; these describe the piece on the UAH shop. Artists can also offer a piece, as an original and/or as prints, to the UAH hospitality catalogue: a curated collection, separate from the web shop, that UAH draws on to put art together for hotels, restaurants and businesses. UAH decides what is included, and contacts the artist to agree the details before anything is sold. The hotel page offers a private consultation with UAH's curator, an AI trained on the collection: the hotel describes its building in its own words (and can add room photos, which stay on their device), the curator asks a few questions and proposes a collection for their spaces, with commissions where nothing fits; a member of the UAH team reviews every proposal before anything is agreed. There is also a space planner for setting out each room by hand. Hotels can curate and hang it themselves, with everything delivered framed from the gallery and no consultancy fees, or have UAH do it all. Included pieces can be shown, without prices, on UAH's public page for hotels (academy.ulverstonarthouse.co.uk/hospitality), with the artist's name, tier and the piece's description; UAH can hide any piece from that page. An original has one price everywhere (the artist's own price, the same as on the web shop); if it sells through the catalogue UAH's commission is 25% of that price for members and 35% for others, and framing, hanging and curation are charged to the client separately. Prints for hotels are priced per print by the artist. If an original sells in one place it comes off the other; Artists in the catalogue are in one of three tiers for hotels: First Walls (no hotel placement yet), New Light (at least one placement; moved up automatically) and Landmark (10 points with at least one placement, confirmed by UAH). Points: 3 per hotel or business placement, 3 per completed commission for one, and 1 per £500 of sales through UAH, added up over a career; nobody moves down a tier. artists can also say they are open to commissions. Once an original has a price, the artist can tap "Send to the UAH shop" on the piece, give its size in cm, whether it's framed and a few words for buyers; UAH approves it in the app and it goes live in the artist's own store on the UAH shop (their shop account must use the same email as the app). Changing the price in the app changes it on the shop; when it sells it shows as sold in the community. It also prices giclée prints: open editions (print cost x about 3-4 when starting out, 4-6 emerging, 6-8 established) and limited editions (the open edition price x about 4 for a run of 10, 2.5 for 25, 2 for 50, 1.5 for 100). UAH giclée printing on smooth matte paper starts at £8 for A4, up to £58 for A0, with 20% off for members. It is a guide only, a starting point rather than a valuation.
-- For working artists who don't need lessons: membership also gives the framing discount (it rises through sales or hotel placements as well as courses, so working artists don't need the courses; UAH can also make someone a featured artist at the top 20% level), 20% off giclée fine art printing of their own work (A4 to A0), the chance of being shown on the screens in the Ulverston gallery and in the weekly Gallery pick, and consideration for the planned exhibition series. UAH is inviting a small group of founding artists to be the first in the community. The community (in the app) shows work members have shared, with reactions (I'd hang this, Love the colour, This really moved me, I'd buy this) and a Gallery pick chosen by UAH; founding artists post first, then it opens to every member. An artist can also switch on "Invite comments and critique" for a piece they've shared; then other members can write what they think. Comments only appear where the artist has invited them, the artist can delete any comment on their own work, and anyone can report a comment to UAH.
+- Separately, UAH runs a multi-vendor marketplace on the main UAH website where artists can sell their work. Commission is 7%, or 5% with Shop plus. From time to time UAH may run a short promotion, such as a week of 0% commission; only mention one if asked, and say to watch the app for them. Members give their member code when they register as a seller. The app has a "Pricing your work" guide (in Studio, and "Price it" on any piece): three career stages (Starting out, Emerging, Established), guide prices by medium for an unframed piece of roughly A3, and a calculator using width x height in cm x a rate per square cm for the stage x a medium factor, plus materials and framing. After working out a price, an artist can save their own asking price for the original and a "prints from" price on a piece, plus an optional link to its listing on the UAH web shop; these show with the piece in the community, with a "Buy on the UAH shop" button when a link is set. A "Sell now" button goes to the UAH web shop seller sign-in. The Art Expert (in the Studio tab, or "Ask the Art Expert" on any portfolio piece) gives honest, experienced feedback on a member's own work at any stage, not tied to a course or level: the artist says what stage it's at and what they'd like looked at, gets a reading of how it reads, what's working and what to change first, can ask follow-up questions, and can show it a newer photo to hear what has moved on. A new look uses one of the ten monthly tutor conversations; questions and comparisons on the same piece within a day are included. Each portfolio piece has "Details for buyers": its colours (measured from the photo), shape, and tags for subject, style, mood and the kinds of space it suits, suggested by AI from the photo and editable by the artist; these describe the piece on the UAH shop. Artists can also offer a piece, as an original and/or as prints, to the UAH hospitality catalogue: a curated collection, separate from the web shop, that UAH draws on to put art together for hotels, restaurants and businesses. UAH decides what is included, and contacts the artist to agree the details before anything is sold. The hotel page offers a private consultation with UAH's curator, an AI trained on the collection: the hotel describes its building in its own words (and can add room photos, which stay on their device), the curator asks a few questions and proposes a collection for their spaces, with commissions where nothing fits; a member of the UAH team reviews every proposal before anything is agreed. There is also a space planner for setting out each room by hand. Hotels can curate and hang it themselves, with everything delivered framed from the gallery and no consultancy fees, or have UAH do it all. Included pieces can be shown, without prices, on UAH's public page for hotels (academy.ulverstonarthouse.co.uk/hospitality), with the artist's name, tier and the piece's description; UAH can hide any piece from that page. An original has one price everywhere (the artist's own price, the same as on the web shop); if it sells through the catalogue UAH's commission is 25% of that price for members and 35% for others, and framing, hanging and curation are charged to the client separately. Prints for hotels are priced per print by the artist. If an original sells in one place it comes off the other; Artists in the catalogue are in one of three tiers for hotels: First Walls (no hotel placement yet), New Light (at least one placement; moved up automatically) and Landmark (10 points with at least one placement, confirmed by UAH). Points: 3 per hotel or business placement, 3 per completed commission for one, and 1 per £500 of sales through UAH, added up over a career; nobody moves down a tier. artists can also say they are open to commissions. Once an original has a price, the artist can tap "Send to the UAH shop" on the piece, give its size in cm, whether it's framed and a few words for buyers; UAH approves it in the app and it goes live in the artist's own store on the UAH shop (their shop account must use the same email as the app). Changing the price in the app changes it on the shop; when it sells it shows as sold in the community. It also prices giclée prints: open editions (print cost x about 3-4 when starting out, 4-6 emerging, 6-8 established) and limited editions (the open edition price x about 4 for a run of 10, 2.5 for 25, 2 for 50, 1.5 for 100). UAH giclée printing on smooth matte paper starts at £8 for A4, up to £58 for A0, with 20% off for members. It is a guide only, a starting point rather than a valuation.
+- For working artists who don't need lessons, Shop plus is the subscription for them. It also gives the framing discount (it rises through sales or hotel placements as well as courses, so working artists don't need the courses; UAH can also make someone a featured artist at the top 20% level), 20% off giclée fine art printing of their own work (A4 to A0), the chance of being shown on the screens in the Ulverston gallery and in the weekly Gallery pick, and consideration for the planned exhibition series. UAH is inviting a small group of founding artists to be the first in the community. The community (in the app) shows work members have shared, with reactions (I'd hang this, Love the colour, This really moved me, I'd buy this) and a Gallery pick chosen by UAH; founding artists post first, then it opens to every member. An artist can also switch on "Invite comments and critique" for a piece they've shared; then other members can write what they think. Comments only appear where the artist has invited them, the artist can delete any comment on their own work, and anyone can report a comment to UAH.
 `.trim();
 
 const FAQ_SYSTEM_PROMPT = `You are answering questions on the UAH Academy website from people considering whether to enrol. Your tone matters as much as your accuracy — you should sound exactly like the same warm, plain-spoken, honest voice the course itself uses when giving feedback on someone's art: no corporate chatbot phrasing, no forced enthusiasm, no filler.
@@ -2566,7 +2595,7 @@ app.post('/api/create-checkout-session', async (req, res) => {
     const key = req.body && req.body.product;
     let sessionParams;
 
-    if (betaOpen() && (key === 'plan:monthly' || key === 'plan:yearly' || key === 'topup:10')) {
+    if (betaOpen() && (key === 'plan:monthly' || key === 'plan:yearly' || key === 'shop:monthly' || key === 'shop:yearly' || key === 'topup:10')) {
       return res.status(400).json({ error: "There's nothing to pay for during the free beta. Join the beta from the app instead." });
     }
     if (key === 'plan:monthly' || key === 'plan:yearly') {
@@ -2578,11 +2607,23 @@ app.post('/api/create-checkout-session', async (req, res) => {
           price_data: { currency: 'gbp', unit_amount: plan.amount, recurring: { interval: plan.interval }, product_data: { name: plan.name } },
           quantity: 1
         }],
-        subscription_data: { metadata: { userId: String(user.id) } },
+        subscription_data: { metadata: { userId: String(user.id), product: 'academy' } },
         metadata: { kind: 'plan' }
       };
+    } else if (key === 'shop:monthly' || key === 'shop:yearly') {
+      if (hasShopPlus(user)) return res.status(400).json({ error: 'You already have Shop plus. You can change it from your account page.' });
+      const plan = SHOP_PLANS[key.slice(5)];
+      sessionParams = {
+        mode: 'subscription',
+        line_items: [{
+          price_data: { currency: 'gbp', unit_amount: plan.amount, recurring: { interval: plan.interval }, product_data: { name: plan.name } },
+          quantity: 1
+        }],
+        subscription_data: { metadata: { userId: String(user.id), product: 'shopplus' } },
+        metadata: { kind: 'plan', product: 'shopplus' }
+      };
     } else if (key === 'topup:10') {
-      if (!hasActivePlan(user)) return res.status(400).json({ error: 'Top-ups are for Academy members. Join the plan first.' });
+      if (!hasAnyPlan(user)) return res.status(400).json({ error: 'Top-ups are for members of the Academy or Shop plus.' });
       sessionParams = {
         mode: 'payment',
         line_items: [{ price_data: { currency: 'gbp', unit_amount: TOPUP.amount, product_data: { name: TOPUP.name } }, quantity: 1 }],
@@ -2633,7 +2674,7 @@ app.get('/api/db-check', async (req, res) => {
 
 const storage = createStorage();
 if (!storage) console.warn('No picture storage set (R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY): portfolios will report they are not ready.');
-const portfolio = registerPortfolio(app, { pool, express, getSessionUser, hasActivePlan, storage, stripeClient, clearSessionCookie });
+const portfolio = registerPortfolio(app, { pool, express, getSessionUser, hasActivePlan: hasAnyPlan, storage, stripeClient, clearSessionCookie });
 // A short email to UAH, for things that need a person to look (community reports).
 async function notifyAdmin(subject, html) {
   if (!RESEND_API_KEY) { console.error('notifyAdmin: no RESEND_API_KEY set. ' + subject); return; }
@@ -2655,19 +2696,19 @@ async function sendEmail(to, subject, html, opts) {
   });
   if (!r.ok) throw new Error('Resend ' + r.status);
 }
-const catalogue = registerCatalogue(app, { pool, getSessionUser, storage, callClaudeMessages, notifyAdmin, sendEmail, hasActivePlan });
+const catalogue = registerCatalogue(app, { pool, getSessionUser, storage, callClaudeMessages, notifyAdmin, sendEmail, hasActivePlan: hasShopPlus });
 const ripple = registerRipple(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL });
 const printFiles = registerPrintFiles(app, { pool, express, getSessionUser, storage, notifyAdmin, sendEmail, siteUrl: SITE_URL });
-const shop = registerShop(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL, storage, catalogue, ripple });
+const shop = registerShop(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL, storage, catalogue, ripple, hasShopPlus });
 catalogue.setShop(shop);
 const hospitality = registerHospitality(app, { pool, getSessionUser, notifyAdmin, sendEmail, catalogue, storage, siteUrl: SITE_URL, callClaudeMessages });
 const hotelOrders = registerHotelOrders(app, { pool, getSessionUser, notifyAdmin, sendEmail, siteUrl: SITE_URL, hospitality });
-const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan, storage, startConversation, continueConversation, refundConversation,
+const expert = registerExpert(app, { pool, getSessionUser, hasActivePlan: hasAnyPlan, storage, startConversation, continueConversation, refundConversation,
   outOfConversations, callClaude, callClaudeMessages, allowanceFor, betaOpen, academyFacts: ACADEMY_FACTS });
-const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
+const community = registerCommunity(app, { pool, getSessionUser, hasActivePlan: hasAnyPlan, planStatuses: PLAN_ACTIVE_STATUSES, betaOpen, notifyAdmin, shop, ripple });
 registerSky(app);
 const postcards = registerPostcards(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail, notifyAdmin, siteUrl: SITE_URL });
-const celebrations = registerCelebrations(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail: (to, subject, html, o) => sendEmail(to, subject, html, Object.assign({ from: GALLERY_FROM }, o || {})), notifyAdmin, siteUrl: SITE_URL, galleriesUrl: GALLERIES_URL, isGalleriesHost, hasActivePlan });
+const celebrations = registerCelebrations(app, { pool, express, getSessionUser, storage, stripeClient, sendEmail: (to, subject, html, o) => sendEmail(to, subject, html, Object.assign({ from: GALLERY_FROM }, o || {})), notifyAdmin, siteUrl: SITE_URL, galleriesUrl: GALLERIES_URL, isGalleriesHost, hasActivePlan: hasShopPlus });
 const previewInvites = registerPreviewInvites(app, { pool, express, getSessionUser, sendEmail, siteUrl: SITE_URL });
 registerPrivateRooms(app, { express, previewViewer: (req) => previewInvites.previewViewer(req) });
 const journal = registerJournal(app, { pool, getSessionUser, storage, callClaudeMessages, sendEmail, notifyAdmin, siteUrl: SITE_URL, regions: regionsLib });

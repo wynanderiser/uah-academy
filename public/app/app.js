@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.57.0';
+const APP_VERSION = '1.58.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -138,6 +138,9 @@ const state = {
 };
 const loggedIn = () => !!(state.me && state.me.loggedIn);
 const member = () => loggedIn() && !!(state.me.isAdmin || (state.me.plan && state.me.plan.active));
+// Shop plus is its own subscription, separate from the Academy
+const anyMember = () => member() || shopPlus();
+const shopPlus = () => loggedIn() && !!(state.me.isAdmin || (state.me.shopPlus && state.me.shopPlus.active));
 // The free beta: while it's open there's nothing to buy, and "Join" means joining the beta.
 const betaInfo = () => (state.me && state.me.beta) || state.beta || null;
 const betaOn = () => { const b = betaInfo(); return !!(b && b.open); };
@@ -177,6 +180,8 @@ async function api(path, opts = {}) {
   if (!res.ok) {
     const err = new Error((data && data.error) || `Something went wrong (${res.status}). Please try again.`);
     err.status = res.status; err.data = data || {};
+    // something that needs Shop plus: say so, then show what Shop plus is
+    if (data && data.needsShopPlus && location.hash.indexOf('#/shop-plus') !== 0) setTimeout(() => go('/shop-plus'), 1600);
     throw err;
   }
   return data;
@@ -407,6 +412,7 @@ const ROUTES = [
   [/^\/portfolio$/, screenPortfolio],
   [/^\/piece\/(\d+)$/, screenPiece],
   [/^\/plan$/, screenPlan],
+  [/^\/shop-plus$/, screenShopPlus],
   [/^\/account$/, screenAccount],
   [/^\/community$/, screenCommunity],
   [/^\/pricing$/, screenPricing],
@@ -877,7 +883,7 @@ function tutorError(s, e) {
   if (e.status >= 500) { s.notice = { text: "The tutor couldn't answer just now, and nothing was used up. Please try again in a moment.", err: true, act: '' }; return; }
   if (e.status === 401) act = `<button class="link-btn" data-act="login-then" data-to="${esc(route().path)}">Log in</button>`;
   else if (e.status === 402 && e.data && e.data.locked) act = `<a href="#/plan">${joinLabel()}</a>`;
-  else if (e.status === 402 && member()) act = betaOn() ? '' : '<a href="#/account">Top up</a>';
+  else if (e.status === 402 && anyMember()) act = betaOn() ? '' : '<a href="#/account">Top up</a>';
   else if (e.status === 402 || e.status === 403) act = `<a href="#/plan">${joinLabel()}</a>`;
   s.notice = { text: e.message, err: true, act };
 }
@@ -1125,7 +1131,7 @@ function saleLine(sale) {
 }
 function printCost(size) {
   const c = (PRICE_GUIDE.prints.sizes.find(x => x[0] === size) || PRICE_GUIDE.prints.sizes[0])[1];
-  return member() ? c * (1 - PRICE_GUIDE.prints.memberDiscount) : c;
+  return anyMember() ? c * (1 - PRICE_GUIDE.prints.memberDiscount) : c;
 }
 function printRange(size, stageKey, extras, edition) {
   const m = PRICE_GUIDE.prints.openMarkup[stageKey] || PRICE_GUIDE.prints.openMarkup.starting;
@@ -1163,7 +1169,7 @@ async function screenPricing(query, seq) {
       </section>
       <section class="section" aria-labelledby="gpT"><div class="section-head"><h2 id="gpT">Prints of your work</h2></div>
         <p class="small muted" style="margin:0">Giclée prints on smooth matte paper, printed at UAH. An <b>open edition</b> can be reprinted whenever you like. A <b>limited edition</b> is a fixed run, signed and numbered (12/50), so each print is worth more. The guide prices below are for open editions.</p>
-        <div class="price-table"><table><thead><tr><th scope="col">Size</th><th scope="col">Print cost${member() ? ' (you)' : ''}</th>${PRICE_GUIDE.stages.map(st => `<th scope="col">${esc(st.name)}</th>`).join('')}</tr></thead><tbody>${printRows()}</tbody></table></div>
+        <div class="price-table"><table><thead><tr><th scope="col">Size</th><th scope="col">Print cost${anyMember() ? ' (you)' : ''}</th>${PRICE_GUIDE.stages.map(st => `<th scope="col">${esc(st.name)}</th>`).join('')}</tr></thead><tbody>${printRows()}</tbody></table></div>
         <p class="small muted" style="margin:0">Limited editions: about ${PRICE_GUIDE.prints.editions.map(([n, m], i) => i === 0 ? `${m}× the open edition price for a run of ${n}` : `${m}× for ${n}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
       </section>
       <section class="card pad section" aria-labelledby="cT"><h2 id="cT" style="font-size:19px;margin:0">3. Work out a price for your piece</h2>
@@ -1239,7 +1245,7 @@ function updatePrice(form) {
   state.pricing = { ...state.pricing, stage: form.stage.value };
   const kind = form.kind.value;
   form.querySelectorAll('[data-kind]').forEach(el => { const k = el.dataset.kind; el.hidden = !(k === kind || (k === 'print' && kind !== 'original')); });
-  const fee = member() ? 0.05 : 0.07;
+  const fee = shopPlus() ? 0.05 : 0.07;
   const stageName = (PRICE_GUIDE.stages.find(x => x.key === form.stage.value) || {}).name || '';
   if (kind !== 'original') {
     const extras = num(form.extras.value);
@@ -1249,7 +1255,7 @@ function updatePrice(form) {
     const keep = mid * (1 - fee) - cost - extras;
     out.innerHTML = `<span class="eyebrow">Suggested price per print</span>
       <span class="big">${money(lo)} – ${money(hi)}</span>
-      <span class="small muted">${esc(form.size.value)} ${kind === 'limited' ? `limited edition of ${esc(ed)}` : 'open edition'}, ${esc(stageName)}. Printing costs about ${money(cost)} a print at UAH${member() ? ' with your 20% members\' discount' : ''}${extras ? `, plus ${money(extras)} of other costs` : ''}.</span>
+      <span class="small muted">${esc(form.size.value)} ${kind === 'limited' ? `limited edition of ${esc(ed)}` : 'open edition'}, ${esc(stageName)}. Printing costs about ${money(cost)} a print at UAH${anyMember() ? ' with your 20% members\' discount' : ''}${extras ? `, plus ${money(extras)} of other costs` : ''}.</span>
       <span class="small muted">Sold at ${money(mid)} on the UAH marketplace, you'd keep about ${money(keep)} a print after ${Math.round(fee * 100)}% commission and printing${kind === 'limited' ? `, or about ${money(keep * Number(ed))} if the whole run sells` : ''}.</span>`;
     out.dataset.prints = mid; refreshUseButtons();
     return;
@@ -1265,7 +1271,7 @@ function updatePrice(form) {
   out.innerHTML = `<span class="eyebrow">Suggested range</span>
     <span class="big">${money(lo)} – ${money(hi)}</span>
     <span class="small muted">${Math.round(w)} × ${Math.round(h)} cm, ${esc((MEDIUMS.find(m => m[0] === form.medium.value) || [0, ''])[1].toLowerCase())}, ${esc((PRICE_GUIDE.stages.find(x => x.key === form.stage.value) || {}).name || '')}${extra ? `, including ${money(extra)} of materials and framing` : ''}.</span>
-    <span class="small muted">Sold at ${money(mid)} on the UAH marketplace, you'd receive about ${money(mid * (1 - fee))} after ${Math.round(fee * 100)}% commission${member() ? ' (the members\' rate)' : ''}.</span>`;
+    <span class="small muted">Sold at ${money(mid)} on the UAH marketplace, you'd receive about ${money(mid * (1 - fee))} after ${Math.round(fee * 100)}% commission${shopPlus() ? ' (the Shop plus rate)' : ''}.</span>`;
   out.dataset.original = mid; refreshUseButtons();
 }
 // ---------- portfolio: the home screen ----------
@@ -1320,7 +1326,7 @@ async function screenPortfolio(query, seq) {
   const nextIdx = stages.findIndex(st => !st[1]);
   const nextLabel = nextIdx === 0 ? 'Next: keep a piece' : nextIdx === 1 ? 'Next: share a piece' : nextIdx === 2 ? 'Next: price a piece' : 'Next: a Gallery pick';
   const collThumb = (c) => { const p = pieces.find(x => x.collections.includes(c.id) && x.image); return p ? `<img class="im" src="${esc(p.image.thumb)}" alt="">` : `<span class="im">${icon('folder')}</span>`; };
-  const free = !member();
+  const free = !anyMember();
   let body;
   if (!pieces.length) {
     body = `<div class="empty">${icon('image').replace('<svg', '<svg style="width:40px;height:40px;color:var(--navy)"')}
@@ -1411,7 +1417,7 @@ function drawPiece(pf) {
           <a class="btn primary small" href="#/pricing?piece=${p.id}">${icon('tag')}${p.sale ? 'Change price' : 'Price it'}</a>
           <a class="btn outline small" href="${MARKETPLACE_URL}" target="_blank" rel="noopener">Sell now</a>
         </div>
-        <p class="small muted" style="margin:0">Selling prints too? ${member() ? 'Members get 20% off giclée printing of their own work, from A4 to A0.' : 'UAH prints fine art giclées from A4 to A0.'} <a href="#/pricing?piece=${p.id}&kind=open">Price prints of it</a>.</p>
+        <p class="small muted" style="margin:0">Selling prints too? ${anyMember() ? 'Members get 20% off giclée printing of their own work, from A4 to A0.' : 'UAH prints fine art giclées from A4 to A0.'} <a href="#/pricing?piece=${p.id}&kind=open">Price prints of it</a>.</p>
       <div data-print-file></div>
       </section>
       <section class="card pad section buyers" aria-labelledby="buyT">
@@ -1552,7 +1558,7 @@ function screenPlan() {
         <li>${icon('check')}<span><b>10 tutor conversations</b> every month, and 10 more for £2 whenever you need them</span></li>
         <li>${icon('check')}<span><b>Your portfolio</b>: keep every piece and every version</span></li>
         <li>${icon('check')}<span><b>New medium courses</b> as they arrive, at no extra cost</span></li>
-        <li>${icon('check')}<span><b>10% off framing</b> your own artwork at UAH, rising to 20% through courses, sales or hotels</span></li>
+        <li>${icon('check')}<span><b>10% off framing</b> your own artwork at UAH, rising to 20% as you finish courses</span></li>
       </ul>
       <div class="note">${icon('shield')}<span><b>Your portfolio is always yours.</b> If you stop, your work stays here to view and download.</span></div>
       <details class="card pad" style="gap:6px"><summary style="cursor:pointer;font-weight:600">Why £2.50 a month?</summary><p class="small" style="margin:8px 0 0;color:var(--ink-soft)">We've kept membership as close to cost as we can. It covers what it takes to run the app: hosting, the AI behind your tutor, the Art Expert and the curator, and the ongoing work to grow and improve it. UAH earns its living the way a gallery always has, from framing, printing, and a small commission when your work sells. Your success is our success.</p></details>
@@ -1566,6 +1572,46 @@ function screenPlan() {
         <p class="small muted" style="text-align:center">Payment is handled securely by Stripe.</p>
       </form>
     </div>`, { title: 'Join the Academy' });
+}
+// Shop plus: selling, as a subscription of its own (the Academy is separate)
+function screenShopPlus() {
+  if (betaOn() && !(loggedIn() && state.me.isAdmin)) return screenBeta();
+  if (shopPlus()) return go('/account');
+  const prices = (state.me && state.me.shopPlus && state.me.shopPlus.prices) || { monthly: 2.5, yearly: 25 };
+  const choice = store.get('shop-plan-choice') || 'monthly';
+  mount(`<div class="topbar" style="justify-content:flex-end"><a class="icon-btn" href="#/account" aria-label="Close">${icon('close')}</a></div>
+    <div class="body" style="max-width:560px">
+      <div class="section" style="gap:8px"><span class="eyebrow">Sell with Ulverston Art House</span>
+        <h1 style="font-weight:400;font-size:30px;line-height:1.1;letter-spacing:-0.02em">Shop plus</h1>
+        <p class="muted">Your own shop on the UAH website, and everything that helps it sell. Separate from the Academy: you don\u2019t need lessons to have it.</p></div>
+      <ul class="ticks">
+        <li>${icon('check')}<span><b>Your shop, opened in one tap</b>: price a piece once and send it. We check it and put it live</span></li>
+        <li>${icon('check')}<span><b>5% commission</b> on shop sales, instead of 7%</span></li>
+        <li>${icon('check')}<span><b>The hotel collection</b>: offer work to hotels, and rise from First Walls to Landmark</span></li>
+        <li>${icon('check')}<span><b>Sell from your gallery walls</b>, with prices on the labels and red dots</span></li>
+        <li>${icon('check')}<span><b>The pricing guide and the Art Expert</b>, with 10 conversations a month</span></li>
+        <li>${icon('check')}<span><b>10% off framing</b> your own artwork, rising to 20% through sales and hotels, and 20% off gicl\u00e9e prints</span></li>
+      </ul>
+      <form class="section" data-form="shop-plan">
+        <fieldset style="border:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><legend class="sr">Choose how to pay</legend>
+          <label class="plan-opt"><input type="radio" name="plan" value="monthly"${choice === 'monthly' ? ' checked' : ''}><span class="grow"><b>Monthly</b><span>Cancel any time</span></span><span class="price">\u00a3${prices.monthly.toFixed(2)}</span></label>
+          <label class="plan-opt"><input type="radio" name="plan" value="yearly"${choice === 'yearly' ? ' checked' : ''}><span class="grow"><b>A whole year</b><span>2 months free \u00b7 cancel any time</span></span><span class="price">\u00a3${prices.yearly}</span></label>
+        </fieldset>
+        <p class="small muted" role="alert" data-msg></p>
+        <button class="btn primary block" type="submit">Continue to payment</button>
+        <p class="small muted" style="text-align:center">Payment is handled securely by Stripe. ${member() ? 'Your Academy membership carries on as it is.' : 'Learning as well? The Academy is a separate \u00a32.50 a month.'}</p>
+      </form>
+    </div>`, { title: 'Shop plus' });
+}
+async function submitShopPlan(form) {
+  const plan = (form.querySelector('input[name=plan]:checked') || {}).value || 'monthly';
+  store.set('shop-plan-choice', plan);
+  if (!loggedIn()) return askLogin('Log in or make your account first. It only takes your email.', () => go('/shop-plus'));
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Opening payment\u2026';
+  try {
+    const r = await api('/api/create-checkout-session', { body: { product: 'shop:' + plan, from: 'app' } });
+    location.href = r.url;
+  } catch (e) { form.querySelector('[data-msg]').textContent = e.message; btn.disabled = false; btn.textContent = 'Continue to payment'; }
 }
 async function submitPlan(form) {
   const plan = (form.querySelector('input[name=plan]:checked') || {}).value || 'yearly';
@@ -1586,8 +1632,8 @@ async function screenAccount(query, seq) {
     history.replaceState(null, '', '#/account');
     if (checkout === 'success') {
       toast('Thank you. Setting up your plan…');
-      for (let i = 0; i < 6 && !member(); i++) { await new Promise(r => setTimeout(r, i ? 2000 : 300)); await loadMe(); }
-      toast(member() ? 'Welcome to the Academy.' : "Payment received. Your plan will appear in a moment.");
+      for (let i = 0; i < 6 && !anyMember(); i++) { await new Promise(r => setTimeout(r, i ? 2000 : 300)); await loadMe(); }
+      toast(anyMember() ? 'Thank you. You\u2019re all set.' : "Payment received. Your plan will appear in a moment.");
     } else toast('Payment cancelled. Nothing was charged.');
     if (seq !== renderSeq) return;
   }
@@ -1608,14 +1654,22 @@ async function screenAccount(query, seq) {
       ? `<div class="row"><span class="grow"><span class="title">On the beta waiting list</span><span class="sub">Number ${b.position} in the queue</span></span></div>`
       : `<div class="row"><span class="grow"><span class="title">Not in the beta yet</span><span class="sub">${b.left > 0 ? plural(b.left, 'free place') + ' left' : 'The beta is full: join the waiting list'}</span></span><a class="link-btn" href="#/plan">Join</a></div>`;
   }
-  else if (member()) {
+  else if (member() && me.plan && me.plan.active) {
     const p = me.plan;
     const when = p.renewsOn ? fmtDate(p.renewsOn) : '';
     planRow = `<div class="row"><span class="grow"><span class="title">UAH Academy, ${p.interval === 'yearly' ? 'yearly' : 'monthly'}</span>
       <span class="sub">${p.cancelling ? `Ends on ${when}` : when ? `Renews on ${when}` : 'Active'}${p.status === 'past_due' ? ' · payment needs attention' : ''}</span></span>
       <button class="link-btn" data-act="billing">Manage</button></div>`;
-  } else planRow = `<div class="row"><span class="grow"><span class="title">Not a member yet</span><span class="sub">From £2.50 a month</span></span><a class="link-btn" href="#/plan">Join</a></div>`;
-  const allowanceRow = member() && !me.isAdmin ? `<div class="row"><span class="grow"><span class="title">${a.left} of ${a.limit} tutor conversations left</span>
+  } else planRow = `<div class="row"><span class="grow"><span class="title">The Academy: not joined</span><span class="sub">For learning, \u00a32.50 a month</span></span><a class="link-btn" href="#/plan">Join</a></div>`;
+  // Shop plus: a separate subscription, shown on its own row
+  const sp = me.shopPlus || {};
+  if (!me.isAdmin && !(b && b.open)) {
+    const when = sp.renewsOn ? fmtDate(sp.renewsOn) : '';
+    planRow += shopPlus()
+      ? `<div class="row"><span class="grow"><span class="title">Shop plus, ${sp.interval === 'yearly' ? 'yearly' : 'monthly'}</span><span class="sub">${sp.cancelling ? `Ends on ${when}` : when ? `Renews on ${when}` : 'Active'}${sp.status === 'past_due' ? ' \u00b7 payment needs attention' : ''}</span></span><button class="link-btn" data-act="billing">Manage</button></div>`
+      : `<div class="row"><span class="grow"><span class="title">Shop plus: not joined</span><span class="sub">For selling, \u00a32.50 a month</span></span><a class="link-btn" href="#/shop-plus">Join</a></div>`;
+  }
+  const allowanceRow = anyMember() && !me.isAdmin ? `<div class="row"><span class="grow"><span class="title">${a.left} of ${a.limit} tutor conversations left</span>
       <span class="sub">${credits ? `Plus ${credits} extra from top-ups. ` : ''}${a.refreshesOn ? `This month's refresh on ${fmtDate(a.refreshesOn, { day: 'numeric', month: 'long' })}` : ''}</span></span>
       ${betaOn() ? '' : '<button class="link-btn" data-act="topup">Top up</button>'}</div>` : '';
   mount(`<div class="topbar">${backBtn('#/learn', 'Back')}<h1 style="font-size:24px">Account</h1></div>
@@ -1689,7 +1743,7 @@ function rewardsCard() {
     ${r.next ? `<div class="reward-next"><span class="s"><b>${r.next.discount}% off as ${/^[AEIOU]/.test(r.next.name) ? 'an' : 'a'} ${esc(r.next.name)}</b>: any one of these</span>
       <ul>${r.next.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ul></div>` : `<span class="s">${r.featuredArtist ? "You're a featured artist, at the top level." : "You've reached the top level, and it's yours to keep while you're a member."} Thank you for being part of it.</span>`}
     <span class="s">Show your code at the counter in Ulverston.</span>
-    <span class="s">Selling through UAH? Members pay ${r.commission || 5}% commission on the marketplace, and get 20% off giclée printing of their own work. Give your code when you register as a seller.</span>
+    <span class="s">${shopPlus() ? `Selling through UAH? With Shop plus you pay ${r.commission || 5}% commission on the marketplace, and get 20% off giclée printing of your own work. Give your code when you register as a seller.` : 'Selling your work? <a href="#/shop-plus" style="color:inherit">Shop plus</a> gives you 5% commission on the UAH shop and 20% off giclée printing.'}</span>
     <button class="btn ghost-light small" data-act="framing">How it works</button>
   </section>`;
 }
@@ -1723,7 +1777,8 @@ function codeResultHtml(r) {
   const body = r.active
     ? `<div class="note" style="background:#E3EEE6">${icon('check')}<span><b>${r.discount}% off framing their own artwork.</b> ${esc(r.level)}${r.featuredArtist ? ' (featured artist)' : ''} · ${esc(r.email)}${r.coursesFinished.length ? ` · finished ${esc(r.coursesFinished.join(', '))}` : ''}${r.sold ? ` · £${r.sold} sold through UAH` : ''}<br>Marketplace commission: ${r.commission}% · 20% off giclée printing.</span></div>`
     : `<div class="note">${icon('info')}<span><b>Not a current member</b> (${esc(r.email)}), so no discount right now. Marketplace commission: ${r.commission}%, no printing discount.</span></div>`;
-  return body + `<button type="button" class="btn outline small" data-act="toggle-featured" data-code="${esc(r.code)}" data-on="${r.featuredArtist ? '' : '1'}">${r.featuredArtist ? 'Remove featured artist' : 'Make a featured artist'}</button>`;
+  const plans = r.active ? `<p class="small muted" style="margin:6px 0">${[r.academy ? 'Academy' : '', r.shopPlus ? 'Shop plus' : ''].filter(Boolean).join(' and ') || 'Member'} \u00b7 marketplace commission ${r.commission}%</p>` : '';
+  return body + plans + `<button type="button" class="btn outline small" data-act="toggle-featured" data-code="${esc(r.code)}" data-on="${r.featuredArtist ? '' : '1'}">${r.featuredArtist ? 'Remove featured artist' : 'Make a featured artist'}</button>`;
 }
 async function toggleFeatured(el) {
   const out = el.closest('[data-result]');
@@ -2175,7 +2230,7 @@ async function expertCall(path, body) {
     Object.assign(e, r, { fresh: false, stage: null, focus: [], note: '' });
   } catch (err) {
     e.notice = err.message;
-    if (err.status === 402 && member() && !betaOn()) e.noticeAct = ' <a href="#/account">Top up</a>';
+    if (err.status === 402 && anyMember() && !betaOn()) e.noticeAct = ' <a href="#/account">Top up</a>';
     else if (err.status === 402 || err.status === 403) e.noticeAct = ` <a href="#/plan">${joinLabel()}</a>`;
   } finally {
     e.busy = false;
@@ -3080,7 +3135,7 @@ async function screenCelebrateEdit(id, query) {
     ${printBox}
     ${book.entries && book.entries.length ? `<div class="card pad section" style="gap:10px;margin-top:12px"><b>The visitors' book · ${book.entries.length}</b>${book.entries.map(e => `<div class="cg-entry${e.hidden ? ' hid' : ''}"><span class="cg-entry-m">${esc(e.message)}</span><span class="small"><b>${esc(e.name)}</b> · ${esc(new Date(e.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}${e.hidden ? ' · hidden' : ''} · <button class="link-btn small" data-act="cg-hide" data-entry="${e.id}" data-to="${!e.hidden}">${e.hidden ? 'Show it again' : 'Hide from visitors'}</button></span></div>`).join('')}</div>` : ''}
     <details class="cg-more" ${building && !g.pictures ? '' : 'open'}><summary>Pictures, room by room${g.pictures ? ' \u00b7 ' + g.pictures : ''}</summary>
-    ${pub ? (member() ? '<p class="small muted" style="margin:0 0 8px">Give any picture a price to sell it. Sales go through Ulverston Art House at the usual shop commission; we arrange delivery and pay you your share.</p>' : '<p class="small" style="margin:0 0 8px">To sell pictures from your gallery you need the UAH app subscription, \u00a32.50 a month, which includes the Academy. <a href="#/plan">See the plan</a></p>') : ''}
+    ${pub ? (shopPlus() ? '<p class="small muted" style="margin:0 0 8px">Give any picture a price to sell it. Sales go through Ulverston Art House at the usual shop commission; we arrange delivery and pay you your share.</p>' : '<p class="small" style="margin:0 0 8px">To sell pictures from your gallery you need Shop plus, \u00a32.50 a month. <a href="#/shop-plus">See Shop plus</a></p>') : ''}
     ${canEdit ? '<p class="small muted" style="margin:0 0 8px">Rename rooms, change the order, or choose the picture on the welcome poster with the star. You can do all of this in the walk-through too.</p>' : ''}
     ${g.roomList.map(room).join('')}</details>
     ${st === 'draft' && g.free ? `<div class="card pad section" style="gap:8px"><b>All done?</b>${pub ? `<span class="small muted">Send it to us to check. We look it over and open it to everyone, usually within a day. You can\u2019t change it once it\u2019s sent, so walk through it first.</span><button class="btn primary" data-act="cg-open-free" data-id="${g.id}" data-public="1">Send it to UAH to check</button>` : `<span class="small muted">When you\u2019re happy with it, open the door. It opens straight away and stays open for three weeks. You can\u2019t change it once it\u2019s open, so walk through it first.</span><button class="btn primary" data-act="cg-open-free" data-id="${g.id}">Open the gallery</button>`}</div>
@@ -3300,7 +3355,7 @@ function shopSendSheet(id) {
         <textarea id="shD" name="description" rows="4" maxlength="1500" placeholder="Where it was painted, what drew you to it, the paper or board…">${esc(shop.description || '')}</textarea></div>
       <div class="note" data-open-shop hidden><span><b>First, your shop.</b> You don't have a shop on the UAH website yet. We'll open one for you now, using your app email, so you only ever sign in once.
         <span class="field" style="display:flex;margin-top:8px"><label for="shN">Shop name</label><input id="shN" name="storeName" maxlength="80" value="${esc((state.me && state.me.artistName) || '')}"></span></span></div>
-      <p class="small muted">Commission is taken when it sells${member() ? ': 5% for members' : ''}.</p>
+      <p class="small muted">Commission is taken when it sells${shopPlus() ? ': 5% with Shop plus' : ''}.</p>
       <p class="small muted" role="alert" data-msg></p>
       <button class="btn primary block" type="submit">Send for approval</button>
     </form>`, { label: 'Send to the UAH shop' });
@@ -3923,7 +3978,7 @@ const FORMS = {
   'login-email': submitLoginEmail, 'login-code': submitLoginCode,
   't-chat': (f) => { const s = currentTutorSession(); if (s) tutorChat(s, f); },
   reward: submitReward, save: submitSave, 'edit-piece': submitEditPiece,
-  'new-collection': submitNewCollection, plan: submitPlan, 'delete-account': submitDeleteAccount, 'ripple-settings': submitRippleSettings, 'hr-yes': submitHotelYes,
+  'new-collection': submitNewCollection, plan: submitPlan, 'shop-plan': submitShopPlan, 'delete-account': submitDeleteAccount, 'ripple-settings': submitRippleSettings, 'hr-yes': submitHotelYes,
   'jr-save': async (form) => {
     const msg = form.querySelector('[data-msg]'), btn = form.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = '';
     const paragraphs = [...form.querySelectorAll('[data-para]')].map(t => ({ who: t.dataset.who, text: t.value }));

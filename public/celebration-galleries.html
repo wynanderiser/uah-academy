@@ -415,7 +415,7 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
     const growSvg = `<svg class="grow" viewBox="0 0 150 20" width="150" height="20" aria-hidden="true"><g>${blocks(3, 8, false)}</g><path d="M40 10h18m-5-4 5 4-5 4" stroke="#E7C27A" stroke-width="1.6" fill="none"/><g transform="translate(66,0)">${blocks(5, 14, true)}</g></svg>`;
     document.getElementById('tierHint').innerHTML = st.tier === 'plus' ? growSvg + '<span>From this to <b>THIS</b>: up to ' + (SHP.SHAPES[st.shape] ? Math.max.apply(null, SHP.SHAPES[st.shape].sizes) : 5) + ' rooms, with sound and film walls.</span>' : st.tier === 'celebration' ? 'The same rooms, staying up: every look, a mount for each picture, then ' + money(SHP.FREE.extendPence) + ' a year.' : 'Three rooms, up for three weeks, then it comes down.';
     document.getElementById('shapeHint').textContent = big ? 'The ' + STYLES.find(x => x[0] === st.shape)[1].toLowerCase() + ' style needs five rooms, so it\u2019s Build it.' : '';
-    document.getElementById('useHint').textContent = st.use === 'sell' ? 'Sell originals and prints through UAH, with prices on the labels and red dots when they\u2019re sold. You\u2019ll need a UAH seller account, \u00a32.50 a month, and your gallery stays open while it\u2019s active.' : 'For family and friends with a door code, or open to everyone as a portfolio.';
+    document.getElementById('useHint').textContent = st.use === 'sell' ? 'Sell originals and prints through UAH, with prices on the labels and red dots when they\u2019re sold. You\u2019ll need Shop plus, \u00a32.50 a month, and your gallery stays open while it\u2019s active.' : 'For family and friends with a door code, or open to everyone as a portfolio.';
   }
   const money = p => '\u00a3' + (p / 100);
   function caption(n) {
@@ -425,12 +425,12 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
     document.getElementById('occLine').textContent = S[2];
     document.getElementById('occTag').textContent = media && sell ? 'Gold: film walls and sound clips. Red dots: sold. Notes in the margin are examples.' : media ? 'Gold: film walls and sound clips. Notes in the margin are examples.' : sell ? 'Red dots: sold. Notes in the margin are examples.' : 'Notes in the margin are examples.';
     const rows = [
-      ['Online for', sell ? 'as long as your seller account is active' : st.tier === 'free' ? '3 weeks, then it comes down' : st.tier === 'celebration' ? 'as long as you keep it: ' + money(SHP.FREE.extendPence) + ' a year' : 'two years, then ' + money(SHP.FREE.extendPence) + ' a year', true],
+      ['Online for', sell ? 'as long as you have Shop plus' : st.tier === 'free' ? '3 weeks, then it comes down' : st.tier === 'celebration' ? 'as long as you keep it: ' + money(SHP.FREE.extendPence) + ' a year' : 'two years, then ' + money(SHP.FREE.extendPence) + ' a year', true],
       ['Rooms', n + ' rooms'],
       ['Storage', 'Up to ' + pics + ' photos, each up to 30 MB' + (media ? ', plus a sound clip of up to two minutes on any picture' : '')],
       media ? ['Film walls', 'Walls that play a film from YouTube, Vimeo or Rumble'] : null,
       ['Looks', st.tier === 'free' ? 'The Art House look, one mount for every picture' : 'Art House, Period or Contemporary, and a mount for each picture'],
-      sell ? ['Selling', 'A price on each label and a Buy button, sold through UAH at shop commission. Needs a UAH seller account, \u00a32.50 a month'] : ['Who sees it', 'Family and friends with a door code, or everyone. Your photos stay private: nothing shows without the door code'],
+      sell ? ['Selling', 'A price on each label and a Buy button, sold through UAH at shop commission. Needs Shop plus, \u00a32.50 a month'] : ['Who sees it', 'Family and friends with a door code, or everyone. Your photos stay private: nothing shows without the door code'],
       sell ? ['Who sees it', 'Everyone: UAH checks it, then it\u2019s listed in the showcase'] : null,
       media ? ['While it\u2019s open', 'Keep adding pictures and rooms'] : null,
       ['Every gallery', 'The visitors\u2019 book, hearts, group pictures and gift cards'],
