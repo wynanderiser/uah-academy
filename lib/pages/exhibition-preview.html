@@ -2169,10 +2169,12 @@ function skyCardHTML(){
   var now = (SKY.words ? SKY.words.charAt(0).toUpperCase() + SKY.words.slice(1) : (ph === 'night' ? 'After dark' : 'Daylight')) + (SKY.temp != null ? ', ' + SKY.temp + '°C' : '');
   var sun;
   if (ph === 'night') sun = 'The sun has set' + (SKY.sunrise ? '; it rises again at ' + hhmm(SKY.sunrise) : '') + '.';
+  else if (ph === 'dusk' && SKY.azimuth < 180) sun = 'The sun is about to rise in the ' + compass(SKY.azimuth) + (SKY.sunrise ? ', at ' + hhmm(SKY.sunrise) : '') + '.';
   else if (ph === 'dusk') sun = 'The sun has just gone down in the ' + compass(SKY.azimuth) + '.';
   else sun = 'The sun is ' + (el < 8 ? 'very low' : el < 22 ? 'low' : el < 40 ? 'fairly high' : 'high') + ' in the ' + compass(SKY.azimuth) + (SKY.sunset && el >= 0 ? ', and sets at ' + hhmm(SKY.sunset) : '') + '.';
   var room;
   if (ph === 'night') room = 'So the rooms are dim, and the gallery lamps glow warmer over each piece.';
+  else if (ph === 'dusk' && SKY.azimuth < 180) room = 'So the walls are brightening towards morning and the lamps are going down.';
   else if (ph === 'dusk') room = 'So the walls are cooling towards evening and the lamps are coming up.';
   else if (k === 'rain' || k === 'heavy' || k === 'thunder') room = 'So the light is soft and grey, the way it is on a wet afternoon.';
   else if (k === 'fog') room = 'So the rooms are pale and hazy, with no sharp shadows.';
@@ -2183,7 +2185,7 @@ function skyCardHTML(){
   if (SKY.windMph != null && SKY.kind && SKY.kind !== 'clear') room += ' ' + windLine();
   var art = '<p class="small muted">The windows by each doorway look out on that same sky. Only the rooms change. The artworks always show in their true colours.</p>';
   var src = SKY.live ? (SKY.source ? 'Weather from the ' + SKY.source + (SKY.checked ? ', checked at ' + hhmm(SKY.checked) : '') + '. The sun\u2019s position is worked out for Brogden Street.' : 'The sun\u2019s position is worked out for Brogden Street.') : 'Preview: a chosen sky, not today\u2019s.';
-  return '<div class="sky-card-now">' + big + '<p style="font-family:Fraunces,serif;font-size:22px;margin:0">' + esc(now) + '</p></div>'
+  return '<p class="sky-lead" style="margin:0 0 12px;font-weight:600">The light in these rooms follows the real sky over Ulverston' + (SKY.live ? ', right now.' : '.') + '</p><div class="sky-card-now">' + big + '<p style="font-family:Fraunces,serif;font-size:22px;margin:0">' + esc(now) + '</p></div>'
     + '<p style="margin-top:12px">' + esc(sun) + ' ' + esc(room) + '</p>' + art + '<p class="small muted">' + esc(src) + '</p>';
 }
 function openSkyCard(){ document.getElementById('skyBody').innerHTML = skyCardHTML(); show('skycard'); }
