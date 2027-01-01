@@ -150,7 +150,8 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
 .stp{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
 .stp .n{width:30px;height:30px;border-radius:50%;border:1.5px solid #ffd98a;color:#ffd98a;display:grid;place-items:center;font:700 15px 'Archivo Narrow',sans-serif}
 .stp b{font:600 19px 'Archivo Narrow',sans-serif}.stp p{margin:4px 0 0;color:var(--soft)}
-.stp .hint{font-size:14px;margin-top:8px}.stp .hint:empty{display:none}
+.stp .hint .grow{display:block;margin:2px 0 6px}
+.hint{font-size:14px;margin-top:8px}.stp .hint:empty{display:none}
 .occ button{font:600 15px Archivo,sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
 .occ button[aria-pressed=true]{background:#fff;color:#0f3d70;border-color:#fff}
 .occ button[aria-pressed=true]::before{content:"\2713";display:inline-block;margin-right:6px;font-weight:700}
@@ -199,7 +200,7 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
     <div class="stp"><span class="n">1</span><div><b>Start free</b><p>A three-room Pop-up, online for 3 weeks. Free to build, free to open.</p></div></div>
     <div class="stp"><span class="n">2</span><div><b>Choose your style</b><div class="occ" data-g="shape" role="group" aria-label="Choose your style"></div><p class="hint" id="shapeHint"></p></div></div>
     <div class="stp"><span class="n">3</span><div><b>Show or sell</b><div class="occ" data-g="use" role="group" aria-label="Show or sell"><button type="button" data-v="show" aria-pressed="true">Show it</button><button type="button" data-v="sell" aria-pressed="false">Sell from the walls</button></div><p class="hint" id="useHint"></p></div></div>
-    <div class="stp"><span class="n">4</span><div><b>Pop-up or permanent?</b><div class="occ" data-g="tier" role="group" aria-label="Pop-up or permanent"></div></div></div>
+    <div class="stp"><span class="n">4</span><div><b>Pop-up or permanent?</b><div class="occ" data-g="tier" role="group" aria-label="Pop-up, permanent, or build it"></div><p class="hint" id="tierHint" aria-live="polite"></p></div></div>
   </div>
   <div class="inside" aria-labelledby="insideH">
     <div class="inside-h"><h3 id="insideH">Step inside</h3><a href="/showcase">Visit galleries open to everyone</a></div>
@@ -233,13 +234,13 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
       inc: ['Three gallery rooms', 'Up to 27 pictures', 'A doorway feature', 'Dedication poster', 'Private link and door code', 'Online for 3 weeks free, or permanent from £5'],
       rooms: [[0, 0, 6, 5, 'Room one', 5], [6, 0, 6, 5, 'Room two', 5], [12, 0, 6, 5, 'Room three', 5]],
       doors: [[3, 5, 'x'], [6, 2.5, 'z'], [12, 2.5, 'z']], windows: [[18, 2.5, 'z', 1.4], [0, 2.5, 'z', 1.2]], plinths: [[11.1, 3.9]], poster: [[1.4, 4.98]] },
-    { id: 'seasons', tag: 'With a wing', name: 'The Four Seasons', price: '£12', unit: 'four rooms',
+    { id: 'seasons', tag: 'Build it', name: 'The Four Seasons', price: '£12', unit: 'four rooms',
       line: 'Four rooms for a whole year or a whole life, each in its own colour, with a seasonal surprise in every doorway.',
       inc: ['Four themed rooms', 'Up to 36 pictures', 'Seasonal doorway features', 'Sound clips and film walls', 'Private link and door code', 'Online for two years'],
       rooms: [[0, 0, 6, 5, 'Winter', 5], [6, 0, 6, 5, 'Spring', 5], [6, 5, 6, 5, 'Summer', 5], [0, 5, 6, 5, 'Autumn', 5]],
       doors: [[3, 0, 'x'], [6, 2.5, 'z'], [9, 5, 'x'], [6, 7.5, 'z'], [3, 10, 'x']], windows: [[12, 2.5, 'z', 1.2], [12, 7.5, 'z', 1.2], [0, 2.5, 'z', 1.2], [0, 7.5, 'z', 1.2]],
       plinths: [[5.1, 1.4], [10.6, 5.9], [6.9, 8.6], [1.6, 9.1]], poster: [[1.3, 0.02]] },
-    { id: 'grand', tag: 'With a wing', name: 'The Grand Gallery', price: '£12', unit: 'five spaces',
+    { id: 'grand', tag: 'Build it', name: 'The Grand Gallery', price: '£12', unit: 'five spaces',
       line: 'A foyer with a shop window onto Brogden Street, a grand hall with sculpture, two rooms and a private room behind a door with its own code.',
       inc: ['Foyer and shop window', 'Grand hall with sculpture', 'Two further rooms', 'Private room with a code', 'Up to 45 pictures', 'Online for two years'],
       rooms: [[0, 0, 8, 9, 'Grand hall', 5], [8, 0, 7, 4.5, 'Room one', 5], [8, 4.5, 7, 4.5, 'Room two', 5], [0, 9, 15, 4, 'Foyer and shop', 3], [15, 9, 5, 4, 'Private room', 5]],
@@ -279,7 +280,7 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
     ['wedding', 'Wedding', 'Two wings, one for each story, meeting in a round hall.', 'Anna & Sam, 14 June']
   ].filter(x => SHP.SHAPES[x[0]]);
   const st = { shape: 'classic', use: 'show', tier: 'free' };
-  // how many rooms the choice gives: with a wing it's the shape at its largest; the others three (or the smallest the shape allows)
+  // how many rooms the choice gives: Build it is the shape at its largest; the others three (or the smallest the shape allows)
   function sizeNow() { const z = SHP.sizesFor(st.shape); return st.tier === 'plus' ? z[z.length - 1] : z[0]; }
   function current() {
     const n = sizeNow(), S = STYLES.find(x => x[0] === st.shape), names = (SHP.SHAPES[st.shape].names || {})[n] || [];
@@ -398,7 +399,11 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
     stepsEl.querySelector('[data-g="shape"]').innerHTML = STYLES.map(x => `<button type="button" data-v="${x[0]}" aria-pressed="${st.shape === x[0]}">${x[1]}</button>`).join('');
     stepsEl.querySelector('[data-g="tier"]').innerHTML = ['free', 'celebration', 'plus'].map(k => `<button type="button" data-v="${k}" aria-pressed="${st.tier === k}" ${big && k !== 'plus' ? 'disabled' : ''}>${T[k].name}<span class="op">${T[k].pence ? money(T[k].pence) : 'Free'}</span></button>`).join('');
     stepsEl.querySelector('[data-g="use"]').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.use));
-    document.getElementById('shapeHint').textContent = big ? 'The ' + STYLES.find(x => x[0] === st.shape)[1].toLowerCase() + ' style needs five rooms, so it\u2019s Permanent with a wing.' : '';
+    // from this to THIS: three small rooms grow into the full building
+    const blocks = (n, sz, gold) => Array.from({ length: n }, (_, i) => `<rect x="${i * (sz + 3)}" y="${18 - sz}" width="${sz}" height="${sz}" rx="2" fill="${gold && i === n - 1 ? '#E7C27A' : '#F2F7FF'}" opacity="${gold ? 1 : .75}"/>`).join('');
+    const growSvg = `<svg class="grow" viewBox="0 0 150 20" width="150" height="20" aria-hidden="true"><g>${blocks(3, 8, false)}</g><path d="M40 10h18m-5-4 5 4-5 4" stroke="#E7C27A" stroke-width="1.6" fill="none"/><g transform="translate(66,0)">${blocks(5, 14, true)}</g></svg>`;
+    document.getElementById('tierHint').innerHTML = st.tier === 'plus' ? growSvg + '<span>From this to <b>THIS</b>: up to ' + (SHP.SHAPES[st.shape] ? Math.max.apply(null, SHP.SHAPES[st.shape].sizes) : 5) + ' rooms, with sound and film walls.</span>' : st.tier === 'celebration' ? 'The same rooms, staying up: every look, a mount for each picture, then ' + money(SHP.FREE.extendPence) + ' a year.' : 'Three rooms, up for three weeks, then it comes down.';
+    document.getElementById('shapeHint').textContent = big ? 'The ' + STYLES.find(x => x[0] === st.shape)[1].toLowerCase() + ' style needs five rooms, so it\u2019s Build it.' : '';
     document.getElementById('useHint').textContent = st.use === 'sell' ? 'Sell originals and prints through UAH, with prices on the labels and red dots when they\u2019re sold. You\u2019ll need a UAH seller account, \u00a32.50 a month, and your gallery stays open while it\u2019s active.' : 'For family and friends with a door code, or open to everyone as a portfolio.';
   }
   const money = p => '\u00a3' + (p / 100);
@@ -424,7 +429,7 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
     document.getElementById('occSpec').innerHTML = '<table><tbody>' + rows.map(r => '<tr' + (r[2] ? ' class="hl"' : '') + '><th>' + r[0] + '</th><td>' + esc(r[1]) + '</td></tr>').join('') + '</tbody></table>' +
       '<div class="small terms"><p>Every gallery is free to build, and free to open as a Pop-up for 3 weeks.</p><ul>' +
       '<li><b>Make it permanent</b> for ' + money(SHP.TIERS.celebration.pence) + ' a year. It stays up as long as you keep it.</li>' +
-      '<li><b>Add a wing</b>: up to five rooms, with sound and film, for ' + money(SHP.TIERS.plus.pence) + ' for the first two years, then ' + money(SHP.FREE.extendPence) + ' a year.</li>' +
+      '<li><b>Build it</b>: up to five rooms, with sound and film, for ' + money(SHP.TIERS.plus.pence) + ' for the first two years, then ' + money(SHP.FREE.extendPence) + ' a year.</li>' +
       '<li><b>Move up at any time,</b> even once it\u2019s open. You only pay the difference.</li>' +
       '<li><b>Bigger than five rooms?</b> Weddings, events and collectives start from ' + money(SHP.OCCASIONS.fromPence) + ': <a href="mailto:hello@ulverstonarthouse.co.uk?subject=A%20big%20occasion%20gallery">tell us about it</a>.</li></ul></div>';
     const go = document.getElementById('occGo');

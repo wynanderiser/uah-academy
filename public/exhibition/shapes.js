@@ -136,7 +136,7 @@
   const TIERS = {
     free: { name: 'Pop-up', pence: 0, months: 0, days: 21, rooms: [3], kind: 'picture', online: 'Online for 3 weeks', rank: 0 },
     celebration: { name: 'Permanent', pence: 500, months: 12, days: 0, rooms: [3], kind: 'picture', online: 'Online for a year', rank: 1 },
-    plus: { name: 'Permanent + wing', pence: 1200, months: 24, days: 0, rooms: [3, 4, 5], kind: 'multimedia', online: 'Online for two years', rank: 2 }
+    plus: { name: 'Build it', pence: 1200, months: 24, days: 0, rooms: [3, 4, 5], kind: 'multimedia', online: 'Online for two years', rank: 2 }
   };
   const OCCASIONS = { fromPence: 3900, line: 'Weddings, events and collectives: more rooms, more floors, and our help to put it together.' };
   // which tier a gallery is, what it costs and how long it stays online (packages: the Plus tier at the offer price)
