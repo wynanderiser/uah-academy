@@ -513,3 +513,10 @@ label.check{display:flex;gap:8px;align-items:center;font-size:15px;}
 .pf-prog .bar span{display:block;height:100%;width:0;background:var(--navy);transition:width .2s;}
 .pf-prog[hidden]{display:none;}
 .input{min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;width:100%;box-sizing:border-box;}
+
+/* two areas: the Academy and Shop plus */
+.area-switch{display:inline-flex;background:#EFE7D8;border-radius:999px;padding:3px;gap:2px;align-self:flex-start;margin:-4px 0 4px}
+.area-switch button{border:0;background:none;padding:7px 14px;border-radius:999px;font:600 13.5px/1 inherit;font-family:inherit;color:var(--ink-soft);cursor:pointer}
+.area-switch button[aria-pressed=true]{background:var(--navy,#1B2740);color:#F5EFE3}
+.nav .rail-switch{display:none}
+@media (min-width:900px){.nav .rail-switch{display:block;margin-top:12px;border:1px solid var(--line);background:none;border-radius:999px;padding:9px 12px;font:600 13.5px inherit;font-family:inherit;color:var(--ink-soft);cursor:pointer}}

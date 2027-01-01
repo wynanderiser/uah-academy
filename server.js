@@ -58,8 +58,12 @@ function hasActivePlan(user) {
 }
 // Shop plus: the shop from the app, the hotel collection, selling from galleries, 5% commission.
 function hasShopPlus(user) {
-  return !!user && (user.is_admin || PLAN_ACTIVE_STATUSES.includes(user.shop_status) || (!!user.beta_member && betaOpen()));
+  return !!user && (user.is_admin || PLAN_ACTIVE_STATUSES.includes(user.shop_status) || (!!user.beta_member && betaOpen()) || shopBridgeOn(user));
 }
+// The bridge from learning to selling: finishing an Academy course gives three months of Shop plus, once.
+const BRIDGE_MONTHS = 3;
+const shopBridgeOn = (user) => !!(user && user.shop_bridge_until && new Date(user.shop_bridge_until) > new Date() && (!user.shop_bridge_from || new Date(user.shop_bridge_from) <= new Date()));
+const shopPlusPaid = (user) => !!user && PLAN_ACTIVE_STATUSES.includes(user.shop_status);
 // Shared by both: the community, the Art Expert, a portfolio without the free limit, member rewards.
 const hasAnyPlan = (user) => hasActivePlan(user) || hasShopPlus(user);
 // Each subscription brings its own monthly conversations with the tutor and the Art Expert.
@@ -524,7 +528,7 @@ async function initSchema() {
     await pool.query(`ALTER TABLE login_tokens ADD COLUMN IF NOT EXISTS code TEXT;`);
     await pool.query(`ALTER TABLE login_tokens ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_member BOOLEAN NOT NULL DEFAULT FALSE;`);
-    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS shop_subscription_id TEXT, ADD COLUMN IF NOT EXISTS shop_status TEXT DEFAULT 'inactive', ADD COLUMN IF NOT EXISTS shop_plan TEXT, ADD COLUMN IF NOT EXISTS shop_period_end TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS shop_cancelling BOOLEAN DEFAULT FALSE;`);
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS shop_subscription_id TEXT, ADD COLUMN IF NOT EXISTS shop_status TEXT DEFAULT 'inactive', ADD COLUMN IF NOT EXISTS shop_plan TEXT, ADD COLUMN IF NOT EXISTS shop_period_end TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS shop_cancelling BOOLEAN DEFAULT FALSE, ADD COLUMN IF NOT EXISTS shop_bridge_from TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS shop_bridge_until TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS shop_bridge_course TEXT;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_joined_at TIMESTAMPTZ;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS beta_waitlisted_at TIMESTAMPTZ;`);
     await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS member_code TEXT UNIQUE;`);
@@ -2309,6 +2313,8 @@ app.get('/api/auth/me', async (req, res) => {
       },
       shopPlus: {
         active: hasShopPlus(user),
+        paid: shopPlusPaid(user),
+        bridge: user.shop_bridge_until ? { from: user.shop_bridge_from, until: user.shop_bridge_until, course: user.shop_bridge_course, on: shopBridgeOn(user) } : null,
         status: user.is_admin ? 'admin' : (user.shop_status || 'inactive'),
         interval: user.shop_plan || null,
         renewsOn: user.shop_period_end,
@@ -2356,6 +2362,23 @@ app.get('/api/lessons/progress', async (req, res) => {
   }
 });
 
+// When a lesson finishes a whole course, an Academy member gets three months of Shop plus, once ever.
+// Beta members already have everything, so theirs starts when the beta ends.
+async function maybeBridge(user, lesson) {
+  if (user.is_admin || user.shop_bridge_until || shopPlusPaid(user) || !hasActivePlan(user)) return null;
+  const course = COURSES.find(c => c.lessons.includes(lesson));
+  if (!course) return null;
+  const passed = (await pool.query(`SELECT lesson_slug FROM lesson_progress WHERE user_id = $1`, [user.id])).rows.map(r => r.lesson_slug);
+  if (!course.lessons.every(l => passed.includes(l))) return null;
+  const from = user.beta_member && betaOpen() ? new Date(Date.parse(BETA.until + 'T23:59:59Z')) : new Date();
+  const until = new Date(from); until.setMonth(until.getMonth() + BRIDGE_MONTHS);
+  const r = await pool.query(`UPDATE users SET shop_bridge_from = $2, shop_bridge_until = $3, shop_bridge_course = $4 WHERE id = $1 AND shop_bridge_until IS NULL RETURNING id`, [user.id, from, until, course.name]);
+  if (!r.rows[0]) return null;
+  const when = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
+  const starts = from > new Date() ? ` It starts when the free beta ends, on ${when(from)}, and runs to ${when(until)}.` : ` It runs until ${when(until)}.`;
+  sendEmail(user.email, 'You finished the course: three months of Shop plus, on us', `<div style="font-family:Arial,sans-serif;max-width:560px;color:#14181F;line-height:1.5"><h1 style="font-family:Georgia,serif;font-weight:normal;color:#1B2740">Well done</h1><p>You\u2019ve finished <b>${course.name}</b>. As a thank-you, you have <b>three months of Shop plus</b> free: your own shop on the UAH website at 5% commission, the hotel collection, and selling from your gallery walls.${starts}</p><p>Nothing to cancel: when it ends, it simply stops, unless you choose to carry on at \u00a32.50 a month.</p><p><a href="${SITE_URL}/app/?area=shop#/account" style="background:#1B2740;color:#fff;text-decoration:none;padding:12px 20px;border-radius:24px;display:inline-block">See Shop plus</a></p><p style="font-size:13px;color:#4E473E">Ulverston Art House, 2\u20134 Brogden Street, Ulverston LA12 7AH</p></div>`).catch(() => {});
+  return { course: course.name, from: from.toISOString(), until: until.toISOString() };
+}
 app.post('/api/lessons/mark-passed', async (req, res) => {
   try {
     const user = await getSessionUser(req);
@@ -2366,7 +2389,8 @@ app.post('/api/lessons/mark-passed', async (req, res) => {
       `INSERT INTO lesson_progress (user_id, lesson_slug) VALUES ($1, $2) ON CONFLICT (user_id, lesson_slug) DO NOTHING`,
       [user.id, lesson]
     );
-    res.json({ ok: true });
+    const bridge = await maybeBridge(user, lesson).catch((e) => { console.error('shop bridge:', e); return null; });
+    res.json({ ok: true, bridge });
   } catch (err) {
     console.error('lessons/mark-passed error:', err);
     res.status(500).json({ error: err.message });
@@ -2611,7 +2635,7 @@ app.post('/api/create-checkout-session', async (req, res) => {
         metadata: { kind: 'plan' }
       };
     } else if (key === 'shop:monthly' || key === 'shop:yearly') {
-      if (hasShopPlus(user)) return res.status(400).json({ error: 'You already have Shop plus. You can change it from your account page.' });
+      if (shopPlusPaid(user) || (user.beta_member && betaOpen())) return res.status(400).json({ error: 'You already have Shop plus. You can change it from your account page.' });
       const plan = SHOP_PLANS[key.slice(5)];
       sessionParams = {
         mode: 'subscription',

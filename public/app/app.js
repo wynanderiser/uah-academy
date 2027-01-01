@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.58.0';
+const APP_VERSION = '1.59.0';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -360,17 +360,35 @@ function installBanner() {
 const GALLERY_MODE = /^galleries\./i.test(location.hostname);
 const BRAND = GALLERY_MODE ? 'UAH Celebration galleries' : 'UAH Academy';
 const GALLERY_ROUTES = /^\/(celebrate|celebrate-new|celebrate\/\d+|celebrations-admin|login)$/;
-const NAV = [['portfolio', 'My work', 'grid'], ['learn', 'Learn', 'learn'], ['sideshoots', 'Side-shoots', 'star'], ['community', 'Community', 'people'], ['studio', 'Studio', 'studio']];
+// Two separate areas in one sign-in: the Academy (learn) and Shop plus (sell). Each has its own tabs.
+const NAVS = {
+  academy: [['portfolio', 'My work', 'grid'], ['learn', 'Learn', 'learn'], ['sideshoots', 'Side-shoots', 'star'], ['community', 'Community', 'people'], ['studio', 'Studio', 'studio']],
+  shop: [['portfolio', 'My work', 'grid'], ['pricing', 'Pricing', 'tag'], ['hotel-requests', 'Hotels', 'image'], ['community', 'Community', 'people'], ['studio', 'Studio', 'studio']]
+};
+const AREA_NAME = { academy: 'UAH Academy', shop: 'UAH Shop plus' };
+let AREA = (() => { try { const q = new URLSearchParams(location.search).get('area'); if (q === 'shop' || q === 'academy') { localStorage.setItem('uah-area', q); return q; } return localStorage.getItem('uah-area') || ''; } catch (e) { return ''; } })();
+// with no choice made yet: the area of the one subscription they have, else the Academy
+const area = () => AREA || (loggedIn() && shopPlus() && !member() ? 'shop' : 'academy');
+function setArea(a) { AREA = a === 'shop' ? 'shop' : 'academy'; try { localStorage.setItem('uah-area', AREA); } catch (e) {} }
 const HOME = '/portfolio';
 function navHtml(current) {
-  return `<nav class="nav" aria-label="Main">
-    <a class="rail-brand" href="#/portfolio"><img src="icons/icon-192.png" alt="">UAH Academy</a>
-    ${NAV.map(([key, label, ic]) => `<a href="#/${key}"${key === current ? ' aria-current="page"' : ''}>${icon(ic)}${label}</a>`).join('')}
+  const a = area(), p = (location.hash.replace(/^#\//, '').split(/[/?]/)[0] || '');
+  const here = NAVS[a].some(k => k[0] === p) ? p : current;
+  return `<nav class="nav" aria-label="${a === 'shop' ? 'Shop plus' : 'Academy'}">
+    <a class="rail-brand" href="#/portfolio"><img src="icons/icon-192.png" alt="">${AREA_NAME[a]}</a>
+    ${NAVS[a].map(([key, label, ic]) => `<a href="#/${key}"${key === here ? ' aria-current="page"' : ''}>${icon(ic)}${label}</a>`).join('')}
+    <button class="rail-switch" data-act="area" data-to="${a === 'shop' ? 'academy' : 'shop'}">${a === 'shop' ? 'Go to the Academy' : 'Go to Shop plus'}</button>
   </nav>`;
+}
+// a small switch at the top of My work, for anyone who uses both
+function areaSwitch() {
+  const a = area();
+  return `<div class="area-switch" role="group" aria-label="Academy or Shop plus"><button type="button" data-act="area" data-to="academy" aria-pressed="${a === 'academy'}">Academy</button><button type="button" data-act="area" data-to="shop" aria-pressed="${a === 'shop'}">Shop plus</button></div>`;
 }
 function mount(html, { nav = null, cls = '', title = '' } = {}) {
   app.innerHTML = `<main class="screen${nav ? ' with-nav' : ''}${cls ? ' ' + cls : ''}" id="main">${html}</main>${nav ? navHtml(nav) : ''}`;
-  document.title = title ? `${title} · ${BRAND}` : BRAND;
+  const brand = GALLERY_MODE ? BRAND : AREA_NAME[area()];
+  document.title = title ? `${title} · ${brand}` : brand;
 }
 function focusHeading() {
   const h = app.querySelector('h1');
@@ -379,7 +397,8 @@ function focusHeading() {
 const backBtn = (href, label) => `<a class="icon-btn" href="${href}" aria-label="${esc(label)}">${icon('back')}</a>`;
 function topChip() {
   if (!loggedIn()) return `<a class="chip-link" href="#/login">Log in</a>`;
-  if (!member()) return `<a class="chip-link" href="#/plan">${betaOn() ? (betaInfo().waitlisted ? 'Waiting list' : 'Join the beta') : 'Join'}</a>`;
+  if (area() === 'shop' && !shopPlus()) return `<a class="chip-link" href="#/${betaOn() ? 'plan' : 'shop-plus'}">${betaOn() ? (betaInfo().waitlisted ? 'Waiting list' : 'Join the beta') : 'Join Shop plus'}</a>`;
+  if (area() === 'academy' && !member()) return `<a class="chip-link" href="#/plan">${betaOn() ? (betaInfo().waitlisted ? 'Waiting list' : 'Join the beta') : 'Join'}</a>`;
   return `<a class="chip-link" href="#/account" aria-label="${esc(leftLabel())} tutor conversations. Your account">${icon('chat')}${esc(leftLabel())}</a>`;
 }
 function loading(nav) {
@@ -981,9 +1000,11 @@ async function tutorChat(s, form) {
 async function tutorPass(s) {
   await tutorCall(s, async () => {
     const before = rewards() ? rewards().level : null;
-    await api('/api/lessons/mark-passed', { body: { lesson: s.slug } });
+    const passed = await api('/api/lessons/mark-passed', { body: { lesson: s.slug } });
     if (!state.progress.includes(s.slug)) state.progress.push(s.slug);
     await loadMe();
+    // the bridge: a finished course brings three months of Shop plus
+    if (passed && passed.bridge) s.items.push({ t: 'html', html: `<div class="bubble tutor"><div class="fb"><span class="lab good">Three months of Shop plus, on us</span><span>You\u2019ve finished ${esc(passed.bridge.course)}. Ready to sell? Your own shop on the UAH website, the hotel collection and selling from your gallery walls are yours free ${new Date(passed.bridge.from) > new Date() ? 'for three months from ' + esc(fmtDate(passed.bridge.from)) : 'until ' + esc(fmtDate(passed.bridge.until))}. <a href="#/account" data-act="area" data-to="shop">Go to Shop plus</a></span></div></div>` });
     const r = rewards();
     if (r && r.active && before && r.level !== before) {
       s.items.push({ t: 'html', html: `<div class="bubble tutor"><div class="fb"><span class="lab good">You're now a ${esc(r.level)}</span><span>Finishing that course takes your framing discount at UAH to ${r.discount}% on your own artwork. Yours to keep while you're a member.</span></div><button class="btn outline small" data-act="framing">See your reward</button></div>` });
@@ -1331,18 +1352,18 @@ async function screenPortfolio(query, seq) {
   if (!pieces.length) {
     body = `<div class="empty">${icon('image').replace('<svg', '<svg style="width:40px;height:40px;color:var(--navy)"')}
       <h2>Your portfolio starts here</h2>
-      <p>Add a photo of something you've already made, or make something new with the Academy below. Everything you keep lands here, with every version.</p>
+      <p>${area() === 'shop' ? 'Add photos of the work you want to sell. Price each piece once, then send it to your shop or offer it to hotels.' : 'Add a photo of something you\u2019ve already made, or make something new with the Academy below. Everything you keep lands here, with every version.'}</p>
       <button class="btn primary" data-act="upload">${icon('plus')}Add work</button></div>
-      ${makeRow()}`;
+      ${area() === 'shop' ? '' : makeRow()}`;
   } else {
     body = `
-      <div class="btn-row home-acts"><button class="btn primary" data-act="upload">${icon('plus')}Add work</button><a class="btn outline" href="#/learn" aria-label="Create something new with the Academy">${icon('learn')}Create new</a></div>
+      <div class="btn-row home-acts"><button class="btn primary" data-act="upload">${icon('plus')}Add work</button>${area() === 'shop' ? '<a class="btn outline" href="#/pricing">' + icon('tag') + 'Price a piece</a>' : ''}<a class="btn outline" href="#/learn" ${area() === 'shop' ? 'hidden ' : ''}aria-label="Create something new with the Academy">${icon('learn')}Create new</a></div>
       <section class="section" aria-labelledby="allT">
         <div class="section-head"><h2 id="allT">${filter ? esc((pf.collections.find(c => c.id === filter) || {}).name || 'Collection') : 'Your work'}</h2>
           ${filter ? '<button class="link-btn" data-act="filter" data-id="">Show all</button>' : '<span class="small muted">Newest first · tap to open</span>'}</div>
         <div class="thumbs">${shown.map(p => `<a href="#/piece/${p.id}" aria-label="${esc(p.title)}">${p.image ? `<img src="${esc(p.image.thumb)}" alt="" loading="lazy">` : ''}${p.visibility === 'public' ? '<span class="dot-shared" aria-hidden="true"></span>' : ''}</a>`).join('')}</div>
       </section>
-      ${makeRow()}
+      ${area() === 'shop' ? '' : makeRow()}
       <section class="dark-card" aria-label="Your journey" style="gap:12px">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="eyebrow">Your journey</span><span class="s" style="font-size:12.5px">${esc(nextLabel)}</span></div>
         <div class="journey">${stages.map(([label, on], i) => `<div><span class="dot${on ? ' on' : i === nextIdx ? ' next' : ''}">${on ? icon('check') : ''}</span><span class="${on ? '' : i === nextIdx ? 'now' : 'off'}">${label}</span></div>`).join('')}</div>
@@ -1357,6 +1378,7 @@ async function screenPortfolio(query, seq) {
   const mediums = pf.stats.mediums;
   mount(`<header class="topbar titled"><h1>My work</h1>${topChip()}</header>
     <div class="body">
+      ${areaSwitch()}
       ${pieces.length ? `<p class="small muted" style="margin-top:-8px">${plural(pieces.length, 'piece')}${mediums ? ` in ${plural(mediums, 'medium')}` : ''}${pf.stats.since ? ` · since ${fmtDate(pf.stats.since, { month: 'long', year: 'numeric' })}` : ''}</p>` : ''}
       ${pf.storageReady === false ? `<div class="note">${icon('info')}<span><b>Picture storage isn't connected yet.</b> Saving will work once it's set up on the server.</span></div>` : ''}
       ${free ? `<div class="note">${icon('info')}<span>Without ${betaOn() ? 'joining the beta' : 'a membership'} you can keep ${pf.limits.freePieces} pieces (${Math.min(pieces.length, pf.limits.freePieces)} used). <a href="#/plan">${betaOn() ? 'Join the free beta' : 'Join'} to keep everything.</a></span></div>` : ''}
@@ -1576,14 +1598,17 @@ function screenPlan() {
 // Shop plus: selling, as a subscription of its own (the Academy is separate)
 function screenShopPlus() {
   if (betaOn() && !(loggedIn() && state.me.isAdmin)) return screenBeta();
-  if (shopPlus()) return go('/account');
-  const prices = (state.me && state.me.shopPlus && state.me.shopPlus.prices) || { monthly: 2.5, yearly: 25 };
+  const spx = (state.me && state.me.shopPlus) || {};
+  if (loggedIn() && (state.me.isAdmin || spx.paid)) return go('/account');
+  const bridge = spx.bridge && spx.bridge.on ? spx.bridge : null;
+  const prices = spx.prices || { monthly: 2.5, yearly: 25 };
   const choice = store.get('shop-plan-choice') || 'monthly';
   mount(`<div class="topbar" style="justify-content:flex-end"><a class="icon-btn" href="#/account" aria-label="Close">${icon('close')}</a></div>
     <div class="body" style="max-width:560px">
       <div class="section" style="gap:8px"><span class="eyebrow">Sell with Ulverston Art House</span>
         <h1 style="font-weight:400;font-size:30px;line-height:1.1;letter-spacing:-0.02em">Shop plus</h1>
-        <p class="muted">Your own shop on the UAH website, and everything that helps it sell. Separate from the Academy: you don\u2019t need lessons to have it.</p></div>
+        <p class="muted">Your own shop on the UAH website, and everything that helps it sell. Separate from the Academy: you don\u2019t need lessons to have it.</p>
+        ${bridge ? `<div class="note">${icon('check')}<span><b>You have Shop plus free until ${esc(fmtDate(bridge.until))}</b>, for finishing ${esc(bridge.course)}. To carry on after that, choose a plan below: nothing is charged before your free months end.</span></div>` : ''}</div>
       <ul class="ticks">
         <li>${icon('check')}<span><b>Your shop, opened in one tap</b>: price a piece once and send it. We check it and put it live</span></li>
         <li>${icon('check')}<span><b>5% commission</b> on shop sales, instead of 7%</span></li>
@@ -1663,9 +1688,15 @@ async function screenAccount(query, seq) {
   } else planRow = `<div class="row"><span class="grow"><span class="title">The Academy: not joined</span><span class="sub">For learning, \u00a32.50 a month</span></span><a class="link-btn" href="#/plan">Join</a></div>`;
   // Shop plus: a separate subscription, shown on its own row
   const sp = me.shopPlus || {};
-  if (!me.isAdmin && !(b && b.open)) {
+  const br = sp.bridge;
+  if (br && !sp.paid && !me.isAdmin) {
+    planRow += br.on
+      ? `<div class="row"><span class="grow"><span class="title">Shop plus, free until ${esc(fmtDate(br.until))}</span><span class="sub">A thank-you for finishing ${esc(br.course)}</span></span><a class="link-btn" href="#/shop-plus">Carry on</a></div>`
+      : new Date(br.from) > new Date() ? `<div class="row"><span class="grow"><span class="title">Three months of Shop plus, from ${esc(fmtDate(br.from))}</span><span class="sub">A thank-you for finishing ${esc(br.course)}. It starts when the beta ends</span></span></div>` : '';
+  }
+  if (!me.isAdmin && !(b && b.open) && !(br && br.on && !sp.paid)) {
     const when = sp.renewsOn ? fmtDate(sp.renewsOn) : '';
-    planRow += shopPlus()
+    planRow += sp.paid
       ? `<div class="row"><span class="grow"><span class="title">Shop plus, ${sp.interval === 'yearly' ? 'yearly' : 'monthly'}</span><span class="sub">${sp.cancelling ? `Ends on ${when}` : when ? `Renews on ${when}` : 'Active'}${sp.status === 'past_due' ? ' \u00b7 payment needs attention' : ''}</span></span><button class="link-btn" data-act="billing">Manage</button></div>`
       : `<div class="row"><span class="grow"><span class="title">Shop plus: not joined</span><span class="sub">For selling, \u00a32.50 a month</span></span><a class="link-btn" href="#/shop-plus">Join</a></div>`;
   }
@@ -3641,16 +3672,17 @@ function screenStudio() {
       <button class="banner" data-act="framing" style="text-align:left;width:100%">${icon('image').replace('<svg', '<svg style="width:28px;height:28px;color:var(--navy);flex-shrink:0"')}<span class="grow"><b>Framing at UAH</b><span>${rewards() && rewards().active ? `${rewards().discount}% off framing your own artwork` : 'Members get 10% off framing their own artwork'}, with no limit</span></span>${icon('chev').replace('<svg', '<svg style="width:18px;height:18px;color:var(--ink-mute);flex-shrink:0"')}</button>
       <div class="list">
         ${FRAME_STUDIO ? tool(FRAME_STUDIO, 'image', 'Frame Studio', 'Plan a frame for a piece from your portfolio: mouldings, mounts and a preview on your wall') : ''}
-        ${tool('#/pricing', 'tag', 'Pricing your work', 'A guide to what to ask, and a calculator for your own pieces')}
+        ${area() === 'shop' ? tool('#/pricing', 'tag', 'Pricing your work', 'A guide to what to ask, and a calculator for your own pieces') : ''}
         ${tool('/card-studio.html', 'card', 'Card Studio', 'Design your own cards and order a printed pack')}
         ${tool('/colour-companion.html?from=studio', 'palette', 'Colour Companion', 'Find colours that sit well together')}
-        ${tool(ARTWAY, 'bag', 'Art kits at Artway', 'Materials for every lesson and side-shoot', true)}
+        ${area() === 'academy' ? tool(ARTWAY, 'bag', 'Art kits at Artway', 'Materials for every lesson and side-shoot', true) : ''}
       </div>
     </div>`, { nav: 'studio', title: 'Studio' });
 }
 
 // ---------- events ----------
 const ACTIONS = {
+  'area': (el) => { setArea(el.dataset.to); if (el.dataset.to === 'shop' && !shopPlus() && !betaOn()) return go('/shop-plus'); go(HOME); render(); },
   'cg-login': () => askLogin('We\u2019ll email you a code. Your gallery is saved to this account.', () => render()),
   'cg-hide': async (el) => { try { await api(`/api/celebrations/${state.cg.id}/book/${el.dataset.entry}`, { body: { hidden: el.dataset.to === 'true' } }); render(); } catch (e) { toast(e.message); } },
   'cg-move': (el) => {
