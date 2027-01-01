@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 
-const APP_VERSION = '1.54.0';
+const APP_VERSION = '1.55.1';
 const ARTWAY = 'https://artway.co.uk/art-kits/?ref=jghmoseg';
 // The UAH Frame Studio, for planning a frame. Leave empty to hide the link until it's ready.
 const FRAME_STUDIO = '/frame-studio/';
@@ -2782,6 +2782,10 @@ function loadShapes() {
   if (window.UAHShapes) return Promise.resolve(window.UAHShapes);
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/exhibition/shapes.js'; s.onload = () => res(window.UAHShapes); s.onerror = () => rej(new Error('The gallery shapes didn\u2019t load. Please try again.')); document.head.appendChild(s); });
 }
+const cgHash = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+// the invitation card preview sizes itself; the printed-cards section remembers whether it was open
+addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data || typeof e.data.cgInviteH !== 'number') return; const f = document.querySelector('.cg-inv-pv'); if (f) f.style.height = Math.ceil(e.data.cgInviteH + 4) + 'px'; });
+document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.invOpen) state.cgInvOpen = d.open ? Number(d.dataset.invOpen) : null; }, true);
 const cgPrice = (p) => '£' + (p / 100).toFixed(p % 100 ? 2 : 0);
 const cgPlan = (S, shape, n, names, here, labels) => `<div class="cg-plan">${S.planSVG(shape, n, { names, here, labels, attrs: 'role="img" aria-label="Plan of the gallery" preserveAspectRatio="xMidYMid meet"' })}</div>`;
 const CG_CSS = `<style>
@@ -2843,6 +2847,11 @@ const CG_CSS = `<style>
 .btn.choice[aria-pressed=true]{background:#1B2740;color:#F5EFE3;border-color:#1B2740;opacity:1;cursor:default}
 .btn.choice[aria-pressed=true]::before{content:"\\2713";margin-right:6px;font-weight:700}
 .btn.choice[disabled]{border-style:dashed}
+.cg-printbox>summary{cursor:pointer;list-style:none}.cg-printbox>summary::-webkit-details-marker{display:none}
+.cg-printbox>summary b::after{content:" \\25BE";color:#8A6A2F}.cg-printbox[open]>summary b::after{content:" \\25B4"}
+.cg-inv-pv{width:100%;height:520px;border:0;background:transparent;display:block}
+.cg-qty{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}.cg-qty .btn{width:100%;padding-left:4px;padding-right:4px}
+.cg-inv-order{display:flex;flex-direction:column;gap:6px;border:1px solid #E3DACB;border-radius:12px;padding:12px;align-items:flex-start}
 .cg-style-on{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid #1B2740;border-radius:14px;padding:10px 14px 10px 10px}
 .cg-style-on .cg-shape.mini{width:96px;flex-shrink:0;padding:4px;pointer-events:none;box-shadow:none;background:none;border:0}
 .cg-style-on .cg-shape.mini b,.cg-style-on .cg-shape.mini::after{display:none}
@@ -3013,6 +3022,25 @@ async function screenCelebrateEdit(id, query) {
       </form>
       ${g.cards && g.cards.length ? `<span class="small">${g.cards.slice().reverse().slice(0, 5).map(c => `Sent to ${esc(c.name || c.to)} on ${esc(new Date(c.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}`).join('<br>')}</span>` : ''}
     </div>` : '';
+  const inv = g.invitation || {}, invQty = (state.cgInvQty && state.cgInvQty.id === g.id) ? state.cgInvQty.n : 25;
+  const printBox = st === 'closed' || !g.invitation ? '' : `<details class="card pad section cg-printbox" style="gap:10px;margin-top:12px" ${state.cgInvOpen === g.id ? 'open' : ''} data-inv-open="${g.id}"><summary><b>Printed invitation cards</b><span class="small muted" style="display:block;font-weight:400">A folded card to hand out or post, printed for you by Ulverston Art House.</span></summary>
+      <span class="small muted">Your poster picture and title on the front. Inside: your message, the details, a QR code${inv.code ? ' and the door code' : ''}. Change the words and the preview follows.</span>
+      <iframe class="cg-inv-pv" title="Invitation card preview" src="/celebration-print/${g.id}/invitation?preview=1&amp;v=${cgHash(JSON.stringify([inv, g.cover, g.title, g.recipient, g.door_code, g.visibility]))}" loading="lazy"></iframe>
+      <form class="section" data-form="cg-invitation" style="gap:8px">
+        <label class="small">The heading inside<input class="input" name="heading" value="${esc(inv.heading || '')}" maxlength="40"></label>
+        <label class="small">When<input class="input" name="when" value="${esc(inv.when || '')}" maxlength="90" placeholder="e.g. Saturday 14 June, from 7pm"></label>
+        <label class="small">Where (if there\u2019s a real event too)<input class="input" name="where" value="${esc(inv.where || '')}" maxlength="90" placeholder="e.g. The Swan, Ulverston, or online only"></label>
+        <label class="small">Your message<textarea class="input" name="message" rows="3" maxlength="400" placeholder="A few words for the left-hand page inside">${esc(inv.message || '')}</textarea></label>
+        <label class="small">From<input class="input" name="from" value="${esc(inv.from || '')}" maxlength="60" placeholder="e.g. With love, Jo and Sam"></label>
+        ${pub ? '' : `<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="code" ${inv.code ? 'checked' : ''} style="width:20px;height:20px"> Print the door code inside (the card becomes a key)</label>${g.door_code ? '' : '<span class="small" style="color:#8A2E22">Add a door code in the welcome section first.</span>'}`}
+        <button class="btn outline small" type="submit" style="align-self:flex-start">Update the card</button>
+      </form>
+      <div class="cg-inv-order"><b>Printed at the Art House</b><span class="small muted">On heavy card, folded and ready to hand out, to collect or post. We\u2019ll check them and confirm the price before we print.</span>
+        <div class="btn-row cg-qty" role="group" aria-label="How many cards">${[10, 25, 50, 100].map(n => `<button type="button" class="btn outline choice small" aria-pressed="${invQty === n}" data-act="cg-inv-qty" data-n="${n}">${n}</button>`).join('')}</div>
+        <button class="btn primary small" data-act="cg-inv-order" style="align-self:flex-start">Order ${invQty} cards</button></div>
+      ${state.me.isAdmin ? `<a class="btn outline small" href="/celebration-print/${g.id}/invitation" target="_blank" rel="noopener" style="align-self:flex-start">Open the print sheet (UAH)</a>` : ''}
+      ${inv.orders && inv.orders.length ? `<span class="small">${inv.orders.slice().reverse().slice(0, 3).map(o => `Ordered ${o.qty} cards on ${esc(new Date(o.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}`).join('<br>')}</span>` : ''}
+    </details>`;
   const lk = g.look || { skin: 'arthouse' };
   const LOOKS = [['arthouse', 'Art House', 'Our own: light walls, drawn with a light hand.'], ['masters', 'Period', 'Painted walls, panelling, gilt frames and picture lights.'], ['contemporary', 'Contemporary', 'Freestanding white walls and tall windows onto the real sky.']];
   const lookBox = canEdit ? `<div class="card pad section" style="gap:10px;margin-top:12px"><b>The look</b>
@@ -3046,6 +3074,7 @@ async function screenCelebrateEdit(id, query) {
       ${canEdit ? '<button class="btn outline small" type="submit">Save</button><div class="small" data-msg></div>' : ''}
     </form>
     ${building ? stepWalk + inviteBox : ''}
+    ${printBox}
     ${book.entries && book.entries.length ? `<div class="card pad section" style="gap:10px;margin-top:12px"><b>The visitors' book · ${book.entries.length}</b>${book.entries.map(e => `<div class="cg-entry${e.hidden ? ' hid' : ''}"><span class="cg-entry-m">${esc(e.message)}</span><span class="small"><b>${esc(e.name)}</b> · ${esc(new Date(e.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}${e.hidden ? ' · hidden' : ''} · <button class="link-btn small" data-act="cg-hide" data-entry="${e.id}" data-to="${!e.hidden}">${e.hidden ? 'Show it again' : 'Hide from visitors'}</button></span></div>`).join('')}</div>` : ''}
     <details class="cg-more" ${building && !g.pictures ? '' : 'open'}><summary>Pictures, room by room${g.pictures ? ' \u00b7 ' + g.pictures : ''}</summary>
     ${pub ? (member() ? '<p class="small muted" style="margin:0 0 8px">Give any picture a price to sell it. Sales go through Ulverston Art House at the usual shop commission; we arrange delivery and pay you your share.</p>' : '<p class="small" style="margin:0 0 8px">To sell pictures from your gallery you need the UAH app subscription, \u00a32.50 a month, which includes the Academy. <a href="#/plan">See the plan</a></p>') : ''}
@@ -3577,6 +3606,14 @@ const ACTIONS = {
   'cg-cover': async (el) => { cgSync(); state.cg.cover = el.dataset.key; try { const r = await api('/api/celebrations/' + state.cg.id, { method: 'PATCH', body: cgBody() }); state.cg = r.gallery; toast('That one goes on the welcome poster.'); } catch (e) { toast(e.message); } render(); },
   'cg-walk': async () => { try { await cgSave(true); } catch (e) { /* the walk shows what was last saved */ } },
   'cg-shape': (el) => { state.cgPick.shape = el.dataset.shape; state.cgPick.styleSet = true; screenCelebrateNew(); },
+  'cg-inv-qty': (el) => { state.cgInvQty = { id: state.cg.id, n: Number(el.dataset.n) }; state.cgInvOpen = state.cg.id; render(); },
+  'cg-inv-order': async (el) => {
+    const n = (state.cgInvQty && state.cgInvQty.id === state.cg.id) ? state.cgInvQty.n : 25;
+    if (!confirm(`Order ${n} printed invitation cards? We\u2019ll check them and confirm the price with you before printing.`)) return;
+    el.disabled = true;
+    try { const r = await api(`/api/celebrations/${state.cg.id}/invitation/order`, { body: { qty: n } }); state.cg = r.gallery; state.cgInvOpen = state.cg.id; render(); toast('Thank you. We\u2019ll be in touch about your cards.'); }
+    catch (e) { el.disabled = false; toast(e.message); }
+  },
   'cg-style-open': () => { state.cgPick.styleSet = false; screenCelebrateNew(); },
   'cg-size': (el) => { const p = state.cgPick; p.rooms = Number(el.dataset.rooms); if (p.rooms > 3) p.kind = 'multimedia'; screenCelebrateNew(); },
   'cg-kind': (el) => { const p = state.cgPick; p.kind = el.dataset.kind; p.rooms = p.kind === 'multimedia' ? Math.max.apply(null, (window.UAHShapes && window.UAHShapes.SHAPES[p.shape] || { sizes: [3] }).sizes) : 3; screenCelebrateNew(); },
@@ -3842,6 +3879,11 @@ const FORMS = {
     b.disabled = true; b.textContent = 'Sending\u2026';
     try { const r = await api(`/api/celebrations/${state.cg.id}/card`, { body: { design: c.design, to_name: c.to_name, to_email: c.to_email, message: c.message, from: c.from } }); state.cg = r.gallery; toast('Sent. It\u2019s on its way to ' + (c.to_name || c.to_email) + '.'); c.to_email = ''; render(); }
     catch (e) { b.disabled = false; b.textContent = 'Email the card'; toast(e.message); }
+  },
+  'cg-invitation': async (form) => {
+    const f = new FormData(form), b = form.querySelector('[type=submit]'); b.disabled = true;
+    try { const r = await api(`/api/celebrations/${state.cg.id}/invitation`, { body: { heading: f.get('heading'), when: f.get('when'), where: f.get('where'), message: f.get('message'), from: f.get('from'), code: form.querySelector('[name=code]') ? !!form.querySelector('[name=code]').checked : false } }); state.cg = r.gallery; state.cgInvOpen = state.cg.id; render(); toast('The card is updated.'); }
+    catch (e) { b.disabled = false; toast(e.message); }
   },
   'cg-save': async (form) => {
     const msg = form.querySelector('[data-msg]'); if (msg) msg.textContent = '';
