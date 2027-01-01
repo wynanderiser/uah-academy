@@ -59,50 +59,48 @@ header p+p{margin-top:10px;color:var(--ink);font-weight:600}
 </header>
 <style>
 .livesky{max-width:1240px;margin:6px auto 0;padding:0 20px}
-.livesky .in{display:grid;grid-template-columns:170px minmax(0,1fr);gap:22px;align-items:center;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px}
-.win{position:relative;height:120px;border-radius:70px 70px 8px 8px;overflow:hidden;border:5px solid #efe9dc;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);background:linear-gradient(180deg,#5d9be0,#bcd9f5)}
-.win::before,.win::after{content:"";position:absolute;background:#efe9dc;z-index:2}
-.win::before{left:50%;top:0;bottom:0;width:4px;transform:translateX(-50%)}.win::after{left:0;right:0;top:56%;height:4px}
-.win .orb{position:absolute;width:22px;height:22px;border-radius:50%;z-index:1;transition:all .6s}
-.win .fx{position:absolute;inset:0;z-index:1}
-.win.rain .fx{background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 9px,rgba(255,255,255,.35) 9px 10px);animation:rainfall .6s linear infinite}
-.win.snow .fx{background-image:radial-gradient(#fff 1.4px,transparent 1.6px),radial-gradient(#fff 1px,transparent 1.2px);background-size:18px 18px,11px 11px;animation:snowfall 3s linear infinite}
-.win.fog .fx{background:rgba(235,238,240,.55)}
-.win.cloud .fx{background:radial-gradient(40px 16px at 30% 35%,rgba(255,255,255,.75),transparent),radial-gradient(50px 18px at 70% 55%,rgba(255,255,255,.6),transparent)}
-@keyframes rainfall{to{background-position:0 20px}}@keyframes snowfall{to{background-position:0 18px,0 11px}}
-@media (prefers-reduced-motion:reduce){.win .fx{animation:none!important}}
+.livesky .in{display:grid;grid-template-columns:150px minmax(0,1fr);gap:26px;align-items:center;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:18px 22px}
+/* the gallery window onto Hoad, exactly as it is in the rooms */
+.hoadwin{position:relative;width:118px;height:176px;margin:0 auto 10px;background:#3A3129;padding:7px;box-sizing:border-box;border-radius:3px;box-shadow:0 6px 14px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.08)}
+.hoadwin .sw-glass{position:absolute;inset:7px;overflow:hidden;background:#9DB8D2}
+.hoadwin .sw-glass svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hoadwin .sw-bars{position:absolute;inset:7px;pointer-events:none;background:linear-gradient(180deg,transparent calc(33% - 2px),#3A3129 calc(33% - 2px),#3A3129 calc(33% + 2px),transparent calc(33% + 2px),transparent calc(66% - 2px),#3A3129 calc(66% - 2px),#3A3129 calc(66% + 2px),transparent calc(66% + 2px));box-shadow:inset 0 0 12px rgba(0,0,0,.25)}
+.hoadwin .sw-sill{position:absolute;left:-8px;right:-8px;bottom:-9px;height:9px;background:linear-gradient(#EDE7DC,#CFC6B6);box-shadow:0 4px 6px rgba(0,0,0,.18);border-radius:1px}
+.hoadwin .sw-scene{position:absolute;inset:0}
+.hoadwin .sw-scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hoadwin .sw-cloud{position:absolute;left:0;top:0;background-repeat:repeat-x;will-change:transform;pointer-events:none}
+.hoadwin .sw-far{opacity:.85}
+.hoadwin.rain .sw-glass::after{content:"";position:absolute;inset:0;z-index:3;background:repeating-linear-gradient(105deg,rgba(255,255,255,0) 0 9px,rgba(255,255,255,.28) 9px 10px);animation:rainfall .6s linear infinite}
+@keyframes rainfall{to{background-position:0 20px}}
+@media (prefers-reduced-motion:reduce){.hoadwin .sw-glass::after{animation:none}}
 .livesky h2{margin:0;font-size:24px}
 .livesky p{margin:6px 0 0;color:var(--soft);max-width:72ch}
 .livesky .now{margin-top:10px;color:var(--ink);font-weight:600}
 .livesky .now b{color:#ffd98a}
-@media(max-width:600px){.livesky .in{grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px}.win{height:96px}.livesky h2{font-size:20px}}
+@media(max-width:600px){.livesky .in{grid-template-columns:96px minmax(0,1fr);gap:16px;padding:14px}.hoadwin{width:88px;height:132px;padding:5px}.hoadwin .sw-glass,.hoadwin .sw-bars{inset:5px}.livesky h2{font-size:20px}}
 </style>
 <section class="livesky" aria-labelledby="skyH"><div class="in">
-  <div class="win" id="skyWin" aria-hidden="true"><span class="orb" id="skyOrb"></span><span class="fx"></span></div>
+  <div class="hoadwin" id="skyWin" role="img" aria-label="A gallery window looking out at Hoad Hill and the monument, under the live sky over Ulverston"><span class="sw-glass" id="skyGlass"></span><span class="sw-bars"></span><span class="sw-sill"></span></div>
   <div>
     <h2 id="skyH">Lit by the live sky</h2>
-    <p>Every gallery has windows onto the real sky over Ulverston, and its light follows the day. Visit in the morning and the rooms are bright; come back at dusk and they glow in the evening light; on a wet day you’ll see the rain on the glass. Only the rooms change: your pictures are never tinted.</p>
+    <p>Every gallery has windows onto the real sky over Ulverston, which affects the tone and mood of the room throughout the day as the live weather changes. Only the rooms change: your pictures are under gallery light conditions.</p>
     <p class="now" id="skyNow" aria-live="polite">Checking the sky over Ulverston…</p>
   </div>
 </div></section>
+<script src="/exhibition/sky-window.js"></script>
 <script>
 (function(){
-  // the sky over Ulverston right now, from the same weather the galleries use
-  var win = document.getElementById('skyWin'), orb = document.getElementById('skyOrb'), now = document.getElementById('skyNow');
-  var SKIES = { night: ['#0b1a33', '#1d2f55'], dusk: ['#2d3a6b', '#c9776a'], golden: ['#6f8fc7', '#f2b27a'], day: ['#5d9be0', '#bcd9f5'], grey: ['#7d8a9b', '#c2c9d1'], wet: ['#56636f', '#8f9aa6'] };
+  // the window onto Hoad, under the sky over Ulverston right now, from the same weather the galleries use
+  var win = document.getElementById('skyWin'), glass = document.getElementById('skyGlass'), now = document.getElementById('skyNow');
   function phaseOf(el){ return el < -6 ? 'night' : el < 0 ? 'dusk' : el < 10 ? 'golden' : 'day'; }
   function part(el, ph){ var h = new Date().getHours(); return ph === 'night' ? 'night' : ph === 'dusk' ? (h < 12 ? 'dawn' : 'dusk') : h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'; }
+  function paint(j){ try { if (window.UAHSkyWindow) UAHSkyWindow.paint(glass, j); } catch (e) {} }
+  paint({ elevation: 20, azimuth: 180, kind: 'partly' });
   fetch('/api/sky').then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
     if (!j) { now.textContent = ''; return; }
+    paint(j);
     var el = j.elevation == null ? 20 : j.elevation, ph = phaseOf(el), k = j.kind || '';
-    var wet = /rain|heavy|thunder|drizzle/.test(k), grey = /overcast|cloudy|fog/.test(k), pal = ph === 'night' ? SKIES.night : ph === 'dusk' ? SKIES.dusk : wet ? SKIES.wet : grey ? SKIES.grey : ph === 'golden' ? SKIES.golden : SKIES.day;
-    win.style.background = 'linear-gradient(180deg,' + pal[0] + ',' + pal[1] + ')';
-    win.classList.add(wet ? 'rain' : /snow/.test(k) ? 'snow' : /fog/.test(k) ? 'fog' : /partly|cloudy/.test(k) ? 'cloud' : 'clear');
-    // the sun (or the moon) where it is: across the window by compass, up it by height
-    var az = j.azimuth == null ? 180 : j.azimuth, x = Math.max(6, Math.min(94, (az - 90) / 180 * 100)), y = ph === 'night' ? 22 : Math.max(8, 86 - Math.max(0, el) * 1.6);
-    orb.style.left = 'calc(' + x + '% - 11px)'; orb.style.top = 'calc(' + y + '% - 11px)';
-    orb.style.background = ph === 'night' ? '#e9edf5' : ph === 'dusk' ? '#f6c08a' : '#ffe9a8'; orb.style.boxShadow = ph === 'night' ? '0 0 12px rgba(233,237,245,.6)' : '0 0 22px rgba(255,220,140,.9)';
-    if ((wet || grey) && ph !== 'night') orb.style.opacity = '.35';
+    if (/rain|heavy|thunder/.test(k)) win.classList.add('rain');
     var words = j.words ? j.words : ({ night: 'a clear night', dusk: 'dusk' })[ph] || 'daylight';
     now.innerHTML = 'Right now in Ulverston: <b>' + words.replace(/[<>&]/g, '') + (j.temp != null ? ', ' + j.temp + '\u00b0' : '') + '</b> \u00b7 ' + part(el, ph);
   }).catch(function(){ now.textContent = ''; });
