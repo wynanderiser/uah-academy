@@ -144,6 +144,7 @@ async function syncSubscription(subOrId, userIdHint) {
     if (userId) await pool.query(`UPDATE users SET stripe_customer_id = $1, shop_subscription_id = $2, shop_status = $3, shop_plan = $4, shop_period_end = $5, shop_cancelling = $6 WHERE id = $7`, params.concat([userId]));
     else await pool.query(`UPDATE users SET shop_subscription_id = $2, shop_status = $3, shop_plan = $4, shop_period_end = $5, shop_cancelling = $6 WHERE stripe_customer_id = $1 AND (shop_subscription_id IS NULL OR shop_subscription_id = $2)`, params);
     console.log(`Shop plus subscription ${fresh.id}: ${status}${cancelling ? ' (ending at period end)' : ''}, ${plan || 'unknown plan'}`);
+    syncShopRate(userId, fresh.customer);
     return;
   }
   if (userId) {
@@ -2362,6 +2363,13 @@ app.get('/api/lessons/progress', async (req, res) => {
   }
 });
 
+// Tell the Dokan shop about a change to someone's Shop plus (0% commission), without holding anything up.
+function syncShopRate(userId, customer) {
+  (async () => {
+    const u = (await pool.query(userId ? `SELECT * FROM users WHERE id = $1` : `SELECT * FROM users WHERE stripe_customer_id = $1`, [userId || customer])).rows[0];
+    if (u && shop && shop.syncCommission) await shop.syncCommission(u);
+  })().catch(e => console.error('shop commission sync:', e.message));
+}
 // When a lesson finishes a whole course, an Academy member gets three months of Shop plus, once ever.
 // Beta members already have everything, so theirs starts when the beta ends.
 async function maybeBridge(user, lesson) {
@@ -2374,6 +2382,7 @@ async function maybeBridge(user, lesson) {
   const until = new Date(from); until.setMonth(until.getMonth() + BRIDGE_MONTHS);
   const r = await pool.query(`UPDATE users SET shop_bridge_from = $2, shop_bridge_until = $3, shop_bridge_course = $4 WHERE id = $1 AND shop_bridge_until IS NULL RETURNING id`, [user.id, from, until, course.name]);
   if (!r.rows[0]) return null;
+  syncShopRate(user.id);
   const when = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
   const starts = from > new Date() ? ` It starts when the free beta ends, on ${when(from)}, and runs to ${when(until)}.` : ` It runs until ${when(until)}.`;
   sendEmail(user.email, 'You finished the course: three months of Shop plus, on us', `<div style="font-family:Arial,sans-serif;max-width:560px;color:#14181F;line-height:1.5"><h1 style="font-family:Georgia,serif;font-weight:normal;color:#1B2740">Well done</h1><p>You\u2019ve finished <b>${course.name}</b>. As a thank-you, you have <b>three months of Shop plus</b> free: your own shop on the UAH website with no commission (just the card fee, at cost), the hotel collection, and selling from your gallery walls.${starts}</p><p>Nothing to cancel: when it ends, it simply stops, unless you choose to carry on at \u00a32.50 a month.</p><p><a href="${SITE_URL}/app/?area=shop#/account" style="background:#1B2740;color:#fff;text-decoration:none;padding:12px 20px;border-radius:24px;display:inline-block">See Shop plus</a></p><p style="font-size:13px;color:#4E473E">Ulverston Art House, 2\u20134 Brogden Street, Ulverston LA12 7AH</p></div>`).catch(() => {});
