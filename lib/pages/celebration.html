@@ -221,6 +221,7 @@ button.cg-ph{border:0;cursor:pointer;font:inherit}
 .cur-sw i{display:block;width:44px;height:44px;border-radius:6px;border:1px solid #CFC8BA;position:relative}
 .cur-sw i::after{content:'';position:absolute;inset:11px;background:#7C8FA6;border-radius:1px}
 .cur-sw i.none{background:repeating-linear-gradient(45deg,#fff 0 4px,#eee 4px 8px)}.cur-sw i.none::after{inset:3px}
+.cur-words{display:flex;flex-direction:column;gap:8px;margin:12px 0 2px}.cur-words label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.cur-words .muted{font-weight:400}.cur-words input{font:inherit;font-weight:400;font-size:15px;padding:9px 11px;border:1px solid #D9CFBC;border-radius:8px;background:#fff;color:#14181F}.cur-words input:focus{outline:2px solid #B8862C;outline-offset:1px}
 .cur-sw button[aria-pressed=true] i{outline:3px solid #B8862C;outline-offset:2px}
 .cur-sw button{position:relative}.cur-sw button[aria-pressed=true]{font-weight:700}
 .cur-sw button[aria-pressed=true]::before,.cur-strip button[aria-pressed=true]::before{content:"\2713";position:absolute;top:-7px;right:2px;z-index:2;width:20px;height:20px;border-radius:50%;background:#1B2740;color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center}
@@ -952,7 +953,10 @@ function paintCurate(){
       '<button type="button" role="tab" aria-selected="' + !p + '" data-curscope="all">Every picture</button>' +
       (CURP ? '' : '<span class="cur-hint">Go to a wall, or open a picture, to set one on its own.</span>') + '</div>' +
     (p ? (wall.length > 1 ? '<div class="cur-strip" role="group" aria-label="Pictures on this wall">' + wall.map(function(x){ return '<button type="button" data-curpick="' + G.all.indexOf(x) + '" aria-pressed="' + (x === p) + '" aria-label="' + esc(x.title || 'Untitled') + '"><img src="' + esc(x.img) + '" alt=""></button>'; }).join('') + '</div>' : '') +
-      '<div class="cur-pic"><img src="' + esc(p.img) + '" alt=""><span><b>' + esc(p.title || 'Untitled') + '</b><br><span class="small muted">' + (locked ? 'Follows the gallery\u2019s mount' : p.mount ? 'Its own mount' : 'Follows the gallery\u2019s mount') + '</span></span></div>' : '') +
+      '<div class="cur-pic"><img src="' + esc(p.img) + '" alt=""><span><b>' + esc(p.title || 'Untitled') + '</b><br><span class="small muted">' + (locked ? 'Follows the gallery\u2019s mount' : p.mount ? 'Its own mount' : 'Follows the gallery\u2019s mount') + '</span></span></div>' +
+      '<div class="cur-words"><label>Title<input type="text" maxlength="80" data-curtitle value="' + esc(p.title || '') + '" placeholder="Untitled" autocomplete="off"></label>' +
+      '<label><span>Under the title <span class="muted">(optional)</span></span><input type="text" maxlength="200" data-curcaption value="' + esc(p.caption || '') + '" placeholder="e.g. Coniston, May 2024" autocomplete="off"></label>' +
+      '<span class="small muted" data-cursaved aria-live="polite"></span></div>' : '') +
     (locked ? lock('A mount for each picture comes with a paid gallery. In this free gallery, choose one mount for every picture.') + '<button type="button" class="cur-link" data-curscope="all">Choose the mount for every picture</button>' :
     '<p class="small" style="margin:14px 0 0"><b>The mount</b></p><div class="cur-sw" role="group" aria-label="Mount colour">' +
     Object.keys(M.colours).map(function(c){ var v = M.colours[c]; return '<button type="button" data-mount="' + c + '" aria-pressed="' + (cur === c) + '"><i class="' + (c === 'none' ? 'none' : '') + '" style="' + (v[1] ? 'background:' + v[1] : '') + '"></i>' + v[0] + '</button>'; }).join('') + '</div>' +
@@ -968,6 +972,24 @@ function saveMount(body){
   fetch('/api/celebrations/' + G.id + '/curate', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) say(j.error || 'That change didn\u2019t save. Please try again.'); }); }).catch(function(){ say('That change didn\u2019t save. Please check your connection.'); });
 }
+// the picture's label: saved when you leave the box or press Enter, and the wall updates
+var CURWORDS = null;
+function saveWords(inp){
+  var p = CURP; if (!p || CURALL) return;
+  var field = inp.hasAttribute('data-curtitle') ? 'title' : 'caption', v = inp.value.replace(/\s+/g, ' ').trim();
+  if ((p[field] || '') === v) return;
+  p[field] = v;
+  var body = { key: p.key }; body[field] = v;
+  var note = document.querySelector('[data-cursaved]');
+  fetch('/api/celebrations/' + G.id + '/curate', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) return say(j.error || 'That didn\u2019t save. Please try again.'); if (note) note.textContent = 'Saved'; }); })
+    .catch(function(){ say('That didn\u2019t save. Please check your connection.'); });
+  if (CUR >= 0) showRoom(CUR, at(), true);
+  var b = document.querySelector('.cur-pic b'); if (b && field === 'title') b.textContent = v || 'Untitled';
+}
+document.addEventListener('change', function(e){ if (e.target.matches && e.target.matches('[data-curtitle],[data-curcaption]')) saveWords(e.target); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-curtitle],[data-curcaption]')) { e.preventDefault(); e.target.blur(); } });
+document.addEventListener('input', function(e){ if (e.target.matches && e.target.matches('[data-curtitle],[data-curcaption]')) { var n = document.querySelector('[data-cursaved]'); if (n) n.textContent = ''; } });
 function setMount(m, every){
   var p = CURALL ? null : CURP;
   if (p) { if (m) p.mount = m; else delete p.mount; saveMount({ key: p.key, mount: m }); }
